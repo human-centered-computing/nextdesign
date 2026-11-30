@@ -1,6 +1,6 @@
 # NextDesign
 
-[English](README.md) · [Türkçe](README.tr.md)
+[English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md)
 
 ## What is NextDesign?
 
@@ -34,4 +34,4 @@ No project-specific work has been initiated yet.
 
 [Engineering standards](https://github.com/human-centered-computing/.github/blob/main/ENGINEERING-STANDARDS.md) · [AI governance](https://github.com/human-centered-computing/.github/blob/main/AI-GOVERNANCE.md) · [Security](https://github.com/human-centered-computing/.github/blob/main/SECURITY.md).
 
-English is canonical. Root READMEs follow the bilingual standard. Repository is private; future publication and licensing require appropriate review. No release or license grant is implied.
+English is canonical. Root READMEs follow the four-language standard. Repository is private; future publication and licensing require appropriate review. No release or license grant is implied.
