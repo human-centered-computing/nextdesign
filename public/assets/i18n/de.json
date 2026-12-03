@@ -333,5 +333,6 @@
   "studio.providerSync": "Theme aktualisieren",
   "studio.provider.nextdesign-api": "NextDesign API Aktiv",
   "studio.provider.local-manifest": "Lokales Manifest",
-  "studio.provider.builtin-default": "Standardwerte"
+  "studio.provider.builtin-default": "Standardwerte",
+  "nav.section.developer": "Entwicklung"
 }

@@ -27,3 +27,12 @@ test('shared native menu supports desktop collapse and mobile Escape dismissal',
   doc.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape'}));assert.equal(shell.classList.contains('nd-shell--mobile-open'),false);
   dom.window.close();
 });
+test('native menu shares portal groups, pins and language control',async()=>{
+ const dom=new JSDOM(readFileSync('native/nextdeveloper/public/index.html','utf8'),{url:'https://nextlife.example/nextdeveloper/',runScripts:'outside-only'});
+ const w=dom.window;w.matchMedia=()=>({matches:false});w.document.documentElement.lang='tr';w.localStorage.setItem('nd_pinned_modules_v1',JSON.stringify(['nextorg']));w.eval(source);
+ const nav=w.document.querySelector('#nextlife-modules');nav.innerHTML='<a href="/nextdeveloper/">NextDeveloper</a><a href="/nextorg">NextOrg</a><a href="/nextcode/">NextCode</a>';
+ await new Promise(resolve=>setTimeout(resolve,0));
+ const groups=[...nav.querySelectorAll('.nd-nav-group')];assert.deepEqual([...groups[0].querySelectorAll('a')].map(a=>new URL(a.href).pathname),['/home','/nextsupport','/nextdesign']);assert.equal(groups[1].querySelector('a').textContent,'NextOrg');
+ const dev=groups.find(g=>g.querySelector('.nd-nav-group__title')?.textContent==='Geliştirici');assert.ok(dev);assert.deepEqual([...dev.querySelectorAll('a')].map(a=>a.textContent),['NextCode','NextDeveloper']);
+ let changed=false;w.document.querySelector('[data-lang="de"]').addEventListener('click',()=>changed=true);const select=w.document.querySelector('.nd-native-language');select.value='de';select.dispatchEvent(new w.Event('change'));assert.equal(changed,true);assert.ok(w.document.querySelector('#auth-controls').isConnected);dom.window.close();
+});

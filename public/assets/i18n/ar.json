@@ -333,5 +333,6 @@
   "studio.providerSync": "تحديث السمة",
   "studio.provider.nextdesign-api": "واجهة NextDesign نشطة",
   "studio.provider.local-manifest": "بيان محلي",
-  "studio.provider.builtin-default": "الافتراضي المدمج"
+  "studio.provider.builtin-default": "الافتراضي المدمج",
+  "nav.section.developer": "التطوير"
 }

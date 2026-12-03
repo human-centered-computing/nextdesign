@@ -39,6 +39,33 @@
   if(backdrop)backdrop.addEventListener('click',close,true);
   document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});
   try{if(localStorage.getItem('nd_sidebar_collapsed')==='1'){shell.classList.add('nd-shell--collapsed');sidebar.classList.add('collapsed');}}catch{}
-  const syncLinks=()=>{for(const link of sidebar.querySelectorAll('nav a')){link.classList.add('nd-nav-item');if(link.classList.contains('active'))link.classList.add('nd-nav-item--active');}};
-  syncLinks();if(nav)new MutationObserver(syncLinks).observe(nav,{childList:true,subtree:true});
+  const sectionNames={tr:['Kimlik ve Yetki','Veri ve Katılım','Operasyon','Geliştirici','Analiz ve Sistem','Güvenlik ve Yönetişim'],en:['Identity & Access','Data & Participation','Operations','Developer','Analysis & System','Security & Governance'],de:['Identität und Zugriff','Daten und Beteiligung','Betrieb','Entwicklung','Analyse und System','Sicherheit und Governance'],ar:['الهوية والصلاحيات','البيانات والمشاركة','العمليات','التطوير','التحليل والنظام','الأمن والحوكمة']};
+  const sections={"nextai": 4, "nextcode": 3, "nextcontribution": 4, "nextdeveloper": 3, "nextid": 0, "nextlog": 4, "nextorg": 0, "nextproject": 1, "nextresult": 1, "nextrole": 0, "nextsupport": 2, "nextvoice": 1, "nexthuman": 4, "nextledger": 5, "nextvoicecenter": 1, "nextvoiceresponse": 1};
+  const idOf=link=>new URL(link.href,location.href).pathname.split('/').filter(Boolean)[0]||'home';
+  let rebuilding=false;
+  const observer=new MutationObserver(()=>syncLinks());
+  const syncLinks=()=>{
+    if(!nav||rebuilding)return;rebuilding=true;observer.disconnect();
+    const links=new Map();for(const link of nav.querySelectorAll('a')){const id=idOf(link);if(!links.has(id))links.set(id,link);}
+    const makeLink=(id,name)=>{const link=document.createElement('a');link.href='/'+id;const label=document.createElement('span');label.className='nav-label nd-nav-item__label';label.textContent=name;const badge=document.createElement('span');badge.className='nav-icon nd-nav-item__badge';badge.textContent=id==='home'?'⌂':name.replace('Next','').slice(0,2).toUpperCase();link.append(badge,label);return link;};
+    if(links.size){
+      if(!links.has('home'))links.set('home',makeLink('home','NextLife'));
+      for(const [id,name] of [['nextsupport','NextSupport'],['nextdesign','NextDesign']])if(!links.has(id))links.set(id,makeLink(id,name));
+      nav.replaceChildren();
+      const appendGroup=(heading,items)=>{if(!items.length)return;const group=document.createElement('div');group.className='nd-nav-group nav-section';if(heading){const h=document.createElement('div');h.className='nd-nav-group__title';h.textContent=heading;group.append(h);}for(const item of items)group.append(item);nav.append(group);};
+      appendGroup('', ['home','nextsupport','nextdesign'].map(id=>links.get(id)).filter(Boolean));
+      let pins=['nextvoice','nextorg','nextdeveloper'];try{const stored=JSON.parse(localStorage.getItem('nd_pinned_modules_v1'));if(Array.isArray(stored))pins=stored;}catch{}
+      const lang=document.documentElement.lang||'en';
+      appendGroup(({tr:'Sabitlenen Modüller',en:'Pinned modules',de:'Angeheftete Module',ar:'الوحدات المثبتة'})[lang]||'Pinned modules',pins.filter(id=>links.has(id)).map(id=>links.get(id).cloneNode(true)));
+      for(let index=0;index<6;index++)appendGroup((sectionNames[lang]||sectionNames.en)[index],[...links].filter(([id])=>sections[id]===index&&!['home','nextsupport','nextdesign'].includes(id)).sort((a,b)=>a[0].localeCompare(b[0])).map(([,link])=>link));
+      appendGroup('',[...links].filter(([id])=>!(id in sections)&&!['home','nextsupport','nextdesign'].includes(id)).map(([,link])=>link));
+    }
+    for(const link of nav.querySelectorAll('a')){link.classList.add('nd-nav-item');link.classList.toggle('nd-nav-item--active',link.classList.contains('active'));link.hidden=!link.textContent.toLocaleLowerCase().includes(filter.value.toLocaleLowerCase());}
+    rebuilding=false;observer.observe(nav,{childList:true,subtree:true});
+  };
+  syncLinks();
+  new MutationObserver(()=>syncLinks()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  window.addEventListener('storage',event=>{if(event.key==='nd_pinned_modules_v1')syncLinks();});
+  const switcher=header.querySelector('.language-switcher');
+  if(switcher){const select=document.createElement('select');select.className='nd-native-language';select.setAttribute('aria-label','Language');for(const [code,label] of [['tr','Türkçe'],['en','English'],['de','Deutsch'],['ar','العربية']]){const option=document.createElement('option');option.value=code;option.textContent=label;select.append(option);}select.value=document.documentElement.lang||'en';select.addEventListener('change',()=>switcher.querySelector('[data-lang="'+select.value+'"]')?.click());switcher.hidden=true;switcher.after(select);new MutationObserver(()=>{select.value=document.documentElement.lang||'en';}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}
 })();

@@ -74,6 +74,7 @@ const SECTION_MAP: Record<string, string> = {
   'Veri ve Katılım': 'nav.section.participation',
   'Operasyon': 'nav.section.operations',
   'Analiz ve Sistem': 'nav.section.analysis',
+  'Geliştirici': 'nav.section.developer',
   'Güvenlik ve Yönetişim': 'nav.section.governance'
 };
 
@@ -321,6 +322,7 @@ export class ModuleCatalogService implements OnDestroy {
       'nav.section.identity',
       'nav.section.participation',
       'nav.section.operations',
+      'nav.section.developer',
       'nav.section.analysis',
       'nav.section.governance'
     ];
@@ -408,6 +410,7 @@ export class ModuleCatalogService implements OnDestroy {
           const id = (m.navigation?.id || m.module).toLowerCase();
           const maturity = this.mapMaturity(m.status, id);
           const rawSection =
+            (['nextdeveloper', 'nextcode'].includes(id) ? 'Geliştirici' : undefined) ||
             m.navigation?.section ||
             FALLBACK_MODULE_SECTIONS[id] ||
             'Analiz ve Sistem';

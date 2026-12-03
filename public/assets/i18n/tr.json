@@ -333,5 +333,6 @@
   "studio.providerSync": "Temayı Yenile",
   "studio.provider.nextdesign-api": "NextDesign API Aktif",
   "studio.provider.local-manifest": "Yerel Manifest",
-  "studio.provider.builtin-default": "Yerleşik Varsayılan"
+  "studio.provider.builtin-default": "Yerleşik Varsayılan",
+  "nav.section.developer": "Geliştirici"
 }

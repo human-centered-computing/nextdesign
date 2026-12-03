@@ -333,5 +333,6 @@
   "studio.providerSync": "Re-sync Theme",
   "studio.provider.nextdesign-api": "NextDesign API Active",
   "studio.provider.local-manifest": "Local Manifest",
-  "studio.provider.builtin-default": "Built-in Default"
+  "studio.provider.builtin-default": "Built-in Default",
+  "nav.section.developer": "Developer"
 }
