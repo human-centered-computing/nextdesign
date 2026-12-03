@@ -44,3 +44,5 @@ body { background:var(--nd-bg); color:var(--nd-text); font-family:var(--nd-font-
 .nd-forgejo-shell #navbar-logo img { width:160px; height:40px; object-fit:contain; }
 .nd-forgejo-shell #navbar-logo::after { content:none; }
 .nd-forgejo-shell #navbar .navbar-left { flex:1; }
+#nd-code-sidebar nav h2 { font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--nd-sidebar-muted); margin:20px 10px 6px; }
+#nd-code-sidebar nav p { padding:10px; font-size:12px; color:var(--nd-sidebar-muted); }
