@@ -26,6 +26,14 @@ NextRoadmap owns requirements; NextDesign owns UX/UI design work and evidence. P
 - Record scope, role, human owner, exact source revision, evidence, decisions, limitations, measurable acceptance and human benefit, independent review and required human authorization. Submit scoped changes through reviewable PRs.
 - Keep secrets, personal data and confidential evidence out of ordinary Git history; link access-controlled evidence where authorized. No self-approval. Do not silently widen scope or claim tested outcomes without evidence.
 
+## Shared design foundation
+
+- [Design system](DESIGN-SYSTEM.md) — principles, layers, states, responsive behavior, localization and governance.
+- [Design tokens](TOKENS.md) — semantic token contract for themes and implementations.
+- [Component contract](COMPONENTS.md) — minimum reusable component set and interaction requirements.
+- [Accessibility](ACCESSIBILITY.md) — accessible-by-default design requirements and validation evidence.
+- [Design review template](templates/DESIGN-REVIEW.md) — human-centered, accessibility, localization and handoff checklist.
+
 ## Projects
 
 No project-specific work has been initiated yet.
