@@ -332,23 +332,6 @@
 
     <!-- Main Content Viewport -->
     <main id="nd-main-content" class="nd-main" tabindex="-1">
-      @if (showDisclosure()) {
-        <div class="nd-banner nd-disclosure" role="status">
-          <div class="nd-disclosure__copy">
-            <span class="nd-banner__title">{{ 'disclosure.title' | t }}:</span>
-            <span>{{ 'disclosure.body' | t }}</span>
-          </div>
-          <button
-            type="button"
-            class="nd-btn nd-btn--ghost nd-btn--sm"
-            (click)="showDisclosure.set(false)"
-            aria-label="Dismiss notice"
-          >
-            ✕
-          </button>
-        </div>
-      }
-
       <router-outlet />
     </main>
 
