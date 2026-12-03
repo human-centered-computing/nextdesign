@@ -8,7 +8,7 @@ Bu belge, **NextLife** portalının (`https://nextlife.harran.edu.tr/home`) hem 
 
 ## 1. NextDesign Tema Sağlayıcı Sözleşmesi
 
-`hcc-nextdesign-ui` (Nginx, non-root `:8080`) iki kanonik tema uç noktası sunar:
+`hcc-nextdesign-ui` (Nginx `:80`) iki kanonik tema uç noktası sunar:
 
 | Uç Nokta | İçerik Tipi | Amaç |
 | --- | --- | --- |
@@ -59,13 +59,13 @@ Harran `nextlife.harran.edu.tr` Nginx ağ geçidine aşağıdaki iki `location` 
 
 ```nginx
 location = /api/nextdesign/theme {
-    proxy_pass http://hcc-nextdesign-ui:8080/api/nextdesign/theme;
+    proxy_pass http://hcc-nextlife-ui:80/api/nextdesign/theme;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
 }
 
 location = /api/nextdesign/theme.css {
-    proxy_pass http://hcc-nextdesign-ui:8080/api/nextdesign/theme.css;
+    proxy_pass http://hcc-nextlife-ui:80/api/nextdesign/theme.css;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
 }
@@ -92,3 +92,13 @@ Bağımsız geliştirme/önizleme ortamında Harran ağ geçidi ve arka uç kont
 - Operasyonel bölümde **`Yerel Önizleme`** etiketi gösterilir (canlı veri geldiğinde otomatik **`Canlı API`** olur).
 - Tema bölümünde aktif kaynak (`NextDesign API Aktif` / `Yerel Manifest` / `Yerleşik Varsayılan`), uç nokta adresi ve sürüm numarası (`v1.0.0`) açıkça gösterilir.
 
+
+## Merkezi frontend geçişi (2026-12-03)
+
+`src/` yeni ortak kabuk ve tema stüdyosunu, `platform/src/` NextLife’tan taşınan gerçek uygulama ekranlarını, `native/` NextDeveloper, NextContribution ve NextLedger bağımsız ekranlarını içerir. Ekran değişiklikleri bu depoda yapılır. `nextlife/frontend` geçiş arşividir; yeni Docker imajı buradan derlenmez.
+
+Angular 21 sürümü, mevcut servis entegrasyonlarıyla uyum için korunmuştur. Oturum ve token yenileme, platformdaki `keycloak-js` adaptörünü kullanır. Yerel rol seçimi yetki vermez. Backend her isteği ayrıca yetkilendirir.
+
+Tema stüdyosundaki tercihler kişisel tarayıcı ayarıdır. Kurumsal değişiklik, `public/assets/nextdesign/theme-manifest.json` ve ilgili tema kaynakları güncellenip yeni imaj yayınlandığında dağıtılır. JSON tema uç noktası dosya tabanlıdır; ortak tema yazma servisi değildir. Açık sekmeler yeni temayı yeniden yüklemede veya tema senkronizasyonunda alır.
+
+Bütün ekran değişiklikleri test, sürümlü OCI imajı ve dağıtım gerektirir. Native ürünlerin işlevleri korunmuştur; ortak tokenları tüketirler, kabuk HTML düzenlerinin tümü henüz Angular bileşenine dönüştürülmemiştir.

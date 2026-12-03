@@ -27,7 +27,7 @@
   "topbar.density.comfortable": "مريح",
   "topbar.density.compact": "مضغوط",
   "topbar.profileName": "تجريبي حران",
-  "topbar.profileRole": "مشرف نطاق · NextID SSO",
+  "topbar.profileRole": "NextID SSO",
   "topbar.signOutDemo": "جلسة تجريبية محلية",
   "role.switcherLabel": "نطاق الدور النشط",
   "role.admin": "مدير المؤسسة (جميع النطاقات)",
@@ -311,7 +311,7 @@
   "home.tab.services": "الخدمات المؤسسية",
   "profileMenu.session": "معلومات جلستي (NextID)",
   "profileMenu.personal": "معلوماتي الشخصية (NextPerson)",
-  "profileMenu.theme": "إعدادات السمة (NextDesign)",
+  "profileMenu.theme": "إعدادات المظهر",
   "profileMenu.feedback": "ملاحظاتي (NextVoice)",
   "profileMenu.notifications": "تنبيهاتي (NextNotify)",
   "profileMenu.messages": "رسائلي (NextMessage)",
@@ -333,6 +333,7 @@
   "studio.providerSync": "تحديث السمة",
   "studio.provider.nextdesign-api": "واجهة NextDesign نشطة",
   "studio.provider.local-manifest": "بيان محلي",
-  "studio.provider.builtin-default": "الافتراضي المدمج"
+  "studio.provider.builtin-default": "الافتراضي المدمج",
+  "nav.section.developer": "التطوير",
+  "profileMenu.account": "حسابي"
 }
-

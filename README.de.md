@@ -1,3 +1,5 @@
+> **Zentrales Frontend:** Anwendungsseiten liegen unter `platform/src`, die gemeinsame Oberfläche unter `src`, Stile unter `packages` und native Oberflächen unter `native`. [Bereitstellung](docs/FRONTEND-RELEASE.md).
+
 [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md)
 
 # NextDesign — Gemeinsames NextLife Angular Theme & UI-Template

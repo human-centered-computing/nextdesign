@@ -1,3 +1,5 @@
+> **Central frontend workspace:** NextLife application screens now live in `platform/src`, the shared shell and Theme Studio in `src`, reusable styles in `packages`, and independent native frontends in `native`. Build and release this repository once to update all consumers. See [release setup](docs/FRONTEND-RELEASE.md).
+
 [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md)
 
 # NextDesign — Shared NextLife Angular Theme & UI Template

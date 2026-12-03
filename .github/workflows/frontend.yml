@@ -1,0 +1,80 @@
+name: Central frontend
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nextdesign-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:native
+      - run: npm run build
+      - run: node --check public/assets/nextdesign/native-theme.js
+      - run: docker build --build-arg NEXTDESIGN_REVISION=${{ github.sha }} -t nextdesign:verify .
+      - run: bash scripts/smoke-image.sh nextdesign:verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nextdesign-frontend
+          path: dist/nextdesign/browser
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.release.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        id: build
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ghcr.io/human-centered-computing/nextdesign-frontend:sha-${{ github.sha }}
+          build-args: NEXTDESIGN_REVISION=${{ github.sha }}
+      - id: release
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: echo "image=ghcr.io/human-centered-computing/nextdesign-frontend@$DIGEST" >> "$GITHUB_OUTPUT"
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.NEXTDESIGN_AUTO_DEPLOY == 'true'
+    needs: publish
+    environment: harran-frontend
+    runs-on: [self-hosted, nextlife-harran]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy the verified central image to running frontends
+        env:
+          NEXTCONFIG_ROOT: ${{ vars.NEXTCONFIG_ROOT }}
+          FRONTEND_IMAGE: ${{ needs.publish.outputs.image }}
+          FRONTEND_REVISION: ${{ github.sha }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: |
+          test -n "$NEXTCONFIG_ROOT"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+          python3 "$NEXTCONFIG_ROOT/scripts/release-frontend.py" --image "$FRONTEND_IMAGE" --revision "$FRONTEND_REVISION"
+          python3 "$NEXTCONFIG_ROOT/scripts/apply-nextcode-design.py"

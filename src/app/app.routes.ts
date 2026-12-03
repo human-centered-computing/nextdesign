@@ -1,53 +1,41 @@
+import { Component } from '@angular/core';
 import { Routes } from '@angular/router';
-import { HomePageComponent } from './pages/home/home.page';
+import { ShellComponent } from './nextdesign/layout/shell.component';
+import { authGuard } from '@platform/core/auth/auth.guard';
+import { permissionChildGuard } from '@platform/core/auth/permission.guard';
+import { moduleRoutes } from '@platform/app.routes';
+
+const moduleId = (window as Window & { nextLifeConfig?: { moduleId?: string } }).nextLifeConfig?.moduleId;
+@Component({ standalone: true, template: '' })
+class NativeApplicationRedirect {
+  constructor() { window.location.replace(window.location.pathname.replace(/\/$/, '') + '/' + window.location.search + window.location.hash); }
+}
+const nativeIds = new Set(['nextdeveloper', 'nextcontribution', 'nextledger']);
+const applicationRoutes: Routes = moduleRoutes.filter(route => route.path !== 'nextdesign').map(route =>
+  route.path === 'nextroadmap' ? {
+    ...route,
+    loadComponent: () => import('./pages/nextroadmap/nextroadmap.page').then(m => m.NextRoadmapPageComponent)
+  } : nativeIds.has(route.path ?? '') ? { path: route.path, data: route.data, component: NativeApplicationRedirect } : route
+);
+const designRoute: Routes = !moduleId || moduleId === 'nextdesign' ? [{
+  path: 'nextdesign', data: { permission: 'nextdesign.view', title: 'NextDesign' },
+  loadComponent: () => import('./pages/design-system/design-system.page').then(m => m.DesignSystemPageComponent)
+}] : [];
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'home', pathMatch: 'full' },
-  { path: 'home', component: HomePageComponent, title: 'NextLife — Portal Home' },
-  {
-    path: 'auth/callback',
-    loadComponent: () =>
-      import('./pages/auth-callback/auth-callback.page').then((m) => m.AuthCallbackPageComponent),
-    title: 'NextID SSO Callback'
-  },
-  {
-    path: 'nextdesign',
-    loadComponent: () =>
-      import('./pages/design-system/design-system.page').then((m) => m.DesignSystemPageComponent),
-    title: 'NextDesign — Theme Studio & Template'
-  },
-  {
-    path: 'nextid',
-    loadComponent: () =>
-      import('./pages/nextid/nextid.page').then((m) => m.NextIdPageComponent),
-    title: 'NextID — Identity & SSO'
-  },
-  {
-    path: 'nextvoice',
-    loadComponent: () =>
-      import('./pages/nextvoice/nextvoice.page').then((m) => m.NextVoicePageComponent),
-    title: 'NextVoice — Feedback & Tracking'
-  },
-  {
-    path: 'nextorg',
-    loadComponent: () =>
-      import('./pages/nextorg/nextorg.page').then((m) => m.NextOrgPageComponent),
-    title: 'NextOrg — Institutional Directory'
-  },
-  {
-    path: 'nextdeveloper',
-    loadComponent: () =>
-      import('./pages/nextdeveloper/nextdeveloper.page').then((m) => m.NextDeveloperPageComponent),
-    title: 'NextDeveloper — 12-Role Workflow'
-  },
-  {
-    path: ':moduleId',
-    loadComponent: () =>
-      import('./pages/module-placeholder/module-placeholder.page').then(
-        (m) => m.ModulePlaceholderPageComponent
-      ),
-    title: 'NextLife Module'
-  },
-  { path: '**', redirectTo: 'home' }
+  ...(moduleId ? [{ path: '', pathMatch: 'full' as const, redirectTo: '/' + moduleId },
+    { path: 'home', pathMatch: 'full' as const, redirectTo: '/' + moduleId }] : [{
+    path: '', pathMatch: 'full' as const,
+    loadComponent: () => import('@platform/features/landing/landing-page.component').then(m => m.LandingPageComponent)
+  }]),
+  { path: 'auth/callback', loadComponent: () => import('@platform/core/auth/login-callback.component').then(m => m.LoginCallbackComponent) },
+  { path: '', component: ShellComponent, canActivate: [authGuard], canActivateChild: [permissionChildGuard], children: [
+    { path: 'home', loadComponent: () => import('./pages/home/home.page').then(m => m.HomePageComponent) },
+    { path: 'home/403', loadComponent: () => import('@platform/pages/forbidden/forbidden-page.component').then(m => m.ForbiddenPageComponent) },
+    { path: 'home/500', loadComponent: () => import('@platform/pages/server-error/server-error-page.component').then(m => m.ServerErrorPageComponent) },
+    ...applicationRoutes, ...designRoute,
+    ...applicationRoutes.map(route => ({ path: 'home/' + route.path, redirectTo: '/' + route.path, pathMatch: 'full' as const })),
+    { path: 'support', redirectTo: '/nextsupport', pathMatch: 'full' }
+  ] },
+  { path: '**', loadComponent: () => import('@platform/pages/not-found/not-found-page.component').then(m => m.NotFoundPageComponent) }
 ];
-

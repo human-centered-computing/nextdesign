@@ -27,7 +27,7 @@
   "topbar.density.comfortable": "Komfortabel",
   "topbar.density.compact": "Kompakt",
   "topbar.profileName": "Harran Pilot",
-  "topbar.profileRole": "Betreuer · NextID SSO",
+  "topbar.profileRole": "NextID SSO",
   "topbar.signOutDemo": "Lokale Demo-Sitzung",
   "role.switcherLabel": "Aktiver Rollenbereich",
   "role.admin": "Institutions-Admin (Alle Bereiche)",
@@ -311,7 +311,7 @@
   "home.tab.services": "Institutionelle Dienste",
   "profileMenu.session": "Meine Sitzungsdaten (NextID)",
   "profileMenu.personal": "Meine persönlichen Daten (NextPerson)",
-  "profileMenu.theme": "Meine Theme-Einstellungen (NextDesign)",
+  "profileMenu.theme": "Darstellung",
   "profileMenu.feedback": "Mein Feedback (NextVoice)",
   "profileMenu.notifications": "Meine Benachrichtigungen (NextNotify)",
   "profileMenu.messages": "Meine Nachrichten (NextMessage)",
@@ -333,6 +333,7 @@
   "studio.providerSync": "Theme aktualisieren",
   "studio.provider.nextdesign-api": "NextDesign API Aktiv",
   "studio.provider.local-manifest": "Lokales Manifest",
-  "studio.provider.builtin-default": "Standardwerte"
+  "studio.provider.builtin-default": "Standardwerte",
+  "nav.section.developer": "Entwicklung",
+  "profileMenu.account": "Mein Konto"
 }
-

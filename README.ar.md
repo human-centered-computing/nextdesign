@@ -1,3 +1,5 @@
+> **مستودع تطوير الواجهة المركزي:** صفحات التطبيقات في `platform/src` والواجهة المشتركة في `src` والأنماط في `packages` والواجهات المستقلة في `native`. [إعداد النشر](docs/FRONTEND-RELEASE.md).
+
 <div dir="rtl">
 
 [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md)

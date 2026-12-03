@@ -43,3 +43,6 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
+
+/public/assets/nextdesign/native-shell.css
+/public/assets/nextdesign/forgejo.css

@@ -74,6 +74,7 @@ const SECTION_MAP: Record<string, string> = {
   'Veri ve Katılım': 'nav.section.participation',
   'Operasyon': 'nav.section.operations',
   'Analiz ve Sistem': 'nav.section.analysis',
+  'Geliştirici': 'nav.section.developer',
   'Güvenlik ve Yönetişim': 'nav.section.governance'
 };
 
@@ -103,7 +104,7 @@ const FALLBACK_MODULE_SECTIONS: Record<string, string> = {
   nextmonitor: 'Analiz ve Sistem',
   nextopensource: 'Analiz ve Sistem',
   nextreport: 'Analiz ve Sistem',
-  nextroadmap: 'Analiz ve Sistem',
+  nextroadmap: 'Geliştirici',
   nextsearch: 'Analiz ve Sistem',
   nextaudit: 'Güvenlik ve Yönetişim',
   nextcouncil: 'Güvenlik ve Yönetişim',
@@ -143,7 +144,7 @@ const FALLBACK_MODULE_ICONS: Record<string, string> = {
   nextvote: 'VT'
 };
 
-const RICH_TEMPLATES = new Set(['nextdesign', 'nextvoice', 'nextorg', 'nextdeveloper', 'nextid']);
+const RICH_TEMPLATES = new Set(['nextdesign', 'nextvoice', 'nextorg', 'nextdeveloper', 'nextid', 'nextroadmap']);
 
 const TRANSLATED_DESC_IDS = new Set([
   'nextdesign',
@@ -223,7 +224,7 @@ export class ModuleCatalogService implements OnDestroy {
   readonly globalSearchEnabled = signal<boolean>(true);
   readonly modules = signal<NextLifeModuleItem[]>([]);
   readonly pinnedIds = signal<string[]>(this.readPins());
-  readonly pendingCounts = signal<Record<string, number>>({ ...DEFAULT_PENDING_COUNTS });
+  readonly pendingCounts = signal<Record<string, number>>({});
   readonly roleScope = signal<RoleScopeId>('admin');
   readonly offlineIds = signal<string[]>([]);
   readonly autoPoll = signal<boolean>(false);
@@ -266,7 +267,7 @@ export class ModuleCatalogService implements OnDestroy {
   /** All configured enabled modules before live health / auth filtering (for health matrix) */
   readonly configuredHealthModules = computed(() =>
     this.modules().filter(
-      (m) => m.enabledInNav || m.id === 'nextdesign' || m.id === 'nextmessage'
+      (m) => m.enabledInNav || m.id === 'nextdesign' || m.id === 'nextmessage' || m.id === 'nextroadmap'
     )
   );
 
@@ -284,7 +285,7 @@ export class ModuleCatalogService implements OnDestroy {
     return this.configuredHealthModules().filter((m) => {
       if (offline.has(m.id)) return false;
       if (!signedIn && !PUBLIC_WHEN_SIGNED_OUT.has(m.id)) return false;
-      return allowed ? allowed.has(m.id) : true;
+      return this.auth.hasPermission(m.id === 'nextvoice' || m.id === 'nextvoiceresponse' ? undefined : m.permission || `${m.id}.view`) && (allowed ? allowed.has(m.id) : true);
     });
   });
 
@@ -293,7 +294,7 @@ export class ModuleCatalogService implements OnDestroy {
     const offline = new Set(this.offlineIds());
     return this.configuredHealthModules().filter((m) => {
       if (offline.has(m.id)) return false;
-      return allowed ? allowed.has(m.id) : true;
+      return this.auth.hasPermission(m.id === 'nextvoice' || m.id === 'nextvoiceresponse' ? undefined : m.permission || `${m.id}.view`) && (allowed ? allowed.has(m.id) : true);
     }).length;
   }
 
@@ -321,6 +322,7 @@ export class ModuleCatalogService implements OnDestroy {
       'nav.section.identity',
       'nav.section.participation',
       'nav.section.operations',
+      'nav.section.developer',
       'nav.section.analysis',
       'nav.section.governance'
     ];
@@ -408,6 +410,7 @@ export class ModuleCatalogService implements OnDestroy {
           const id = (m.navigation?.id || m.module).toLowerCase();
           const maturity = this.mapMaturity(m.status, id);
           const rawSection =
+            (['nextdeveloper', 'nextcode'].includes(id) ? 'Geliştirici' : undefined) ||
             m.navigation?.section ||
             FALLBACK_MODULE_SECTIONS[id] ||
             'Analiz ve Sistem';

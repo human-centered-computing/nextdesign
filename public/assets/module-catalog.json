@@ -66,7 +66,7 @@
         "enabled": true,
         "id": "nextcode",
         "label": "NextCode",
-        "section": "Analiz ve Sistem",
+        "section": "Geliştirici",
         "icon": "CD",
         "permission": "nextcode.view",
         "description": "Merkezi uygulama kodları ve yerel Git sunucusu",
@@ -119,7 +119,7 @@
         "enabled": true,
         "id": "nextdeveloper",
         "label": "NextDeveloper",
-        "section": "Analiz ve Sistem",
+        "section": "Geliştirici",
         "icon": "DV",
         "permission": "nextdeveloper.view",
         "description": "İnsan merkezli yazılım fabrikası (Faz A pilot)",
@@ -591,6 +591,15 @@
     {
       "module": "NextRoadmap",
       "status": "documentation-or-legacy-migration-pending",
+      "navigation": {
+        "enabled": true,
+        "id": "nextroadmap",
+        "label": "NextRoadmap",
+        "section": "Geliştirici",
+        "icon": "RM",
+        "permission": "nextroadmap.view",
+        "description": "Modül geliştirme aşamaları, GitHub kaynakları ve analizler"
+      },
       "configurationPath": "harran.edu.tr/NextRoadmap",
       "productPath": "https://github.com/human-centered-computing/nextroadmap",
       "entryUrl": "https://nextlife.harran.edu.tr/nextroadmap"
@@ -663,4 +672,3 @@
     "identityIssuer": "https://nextid.harran.edu.tr/realms/harranuniversity"
   }
 }
-

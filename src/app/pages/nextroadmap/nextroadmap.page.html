@@ -1,0 +1,88 @@
+<section class="nd-card roadmap-hero">
+  <h1>NextRoadmap</h1>
+  <p>{{ copy().intro }}</p>
+  <p class="nd-muted">{{ copy().note }}</p>
+</section>
+
+<section class="nd-card roadmap-filters" aria-label="Module filters">
+  <label class="roadmap-search">
+    <span aria-hidden="true">⌕</span>
+    <input type="search" [ngModel]="query()" (ngModelChange)="query.set($event)" [placeholder]="copy().search" [attr.aria-label]="copy().search" />
+  </label>
+  <label class="roadmap-category">
+    <span>{{ copy().category }}</span>
+    <select [ngModel]="category()" (ngModelChange)="category.set($event)">
+      <option value="all">{{ copy().allCategories }}</option>
+      @for (item of categories(); track item) { <option [value]="item">{{ item }}</option> }
+    </select>
+  </label>
+  <span class="nd-badge">{{ resultCount() }}</span>
+</section>
+
+@if (!catalog.loaded()) {
+  <p role="status">{{ copy().loading }}</p>
+} @else if (catalog.modules().length === 0) {
+  <section class="nd-card" role="status">
+    <p>{{ copy().unavailable }}</p>
+    <button class="nd-btn nd-btn--soft" type="button" (click)="catalog.loadCatalog()">{{ copy().retry }}</button>
+  </section>
+} @else {
+  @if (resultCount() === 0) { <p class="nd-card roadmap-empty" role="status">{{ copy().noResults }}</p> }
+  @for (group of groups(); track group.stage) {
+    <section class="roadmap-section" [attr.aria-labelledby]="'roadmap-' + group.stage">
+      <div class="roadmap-heading">
+        <h2 [id]="'roadmap-' + group.stage">{{ copy().stages[group.stage] }}</h2>
+        <span class="nd-badge">{{ group.modules.length }}</span>
+      </div>
+      @if (group.modules.length === 0) {
+        <p class="nd-muted">{{ copy().empty }}</p>
+      } @else {
+        <div class="card-grid roadmap-grid">
+          @for (mod of group.modules; track mod.id) {
+            <article class="nd-card nd-card--interactive mod-card">
+              <div class="card-row roadmap-identity">
+                <div class="mod-identity">
+                  <span class="module-avatar" aria-hidden="true">{{ mod.icon }}</span>
+                  <div class="mod-meta">
+                    <h3>{{ mod.name }}</h3>
+                    <span class="mod-cat">{{ mod.sectionKey | t }}</span>
+                  </div>
+                </div>
+                <nd-status-badge [maturity]="mod.maturity" />
+              </div>
+              <p class="mod-desc">{{ mod.descKey | t }}</p>
+              <div class="roadmap-links">
+                @if (mod.links.repository; as repo) {
+                  <a class="nd-btn nd-btn--ghost nd-btn--sm" [href]="repo" target="_blank" rel="noopener noreferrer"
+                     [attr.aria-label]="mod.name + ' — ' + copy().repository">{{ copy().repository }} ↗</a>
+                } @else {
+                  <span class="nd-muted">{{ copy().noRepo }}</span>
+                }
+                @if (mod.links.readme; as readme) {
+                  <a class="nd-btn nd-btn--soft nd-btn--sm" [href]="readme.url" [attr.hreflang]="readme.language"
+                     target="_blank" rel="noopener noreferrer" [attr.aria-label]="mod.name + ' — ' + copy().readme + ' (' + readme.language.toUpperCase() + ')'">
+                    {{ copy().readme }} · {{ readme.language.toUpperCase() }} ↗
+                  </a>
+                }
+                @if (mod.links.analysis; as analysis) {
+                  <a class="nd-btn nd-btn--primary nd-btn--sm" [href]="analysis.url" [attr.hreflang]="analysis.language"
+                     target="_blank" rel="noopener noreferrer" [attr.aria-label]="mod.name + ' — ' + copy().analysis + ' (' + analysis.language.toUpperCase() + ')'">
+                    {{ copy().analysis }} · {{ analysis.language.toUpperCase() }} ↗
+                  </a>
+                  @if (analysis.language !== i18n.lang()) {
+                    <small class="nd-muted roadmap-fallback">{{ copy().fallback }}</small>
+                  }
+                } @else if (mod.links.review; as review) {
+                  <a class="nd-btn nd-btn--soft nd-btn--sm" [href]="review" target="_blank" rel="noopener noreferrer"
+                     [attr.aria-label]="mod.name + ' — ' + copy().review">{{ copy().review }} ↗</a>
+                } @else {
+                  <span class="nd-muted">{{ copy().missing }}</span>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+}

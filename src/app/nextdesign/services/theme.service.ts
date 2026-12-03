@@ -305,7 +305,7 @@ export class ThemeService {
 
     if (manifest.cssVariables && typeof document !== 'undefined') {
       const lines = Object.entries(manifest.cssVariables)
-        .filter(([k, v]) => /^--nd-[a-z0-9-]+$/i.test(k) && typeof v === 'string' && !/[{};<>]/.test(v))
+        .filter(([k, v]) => /^--nd-[a-z0-9-]+$/i.test(k) && typeof v === 'string' && !/[{};<>]|url\s*\(|@import/i.test(v))
         .map(([k, v]) => `  ${k}: ${v.trim()};`);
 
       if (lines.length > 0) {

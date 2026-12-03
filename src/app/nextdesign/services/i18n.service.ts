@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { I18nService as PlatformI18nService } from '@platform/core/i18n/i18n.service';
 
 export type NdLang = 'tr' | 'en' | 'de' | 'ar';
 
@@ -16,6 +17,7 @@ const LANG_STORAGE_KEY = 'nd_lang_v1';
 @Injectable({ providedIn: 'root' })
 export class I18nService {
   private readonly http = inject(HttpClient);
+  private readonly platform = inject(PlatformI18nService);
 
   readonly languages: LanguageOption[] = [
     { code: 'tr', shortLabel: 'TR', nativeName: 'Türkçe', dir: 'ltr' },
@@ -36,6 +38,7 @@ export class I18nService {
 
     effect(() => {
       const current = this.lang();
+      this.platform.setLanguage(current);
       const direction = this.dir();
       if (typeof document !== 'undefined') {
         document.documentElement.lang = current;
@@ -63,7 +66,7 @@ export class I18nService {
   private async loadFallbackEnglish(): Promise<void> {
     try {
       const en = await firstValueFrom(
-        this.http.get<Record<string, string>>('assets/i18n/en.json')
+        this.http.get<Record<string, string>>('assets/i18n/en.json?v=account-menu-v2')
       );
       this.cache.set('en', en);
       this.fallbackDict.set(en);
@@ -83,7 +86,7 @@ export class I18nService {
     }
     try {
       const dict = await firstValueFrom(
-        this.http.get<Record<string, string>>(`assets/i18n/${code}.json`)
+        this.http.get<Record<string, string>>(`assets/i18n/${code}.json?v=account-menu-v2`)
       );
       this.cache.set(code, dict);
       if (this.lang() === code) {
@@ -95,12 +98,12 @@ export class I18nService {
   }
 
   private readInitialLang(): NdLang {
-    if (typeof localStorage === 'undefined') return 'tr';
+    if (typeof localStorage === 'undefined') return this.platform.language();
     const stored = localStorage.getItem(LANG_STORAGE_KEY);
     if (stored === 'tr' || stored === 'en' || stored === 'de' || stored === 'ar') {
       return stored;
     }
-    return 'tr';
+    return this.platform.language();
   }
 }
 

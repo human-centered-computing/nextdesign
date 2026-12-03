@@ -27,6 +27,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         <p class="home-hero__motto">{{ 'home.motto' | t }}</p>
 
         <div class="home-hero__actions">
+          <a routerLink="/nextroadmap" class="nd-btn nd-btn--soft">NextRoadmap</a>
           <a routerLink="/nextid" class="nd-btn nd-btn--primary">
             {{ 'profileMenu.session' | t }}
           </a>
@@ -60,7 +61,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         </div>
         <div class="stat-cell">
           <span class="stat-label">{{ 'home.kpi.a11y' | t }}</span>
-          <strong class="stat-value">WCAG AAA</strong>
+          <strong class="stat-value">WCAG</strong>
           <span class="stat-sub">{{ 'home.kpi.a11ySub' | t }}</span>
         </div>
       </div>
@@ -128,7 +129,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
               </div>
               <div class="ops-card__copy">
                 <h3>{{ op.name }}</h3>
-                <strong class="ops-metric">{{ op.liveMetric || (op.metricKey | t) }}</strong>
+                <strong class="ops-metric">{{ op.liveMetric ?? '—' }}</strong>
                 <span class="ops-sub">{{ op.liveSub || (op.subKey | t) }}</span>
               </div>
             </a>
