@@ -36,3 +36,13 @@ test('native menu shares portal groups, pins and language control',async()=>{
  const dev=groups.find(g=>g.querySelector('.nd-nav-group__title')?.textContent==='Geliştirici');assert.ok(dev);assert.deepEqual([...dev.querySelectorAll('a')].map(a=>a.textContent),['NextCode','NextDeveloper']);
  let changed=false;w.document.querySelector('[data-lang="de"]').addEventListener('click',()=>changed=true);const select=w.document.querySelector('.nd-native-language');select.value='de';select.dispatchEvent(new w.Event('change'));assert.equal(changed,true);assert.ok(w.document.querySelector('#auth-controls').isConnected);dom.window.close();
 });
+test('Ledger header uses a user dropdown and keeps the original logout handler after auth refresh',async()=>{
+ const dom=new JSDOM(readFileSync('native/nextledger/public/index.html','utf8'),{url:'https://nextlife.example/nextledger/',runScripts:'outside-only'});
+ const w=dom.window;w.matchMedia=()=>({matches:false});w.eval(source);const box=w.document.querySelector('#auth-controls');
+ box.innerHTML='<div class="profile-chip"><span class="avatar">AB</span><span class="profile-name">Test User</span><button class="profile-logout">Logout</button></div>';
+ let logoutCalls=0;const logout=box.querySelector('button');logout.onclick=()=>logoutCalls++;
+ await new Promise(resolve=>setTimeout(resolve,0));const menu=box.querySelector('details');assert.ok(menu);assert.equal(menu.open,false);assert.equal(menu.querySelector('.profile-logout'),logout);menu.open=true;logout.click();assert.equal(logoutCalls,1);
+ w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape'}));assert.equal(menu.open,false);
+ assert.ok(w.document.querySelector('.nd-native-theme-toggle'));assert.ok(w.document.querySelector('.nd-native-notifications'));assert.equal(w.document.querySelectorAll('.nd-native-language').length,1);assert.equal(w.document.querySelector('.language-switcher').hidden,true);
+ box.innerHTML='<div class="profile-chip"><span class="profile-name">Refreshed User</span><button class="profile-logout">Logout</button></div>';await new Promise(resolve=>setTimeout(resolve,0));assert.equal(box.querySelectorAll('details').length,1);dom.window.close();
+});

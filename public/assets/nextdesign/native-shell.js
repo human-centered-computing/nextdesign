@@ -68,4 +68,36 @@
   window.addEventListener('storage',event=>{if(event.key==='nd_pinned_modules_v1')syncLinks();});
   const switcher=header.querySelector('.language-switcher');
   if(switcher){const select=document.createElement('select');select.className='nd-native-language';select.setAttribute('aria-label','Language');for(const [code,label] of [['tr','Türkçe'],['en','English'],['de','Deutsch'],['ar','العربية']]){const option=document.createElement('option');option.value=code;option.textContent=label;select.append(option);}select.value=document.documentElement.lang||'en';select.addEventListener('change',()=>switcher.querySelector('[data-lang="'+select.value+'"]')?.click());switcher.hidden=true;switcher.after(select);new MutationObserver(()=>{select.value=document.documentElement.lang||'en';}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}
+  const auth=header.querySelector('#auth-controls');
+  const profileWords={tr:{language:'Dil seçimi',theme:'Açık / Koyu tema değiştir',account:'Hesabım',design:'Görünüm ayarları'},en:{language:'Language selection',theme:'Toggle light / dark theme',account:'My account',design:'Appearance settings'},de:{language:'Sprachauswahl',theme:'Hell / Dunkel wechseln',account:'Mein Konto',design:'Darstellung'},ar:{language:'اختيار اللغة',theme:'تبديل المظهر',account:'حسابي',design:'إعدادات المظهر'}};
+  const words=()=>profileWords[document.documentElement.lang]||profileWords.en;
+  const select=header.querySelector('.nd-native-language');
+  const localize=()=>{if(select)select.setAttribute('aria-label',words().language);};localize();
+  const actions=header.querySelector('.top-actions');
+  const themeButton=document.createElement('button');themeButton.type='button';themeButton.className='nd-native-theme-toggle';
+  const updateTheme=()=>{themeButton.textContent=document.documentElement.getAttribute('data-nd-mode')==='dark'?'☀':'☾';themeButton.setAttribute('aria-label',words().theme);};updateTheme();
+  themeButton.addEventListener('click',()=>{let settings={};try{settings=JSON.parse(localStorage.getItem('nd_theme_preferences_v3')||'{}')||{};}catch{}const mode=document.documentElement.getAttribute('data-nd-mode')==='dark'?'light':'dark';document.documentElement.setAttribute('data-nd-mode',mode);try{localStorage.setItem('nd_theme_preferences_v3',JSON.stringify({...settings,mode}));}catch{}updateTheme();});
+  if(actions){actions.insertBefore(themeButton,auth);const notifications=document.createElement('a');notifications.href='/nextnotify';notifications.className='nd-native-notifications';notifications.textContent='🔔';notifications.setAttribute('aria-label',document.documentElement.lang==='tr'?'Bildirimler':'Notifications');actions.insertBefore(notifications,auth);}
+  const profileObserver=new MutationObserver(()=>adaptProfile());
+  const adaptProfile=()=>{
+    if(!auth)return;profileObserver.disconnect();
+    const chip=auth.querySelector('.profile-chip');
+    if(chip&&!chip.querySelector('.nd-native-profile-menu')){
+      const logout=chip.querySelector('.profile-logout');const name=chip.querySelector('.profile-name');const avatar=chip.querySelector('.avatar');
+      if(logout&&name){
+        const details=document.createElement('details');details.className='nd-native-profile-menu';
+        const summary=document.createElement('summary');summary.className='nd-profile-chip';
+        if(avatar){avatar.classList.add('nd-avatar');summary.append(avatar);}const copy=document.createElement('span');copy.className='nd-profile-chip__copy';const role=document.createElement('small');role.textContent='NextID SSO';copy.append(name,role);summary.append(copy);
+        const arrow=document.createElement('span');arrow.textContent='▾';arrow.setAttribute('aria-hidden','true');summary.append(arrow);
+        const menu=document.createElement('div');menu.className='nd-profile-dropdown';
+        for(const [key,url] of [['account','https://nextid.harran.edu.tr/realms/harranuniversity/account/'],['design','/nextdesign'],['notifications','/nextnotify'],['messages','/nextmessage'],['search','/nextsearch']]){const link=document.createElement('a');link.href=url;link.textContent=words()[key]||({tr:{notifications:'Bildirimler',messages:'Mesajlar',search:'Arama'},en:{notifications:'Notifications',messages:'Messages',search:'Search'},de:{notifications:'Benachrichtigungen',messages:'Nachrichten',search:'Suche'},ar:{notifications:'الإشعارات',messages:'الرسائل',search:'البحث'}}[document.documentElement.lang]||{notifications:'Notifications',messages:'Messages',search:'Search'})[key];link.className='nd-profile-dropdown__item';menu.append(link);}
+        logout.classList.add('nd-profile-dropdown__item');menu.append(logout);details.append(summary,menu);chip.append(details);
+      }
+    }
+    profileObserver.observe(auth,{childList:true,subtree:true});
+  };
+  adaptProfile();
+  document.addEventListener('click',event=>{for(const menu of header.querySelectorAll('.nd-native-profile-menu[open]'))if(!menu.contains(event.target))menu.open=false;});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')for(const menu of header.querySelectorAll('.nd-native-profile-menu[open]')){menu.open=false;menu.querySelector('summary').focus();}});
+  new MutationObserver(()=>{localize();updateTheme();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-nd-mode']});
 })();
