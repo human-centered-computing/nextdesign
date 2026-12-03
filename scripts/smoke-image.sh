@@ -5,7 +5,10 @@ container="nextdesign-smoke-${RANDOM}"
 cleanup() { docker rm -f "$container" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 check() {
-  docker run -d --name "$container" "$1" >/dev/null
+  docker run -d --name "$container" \
+    -e NEXTDEVELOPER_API_URL=http://127.0.0.1:65535 \
+    -e NEXTCONTRIBUTION_API_URL=http://127.0.0.1:65535 \
+    -e NEXTLEDGER_API_URL=http://127.0.0.1:65535 "$1" >/dev/null
   ready=0
   for attempt in {1..20}; do
     if docker exec "$container" wget -qO- http://127.0.0.1/health >/dev/null 2>&1; then ready=1; break; fi
