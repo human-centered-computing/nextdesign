@@ -1,0 +1,41 @@
+[English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md)
+
+# NextDesign — Ortak NextLife Angular Tema ve Arayüz Şablonu
+
+> **Durum:** Yerel Angular prototipi ve ortak tema paketi (`@hcc/nextdesign-theme`). Henüz `human-centered-computing/nextdesign` veya `human-centered-computing/nextlife` uzak depolarına birleştirilmemiştir. Yerel `NextConfig` kataloğundan listelenen "Planlanan" modüller dokümantasyon iskelesidir, canlı arka uç servisi değildir.
+
+## Amaç
+
+NextDesign, **NextLife** ekosistemindeki tüm bağımsız modüllerin aynı ortak tema, erişilebilirlik standartları, klavye kısayolları ve çok dilli/RTL düzen üzerinden tutarlı ve kullanıcı dostu bir deneyim sunması için paylaşımlı Angular kabuğu ve tasarım token sistemini sağlar.
+
+## Temel Özellikler
+
+- **Ortak Tema Paketi (`packages/theme/`):** Kanonik CSS değişkenleri (`--nd-*`), mevcut modüllerle uyumlu `--nl-*` takma adları, 4 kurumsal marka önayarı (`nextlife`, `anatolia`, `civic`, `cobalt`), 3 renk/kontrast modu (`light`, `dark`, `high-contrast` WCAG AAA) ve 2 yoğunluk modu (`comfortable`, `compact`).
+- **Geliştirilmiş Angular Uygulama Kabuğu (`src/app/nextdesign/layout/`):** Daraltılabilir yan menü (icon-rail), mobil çekmece menü, sabitlenebilir favori modüller, dinamik ekmek kırıntısı (breadcrumb), tüm 46 modülde anlık geçiş sağlayan `Ctrl+K` Komut Paleti ve bildirim paneli.
+- **Çok Dillilik ve Arapça RTL Desteği:** Harici JSON sözlükleri (`tr`, `en`, `de`, `ar`), İngilizce yedekleme ve Arapça için otomatik sağdan sola (`dir="rtl"`) mantıksal CSS yerleşimi.
+- **Örnek Modül Şablonları (`src/app/pages/`):** Portal Ana Sayfası (`/home`), Canlı Tema Stüdyosu (`/nextdesign`), NextVoice geri bildirim ve üç etkili takip şablonu (`/nextvoice`), NextOrg kurum/birim dizin tablosu (`/nextorg`), NextDeveloper 12 rollü iş akışı (`/nextdeveloper`) ve kanonik modül giriş sayfaları (`/:moduleId`).
+
+## Yerelde Çalıştırma
+
+```bash
+npm install
+npm start
+```
+
+## Docker ile Çalıştırma
+
+```bash
+docker compose up -d --build
+```
+
+## Test ve Derleme
+
+```bash
+npm test -- --watch=false
+npm run build
+```
+
+## Lisans
+
+**GNU Affero General Public License v3.0 (AGPL-3.0)** ile lisanslanmıştır. Bkz. [LICENSE](LICENSE).
+

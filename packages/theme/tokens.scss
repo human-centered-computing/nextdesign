@@ -1,0 +1,431 @@
+/* ============================================================================
+ * NextDesign Shared Design Tokens (@hcc/nextdesign-theme)
+ * Human-Centered Computing — Unified Theme Layer for All NextLife Modules
+ * Supports: Light / Dark / High-Contrast (AAA), Institutional Brand Presets,
+ * Density Modes (Comfortable / Compact), and LTR + RTL (EN / TR / DE / AR).
+ * ============================================================================ */
+
+:root,
+:root[data-nd-mode="light"] {
+  color-scheme: light;
+
+  /* --- Brand Palette (Default: NextLife Lagoon Teal & Maritime Navy) --- */
+  --nd-primary: #087f86;
+  --nd-primary-hover: #066970;
+  --nd-primary-active: #05555b;
+  --nd-primary-soft: #e6f6f7;
+  --nd-primary-soft-border: rgba(8, 127, 134, 0.24);
+  --nd-primary-contrast: #ffffff;
+
+  --nd-secondary: #0f2f49;
+  --nd-secondary-soft: #eaf1f6;
+  --nd-accent: #1ea8a1;
+  --nd-accent-bright: #61d4cf;
+
+  /* --- Surfaces & Depth --- */
+  --nd-bg: #f3f7fa;
+  --nd-bg-subtle: #eaf1f6;
+  --nd-surface: #ffffff;
+  --nd-surface-elevated: #ffffff;
+  --nd-surface-hover: #f7fbfd;
+  --nd-surface-glass: rgba(255, 255, 255, 0.86);
+
+  /* --- Sidebar & Topbar Surfaces (Near-Black Graphite) --- */
+  --nd-sidebar-bg: #111418;
+  --nd-sidebar-bg-deep: #090b0e;
+  --nd-sidebar-text: #e6edf3;
+  --nd-sidebar-muted: #93a1b2;
+  --nd-sidebar-border: rgba(255, 255, 255, 0.09);
+  --nd-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --nd-sidebar-active-bg: rgba(97, 212, 207, 0.16);
+  --nd-sidebar-active-text: #ffffff;
+  --nd-sidebar-active-accent: #61d4cf;
+
+  --nd-topbar-bg: #111418;
+  --nd-topbar-bg-glass: rgba(17, 20, 24, 0.94);
+  --nd-topbar-text: #eef3f8;
+  --nd-topbar-muted: #9aa7b8;
+  --nd-topbar-border: rgba(255, 255, 255, 0.09);
+  --nd-topbar-control-bg: rgba(255, 255, 255, 0.07);
+  --nd-topbar-control-hover: rgba(255, 255, 255, 0.14);
+
+  /* --- Typography Colors (WCAG AA/AAA Contrast) --- */
+  --nd-text: #0f2338;
+  --nd-text-secondary: #395068;
+  --nd-text-muted: #5a7088;
+  --nd-border: #dce6ef;
+  --nd-border-strong: #c2d3e2;
+
+  /* --- Semantic Status Tokens --- */
+  --nd-success: #0d8a5f;
+  --nd-success-bg: #e7f7f1;
+  --nd-success-border: #b3e6d3;
+
+  --nd-warning: #b45309;
+  --nd-warning-bg: #fef6e6;
+  --nd-warning-border: #f8d89c;
+
+  --nd-danger: #c81e3a;
+  --nd-danger-bg: #fff0f2;
+  --nd-danger-border: #fbc5ce;
+
+  --nd-info: #0369a1;
+  --nd-info-bg: #eaf5fc;
+  --nd-info-border: #bae0f7;
+
+  /* --- Typography Scale --- */
+  --nd-font-sans: "Inter", "Noto Sans Arabic", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --nd-font-display: "Plus Jakarta Sans", "Inter", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --nd-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* --- Spacing & Density --- */
+  --nd-space-1: 4px;
+  --nd-space-2: 8px;
+  --nd-space-3: 12px;
+  --nd-space-4: 16px;
+  --nd-space-5: 20px;
+  --nd-space-6: 24px;
+  --nd-space-8: 32px;
+  --nd-card-pad: 20px;
+  --nd-control-h: 40px;
+  --nd-topbar-h: 64px;
+  --nd-sidebar-w: 272px;
+  --nd-sidebar-collapsed-w: 76px;
+
+  /* --- Radii --- */
+  --nd-radius-xs: 6px;
+  --nd-radius-sm: 10px;
+  --nd-radius-md: 14px;
+  --nd-radius-lg: 18px;
+  --nd-radius-pill: 9999px;
+
+  /* --- Shadows & Focus --- */
+  --nd-shadow-xs: 0 1px 2px rgba(15, 35, 56, 0.05);
+  --nd-shadow-sm: 0 4px 12px rgba(15, 35, 56, 0.06), 0 1px 2px rgba(15, 35, 56, 0.04);
+  --nd-shadow-md: 0 12px 32px rgba(15, 35, 56, 0.09), 0 2px 6px rgba(15, 35, 56, 0.04);
+  --nd-shadow-lg: 0 24px 60px rgba(9, 28, 45, 0.18);
+  --nd-focus-ring: 0 0 0 3px rgba(8, 127, 134, 0.28);
+
+  /* --- Motion --- */
+  --nd-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nd-duration-fast: 140ms;
+  --nd-duration-base: 220ms;
+
+  /* --- Backward-compatible Legacy NextLife (--nl-*) Aliases --- */
+  --nl-primary: var(--nd-primary);
+  --nl-primary-strong: var(--nd-primary-hover);
+  --nl-secondary: var(--nd-secondary);
+  --nl-sidebar: var(--nd-sidebar-bg);
+  --nl-sidebar-deep: var(--nd-sidebar-bg-deep);
+  --nl-accent: var(--nd-accent-bright);
+  --nl-bg: var(--nd-bg);
+  --nl-surface: var(--nd-surface);
+  --nl-soft: var(--nd-bg-subtle);
+  --nl-text: var(--nd-text);
+  --nl-muted: var(--nd-text-muted);
+  --nl-border: var(--nd-border);
+  --nl-danger: var(--nd-danger);
+  --nl-danger-bg: var(--nd-danger-bg);
+  --nl-warning: var(--nd-warning);
+  --nl-warning-bg: var(--nd-warning-bg);
+  --nl-success: var(--nd-success);
+  --nl-success-bg: var(--nd-success-bg);
+  --nl-info-bg: var(--nd-info-bg);
+  --nl-radius: var(--nd-radius-lg);
+  --nl-shadow: var(--nd-shadow-md);
+}
+
+/* ============================================================================
+ * Color Mode: Dark (Calm Slate-Ocean — No purple-on-dark)
+ * ============================================================================ */
+:root[data-nd-mode="dark"] {
+  color-scheme: dark;
+
+  --nd-primary: #2bb8b1;
+  --nd-primary-hover: #3ecbc4;
+  --nd-primary-active: #1fa09a;
+  --nd-primary-soft: rgba(43, 184, 177, 0.14);
+  --nd-primary-soft-border: rgba(43, 184, 177, 0.32);
+  --nd-primary-contrast: #062126;
+
+  --nd-secondary: #cbd9e6;
+  --nd-secondary-soft: rgba(203, 217, 230, 0.1);
+
+  --nd-bg: #0b1622;
+  --nd-bg-subtle: #112131;
+  --nd-surface: #122334;
+  --nd-surface-elevated: #172c40;
+  --nd-surface-hover: #1a3249;
+  --nd-surface-glass: rgba(15, 30, 46, 0.86);
+
+  --nd-sidebar-bg: #0c0f13;
+  --nd-sidebar-bg-deep: #06080b;
+  --nd-sidebar-text: #e6edf3;
+  --nd-sidebar-muted: #8b99ab;
+  --nd-sidebar-border: rgba(255, 255, 255, 0.08);
+  --nd-sidebar-hover: rgba(255, 255, 255, 0.07);
+  --nd-sidebar-active-bg: rgba(43, 184, 177, 0.18);
+  --nd-sidebar-active-text: #ffffff;
+  --nd-sidebar-active-accent: #61d4cf;
+
+  --nd-topbar-bg: #0c0f13;
+  --nd-topbar-bg-glass: rgba(12, 15, 19, 0.94);
+
+  --nd-text: #eaf2f8;
+  --nd-text-secondary: #bdd0e2;
+  --nd-text-muted: #8ca5be;
+  --nd-border: #20374d;
+  --nd-border-strong: #2d4a66;
+
+  --nd-success: #34d399;
+  --nd-success-bg: rgba(16, 185, 129, 0.15);
+  --nd-success-border: rgba(52, 211, 153, 0.32);
+
+  --nd-warning: #fbbf24;
+  --nd-warning-bg: rgba(245, 158, 11, 0.15);
+  --nd-warning-border: rgba(251, 191, 36, 0.32);
+
+  --nd-danger: #fb7185;
+  --nd-danger-bg: rgba(244, 63, 94, 0.16);
+  --nd-danger-border: rgba(251, 113, 133, 0.34);
+
+  --nd-info: #38bdf8;
+  --nd-info-bg: rgba(56, 189, 248, 0.15);
+  --nd-info-border: rgba(56, 189, 248, 0.32);
+
+  --nd-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --nd-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --nd-shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --nd-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.6);
+  --nd-focus-ring: 0 0 0 3px rgba(43, 184, 177, 0.42);
+}
+
+/* ============================================================================
+ * Color Mode: High Contrast (WCAG AAA Accessibility Mode)
+ * ============================================================================ */
+:root[data-nd-mode="high-contrast"] {
+  color-scheme: light;
+
+  --nd-primary: #004e54;
+  --nd-primary-hover: #00353a;
+  --nd-primary-active: #002327;
+  --nd-primary-soft: #d9f2f4;
+  --nd-primary-soft-border: #004e54;
+  --nd-primary-contrast: #ffffff;
+
+  --nd-secondary: #000000;
+  --nd-bg: #ffffff;
+  --nd-bg-subtle: #f1f5f9;
+  --nd-surface: #ffffff;
+  --nd-surface-elevated: #ffffff;
+  --nd-surface-hover: #eef6f7;
+  --nd-surface-glass: #ffffff;
+
+  --nd-sidebar-bg: #001424;
+  --nd-sidebar-bg-deep: #000b14;
+  --nd-sidebar-text: #ffffff;
+  --nd-sidebar-muted: #d1e3f0;
+  --nd-sidebar-border: #ffffff;
+  --nd-sidebar-hover: rgba(255, 255, 255, 0.18);
+  --nd-sidebar-active-bg: #ffffff;
+  --nd-sidebar-active-text: #001424;
+  --nd-sidebar-active-accent: #ffd400;
+
+  --nd-text: #000000;
+  --nd-text-secondary: #111827;
+  --nd-text-muted: #273444;
+  --nd-border: #1e293b;
+  --nd-border-strong: #000000;
+
+  --nd-success: #005c3b;
+  --nd-success-bg: #dcfce7;
+  --nd-success-border: #005c3b;
+
+  --nd-warning: #7c2d12;
+  --nd-warning-bg: #fef3c7;
+  --nd-warning-border: #7c2d12;
+
+  --nd-danger: #991b1b;
+  --nd-danger-bg: #fee2e2;
+  --nd-danger-border: #991b1b;
+
+  --nd-info: #075985;
+  --nd-info-bg: #e0f2fe;
+  --nd-info-border: #075985;
+
+  --nd-focus-ring: 0 0 0 3px #000000;
+}
+
+/* ============================================================================
+ * Institutional Brand Presets (Selectable per institution in NextConfig)
+ * ============================================================================ */
+
+/* Preset 2: Anatolia Warm (Warm Terracotta & Sandstone for Cultural/Civic Institutions) */
+:root[data-nd-brand="anatolia"][data-nd-mode="light"] {
+  --nd-primary: #b44c26;
+  --nd-primary-hover: #963c1b;
+  --nd-primary-active: #7a2f14;
+  --nd-primary-soft: #fdf0ea;
+  --nd-primary-soft-border: rgba(180, 76, 38, 0.28);
+  --nd-sidebar-bg: #261b18;
+  --nd-sidebar-bg-deep: #1a1210;
+  --nd-sidebar-active-bg: rgba(238, 155, 108, 0.18);
+  --nd-sidebar-active-accent: #f3a678;
+  --nd-bg: #faf7f4;
+  --nd-bg-subtle: #f3ece6;
+  --nd-border: #e7ddd4;
+  --nd-focus-ring: 0 0 0 3px rgba(180, 76, 38, 0.28);
+}
+
+:root[data-nd-brand="anatolia"][data-nd-mode="dark"] {
+  --nd-primary: #e88358;
+  --nd-primary-hover: #f29a73;
+  --nd-primary-soft: rgba(232, 131, 88, 0.16);
+  --nd-primary-soft-border: rgba(232, 131, 88, 0.34);
+  --nd-primary-contrast: #1f0e08;
+  --nd-sidebar-bg: #17110f;
+  --nd-sidebar-active-bg: rgba(232, 131, 88, 0.2);
+  --nd-sidebar-active-accent: #f29a73;
+}
+
+/* Preset 3: Civic Forest (Emerald Pine & Stone for Public/Municipal Institutions) */
+:root[data-nd-brand="civic"][data-nd-mode="light"] {
+  --nd-primary: #176b4c;
+  --nd-primary-hover: #11553c;
+  --nd-primary-active: #0c412d;
+  --nd-primary-soft: #e8f6ef;
+  --nd-primary-soft-border: rgba(23, 107, 76, 0.25);
+  --nd-sidebar-bg: #112821;
+  --nd-sidebar-bg-deep: #0a1b16;
+  --nd-sidebar-active-bg: rgba(94, 211, 161, 0.17);
+  --nd-sidebar-active-accent: #5ed3a1;
+  --nd-bg: #f4f8f6;
+  --nd-bg-subtle: #e9f2ee;
+  --nd-border: #d7e6df;
+  --nd-focus-ring: 0 0 0 3px rgba(23, 107, 76, 0.28);
+}
+
+:root[data-nd-brand="civic"][data-nd-mode="dark"] {
+  --nd-primary: #45c48e;
+  --nd-primary-hover: #60d5a3;
+  --nd-primary-soft: rgba(69, 196, 142, 0.16);
+  --nd-primary-soft-border: rgba(69, 196, 142, 0.34);
+  --nd-primary-contrast: #062116;
+  --nd-sidebar-bg: #0a1813;
+  --nd-sidebar-active-bg: rgba(69, 196, 142, 0.2);
+  --nd-sidebar-active-accent: #60d5a3;
+}
+
+/* Preset 4: Academic Cobalt (Classic University Blue & Slate) */
+:root[data-nd-brand="cobalt"][data-nd-mode="light"] {
+  --nd-primary: #1d56a8;
+  --nd-primary-hover: #174589;
+  --nd-primary-active: #11356b;
+  --nd-primary-soft: #eaf2fd;
+  --nd-primary-soft-border: rgba(29, 86, 168, 0.25);
+  --nd-sidebar-bg: #13223b;
+  --nd-sidebar-bg-deep: #0b1629;
+  --nd-sidebar-active-bg: rgba(114, 173, 255, 0.18);
+  --nd-sidebar-active-accent: #72adff;
+  --nd-bg: #f4f7fc;
+  --nd-bg-subtle: #eaf0f8;
+  --nd-border: #dae3f0;
+  --nd-focus-ring: 0 0 0 3px rgba(29, 86, 168, 0.28);
+}
+
+:root[data-nd-brand="cobalt"][data-nd-mode="dark"] {
+  --nd-primary: #63a4ff;
+  --nd-primary-hover: #82b8ff;
+  --nd-primary-soft: rgba(99, 164, 255, 0.16);
+  --nd-primary-soft-border: rgba(99, 164, 255, 0.34);
+  --nd-primary-contrast: #071933;
+  --nd-sidebar-bg: #0b1526;
+  --nd-sidebar-active-bg: rgba(99, 164, 255, 0.2);
+  --nd-sidebar-active-accent: #82b8ff;
+}
+
+/* Preset 5: Bosphorus Plum (Royal Violet & Indigo) */
+:root[data-nd-brand="plum"][data-nd-mode="light"] {
+  --nd-primary: #6d28d9;
+  --nd-primary-hover: #5b21b6;
+  --nd-primary-active: #4c1d95;
+  --nd-primary-soft: #f3eeff;
+  --nd-primary-soft-border: rgba(109, 40, 217, 0.26);
+  --nd-sidebar-bg: #1c1433;
+  --nd-sidebar-bg-deep: #120d22;
+  --nd-sidebar-active-bg: rgba(196, 181, 253, 0.18);
+  --nd-sidebar-active-accent: #c4b5fd;
+  --nd-bg: #f8f6fc;
+  --nd-bg-subtle: #f0ecf8;
+  --nd-border: #e2dcf0;
+  --nd-focus-ring: 0 0 0 3px rgba(109, 40, 217, 0.28);
+}
+
+:root[data-nd-brand="plum"][data-nd-mode="dark"] {
+  --nd-primary: #a78bfa;
+  --nd-primary-hover: #c4b5fd;
+  --nd-primary-soft: rgba(167, 139, 250, 0.18);
+  --nd-primary-soft-border: rgba(167, 139, 250, 0.36);
+  --nd-primary-contrast: #160c2e;
+  --nd-sidebar-bg: #110c21;
+  --nd-sidebar-active-bg: rgba(167, 139, 250, 0.22);
+  --nd-sidebar-active-accent: #c4b5fd;
+}
+
+/* Preset 6: Obsidian Slate (Minimalist Graphite & Sky) */
+:root[data-nd-brand="slate"][data-nd-mode="light"] {
+  --nd-primary: #334155;
+  --nd-primary-hover: #1e293b;
+  --nd-primary-active: #0f172a;
+  --nd-primary-soft: #eef2f6;
+  --nd-primary-soft-border: rgba(51, 65, 85, 0.25);
+  --nd-sidebar-bg: #0f172a;
+  --nd-sidebar-bg-deep: #070b14;
+  --nd-sidebar-active-bg: rgba(56, 189, 248, 0.16);
+  --nd-sidebar-active-accent: #38bdf8;
+  --nd-bg: #f6f8fa;
+  --nd-bg-subtle: #edf1f5;
+  --nd-border: #dce3eb;
+  --nd-focus-ring: 0 0 0 3px rgba(51, 65, 85, 0.28);
+}
+
+:root[data-nd-brand="slate"][data-nd-mode="dark"] {
+  --nd-primary: #38bdf8;
+  --nd-primary-hover: #7dd3fc;
+  --nd-primary-soft: rgba(56, 189, 248, 0.16);
+  --nd-primary-soft-border: rgba(56, 189, 248, 0.34);
+  --nd-primary-contrast: #082032;
+  --nd-sidebar-bg: #090e1a;
+  --nd-sidebar-active-bg: rgba(56, 189, 248, 0.2);
+  --nd-sidebar-active-accent: #7dd3fc;
+}
+
+/* Personalization defaults */
+:root {
+  --nd-star-color: #f5b942;
+  --nd-star-bg: rgba(245, 185, 66, 0.2);
+  --nd-star-border: rgba(245, 185, 66, 0.42);
+  --nd-logo-h: 44px;
+  --nd-line-height: 1.5;
+  --nd-letter-spacing: 0em;
+}
+
+/* ============================================================================
+ * Density Modes (Comfortable default vs Compact data-heavy mode)
+ * ============================================================================ */
+:root[data-nd-density="compact"] {
+  --nd-card-pad: 14px;
+  --nd-control-h: 34px;
+  --nd-topbar-h: 56px;
+  --nd-sidebar-w: 248px;
+  --nd-radius-md: 10px;
+  --nd-radius-lg: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --nd-duration-fast: 0ms;
+    --nd-duration-base: 0ms;
+  }
+}
+

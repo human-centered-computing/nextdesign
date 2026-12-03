@@ -1,0 +1,197 @@
+import { Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { filter } from 'rxjs/operators';
+import { ThemeService } from '../services/theme.service';
+import { I18nService } from '../services/i18n.service';
+import { ModuleCatalogService } from '../services/module-catalog.service';
+import { AuthSessionService } from '../services/auth-session.service';
+import { NextLifePortalApiService } from '../services/nextlife-portal-api.service';
+import { TranslatePipe } from '../pipes/t.pipe';
+import { SlideDrawerComponent } from '../components/slide-drawer.component';
+
+@Component({
+  selector: 'nd-shell',
+  standalone: true,
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    FormsModule,
+    TranslatePipe,
+    SlideDrawerComponent
+  ],
+  templateUrl: './shell.component.html',
+  styleUrl: './shell.component.scss'
+})
+export class ShellComponent {
+  readonly theme = inject(ThemeService);
+  readonly i18n = inject(I18nService);
+  readonly catalog = inject(ModuleCatalogService);
+  readonly auth = inject(AuthSessionService);
+  readonly portalApi = inject(NextLifePortalApiService);
+  private readonly router = inject(Router);
+  private readonly hostRef = inject(ElementRef<HTMLElement>);
+
+  readonly currentPath = signal<string>('/home');
+  readonly showDisclosure = signal<boolean>(true);
+  readonly activityDrawerOpen = signal<boolean>(false);
+  readonly profileMenuOpen = signal<boolean>(false);
+  readonly logoFailed = signal<boolean>(false);
+  readonly sidebarQuery = signal<string>('');
+
+  readonly activeModule = computed(() => {
+    const seg = this.currentPath().replace(/^\//, '').split('/')[0] || 'home';
+    if (seg === 'home') return null;
+    return this.catalog.findById(seg) ?? null;
+  });
+
+  readonly normalizedQuery = computed(() => this.sidebarQuery().trim().toLocaleLowerCase());
+
+  readonly showCoreHome = computed(() => {
+    const q = this.normalizedQuery();
+    if (!q) return true;
+    return (
+      'home'.includes(q) ||
+      this.i18n.t('nav.home').toLocaleLowerCase().includes(q)
+    );
+  });
+
+  readonly showCoreSupport = computed(() => {
+    const mod = this.catalog.supportModule();
+    if (!mod) return false;
+    const q = this.normalizedQuery();
+    if (!q) return true;
+    return this.matchesQuery(mod.name, mod.id, mod.icon, mod.sectionLabel, q);
+  });
+
+  readonly showCoreDesign = computed(() => {
+    const q = this.normalizedQuery();
+    if (!q) return true;
+    return this.matchesQuery('NextDesign', 'nextdesign', 'ND', 'Analiz ve Sistem', q);
+  });
+
+  readonly filteredPinnedModules = computed(() => {
+    const q = this.normalizedQuery();
+    const list = this.catalog.pinnedModules();
+    if (!q) return list;
+    return list.filter((m) =>
+      this.matchesQuery(m.name, m.id, m.icon, this.i18n.t(m.sectionKey), q)
+    );
+  });
+
+  readonly filteredNavSections = computed(() => {
+    const q = this.normalizedQuery();
+    const sections = this.catalog.groupedNavSections();
+    if (!q) return sections;
+    return sections
+      .map((sec) => {
+        const secLabel = this.i18n.t(sec.key);
+        const items = sec.items.filter((m) =>
+          this.matchesQuery(m.name, m.id, m.icon, secLabel, q)
+        );
+        return { ...sec, items };
+      })
+      .filter((sec) => sec.items.length > 0);
+  });
+
+  readonly hasAnyNavMatch = computed(
+    () =>
+      this.showCoreHome() ||
+      this.showCoreSupport() ||
+      this.showCoreDesign() ||
+      this.filteredPinnedModules().length > 0 ||
+      this.filteredNavSections().length > 0
+  );
+
+  private matchesQuery(
+    name: string,
+    id: string,
+    icon: string,
+    section: string,
+    q: string
+  ): boolean {
+    return (
+      name.toLocaleLowerCase().includes(q) ||
+      id.toLocaleLowerCase().includes(q) ||
+      icon.toLocaleLowerCase().includes(q) ||
+      section.toLocaleLowerCase().includes(q)
+    );
+  }
+
+  readonly recentNotices = [
+    {
+      id: 'n1',
+      titleKey: 'notice.1.title',
+      detailKey: 'notice.1.detail',
+      timeKey: 'notice.1.time',
+      type: 'success' as const
+    },
+    {
+      id: 'n2',
+      titleKey: 'notice.2.title',
+      detailKey: 'notice.2.detail',
+      timeKey: 'notice.2.time',
+      type: 'info' as const
+    },
+    {
+      id: 'n3',
+      titleKey: 'notice.3.title',
+      detailKey: 'notice.3.detail',
+      timeKey: 'notice.3.time',
+      type: 'primary' as const
+    }
+  ];
+
+  constructor() {
+    this.currentPath.set(this.router.url || '/home');
+    void this.portalApi.bootstrap();
+    this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe((e) => {
+        this.currentPath.set(e.urlAfterRedirects);
+        this.theme.setMobileSidebarOpen(false);
+        this.profileMenuOpen.set(false);
+      });
+  }
+
+  toggleProfileMenu(event: Event): void {
+    event.stopPropagation();
+    this.profileMenuOpen.update((open) => !open);
+  }
+
+  closeProfileMenu(): void {
+    this.profileMenuOpen.set(false);
+  }
+
+  signOutFromMenu(): void {
+    this.profileMenuOpen.set(false);
+    this.auth.signOut();
+  }
+
+  signInFromMenu(): void {
+    this.profileMenuOpen.set(false);
+    this.auth.signIn(this.currentPath() || '/home');
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.profileMenuOpen()) return;
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('.nd-profile-wrap')) {
+      this.profileMenuOpen.set(false);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.profileMenuOpen()) {
+      this.profileMenuOpen.set(false);
+    }
+  }
+
+  onLogoError(): void {
+    this.logoFailed.set(true);
+  }
+}
+
