@@ -383,7 +383,7 @@ function renderSidebarModules() {
   const grouped = new Map();
   const sectionOrder = [];
   modules.forEach((m) => {
-    const sec = m.section || m.category || 'Güvenlik ve Yönetişim';
+    const sec = ['nextdeveloper','nextcode'].includes(m.id?.toLowerCase()) ? 'Geliştirici' : m.section || m.category || 'Güvenlik ve Yönetişim';
     if (!grouped.has(sec)) {
       grouped.set(sec, []);
       sectionOrder.push(sec);
@@ -403,7 +403,7 @@ function renderSidebarModules() {
     const sectionEl = document.createElement('section');
     sectionEl.className = 'nav-section';
     const heading = document.createElement('h2');
-    heading.textContent = sec.title;
+    heading.textContent = sec.title==='Geliştirici' ? ({tr:'Geliştirici',en:'Developer',de:'Entwicklung',ar:'التطوير'})[document.documentElement.lang]||'Developer' : sec.title;
     sectionEl.append(heading);
 
     sec.items.forEach((item) => {

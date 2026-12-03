@@ -365,6 +365,7 @@ function switchTab(tab) {
 }
 
 function translateSectionTitle(section) {
+  if(section==='Geliştirici')return ({tr:'Geliştirici',en:'Developer',de:'Entwicklung',ar:'التطوير'})[document.documentElement.lang]||'Developer';
   const keyMap = {
     'Kontrol Merkezi': 'sectionControlCenter',
     'Kimlik ve Yetki': 'sectionIdentity',
@@ -404,7 +405,7 @@ function renderSidebarModules() {
   const sectionOrder = [];
   const grouped = new Map();
   modules.forEach((m) => {
-    const sec = m.section || 'Analiz ve Sistem';
+    const sec = ['nextdeveloper','nextcode'].includes(m.id?.toLowerCase()) ? 'Geliştirici' : m.section || 'Analiz ve Sistem';
     if (!grouped.has(sec)) {
       grouped.set(sec, []);
       sectionOrder.push(sec);
