@@ -46,3 +46,50 @@ body { background:var(--nd-bg); color:var(--nd-text); font-family:var(--nd-font-
 .nd-forgejo-shell #navbar .navbar-left { flex:1; }
 #nd-code-sidebar nav h2 { font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--nd-sidebar-muted); margin:20px 10px 6px; }
 #nd-code-sidebar nav p { padding:10px; font-size:12px; color:var(--nd-sidebar-muted); }
+
+/* Core may retain its dark palette while NextLife is light. Map both surfaces
+   and foregrounds together so controls never combine two different palettes. */
+:root {
+  --color-text-dark:var(--nd-text);
+  --color-text-light-1:var(--nd-text-secondary);
+  --color-text-light-2:var(--nd-text-secondary);
+  --color-text-light-3:var(--nd-text-secondary);
+  --color-hover:var(--nd-bg-subtle);
+  --color-active:var(--nd-bg-subtle);
+  --color-menu:var(--nd-surface);
+  --color-card:var(--nd-surface);
+  --color-button:var(--nd-bg-subtle);
+  --color-secondary-bg:var(--nd-bg-subtle);
+  --color-header-wrapper:var(--nd-bg-subtle);
+  --color-nav-bg:var(--nd-surface);
+  --color-nav-hover-bg:var(--nd-bg-subtle);
+  --color-secondary-nav-bg:var(--nd-bg);
+  --color-input-border:var(--nd-border-strong);
+  --color-input-border-hover:var(--nd-primary);
+  --color-placeholder-text:var(--nd-text-secondary);
+  --color-label-text:var(--nd-text);
+  --color-label-bg:var(--nd-bg-subtle);
+  --color-label-hover-bg:var(--nd-primary-soft);
+  --color-label-active-bg:var(--nd-primary-soft);
+  --color-caret:var(--nd-text);
+}
+.page-content {
+  .ui.menu { background:var(--nd-surface); color:var(--nd-text); }
+  .ui.menu .item { background:transparent; color:var(--nd-text); }
+  .ui.secondary.menu { background:transparent; }
+  .ui.secondary.menu .active.item,
+  .ui.menu .active.item { background:var(--nd-bg-subtle); color:var(--nd-text); font-weight:700; }
+  .ui.menu .item:hover { background:var(--nd-bg-subtle); color:var(--nd-text); }
+  .ui.dropdown .menu { background:var(--nd-surface); color:var(--nd-text); border-color:var(--nd-border); }
+  .ui.dropdown .menu > .item { color:var(--nd-text); }
+  .ui.dropdown .menu > :is(.active.item,.selected.item,.item:hover) { background:var(--nd-bg-subtle); color:var(--nd-text); }
+  .ui.grey.label { background:var(--nd-bg-subtle); color:var(--nd-text); border:1px solid var(--nd-border); }
+  .ui.input > input,
+  .ui.form :is(input:not([type=checkbox]):not([type=radio]),textarea,select) { background:var(--nd-surface); color:var(--nd-text); border-color:var(--nd-border-strong); }
+  :is(input,textarea)::placeholder { color:var(--nd-text-secondary); opacity:1; }
+  .ui.button:not(.primary):not(.secondary):not(.positive):not(.negative):not(.red):not(.green):not(.blue):not(.orange):not(.yellow):not(.purple):not(.black) { background:var(--nd-bg-subtle); color:var(--nd-text); }
+  :is(a,button,input,select,textarea,summary):focus-visible { outline:2px solid var(--nd-primary); outline-offset:2px; }
+}
+/* Keep dropdown contents readable inside the deliberately dark top navbar. */
+#navbar details.dropdown .content { background:var(--nd-surface); color:var(--nd-text); border-color:var(--nd-border); }
+#navbar details.dropdown .content :is(a,button,.header) { color:var(--nd-text); }
