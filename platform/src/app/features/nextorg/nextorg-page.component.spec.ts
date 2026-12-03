@@ -23,6 +23,19 @@ describe('NextOrg institution management',()=>{
   expect(api.units).toHaveBeenCalledWith(institution.id);expect(fixture.nativeElement.textContent).toContain(child.name);
   expect(fixture.componentInstance.rows().map(row=>row.depth)).toEqual([0,1]);
  });
+ it('collapses and expands a branch without changing the selected unit',()=>{
+  const page=fixture.componentInstance;page.choose(child);
+  const toggle=fixture.nativeElement.querySelector('.branch-toggle') as HTMLButtonElement;
+  toggle.click();fixture.detectChanges();
+  expect(page.rows().map(row=>row.unit.id)).toEqual([parent.id]);
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');expect(page.selected()?.id).toBe(child.id);
+  toggle.click();fixture.detectChanges();expect(page.rows().map(row=>row.unit.id)).toEqual([parent.id,child.id]);
+ });
+ it('finds descendants inside collapsed branches and restores collapse after searching',()=>{
+  const page=fixture.componentInstance;page.toggleBranch(parent.id);page.query='Synthetic faculty';
+  expect(page.rows().map(row=>row.unit.id)).toContain(child.id);
+  page.query='';expect(page.rows().map(row=>row.unit.id)).toEqual([parent.id]);
+ });
  it('does not expose or execute mutation actions for view-only users',async()=>{
   fixture.componentInstance.choose(child);fixture.componentInstance.open('unit',true);await fixture.componentInstance.save();await fixture.componentInstance.state(child);fixture.componentInstance.confirm('unit');await fixture.componentInstance.remove();fixture.detectChanges();
   expect(fixture.componentInstance.editor).toBeNull();expect(api.saveUnit).not.toHaveBeenCalled();expect(api.state).not.toHaveBeenCalled();expect(api.delete).not.toHaveBeenCalled();expect(fixture.nativeElement.querySelector('.danger')).toBeNull();

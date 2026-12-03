@@ -12,6 +12,8 @@ export class NextOrgPageComponent {
  readonly institutions=signal<Institution[]>([]);readonly institution=signal<Institution|null>(null);
  readonly units=signal<OrgUnit[]>([]);readonly selected=signal<OrgUnit|null>(null);
  readonly busy=signal(false);readonly error=signal('');readonly notice=signal('');
+ readonly collapsed=signal<Set<string>>(new Set());
+ toggleBranch(id:string){this.collapsed.update(current=>{const next=new Set(current);if(next.has(id))next.delete(id);else next.add(id);return next;});}
  query='';showInactive=true;editor:'institution'|'unit'|null=null;editing=false;confirming:'institution'|'unit'|null=null;confirmation='';
  draft={name:'',key:'',domain:'',website:'',parentId:'',category:'ACADEMIC',kind:'UNIT',selectable:true,sourceUrl:''};
  parentChoices(){return this.units().filter(u=>!this.editing||u.id!==this.selected()?.id);}
@@ -24,13 +26,13 @@ export class NextOrgPageComponent {
   catch(error){this.fail(error);this.units.set([]);this.selected.set(null);}
   finally{this.busy.set(false);}
  }
- async chooseInstitution(id:string){this.cancel();this.selected.set(null);await this.load(id);}
+ async chooseInstitution(id:string){this.cancel();this.selected.set(null);this.collapsed.set(new Set());await this.load(id);}
  choose(unit:OrgUnit){this.cancel();this.selected.set(unit);}
- rows():{unit:OrgUnit;depth:number;path:string}[] {
+ rows():{unit:OrgUnit;depth:number;path:string;hasChildren:boolean;expanded:boolean}[] {
   const byParent=new Map<string|null,OrgUnit[]>();
   for(const unit of this.units()){const siblings=byParent.get(unit.parentId)??[];siblings.push(unit);byParent.set(unit.parentId,siblings);}
-  const result:{unit:OrgUnit;depth:number;path:string}[]=[];const seen=new Set<string>();
-  const walk=(parent:string|null,depth:number,path:string)=>{for(const unit of byParent.get(parent)??[]){if(seen.has(unit.id))continue;seen.add(unit.id);const full=path?path+' / '+unit.name:unit.name;if((this.showInactive||unit.active)&&(!this.query||full.toLocaleLowerCase().includes(this.query.toLocaleLowerCase())))result.push({unit,depth,path:full});walk(unit.id,depth+1,full);}};
+  const result:{unit:OrgUnit;depth:number;path:string;hasChildren:boolean;expanded:boolean}[]=[];const seen=new Set<string>();
+  const walk=(parent:string|null,depth:number,path:string)=>{for(const unit of byParent.get(parent)??[]){if(seen.has(unit.id))continue;seen.add(unit.id);const full=path?path+' / '+unit.name:unit.name;if((this.showInactive||unit.active)&&(!this.query||full.toLocaleLowerCase().includes(this.query.toLocaleLowerCase())))result.push({unit,depth,path:full,hasChildren:(byParent.get(unit.id)??[]).some(child=>this.showInactive||child.active),expanded:!!this.query.trim()||!this.collapsed().has(unit.id)});if(this.query.trim()||!this.collapsed().has(unit.id))walk(unit.id,depth+1,full);}};
   walk(null,0,'');return result;
  }
  open(type:'institution'|'unit',editing=false){
