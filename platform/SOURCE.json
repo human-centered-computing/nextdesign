@@ -1,0 +1,6 @@
+{
+  "repository": "human-centered-computing/nextlife",
+  "revision": "00e80cc4fdc61759eb3edb8a09294014a0693d67",
+  "sourcePath": "frontend/src",
+  "migration": "Frontend ownership moved to NextDesign; preserve backend/API contracts."
+}

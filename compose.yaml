@@ -6,11 +6,12 @@ services:
     image: hcc/nextdesign-ui:local
     container_name: hcc-nextdesign-ui
     ports:
-      - "4200:8080"
+      - "127.0.0.1:4200:80"
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health || exit 1"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health || exit 1"]
       interval: 15s
       timeout: 3s
       retries: 3
       start_period: 5s
+

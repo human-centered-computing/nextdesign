@@ -1,1 +1,10 @@
 @use '../packages/theme/index';
+
+
+:root {
+  --nl-primary: var(--nd-primary); --nl-primary-strong: var(--nd-primary-hover);
+  --nl-secondary: var(--nd-secondary); --nl-accent: var(--nd-accent);
+  --nl-bg: var(--nd-bg); --nl-surface: var(--nd-surface); --nl-soft: var(--nd-bg-subtle);
+  --nl-text: var(--nd-text); --nl-muted: var(--nd-text-muted); --nl-border: var(--nd-border);
+  --nl-danger: var(--nd-danger); --nl-warning: var(--nd-warning); --nl-success: var(--nd-success);
+}

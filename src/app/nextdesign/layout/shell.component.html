@@ -266,7 +266,7 @@
             aria-haspopup="menu"
           >
             <span class="nd-avatar" aria-hidden="true">
-              {{ auth.authenticated() ? 'HA' : 'ID' }}
+              {{ auth.authenticated() ? auth.username().slice(0, 2).toUpperCase() : 'ID' }}
             </span>
             <div class="nd-profile-chip__copy">
               <strong>{{ auth.authenticated() ? auth.username() : 'NextID' }}</strong>
@@ -399,3 +399,4 @@
     }
   </div>
 </nd-slide-drawer>
+

@@ -223,7 +223,7 @@ export class ModuleCatalogService implements OnDestroy {
   readonly globalSearchEnabled = signal<boolean>(true);
   readonly modules = signal<NextLifeModuleItem[]>([]);
   readonly pinnedIds = signal<string[]>(this.readPins());
-  readonly pendingCounts = signal<Record<string, number>>({ ...DEFAULT_PENDING_COUNTS });
+  readonly pendingCounts = signal<Record<string, number>>({});
   readonly roleScope = signal<RoleScopeId>('admin');
   readonly offlineIds = signal<string[]>([]);
   readonly autoPoll = signal<boolean>(false);
@@ -284,7 +284,7 @@ export class ModuleCatalogService implements OnDestroy {
     return this.configuredHealthModules().filter((m) => {
       if (offline.has(m.id)) return false;
       if (!signedIn && !PUBLIC_WHEN_SIGNED_OUT.has(m.id)) return false;
-      return allowed ? allowed.has(m.id) : true;
+      return this.auth.hasPermission(m.id === 'nextvoice' || m.id === 'nextvoiceresponse' ? undefined : m.permission || `${m.id}.view`) && (allowed ? allowed.has(m.id) : true);
     });
   });
 
@@ -293,7 +293,7 @@ export class ModuleCatalogService implements OnDestroy {
     const offline = new Set(this.offlineIds());
     return this.configuredHealthModules().filter((m) => {
       if (offline.has(m.id)) return false;
-      return allowed ? allowed.has(m.id) : true;
+      return this.auth.hasPermission(m.id === 'nextvoice' || m.id === 'nextvoiceresponse' ? undefined : m.permission || `${m.id}.view`) && (allowed ? allowed.has(m.id) : true);
     }).length;
   }
 
@@ -565,3 +565,4 @@ export class ModuleCatalogService implements OnDestroy {
     }
   }
 }
+

@@ -119,29 +119,7 @@ export class ShellComponent {
     );
   }
 
-  readonly recentNotices = [
-    {
-      id: 'n1',
-      titleKey: 'notice.1.title',
-      detailKey: 'notice.1.detail',
-      timeKey: 'notice.1.time',
-      type: 'success' as const
-    },
-    {
-      id: 'n2',
-      titleKey: 'notice.2.title',
-      detailKey: 'notice.2.detail',
-      timeKey: 'notice.2.time',
-      type: 'info' as const
-    },
-    {
-      id: 'n3',
-      titleKey: 'notice.3.title',
-      detailKey: 'notice.3.detail',
-      timeKey: 'notice.3.time',
-      type: 'primary' as const
-    }
-  ];
+  readonly recentNotices: Array<{ id: string; titleKey: string; detailKey: string; timeKey: string; type: string }> = [];
 
   constructor() {
     this.currentPath.set(this.router.url || '/home');
@@ -194,3 +172,4 @@ export class ShellComponent {
     this.logoFailed.set(true);
   }
 }
+

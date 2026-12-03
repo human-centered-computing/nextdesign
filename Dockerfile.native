@@ -1,0 +1,12 @@
+# syntax=docker/dockerfile:1
+ARG NEXTDESIGN_IMAGE
+FROM ${NEXTDESIGN_IMAGE} AS source
+FROM nginx:1.27-alpine
+ARG NEXTDESIGN_MODULE
+COPY --from=source /opt/nextdesign/native/${NEXTDESIGN_MODULE}/public/ /usr/share/nginx/html/
+COPY --from=source /opt/nextdesign/native/${NEXTDESIGN_MODULE}/nginx/ /etc/nginx/templates/
+COPY --from=source /usr/share/nginx/html/assets/frontend-version.json /usr/share/nginx/html/assets/frontend-version.json
+COPY --from=source /opt/nextdesign/theme/ /usr/share/nginx/html/assets/nextdesign/
+ENV NEXTDEVELOPER_API_URL=http://hcc-nextdeveloper-api:8080 NEXTCONTRIBUTION_API_URL=http://hcc-nextcontribution-api:8211 NEXTLEDGER_API_URL=http://hcc-nextledger-node0:8080
+HEALTHCHECK --interval=15s --timeout=3s --retries=3 CMD wget -qO- http://127.0.0.1/health >/dev/null || exit 1
+LABEL org.opencontainers.image.source="https://github.com/human-centered-computing/nextdesign"
