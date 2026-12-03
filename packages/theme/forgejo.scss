@@ -1,0 +1,18 @@
+/* Forgejo adapter: preserve native repository, diff, issue and administration views. */
+@use './tokens';
+:root {
+  --color-primary:var(--nd-primary); --color-primary-hover:var(--nd-primary-hover);
+  --color-primary-active:var(--nd-primary-active); --color-body:var(--nd-bg);
+  --color-box-body:var(--nd-surface); --color-box-header:var(--nd-bg-subtle);
+  --color-text:var(--nd-text); --color-text-light:var(--nd-text-secondary);
+  --color-secondary:var(--nd-border); --color-secondary-light-1:var(--nd-border);
+  --color-input-background:var(--nd-surface); --color-input-text:var(--nd-text);
+  --border-radius:var(--nd-radius-sm);
+}
+body { background:var(--nd-bg); color:var(--nd-text); font-family:var(--nd-font-sans); }
+#navbar { background:var(--nd-topbar-bg); color:var(--nd-topbar-text); border-bottom:1px solid var(--nd-topbar-border); }
+#navbar :is(a.item,.dropdown.item) { color:var(--nd-topbar-text); }
+.ui :is(.segment,.attached.header,.form input,.form textarea) { border-color:var(--nd-border); border-radius:var(--nd-radius-md); }
+.ui.primary.button { background:var(--nd-primary); color:var(--nd-primary-contrast); }
+.ui.secondary.pointing.menu .active.item { border-color:var(--nd-primary); color:var(--nd-primary); }
+@media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto; } }

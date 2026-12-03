@@ -77,3 +77,4 @@ jobs:
           test -n "$NEXTCONFIG_ROOT"
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
           python3 "$NEXTCONFIG_ROOT/scripts/release-frontend.py" --image "$FRONTEND_IMAGE" --revision "$FRONTEND_REVISION"
+          python3 "$NEXTCONFIG_ROOT/scripts/apply-nextcode-design.py"

@@ -24,7 +24,7 @@ type Tab = 'users' | 'groups' | 'assign' | 'audit';
   standalone: true,
   imports: [DatePipe, FormsModule],
   template: `
-    <section class="nextrole-page">
+    <section class="nd-application nextrole-page">
       <header class="hero">
         <div>
           <p>GÖRSEL YETKİ YÖNETİMİ</p>

@@ -16,6 +16,8 @@ check() {
   done
   test "$ready" = 1 || { docker logs "$container"; return 1; }
   docker exec "$container" wget -qO- http://127.0.0.1/ >/dev/null
+  docker exec "$container" wget -qO- http://127.0.0.1/assets/nextdesign/native-shell.css >/dev/null
+  docker exec "$container" wget -qO- http://127.0.0.1/assets/nextdesign/native-shell.js >/dev/null
   docker exec "$container" cat /usr/share/nginx/html/assets/frontend-version.json
   cleanup
 }

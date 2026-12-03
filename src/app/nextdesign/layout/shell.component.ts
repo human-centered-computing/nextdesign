@@ -34,7 +34,7 @@ export class ShellComponent {
   private readonly hostRef = inject(ElementRef<HTMLElement>);
 
   readonly currentPath = signal<string>('/home');
-  readonly showDisclosure = signal<boolean>(true);
+  readonly showDisclosure = signal<boolean>(false);
   readonly activityDrawerOpen = signal<boolean>(false);
   readonly profileMenuOpen = signal<boolean>(false);
   readonly logoFailed = signal<boolean>(false);

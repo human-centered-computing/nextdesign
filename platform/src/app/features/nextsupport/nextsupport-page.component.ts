@@ -16,7 +16,7 @@ import { NextSupportService } from './nextsupport.service';
   standalone: true,
   imports: [DatePipe, FormsModule, PageHeaderComponent, StatusBadgeComponent],
   template: `
-    <section class="nextsupport-page">
+    <section class="nd-application nextsupport-page">
       <nl-page-header
         eyebrow="Kurumsal teknik destek"
         title="NextSupport"

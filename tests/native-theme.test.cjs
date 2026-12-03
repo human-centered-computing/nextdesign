@@ -1,26 +1,26 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
-const vm = require('node:vm');
+const { JSDOM } = require('jsdom');
 const source = readFileSync('public/assets/nextdesign/native-theme.js', 'utf8');
-
-async function render(fetch) {
-  const elements = [];
-  const document = { createElement: tag => ({ tag }), head: { appendChild: element => elements.push(element) } };
-  vm.runInNewContext(source, { document, fetch });
-  await new Promise(resolve => setImmediate(resolve));
-  return elements;
+async function render(fetch, preferences) {
+  const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>', {url:'https://nextlife.example/nextdeveloper/',runScripts:'outside-only'});
+  dom.window.fetch=fetch;
+  if(preferences)dom.window.localStorage.setItem('nd_theme_preferences_v3',JSON.stringify(preferences));
+  dom.window.eval(source); await new Promise(resolve=>setImmediate(resolve));
+  return dom;
 }
-
-test('native screens retain their bundled theme when the portal is unavailable', async () => {
-  const elements = await render(() => Promise.reject(new Error('offline')));
-  assert.equal(elements[0].href, 'assets/nextdesign/theme-tokens.css');
-  assert.match(elements[1].textContent, /--nl-primary:var\(--nd-primary\)/);
+test('native screens retain their bundled full design when the provider is offline', async()=>{
+  const dom=await render(()=>Promise.reject(new Error('offline')));
+  assert.equal(dom.window.document.querySelector('link').getAttribute('href'),'assets/nextdesign/native-shell.css');dom.window.close();
 });
-
-test('remote manifests cannot add unrelated properties, external URLs or style markup', async () => {
-  const elements = await render(async () => ({ ok: true, json: async () => ({ provider: 'nextdesign', cssVariables: {
-    '--nd-primary': '#123456', '--other-property': 'red', '--nd-url': 'url(https://invalid.example)', '--nd-injection': 'red;}body{display:none}'
-  } }) }));
-  assert.equal(elements[2].textContent, ':root {--nd-primary:#123456}');
+test('remote manifests cannot add unrelated properties, external URLs or style markup',async()=>{
+  const dom=await render(async()=>({ok:true,json:async()=>({provider:'nextdesign',cssVariables:{'--nd-primary':'#123456','--other-property':'red','--nd-url':'url(https://invalid.example)','--nd-injection':'red;}body{display:none}'}})}));
+  assert.equal([...dom.window.document.querySelectorAll('style')].at(-1).textContent,':root {--nd-primary:#123456}');dom.window.close();
+});
+test('all native apps reuse personal contrast, brand and density settings with bounded sizes',async()=>{
+  const dom=await render(()=>Promise.reject(new Error('offline')),{mode:'high-contrast',brand:'cobalt',density:'compact',sidebarWidthPx:10000,fontSizePx:0,customBg:'url(https://invalid.example)'});
+  const root=dom.window.document.documentElement;
+  assert.equal(root.dataset.ndMode,'high-contrast');assert.equal(root.dataset.ndBrand,'cobalt');assert.equal(root.dataset.ndDensity,'compact');
+  assert.equal(root.style.getPropertyValue('--nd-sidebar-w'),'360px');assert.equal(root.style.getPropertyValue('--nd-font-size-base'),'12px');assert.equal(root.style.getPropertyValue('--nd-bg'),'');dom.window.close();
 });

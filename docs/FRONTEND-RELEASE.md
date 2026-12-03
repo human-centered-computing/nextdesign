@@ -34,10 +34,16 @@ The first release is intentionally recorded as `awaiting-first-published-release
 
 ## Themes and external applications
 
-The portal serves `/api/nextdesign/theme` and `/api/nextdesign/theme.css` from the released manifest. Native screens consume the manifest with bundled fallback tokens. Personal Theme Studio changes remain browser preferences; institution-wide defaults require a source change and release. Existing tabs receive updated defaults on reload or explicit theme synchronization. Native screens share tokens but retain their functional layouts.
+The portal serves `/api/nextdesign/theme` and `/api/nextdesign/theme.css` from the released manifest. Native screens consume the manifest with bundled fallback tokens. Personal Theme Studio changes remain browser preferences; institution-wide defaults require a source change and release. Existing tabs receive updated defaults on reload or explicit theme synchronization. Native screens adopt the shared shell through `native-shell.js` while preserving existing application forms, element IDs and backend integrations. `packages/theme/application.scss` normalizes the inner Angular and native application surfaces.
 
-Keycloak, NextDocs, NextMessage and other third-party interfaces retain their existing themes; product-specific theme adapters are separate follow-up work.
+The active NextCode/Forgejo service consumes `forgejo.css` through its custom header template. Keycloak administration, NextDocs native service, NextMessage native service and other external product administration interfaces retain their existing product themes; the corresponding NextLife portal pages use the shared frontend.
 
 ## Initial migration checks
 
 Production Angular bundling, shared-auth integration tests and existing application tests must pass before publication. Docker/native-wrapper and live OIDC verification must run on a Docker-enabled host; the editing sandbox cannot access the host Docker socket.
+
+## Complete local frontend update
+
+Run `bash nextconfig/scripts/apply-local-frontend.sh` from the parent workspace. The script builds the current NextDesign checkout once, validates its local version metadata and updates every running frontend consumer. A separately deployed NextLedger UI is adopted under its existing Compose project name. NextCode gets a theme-only custom header, preserving existing customization and its running server configuration. Inactive applications are not started. Existing tabs must reload to load updated scripts. The native layout adapters preserve application form IDs and controls; they do not grant or remove any permissions.
+
+Local releases are explicitly labeled `local-pilot`, separate from published immutable images. Published release validation continues to reject mutable tags. Docker access is required; source preparation and browser previews do not imply runtime deployment.

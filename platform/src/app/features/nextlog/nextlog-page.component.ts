@@ -17,7 +17,7 @@ type Tab = 'summary' | 'audit' | 'incidents' | 'logs' | 'security';
   standalone: true,
   imports: [DatePipe, FormsModule],
   template: `
-    <section class="nextlog-page">
+    <section class="nd-application nextlog-page">
       <header class="hero">
         <div><p>MERKEZİ GÖZLEMLENEBİLİRLİK</p><h1>NextLog</h1>
           <span>Denetim kayıtlarını, canlı hataları ve güvenlik olaylarını tek yerden yönetin.</span></div>

@@ -1,5 +1,5 @@
 
-    <section class="voice-page">
+    <section class="nd-application voice-page">
       <header class="voice-header"><div><span class="eyebrow">NextVoice</span><h1>{{ 'voice.heading' | translate }}</h1><p>{{ 'voice.intro' | translate }}</p></div><span class="privacy-tag">{{ 'voice.private' | translate }}</span></header>
       <nav class="voice-tabs" [attr.aria-label]="'voice.navigation' | translate">
         <button type="button" [class.selected]="view() === 'new'" [attr.aria-pressed]="view() === 'new'" [disabled]="busy()" (click)="view.set('new')">{{ 'voice.new' | translate }}</button>

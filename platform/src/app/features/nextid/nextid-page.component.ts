@@ -4,7 +4,7 @@ import { APP_CONFIG } from '../../core/config/app-config';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { IDENTITY_TEXT } from './nextid.translations';
 @Component({selector:'app-nextid-page',standalone:true,template:`
- <section class="identity"><span>NextID</span><h1>{{t('title')}}</h1><p>{{t('subtitle')}}</p>
+ <section class="nd-application identity"><span>NextID</span><h1>{{t('title')}}</h1><p>{{t('subtitle')}}</p>
  <div class="card"><h2>{{auth.user()?.displayName}}</h2><dl><dt>{{t('username')}}</dt><dd>{{auth.user()?.username}}</dd><dt>{{t('email')}}</dt><dd>{{auth.user()?.email||'—'}}</dd></dl>
  <div class="actions"><a [href]="accountUrl" target="_blank" rel="noopener noreferrer">{{t('account')}}</a>@if(auth.hasPermission('nextlife.admin')){<a [href]="adminUrl" target="_blank" rel="noopener noreferrer">{{t('admin')}}</a>}</div>
  <p class="note">{{t('note')}}</p></div></section>`,styles:[`

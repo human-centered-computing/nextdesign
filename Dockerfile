@@ -8,6 +8,7 @@ COPY packages ./packages
 COPY public ./public
 COPY src ./src
 COPY platform ./platform
+COPY scripts ./scripts
 ARG NEXTDESIGN_REVISION=local
 RUN npm run build && printf '{"provider":"nextdesign","revision":"%s"}\n' "$NEXTDESIGN_REVISION" > dist/nextdesign/browser/assets/frontend-version.json
 
@@ -18,7 +19,7 @@ ENV NEXTROLE_API_URL=http://hcc-nextrole-api:8096 NEXTSUPPORT_API_URL=http://hcc
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist/nextdesign/browser /usr/share/nginx/html
 COPY native /opt/nextdesign/native
-COPY public/assets/nextdesign /opt/nextdesign/theme
+COPY --from=build /app/public/assets/nextdesign /opt/nextdesign/theme
 ARG NEXTDESIGN_REVISION=local
 LABEL org.opencontainers.image.revision=$NEXTDESIGN_REVISION
 EXPOSE 80

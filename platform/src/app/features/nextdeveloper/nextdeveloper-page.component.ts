@@ -7,7 +7,7 @@ import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge.
   standalone: true,
   imports: [PageHeaderComponent, StatusBadgeComponent],
   template: `
-    <section class="nextdeveloper-page">
+    <section class="nd-application nextdeveloper-page">
       <nl-page-header
         eyebrow="NextDeveloper"
         title="Document and Storage Integration Guide"

@@ -32,7 +32,7 @@ const nextStorageConsoleRoles = ['nextstorage.console.admin', 'nextstorage.admin
   standalone: true,
   imports: [PageHeaderComponent, StatusBadgeComponent],
   template: `
-    <section class="nextdocs-page">
+    <section class="nd-application nextdocs-page">
       <nl-page-header
         eyebrow="NextLife belge ve storage merkezi"
         title="NextDocs"
