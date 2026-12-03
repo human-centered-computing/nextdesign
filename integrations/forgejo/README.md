@@ -15,3 +15,6 @@ The adapter adds module navigation, filtering and a mobile drawer with Escape
 support. Shared tokens and surfaces come from `packages/theme/forgejo.scss`.
 Publish assets and reapply the header with NextConfig's
 `scripts/apply-local-frontend.sh`. Validate native views before upgrading Core.
+
+Application shell ownership: NextCode/custom/templates and NextCode/custom/public.
+NextDesign supplies forgejo.css only. Native menu links are reused from Core.

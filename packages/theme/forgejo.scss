@@ -41,3 +41,6 @@ body { background:var(--nd-bg); color:var(--nd-text); font-family:var(--nd-font-
   #nd-code-toggle { display:block; align-self:center; margin:8px; }
   .nd-code-menu-open .nd-code-backdrop:not([hidden]) { display:block; position:fixed; inset:0; z-index:1000; border:0; background:rgba(0,0,0,.45); }
 }
+.nd-forgejo-shell #navbar-logo img { width:160px; height:40px; object-fit:contain; }
+.nd-forgejo-shell #navbar-logo::after { content:none; }
+.nd-forgejo-shell #navbar .navbar-left { flex:1; }
