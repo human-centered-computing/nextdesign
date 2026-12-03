@@ -28,6 +28,14 @@ NextRoadmap verantwortet Anforderungen, NextDesign Entwürfe und Nachweise. Prod
 - Umfang, Rolle, menschliche Verantwortung, genaue Quellrevision, Nachweise, Entscheidungen, Einschränkungen, messbare Akzeptanz und menschlichen Nutzen, unabhängige Prüfung sowie erforderliche menschliche Genehmigung dokumentieren. Änderungen als überprüfbare Pull Requests einreichen.
 - Keine Geheimnisse, personenbezogenen Daten oder vertraulichen Nachweise im normalen Git-Verlauf; bei Genehmigung auf geschützte Nachweise verweisen. Keine Selbstfreigabe, keine stillschweigende Ausweitung des Umfangs und keine unbewiesenen Testergebnisse.
 
+## Gemeinsame Design-Grundlage
+
+- [Designsystem](DESIGN-SYSTEM.md) — Prinzipien, Ebenen, Zustände, responsives Verhalten, Lokalisierung und Governance.
+- [Design-Tokens](TOKENS.md) — semantischer Token-Vertrag für Themes und Implementierungen.
+- [Komponentenvertrag](COMPONENTS.md) — minimale wiederverwendbare Komponenten und Interaktionsanforderungen.
+- [Barrierefreiheit](ACCESSIBILITY.md) — Anforderungen für barrierefreies Design und Nachweise zur Validierung.
+- [Design-Review-Vorlage](templates/DESIGN-REVIEW.md) — Checkliste für Menschenzentrierung, Barrierefreiheit, Lokalisierung und Übergabe.
+
 ## Projekte
 
 Noch keine projektspezifische Arbeit begonnen.
