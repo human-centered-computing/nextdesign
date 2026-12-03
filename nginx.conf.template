@@ -7,6 +7,7 @@ server {
  index index.html;
  resolver 127.0.0.11 valid=10s;
  add_header X-Content-Type-Options nosniff always;
+ location /assets/i18n/ { add_header Cache-Control "no-cache, must-revalidate"; try_files $uri =404; }
  location = /health { return 200 'ok'; add_header Content-Type text/plain; }
  location = /assets/runtime-config.json { add_header Cache-Control no-store; }
  location = /api/nextdesign/theme { default_type application/json; add_header Cache-Control no-store; try_files /assets/nextdesign/theme-manifest.json =404; }

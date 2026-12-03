@@ -47,10 +47,11 @@
   const syncLinks=()=>{
     if(!nav||rebuilding)return;rebuilding=true;observer.disconnect();
     const links=new Map();for(const link of nav.querySelectorAll('a')){const id=idOf(link);if(!links.has(id))links.set(id,link);}
-    const makeLink=(id,name)=>{const link=document.createElement('a');link.href='/'+id;const label=document.createElement('span');label.className='nav-label nd-nav-item__label';label.textContent=name;const badge=document.createElement('span');badge.className='nav-icon nd-nav-item__badge';badge.textContent=id==='home'?'⌂':name.replace('Next','').slice(0,2).toUpperCase();link.append(badge,label);return link;};
+    const makeLink=(id,name)=>{const link=document.createElement('a');link.href='/'+id;const label=document.createElement('span');label.className='nav-label nd-nav-item__label';label.textContent=name;const badge=document.createElement('span');badge.className='nav-icon nd-nav-item__badge';badge.textContent=id==='home'?'⌂':id==='nextdesign'?'ND':name.replace('Next','').slice(0,2).toUpperCase();link.append(badge,label);return link;};
     if(links.size){
       if(!links.has('home'))links.set('home',makeLink('home','NextLife'));
       for(const [id,name] of [['nextsupport','NextSupport'],['nextdesign','NextDesign']])if(!links.has(id))links.set(id,makeLink(id,name));
+      const homeLabel=links.get('home')?.querySelector('.nav-label,.nd-nav-item__label');if(homeLabel)homeLabel.textContent='NextLife';
       nav.replaceChildren();
       const appendGroup=(heading,items)=>{if(!items.length)return;const group=document.createElement('div');group.className='nd-nav-group nav-section';if(heading){const h=document.createElement('div');h.className='nd-nav-group__title';h.textContent=heading;group.append(h);}for(const item of items)group.append(item);nav.append(group);};
       appendGroup('', ['home','nextsupport','nextdesign'].map(id=>links.get(id)).filter(Boolean));

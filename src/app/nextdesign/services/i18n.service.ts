@@ -66,7 +66,7 @@ export class I18nService {
   private async loadFallbackEnglish(): Promise<void> {
     try {
       const en = await firstValueFrom(
-        this.http.get<Record<string, string>>('assets/i18n/en.json')
+        this.http.get<Record<string, string>>('assets/i18n/en.json?v=account-menu-v2')
       );
       this.cache.set('en', en);
       this.fallbackDict.set(en);
@@ -86,7 +86,7 @@ export class I18nService {
     }
     try {
       const dict = await firstValueFrom(
-        this.http.get<Record<string, string>>(`assets/i18n/${code}.json`)
+        this.http.get<Record<string, string>>(`assets/i18n/${code}.json?v=account-menu-v2`)
       );
       this.cache.set(code, dict);
       if (this.lang() === code) {
