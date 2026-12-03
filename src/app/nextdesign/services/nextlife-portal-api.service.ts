@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthSessionService, NextIdRuntimeAuthConfig } from './auth-session.service';
@@ -154,13 +154,11 @@ export class NextLifePortalApiService {
   async refreshLiveModuleRegistry(): Promise<void> {
     try {
       const res = await firstValueFrom(
-        this.http.get<LiveModuleRegistryResponse>(`${this.apiBaseUrl()}/modules`, {
-          headers: this.authHeaders()
-        })
+        this.http.get<LiveModuleRegistryResponse>(`${this.apiBaseUrl()}/modules`)
       );
       if (res && Array.isArray(res.modules)) {
         const liveIds = new Set(res.modules.map((m) => m.id.toLowerCase()));
-        if (liveIds.size > 0) {
+        {
           const offline = this.catalog
             .configuredHealthModules()
             .filter((m) => m.id !== 'nextdesign' && !liveIds.has(m.id))
@@ -181,16 +179,16 @@ export class NextLifePortalApiService {
 
   async refreshOperationalSummaries(): Promise<void> {
     const base = this.apiBaseUrl();
-    const headers = this.authHeaders();
+
 
     const updated = await Promise.all(
-      DEFAULT_OPERATIONAL_CARDS.map(async (card): Promise<OperationalSummaryCard> => {
+      DEFAULT_OPERATIONAL_CARDS.filter(card => this.auth.hasPermission(`${card.id}.view`)).map(async (card): Promise<OperationalSummaryCard> => {
         const url = card.endpoint.startsWith('/api')
           ? `${base}${card.endpoint.slice(4)}`
           : card.endpoint;
         try {
           const payload = await firstValueFrom(
-            this.http.get<Record<string, unknown> | unknown[]>(url, { headers })
+            this.http.get<Record<string, unknown> | unknown[]>(url)
           );
           const parsed = this.extractOperationalMetric(card.id, payload);
           if (parsed) {
@@ -212,11 +210,6 @@ export class NextLifePortalApiService {
     this.operationalSource.set(
       updated.some((c) => c.source === 'live-api') ? 'live-api' : 'local-fallback'
     );
-  }
-
-  private authHeaders(): HttpHeaders {
-    const token = this.auth.accessToken();
-    return token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : new HttpHeaders();
   }
 
   private extractOperationalMetric(
@@ -272,3 +265,4 @@ export class NextLifePortalApiService {
     return null;
   }
 }
+

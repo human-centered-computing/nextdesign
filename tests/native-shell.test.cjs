@@ -1,0 +1,48 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { JSDOM } = require('jsdom');
+const source=readFileSync('public/assets/nextdesign/native-shell.js','utf8');
+for(const module of ['nextdeveloper','nextcontribution','nextledger']) {
+  test(`${module} adopts the shared shell without replacing application forms or IDs`,()=>{
+    const html=readFileSync(`native/${module}/public/index.html`,'utf8');
+    const dom=new JSDOM(html,{url:`https://nextlife.example/${module}/`,runScripts:'outside-only'});dom.window.matchMedia=()=>({matches:false});
+    const nodes=[...dom.window.document.querySelectorAll('[id],form')];
+    dom.window.eval(source);
+    assert.ok(dom.window.document.querySelector('.nd-native-shell > .nd-sidebar'));
+    assert.ok(dom.window.document.querySelector('.nd-workspace > .nd-topbar'));
+    assert.ok(dom.window.document.querySelector('.nd-workspace > .nd-main'));
+    for(const node of nodes)assert.ok(node.isConnected,`preserved node ${node.id}`);
+    assert.equal(dom.window.document.querySelectorAll('#sidebar-toggle').length,1);
+    dom.window.eval(source);assert.equal(dom.window.document.querySelectorAll('.nd-native-filter').length,1);
+    dom.window.close();
+  });
+}
+test('shared native menu supports desktop collapse and mobile Escape dismissal',()=>{
+  const dom=new JSDOM(readFileSync('native/nextdeveloper/public/index.html','utf8'),{url:'https://nextlife.example/nextdeveloper/',runScripts:'outside-only'});
+  let mobile=false;dom.window.matchMedia=()=>({matches:mobile});dom.window.eval(source);
+  const doc=dom.window.document,shell=doc.querySelector('.nd-native-shell');
+  doc.querySelector('#sidebar-toggle').click();assert.ok(shell.classList.contains('nd-shell--collapsed'));
+  mobile=true;doc.querySelector('.nd-native-mobile-toggle').click();assert.ok(shell.classList.contains('nd-shell--mobile-open'));
+  doc.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape'}));assert.equal(shell.classList.contains('nd-shell--mobile-open'),false);
+  dom.window.close();
+});
+test('native menu shares portal groups, pins and language control',async()=>{
+ const dom=new JSDOM(readFileSync('native/nextdeveloper/public/index.html','utf8'),{url:'https://nextlife.example/nextdeveloper/',runScripts:'outside-only'});
+ const w=dom.window;w.matchMedia=()=>({matches:false});w.document.documentElement.lang='tr';w.localStorage.setItem('nd_pinned_modules_v1',JSON.stringify(['nextorg']));w.eval(source);
+ const nav=w.document.querySelector('#nextlife-modules');nav.innerHTML='<a href="/nextdeveloper/">NextDeveloper</a><a href="/nextorg">NextOrg</a><a href="/nextcode/">NextCode</a>';
+ await new Promise(resolve=>setTimeout(resolve,0));
+ const groups=[...nav.querySelectorAll('.nd-nav-group')];assert.deepEqual([...groups[0].querySelectorAll('a')].map(a=>new URL(a.href).pathname),['/home','/nextsupport','/nextdesign']);assert.equal(groups[1].querySelector('a').textContent,'NextOrg');
+ const dev=groups.find(g=>g.querySelector('.nd-nav-group__title')?.textContent==='Geliştirici');assert.ok(dev);assert.deepEqual([...dev.querySelectorAll('a')].map(a=>a.textContent),['NextCode','NextDeveloper']);
+ let changed=false;w.document.querySelector('[data-lang="de"]').addEventListener('click',()=>changed=true);const select=w.document.querySelector('.nd-native-language');select.value='de';select.dispatchEvent(new w.Event('change'));assert.equal(changed,true);assert.ok(w.document.querySelector('#auth-controls').isConnected);dom.window.close();
+});
+test('Ledger header uses a user dropdown and keeps the original logout handler after auth refresh',async()=>{
+ const dom=new JSDOM(readFileSync('native/nextledger/public/index.html','utf8'),{url:'https://nextlife.example/nextledger/',runScripts:'outside-only'});
+ const w=dom.window;w.matchMedia=()=>({matches:false});w.eval(source);const box=w.document.querySelector('#auth-controls');
+ box.innerHTML='<div class="profile-chip"><span class="avatar">AB</span><span class="profile-name">Test User</span><button class="profile-logout">Logout</button></div>';
+ let logoutCalls=0;const logout=box.querySelector('button');logout.onclick=()=>logoutCalls++;
+ await new Promise(resolve=>setTimeout(resolve,0));const menu=box.querySelector('details');assert.ok(menu);assert.equal(menu.open,false);assert.equal(menu.querySelector('.profile-logout'),logout);menu.open=true;logout.click();assert.equal(logoutCalls,1);
+ w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape'}));assert.equal(menu.open,false);
+ assert.ok(w.document.querySelector('.nd-native-theme-toggle'));assert.ok(w.document.querySelector('.nd-native-notifications'));assert.equal(w.document.querySelectorAll('.nd-native-language').length,1);assert.equal(w.document.querySelector('.language-switcher').hidden,true);
+ box.innerHTML='<div class="profile-chip"><span class="profile-name">Refreshed User</span><button class="profile-logout">Logout</button></div>';await new Promise(resolve=>setTimeout(resolve,0));assert.equal(box.querySelectorAll('details').length,1);dom.window.close();
+});

@@ -240,6 +240,7 @@ export class NextIdPageComponent {
 
   signIn(): void {
     this.auth.signIn('/nextid');
-    void this.router.navigateByUrl('/auth/callback');
+
   }
 }
+

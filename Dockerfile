@@ -1,23 +1,27 @@
 # syntax=docker/dockerfile:1
-
 FROM node:22-alpine AS build
 WORKDIR /app
-
 COPY package.json package-lock.json ./
 RUN npm ci
-
-COPY angular.json tsconfig.json tsconfig.app.json ./
+COPY angular.json tsconfig*.json ./
 COPY packages ./packages
 COPY public ./public
 COPY src ./src
+COPY platform ./platform
+COPY scripts ./scripts
+ARG NEXTDESIGN_REVISION=local
+RUN npm run build && printf '{"provider":"nextdesign","revision":"%s"}\n' "$NEXTDESIGN_REVISION" > dist/nextdesign/browser/assets/frontend-version.json
 
-RUN npm run build
-
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+FROM nginx:1.27-alpine AS runtime
+ENV NGINX_ENVSUBST_FILTER="^(NEXTROLE_API_URL|NEXTSUPPORT_API_URL|NEXTLOG_API_URL|NEXTVOICE_API_URL|NEXTORG_API_URL)$"
+ENV NEXTORG_API_URL=http://hcc-nextorg-api:8101 NEXTVOICE_API_URL=http://hcc-nextvoice-api:8099
+ENV NEXTROLE_API_URL=http://hcc-nextrole-api:8096 NEXTSUPPORT_API_URL=http://hcc-nextsupport-api:8097 NEXTLOG_API_URL=http://hcc-nextlog-api:8095
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist/nextdesign/browser /usr/share/nginx/html
-
-EXPOSE 8080
-
-HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:8080/health || exit 1
+COPY native /opt/nextdesign/native
+COPY --from=build /app/public/assets/nextdesign /opt/nextdesign/theme
+ARG NEXTDESIGN_REVISION=local
+LABEL org.opencontainers.image.revision=$NEXTDESIGN_REVISION
+EXPOSE 80
+HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 CMD wget -qO- http://127.0.0.1/health >/dev/null || exit 1
+LABEL org.opencontainers.image.source="https://github.com/human-centered-computing/nextdesign"

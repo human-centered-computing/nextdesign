@@ -1,3 +1,5 @@
+> **Merkezi frontend geliştirme deposu:** NextLife uygulama ekranları `platform/src`, ortak kabuk ve tema stüdyosu `src`, ortak stiller `packages`, bağımsız arayüzler `native` altında geliştirilir. Tek yayın bütün tüketicilere dağıtılır. [Yayın kurulumu](docs/FRONTEND-RELEASE.md).
+
 [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md)
 
 # NextDesign — Ortak NextLife Angular Tema ve Arayüz Şablonu
@@ -38,3 +40,4 @@ npm run build
 ## Lisans
 
 **GNU Affero General Public License v3.0 (AGPL-3.0)** ile lisanslanmıştır. Bkz. [LICENSE](LICENSE).
+

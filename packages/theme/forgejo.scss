@@ -1,0 +1,95 @@
+/* Forgejo adapter: preserve native repository, diff, issue and administration views. */
+@use './tokens';
+:root {
+  --color-primary:var(--nd-primary); --color-primary-hover:var(--nd-primary-hover);
+  --color-primary-active:var(--nd-primary-active); --color-body:var(--nd-bg);
+  --color-box-body:var(--nd-surface); --color-box-header:var(--nd-bg-subtle);
+  --color-text:var(--nd-text); --color-text-light:var(--nd-text-secondary);
+  --color-secondary:var(--nd-border); --color-secondary-light-1:var(--nd-border);
+  --color-input-background:var(--nd-surface); --color-input-text:var(--nd-text);
+  --border-radius:var(--nd-radius-sm);
+}
+body { background:var(--nd-bg); color:var(--nd-text); font-family:var(--nd-font-sans); }
+#navbar { background:var(--nd-topbar-bg); color:var(--nd-topbar-text); border-bottom:1px solid var(--nd-topbar-border); }
+#navbar :is(a.item,.dropdown.item) { color:var(--nd-topbar-text); }
+.ui :is(.segment,.attached.header,.form input,.form textarea) { border-color:var(--nd-border); border-radius:var(--nd-radius-md); }
+.ui.primary.button { background:var(--nd-primary); color:var(--nd-primary-contrast); }
+.ui.secondary.pointing.menu .active.item { border-color:var(--nd-primary); color:var(--nd-primary); }
+@media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto; } }
+
+/* Shared NextLife navigation around the pinned NextCode-Core native views. */
+.nd-forgejo-shell { padding-inline-start:var(--nd-sidebar-w); }
+#nd-code-sidebar { box-sizing:border-box; position:fixed; inset-block:0; inset-inline-start:0; width:var(--nd-sidebar-w); z-index:1001; display:flex; flex-direction:column; gap:16px; padding:20px 14px; background:var(--nd-sidebar-bg); color:var(--nd-sidebar-text); border-inline-end:1px solid var(--nd-sidebar-border); }
+#nd-code-sidebar .nd-code-brand { color:var(--nd-sidebar-text); font-size:26px; font-weight:800; padding:8px; }
+#nd-code-sidebar strong { padding-inline:8px; color:var(--nd-sidebar-muted); }
+#nd-code-sidebar input { width:100%; min-width:0; padding:11px; border:1px solid var(--nd-sidebar-border); border-radius:var(--nd-radius-sm); color:var(--nd-sidebar-text); background:var(--nd-sidebar-hover); }
+#nd-code-sidebar nav { overflow:auto; min-height:0; display:flex; flex-direction:column; gap:4px; }
+#nd-code-sidebar nav a { display:block; padding:12px; border-radius:var(--nd-radius-sm); color:var(--nd-sidebar-text); }
+#nd-code-sidebar nav a[hidden] { display:none; }
+#nd-code-sidebar nav a:hover { background:var(--nd-sidebar-hover); }
+#nd-code-sidebar nav a[aria-current] { background:var(--nd-sidebar-active-bg); color:var(--nd-sidebar-active-text); border-inline-start:3px solid var(--nd-sidebar-active-accent); font-weight:700; }
+#nd-code-sidebar :is(a,input):focus-visible,#nd-code-toggle:focus-visible { outline:2px solid var(--nd-accent-bright); outline-offset:2px; }
+#nd-code-toggle { display:none; border:1px solid var(--nd-topbar-border); background:var(--nd-topbar-control-bg); color:var(--nd-topbar-text); padding:10px; border-radius:var(--nd-radius-sm); }
+.nd-code-backdrop { display:none; }
+.nd-forgejo-shell #navbar { min-height:var(--nd-topbar-h); }
+.nd-forgejo-shell #navbar-logo::after { content:'NextCode'; font-weight:750; margin-inline-start:8px; }
+.nd-forgejo-shell .page-content { min-width:0; }
+@media(max-width:960px) {
+  .nd-forgejo-shell { padding-inline-start:0; }
+  #nd-code-sidebar { display:none; max-width:85vw; }
+  .nd-code-menu-open #nd-code-sidebar { display:flex; }
+  #nd-code-toggle { display:block; align-self:center; margin:8px; }
+  .nd-code-menu-open .nd-code-backdrop:not([hidden]) { display:block; position:fixed; inset:0; z-index:1000; border:0; background:rgba(0,0,0,.45); }
+}
+.nd-forgejo-shell #navbar-logo img { width:160px; height:40px; object-fit:contain; }
+.nd-forgejo-shell #navbar-logo::after { content:none; }
+.nd-forgejo-shell #navbar .navbar-left { flex:1; }
+#nd-code-sidebar nav h2 { font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--nd-sidebar-muted); margin:20px 10px 6px; }
+#nd-code-sidebar nav p { padding:10px; font-size:12px; color:var(--nd-sidebar-muted); }
+
+/* Core may retain its dark palette while NextLife is light. Map both surfaces
+   and foregrounds together so controls never combine two different palettes. */
+:root {
+  --color-text-dark:var(--nd-text);
+  --color-text-light-1:var(--nd-text-secondary);
+  --color-text-light-2:var(--nd-text-secondary);
+  --color-text-light-3:var(--nd-text-secondary);
+  --color-hover:var(--nd-bg-subtle);
+  --color-active:var(--nd-bg-subtle);
+  --color-menu:var(--nd-surface);
+  --color-card:var(--nd-surface);
+  --color-button:var(--nd-bg-subtle);
+  --color-secondary-bg:var(--nd-bg-subtle);
+  --color-header-wrapper:var(--nd-bg-subtle);
+  --color-nav-bg:var(--nd-surface);
+  --color-nav-hover-bg:var(--nd-bg-subtle);
+  --color-secondary-nav-bg:var(--nd-bg);
+  --color-input-border:var(--nd-border-strong);
+  --color-input-border-hover:var(--nd-primary);
+  --color-placeholder-text:var(--nd-text-secondary);
+  --color-label-text:var(--nd-text);
+  --color-label-bg:var(--nd-bg-subtle);
+  --color-label-hover-bg:var(--nd-primary-soft);
+  --color-label-active-bg:var(--nd-primary-soft);
+  --color-caret:var(--nd-text);
+}
+.page-content {
+  .ui.menu { background:var(--nd-surface); color:var(--nd-text); }
+  .ui.menu .item { background:transparent; color:var(--nd-text); }
+  .ui.secondary.menu { background:transparent; }
+  .ui.secondary.menu .active.item,
+  .ui.menu .active.item { background:var(--nd-bg-subtle); color:var(--nd-text); font-weight:700; }
+  .ui.menu .item:hover { background:var(--nd-bg-subtle); color:var(--nd-text); }
+  .ui.dropdown .menu { background:var(--nd-surface); color:var(--nd-text); border-color:var(--nd-border); }
+  .ui.dropdown .menu > .item { color:var(--nd-text); }
+  .ui.dropdown .menu > :is(.active.item,.selected.item,.item:hover) { background:var(--nd-bg-subtle); color:var(--nd-text); }
+  .ui.grey.label { background:var(--nd-bg-subtle); color:var(--nd-text); border:1px solid var(--nd-border); }
+  .ui.input > input,
+  .ui.form :is(input:not([type=checkbox]):not([type=radio]),textarea,select) { background:var(--nd-surface); color:var(--nd-text); border-color:var(--nd-border-strong); }
+  :is(input,textarea)::placeholder { color:var(--nd-text-secondary); opacity:1; }
+  .ui.button:not(.primary):not(.secondary):not(.positive):not(.negative):not(.red):not(.green):not(.blue):not(.orange):not(.yellow):not(.purple):not(.black) { background:var(--nd-bg-subtle); color:var(--nd-text); }
+  :is(a,button,input,select,textarea,summary):focus-visible { outline:2px solid var(--nd-primary); outline-offset:2px; }
+}
+/* Keep dropdown contents readable inside the deliberately dark top navbar. */
+#navbar details.dropdown .content { background:var(--nd-surface); color:var(--nd-text); border-color:var(--nd-border); }
+#navbar details.dropdown .content :is(a,button,.header) { color:var(--nd-text); }
