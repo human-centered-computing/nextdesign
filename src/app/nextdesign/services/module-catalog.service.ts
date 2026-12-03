@@ -104,7 +104,7 @@ const FALLBACK_MODULE_SECTIONS: Record<string, string> = {
   nextmonitor: 'Analiz ve Sistem',
   nextopensource: 'Analiz ve Sistem',
   nextreport: 'Analiz ve Sistem',
-  nextroadmap: 'Analiz ve Sistem',
+  nextroadmap: 'Geliştirici',
   nextsearch: 'Analiz ve Sistem',
   nextaudit: 'Güvenlik ve Yönetişim',
   nextcouncil: 'Güvenlik ve Yönetişim',
@@ -410,7 +410,7 @@ export class ModuleCatalogService implements OnDestroy {
           const id = (m.navigation?.id || m.module).toLowerCase();
           const maturity = this.mapMaturity(m.status, id);
           const rawSection =
-            (['nextdeveloper', 'nextcode'].includes(id) ? 'Geliştirici' : undefined) ||
+            (['nextdeveloper', 'nextcode', 'nextroadmap'].includes(id) ? 'Geliştirici' : undefined) ||
             m.navigation?.section ||
             FALLBACK_MODULE_SECTIONS[id] ||
             'Analiz ve Sistem';
