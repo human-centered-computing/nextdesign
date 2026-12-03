@@ -593,7 +593,22 @@
       "status": "documentation-or-legacy-migration-pending",
       "configurationPath": "harran.edu.tr/NextRoadmap",
       "productPath": "https://github.com/human-centered-computing/nextroadmap",
-      "entryUrl": "https://nextlife.harran.edu.tr/nextroadmap"
+      "entryUrl": "https://nextlife.harran.edu.tr/nextroadmap",
+      "navigation": {
+        "enabled": true,
+        "id": "nextroadmap",
+        "label": "NextRoadmap",
+        "section": "Geliştirici",
+        "icon": "RM",
+        "permission": "nextroadmap.view",
+        "description": "Modül geliştirme aşamaları ve analiz bağlantıları",
+        "url": "https://nextlife.harran.edu.tr/nextroadmap",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextlife-ui/health"
+          }
+        ]
+      }
     },
     {
       "module": "NextSecurity",

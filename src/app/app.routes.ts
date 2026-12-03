@@ -12,7 +12,9 @@ class NativeApplicationRedirect {
 }
 const nativeIds = new Set(['nextdeveloper', 'nextcontribution', 'nextledger']);
 const applicationRoutes: Routes = moduleRoutes.filter(route => route.path !== 'nextdesign').map(route =>
-  nativeIds.has(route.path ?? '') ? { path: route.path, data: route.data, component: NativeApplicationRedirect } : route
+  route.path === 'nextroadmap'
+    ? { ...route, loadComponent: () => import('./pages/nextroadmap/nextroadmap.page').then(m => m.NextRoadmapPageComponent) }
+    : nativeIds.has(route.path ?? '') ? { path: route.path, data: route.data, component: NativeApplicationRedirect } : route
 );
 const designRoute: Routes = !moduleId || moduleId === 'nextdesign' ? [{
   path: 'nextdesign', data: { permission: 'nextdesign.view', title: 'NextDesign' },
