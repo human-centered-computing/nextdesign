@@ -141,6 +141,10 @@ export class ShellComponent {
     this.profileMenuOpen.set(false);
   }
 
+  profileInitials(): string {
+    return this.auth.username().trim().split(/\s+/).map(word => word[0]).join('').slice(0, 2).toUpperCase();
+  }
+
   signOutFromMenu(): void {
     this.profileMenuOpen.set(false);
     this.auth.signOut();

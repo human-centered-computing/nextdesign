@@ -27,7 +27,7 @@
   "topbar.density.comfortable": "Rahat",
   "topbar.density.compact": "Sıkı (Yoğun)",
   "topbar.profileName": "Harran Pilot",
-  "topbar.profileRole": "Kapsamlı Yönetici · NextID SSO",
+  "topbar.profileRole": "NextID SSO",
   "topbar.signOutDemo": "Yerel örnek oturum (gizli anahtar yok)",
   "role.switcherLabel": "Aktif Rol Kapsamı",
   "role.admin": "Kurum Yöneticisi (Tüm Kapsamlar)",
@@ -311,7 +311,7 @@
   "home.tab.services": "Kurumsal Servisler",
   "profileMenu.session": "Oturum Bilgilerim (NextID)",
   "profileMenu.personal": "Kişisel Bilgilerim (NextPerson)",
-  "profileMenu.theme": "Tema Ayarlarım (NextDesign)",
+  "profileMenu.theme": "Görünüm ayarları",
   "profileMenu.feedback": "Geri Bildirimlerim (NextVoice)",
   "profileMenu.notifications": "Uyarılarım (NextNotify)",
   "profileMenu.messages": "Mesajlarım (NextMessage)",
@@ -334,5 +334,6 @@
   "studio.provider.nextdesign-api": "NextDesign API Aktif",
   "studio.provider.local-manifest": "Yerel Manifest",
   "studio.provider.builtin-default": "Yerleşik Varsayılan",
-  "nav.section.developer": "Geliştirici"
+  "nav.section.developer": "Geliştirici",
+  "profileMenu.account": "Hesabım"
 }

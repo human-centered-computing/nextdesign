@@ -266,7 +266,7 @@
             aria-haspopup="menu"
           >
             <span class="nd-avatar" aria-hidden="true">
-              {{ auth.authenticated() ? auth.username().slice(0, 2).toUpperCase() : 'ID' }}
+              {{ auth.authenticated() ? profileInitials() : 'ID' }}
             </span>
             <div class="nd-profile-chip__copy">
               <strong>{{ auth.authenticated() ? auth.username() : 'NextID' }}</strong>
@@ -277,34 +277,21 @@
 
           @if (profileMenuOpen()) {
             <div class="nd-profile-dropdown" role="menu">
-              <div class="nd-profile-dropdown__head">
-                <strong>{{ auth.authenticated() ? auth.username() : 'NextID' }}</strong>
-                <small>{{ (auth.authenticated() ? 'topbar.profileRole' : 'auth.signedOutTitle') | t }}</small>
-              </div>
-              <a routerLink="/nextid" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
-                <span>{{ 'profileMenu.session' | t }}</span>
+              <a href="https://nextid.harran.edu.tr/realms/harranuniversity/account/" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
+                <span>{{ 'profileMenu.account' | t }}</span>
               </a>
-              <div class="nd-profile-dropdown__sep" role="separator"></div>
-              <a routerLink="/nextperson" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
-                <span>{{ 'profileMenu.personal' | t }}</span>
-              </a>
-              <div class="nd-profile-dropdown__sep" role="separator"></div>
               <a routerLink="/nextdesign" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
                 <span>{{ 'profileMenu.theme' | t }}</span>
               </a>
-              <div class="nd-profile-dropdown__sep" role="separator"></div>
               <a routerLink="/nextnotify" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
                 <span>{{ 'profileMenu.notifications' | t }}</span>
               </a>
-              <div class="nd-profile-dropdown__sep" role="separator"></div>
               <a routerLink="/nextmessage" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
                 <span>{{ 'profileMenu.messages' | t }}</span>
               </a>
-              <div class="nd-profile-dropdown__sep" role="separator"></div>
               <a routerLink="/nextsearch" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
                 <span>{{ 'profileMenu.search' | t }}</span>
               </a>
-              <div class="nd-profile-dropdown__sep" role="separator"></div>
               @if (auth.authenticated()) {
                 <button
                   type="button"
