@@ -1,0 +1,665 @@
+{
+  "institution": "harran.edu.tr",
+  "identity": "NextID",
+  "model": "independent-deployment-shared-oidc",
+  "modules": [
+    {
+      "module": "NextAI",
+      "status": "implemented-local-pilot",
+      "configurationPath": "harran.edu.tr/NextAI",
+      "productPath": "https://github.com/human-centered-computing/nextai",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextai",
+      "navigation": {
+        "enabled": true,
+        "id": "nextai",
+        "label": "NextAI",
+        "section": "Analiz ve Sistem",
+        "icon": "AI",
+        "permission": "nextai.view",
+        "description": "İnsan onaylı öneri desteği",
+        "url": "https://nextlife.harran.edu.tr/nextai",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextai-api:8107/actuator/health"
+          },
+          {
+            "url": "http://hcc-nextlife-ui/health"
+          }
+        ]
+      }
+    },
+    {
+      "module": "NextAgora",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextAgora",
+      "productPath": "NextAgora",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextagora"
+    },
+    {
+      "module": "NextApproval",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextApproval",
+      "productPath": "NextApproval",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextapproval"
+    },
+    {
+      "module": "NextArchive",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextArchive",
+      "productPath": "NextArchive",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextarchive"
+    },
+    {
+      "module": "NextAudit",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextAudit",
+      "productPath": "NextAudit",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextaudit"
+    },
+    {
+      "module": "NextCode",
+      "status": "implemented-local-pilot",
+      "configurationPath": "harran.edu.tr/NextCode",
+      "productPath": "NextCode",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextcode",
+      "navigation": {
+        "enabled": true,
+        "id": "nextcode",
+        "label": "NextCode",
+        "section": "Analiz ve Sistem",
+        "icon": "CD",
+        "permission": "nextcode.view",
+        "description": "Merkezi uygulama kodları ve yerel Git sunucusu",
+        "url": "https://nextlife.harran.edu.tr/nextcode",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextcode:3000/api/healthz"
+          }
+        ]
+      }
+    },
+    {
+      "module": "NextContribution",
+      "status": "implemented-local-pilot",
+      "configurationPath": "harran.edu.tr/NextContribution",
+      "productPath": "https://github.com/human-centered-computing/nextcontribution",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextcontribution",
+      "navigation": {
+        "enabled": true,
+        "id": "nextcontribution",
+        "label": "NextContribution",
+        "section": "Analiz ve Sistem",
+        "icon": "CT",
+        "permission": "nextcontribution.view",
+        "description": "Emek ve katkı görünürlük kaydı (NCT-A01 pilot)",
+        "url": "https://nextlife.harran.edu.tr/nextcontribution",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextcontribution-api:8211/actuator/health"
+          }
+        ]
+      }
+    },
+    {
+      "module": "NextData",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextData",
+      "productPath": "NextData",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextdata"
+    },
+    {
+      "module": "NextDeveloper",
+      "status": "implemented-local-pilot",
+      "configurationPath": "harran.edu.tr/NextDeveloper",
+      "productPath": "https://github.com/human-centered-computing/nextdeveloper",
+      "dockerCommand": "./run.sh up -d --build",
+      "institutionDockerfile": "harran.edu.tr/NextDeveloper/Dockerfile",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextdeveloper",
+      "navigation": {
+        "enabled": true,
+        "id": "nextdeveloper",
+        "label": "NextDeveloper",
+        "section": "Analiz ve Sistem",
+        "icon": "DV",
+        "permission": "nextdeveloper.view",
+        "description": "İnsan merkezli yazılım fabrikası (Faz A pilot)",
+        "url": "https://nextlife.harran.edu.tr/nextdeveloper",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextdeveloper-api:8080/actuator/health"
+          },
+          {
+            "url": "http://hcc-nextdeveloper-ui/health"
+          }
+        ]
+      }
+    },
+    {
+      "module": "NextDocs",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextDocs",
+      "productPath": "NextDocs",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextdocs"
+    },
+    {
+      "module": "NextFlow",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextFlow",
+      "productPath": "NextFlow",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextflow"
+    },
+    {
+      "module": "NextForm",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextForm",
+      "productPath": "NextForm",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextform"
+    },
+    {
+      "module": "NextID",
+      "status": "independent-source-and-domain-deployment-prepared",
+      "configurationPath": "harran.edu.tr/NextID",
+      "productPath": "https://github.com/human-centered-computing/nextid",
+      "dockerCommand": "./run.sh up -d --build",
+      "institutionDockerfile": "harran.edu.tr/NextID/Dockerfile",
+      "navigation": {
+        "enabled": true,
+        "id": "nextid",
+        "label": "NextID",
+        "section": "Kimlik ve Yetki",
+        "icon": "ID",
+        "permission": "nextid.view",
+        "description": "Kimlik ve erişim yönetimi",
+        "url": "https://nextlife.harran.edu.tr/nextid",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextid:8080/realms/harranuniversity/.well-known/openid-configuration",
+            "expectJson": {
+              "issuer": "https://nextid.harran.edu.tr/realms/harranuniversity"
+            }
+          }
+        ]
+      },
+      "entryUrl": "https://nextlife.harran.edu.tr/nextid"
+    },
+    {
+      "module": "NextIntegration",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextIntegration",
+      "productPath": "NextIntegration",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextintegration"
+    },
+    {
+      "module": "NextKnowledge",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextKnowledge",
+      "productPath": "NextKnowledge",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextknowledge"
+    },
+    {
+      "module": "NextLife",
+      "status": "independent-source-and-domain-deployment-prepared",
+      "configurationPath": "harran.edu.tr/NextLife",
+      "productPath": "https://github.com/human-centered-computing/nextlife",
+      "dockerCommand": "./run.sh up -d --build",
+      "institutionDockerfile": "harran.edu.tr/NextLife/Dockerfile",
+      "entryUrl": "https://nextlife.harran.edu.tr/home"
+    },
+    {
+      "module": "NextLog",
+      "status": "independent-source-and-domain-deployment-prepared",
+      "configurationPath": "harran.edu.tr/NextLog",
+      "productPath": "https://github.com/human-centered-computing/nextlog",
+      "dockerCommand": "./run.sh up -d --build",
+      "institutionDockerfile": "harran.edu.tr/NextLog/Dockerfile",
+      "navigation": {
+        "enabled": true,
+        "id": "nextlog",
+        "label": "NextLog",
+        "section": "Analiz ve Sistem",
+        "icon": "LG",
+        "permission": "nextlog.view",
+        "description": "Merkezi denetim ve sistem kayıtları",
+        "url": "https://nextlife.harran.edu.tr/nextlog",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextlog-api:8095/actuator/health"
+          },
+          {
+            "url": "http://hcc-nextlife-ui/health"
+          }
+        ]
+      },
+      "entryUrl": "https://nextlife.harran.edu.tr/nextlog"
+    },
+    {
+      "module": "NextMessage",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextMessage",
+      "productPath": "NextMessage",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextmessage"
+    },
+    {
+      "module": "NextMonitor",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextMonitor",
+      "productPath": "NextMonitor",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextmonitor"
+    },
+    {
+      "module": "NextNotify",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextNotify",
+      "productPath": "NextNotify",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextnotify"
+    },
+    {
+      "module": "NextOrg",
+      "status": "independent-directory-and-nextlife-management-pilot",
+      "configurationPath": "harran.edu.tr/NextOrg",
+      "productPath": "https://github.com/human-centered-computing/nextorg",
+      "dockerCommand": "./run.sh up -d --build",
+      "institutionDockerfile": "harran.edu.tr/NextOrg/Dockerfile",
+      "navigation": {
+        "enabled": true,
+        "id": "nextorg",
+        "label": "NextOrg",
+        "section": "Kimlik ve Yetki",
+        "icon": "OR",
+        "permission": "nextorg.view",
+        "description": "Kurum, birim ve program yönetimi",
+        "url": "https://nextlife.harran.edu.tr/nextorg",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextorg-api:8101/actuator/health"
+          },
+          {
+            "url": "http://hcc-nextlife-ui/health"
+          }
+        ]
+      },
+      "entryUrl": "https://nextlife.harran.edu.tr/nextorg"
+    },
+    {
+      "module": "NextPerson",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextPerson",
+      "productPath": "NextPerson",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextperson"
+    },
+    {
+      "module": "NextProject",
+      "status": "implemented-local-pilot",
+      "configurationPath": "harran.edu.tr/NextProject",
+      "productPath": "https://github.com/human-centered-computing/nextproject",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextproject",
+      "navigation": {
+        "enabled": true,
+        "id": "nextproject",
+        "label": "NextProject",
+        "section": "Veri ve Katılım",
+        "icon": "PR",
+        "permission": "nextproject.view",
+        "description": "Dönüşüm projesi adayları ve geri bildirim bağlantıları",
+        "url": "https://nextlife.harran.edu.tr/nextproject",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextproject-api:8103/actuator/health"
+          },
+          {
+            "url": "http://hcc-nextlife-ui/health"
+          }
+        ]
+      }
+    },
+    {
+      "module": "NextReport",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextReport",
+      "productPath": "NextReport",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextreport"
+    },
+    {
+      "module": "NextResult",
+      "status": "implemented-local-pilot",
+      "configurationPath": "harran.edu.tr/NextResult",
+      "productPath": "https://github.com/human-centered-computing/nextresult",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextresult",
+      "navigation": {
+        "enabled": true,
+        "id": "nextresult",
+        "label": "NextResult",
+        "section": "Veri ve Katılım",
+        "icon": "RS",
+        "permission": "nextresult.view",
+        "description": "Bildirilen insan faydası ve değerlendirme yanıtları",
+        "url": "https://nextlife.harran.edu.tr/nextresult",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextresult-api:8105/actuator/health"
+          },
+          {
+            "url": "http://hcc-nextlife-ui/health"
+          }
+        ]
+      }
+    },
+    {
+      "module": "NextRole",
+      "status": "independent-source-and-domain-deployment-prepared",
+      "configurationPath": "harran.edu.tr/NextRole",
+      "productPath": "https://github.com/human-centered-computing/nextrole",
+      "dockerCommand": "./run.sh up -d --build",
+      "institutionDockerfile": "harran.edu.tr/NextRole/Dockerfile",
+      "navigation": {
+        "enabled": true,
+        "id": "nextrole",
+        "label": "NextRole",
+        "section": "Kimlik ve Yetki",
+        "icon": "RL",
+        "permission": "nextrole.view",
+        "description": "Rol ve yetki yönetimi",
+        "url": "https://nextlife.harran.edu.tr/nextrole",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextrole-api:8096/health"
+          },
+          {
+            "url": "http://hcc-nextlife-ui/health"
+          }
+        ]
+      },
+      "entryUrl": "https://nextlife.harran.edu.tr/nextrole"
+    },
+    {
+      "module": "NextSearch",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextSearch",
+      "productPath": "NextSearch",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextsearch"
+    },
+    {
+      "module": "NextStorage",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextStorage",
+      "productPath": "NextStorage",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextstorage"
+    },
+    {
+      "module": "NextSupport",
+      "status": "independent-source-and-domain-deployment-prepared",
+      "configurationPath": "harran.edu.tr/NextSupport",
+      "productPath": "https://github.com/human-centered-computing/nextsupport",
+      "dockerCommand": "./run.sh up -d --build",
+      "institutionDockerfile": "harran.edu.tr/NextSupport/Dockerfile",
+      "navigation": {
+        "enabled": true,
+        "id": "nextsupport",
+        "label": "NextSupport",
+        "section": "Operasyon",
+        "icon": "SP",
+        "permission": "nextsupport.view",
+        "description": "Teknik destek ve SLA yönetimi",
+        "url": "https://nextlife.harran.edu.tr/nextsupport",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextsupport-api:8097/api/nextsupport/health"
+          },
+          {
+            "url": "http://hcc-nextlife-ui/health"
+          }
+        ]
+      },
+      "entryUrl": "https://nextlife.harran.edu.tr/nextsupport"
+    },
+    {
+      "module": "NextTask",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextTask",
+      "productPath": "NextTask",
+      "entryUrl": "https://nextlife.harran.edu.tr/nexttask"
+    },
+    {
+      "module": "NextView",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextView",
+      "productPath": "NextView",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextview"
+    },
+    {
+      "module": "NextVoice",
+      "status": "independent-feedback-submission-tracking-pilot",
+      "configurationPath": "harran.edu.tr/NextVoice",
+      "productPath": "https://github.com/human-centered-computing/nextvoice",
+      "dockerCommand": "./run.sh up -d --build",
+      "institutionDockerfile": "harran.edu.tr/NextVoice/Dockerfile",
+      "navigation": {
+        "enabled": true,
+        "id": "nextvoice",
+        "label": "NextVoice",
+        "section": "Veri ve Katılım",
+        "icon": "VC",
+        "permission": "",
+        "description": "Geri bildirim gönderme ve kişisel takip",
+        "url": "https://nextlife.harran.edu.tr/nextvoice",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextvoice-api:8099/actuator/health"
+          },
+          {
+            "url": "http://hcc-nextlife-ui/health"
+          }
+        ]
+      },
+      "entryUrl": "https://nextlife.harran.edu.tr/nextvoice"
+    },
+    {
+      "module": "NextVote",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextVote",
+      "productPath": "NextVote",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextvote"
+    },
+    {
+      "module": "NextArchitecture",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextArchitecture",
+      "productPath": "https://github.com/human-centered-computing/nextarchitecture",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextarchitecture"
+    },
+    {
+      "module": "NextCollect",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextCollect",
+      "productPath": "https://github.com/human-centered-computing/nextcollect",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextcollect"
+    },
+    {
+      "module": "NextConfig",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextConfig",
+      "productPath": "https://github.com/human-centered-computing/nextconfig",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextconfig"
+    },
+    {
+      "module": "NextCouncil",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextCouncil",
+      "productPath": "https://github.com/human-centered-computing/nextcouncil",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextcouncil"
+    },
+    {
+      "module": "NextDesign",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextDesign",
+      "productPath": "https://github.com/human-centered-computing/nextdesign",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextdesign"
+    },
+    {
+      "module": "NextDevOps",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextDevOps",
+      "productPath": "https://github.com/human-centered-computing/nextdevops",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextdevops"
+    },
+    {
+      "module": "NextHuman",
+      "status": "implemented-local-pilot",
+      "configurationPath": "harran.edu.tr/NextHuman",
+      "productPath": "https://github.com/human-centered-computing/nexthuman",
+      "entryUrl": "https://nextlife.harran.edu.tr/nexthuman",
+      "navigation": {
+        "enabled": true,
+        "id": "nexthuman",
+        "label": "NextHuman",
+        "section": "Analiz ve Sistem",
+        "icon": "NH",
+        "permission": "nexthuman.view",
+        "description": "Bağımsız insan merkezli gözetim pilotu (NH-P02)",
+        "url": "https://nextlife.harran.edu.tr/nexthuman",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nexthuman-api:8209/actuator/health"
+          }
+        ]
+      }
+    },
+    {
+      "module": "NextHumanCenteredTransformationArchitect",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextHumanCenteredTransformationArchitect",
+      "productPath": "https://github.com/human-centered-computing/nexthumancenteredtransformationarchitect",
+      "entryUrl": "https://nextlife.harran.edu.tr/nexthumancenteredtransformationarchitect"
+    },
+    {
+      "module": "NextLedger",
+      "status": "implemented-local-pilot",
+      "configurationPath": "harran.edu.tr/NextLedger",
+      "productPath": "https://github.com/human-centered-computing/nextledger",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextledger",
+      "navigation": {
+        "enabled": true,
+        "id": "nextledger",
+        "label": "NextLedger",
+        "section": "Güvenlik ve Yönetişim",
+        "icon": "NL",
+        "permission": "nextledger.view",
+        "description": "Değiştirilemez kanıt ve onay defteri (yerel CometBFT pilotu)",
+        "url": "https://nextlife.harran.edu.tr/nextledger",
+        "healthChecks": [
+          {
+            "anyOf": [
+              {
+                "url": "http://hcc-nextledger-node0:8080/health",
+                "expectJson": {
+                  "status": "ok"
+                }
+              },
+              {
+                "url": "http://hcc-nextledger-node1:8080/health",
+                "expectJson": {
+                  "status": "ok"
+                }
+              },
+              {
+                "url": "http://hcc-nextledger-node2:8080/health",
+                "expectJson": {
+                  "status": "ok"
+                }
+              },
+              {
+                "url": "http://hcc-nextledger-node3:8080/health",
+                "expectJson": {
+                  "status": "ok"
+                }
+              }
+            ]
+          },
+          {
+            "url": "http://hcc-nextledger-ui/health"
+          }
+        ]
+      }
+    },
+    {
+      "module": "NextOpenSource",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextOpenSource",
+      "productPath": "https://github.com/human-centered-computing/nextopensource",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextopensource"
+    },
+    {
+      "module": "NextRoadmap",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextRoadmap",
+      "productPath": "https://github.com/human-centered-computing/nextroadmap",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextroadmap"
+    },
+    {
+      "module": "NextSecurity",
+      "status": "documentation-or-legacy-migration-pending",
+      "configurationPath": "harran.edu.tr/NextSecurity",
+      "productPath": "https://github.com/human-centered-computing/nextsecurity",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextsecurity"
+    },
+    {
+      "module": "NextVoiceCenter",
+      "ownerModule": "NextVoice",
+      "status": "workspace-of-nextvoice",
+      "configurationPath": "harran.edu.tr/NextVoice",
+      "productPath": "https://github.com/human-centered-computing/nextvoice",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextvoicecenter",
+      "navigation": {
+        "enabled": true,
+        "id": "nextvoicecenter",
+        "label": "NextVoiceCenter",
+        "section": "Veri ve Katılım",
+        "icon": "VC",
+        "permission": "nextvoice.center.view",
+        "description": "Geri bildirim merkezi ve birim atama",
+        "url": "https://nextlife.harran.edu.tr/nextvoicecenter",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextvoice-api:8099/actuator/health"
+          },
+          {
+            "url": "http://hcc-nextlife-ui/health"
+          }
+        ]
+      }
+    },
+    {
+      "module": "NextVoiceResponse",
+      "ownerModule": "NextVoice",
+      "status": "workspace-of-nextvoice",
+      "configurationPath": "harran.edu.tr/NextVoice",
+      "productPath": "https://github.com/human-centered-computing/nextvoice",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextvoiceresponse",
+      "navigation": {
+        "enabled": true,
+        "id": "nextvoiceresponse",
+        "label": "NextVoiceResponse",
+        "section": "Veri ve Katılım",
+        "icon": "VR",
+        "permission": "",
+        "description": "Birim temsilcilerinin cozum merkezine destegi",
+        "url": "https://nextlife.harran.edu.tr/nextvoiceresponse",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextvoice-api:8099/actuator/health"
+          },
+          {
+            "url": "http://hcc-nextlife-ui/health"
+          }
+        ]
+      }
+    }
+  ],
+  "routing": {
+    "portalBaseUrl": "https://nextlife.harran.edu.tr",
+    "modulePathPattern": "/{moduleId}",
+    "moduleIdCase": "lowercase",
+    "homePath": "/home",
+    "identityIssuer": "https://nextid.harran.edu.tr/realms/harranuniversity"
+  }
+}

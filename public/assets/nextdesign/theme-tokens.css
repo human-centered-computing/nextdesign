@@ -1,0 +1,31 @@
+/* ============================================================================
+ * NextDesign Remote Theme Tokens (/api/nextdesign/theme.css)
+ * Published by the NextDesign module (@hcc/nextdesign-theme v1.0.0)
+ * Consumed by NextLife (/home) and all independent HCC product modules.
+ * ============================================================================ */
+
+:root,
+:root[data-nd-mode="light"] {
+  --nd-primary: #087f86;
+  --nd-primary-hover: #066970;
+  --nd-primary-soft: #e6f6f7;
+  --nd-sidebar-bg: #111418;
+  --nd-sidebar-bg-deep: #090b0e;
+  --nd-sidebar-text: #e6edf3;
+  --nd-sidebar-muted: #93a1b2;
+  --nd-sidebar-active-accent: #61d4cf;
+  --nd-topbar-bg: #111418;
+  --nd-topbar-bg-glass: rgba(17, 20, 24, 0.94);
+  --nd-topbar-text: #eef3f8;
+  --nd-topbar-muted: #9aa7b8;
+  --nd-star-color: #f5b942;
+}
+
+:root[data-nd-mode="dark"] {
+  --nd-primary: #2bb8b1;
+  --nd-primary-hover: #3ecbc4;
+  --nd-sidebar-bg: #0c0f13;
+  --nd-sidebar-bg-deep: #06080b;
+  --nd-topbar-bg: #0c0f13;
+  --nd-topbar-bg-glass: rgba(12, 15, 19, 0.94);
+}

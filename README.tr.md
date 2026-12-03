@@ -1,45 +1,40 @@
-# NextDesign
-
 [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md)
 
-## NextDesign nedir?
+# NextDesign — Ortak NextLife Angular Tema ve Arayüz Şablonu
 
-NextLife'ın tüm HCC projelerine hizmet veren bağımsız kullanıcı deneyimi, arayüz tasarımı ve erişilebilirlik çalışma alanıdır. İnsan ihtiyaçlarını ve görevlerini araştırır, özgün arayüzler tasarlar; kullanılabilirlik, kapsayıcılık ve yerelleştirmeyi değerlendirir.
+> **Durum:** Yerel Angular prototipi ve ortak tema paketi (`@hcc/nextdesign-theme`). Henüz `human-centered-computing/nextdesign` veya `human-centered-computing/nextlife` uzak depolarına birleştirilmemiştir. Yerel `NextConfig` kataloğundan listelenen "Planlanan" modüller dokümantasyon iskelesidir, canlı arka uç servisi değildir.
 
-**Durum:** Özel kuruluş dokümantasyonu çalışma alanı; çalışan servis, konuşlandırılmış ajan, yetki, doğrulanmış proje sonucu veya otomatik kural uygulaması söz konusu değildir.
+## Amaç
 
-## Rol ve çalışma standartları
+NextDesign, **NextLife** ekosistemindeki tüm bağımsız modüllerin aynı ortak tema, erişilebilirlik standartları, klavye kısayolları ve çok dilli/RTL düzen üzerinden tutarlı ve kullanıcı dostu bir deneyim sunması için paylaşımlı Angular kabuğu ve tasarım token sistemini sağlar.
 
-[NextDeveloper](https://github.com/human-centered-computing/nextdeveloper) içindeki **UX/UI Tasarımcısı** rolü burada yetkilendirilmiş insan, yapay zekâ veya hibrit olarak çalışır. İnsan sorumluluğu, bağımsız inceleme ve insan onayı gereklidir.
+## Temel Özellikler
 
-- Yetkilendirilmiş kullanıcı araştırması, görev akışları, bilgi mimarisi ve tasarım alternatifleri.
-- Ürüne özgü tasarım kimliği, bileşenler, erişilebilirlik, duyarlı tasarım, klavye kullanımı ve dil/yerelleştirme gereksinimleri.
-- Onam ve kişisel veri minimizasyonuyla prototip ve kullanılabilirlik değerlendirme kayıtları; kanıt ve tasarım sürümlerine bağlantılar.
-- Tasarım konseptinin insan onayı; bağımsız kabul testleri için HCTA, teknik mimar ve NextSecurity ile koordinasyon.
+- **Ortak Tema Paketi (`packages/theme/`):** Kanonik CSS değişkenleri (`--nd-*`), mevcut modüllerle uyumlu `--nl-*` takma adları, 4 kurumsal marka önayarı (`nextlife`, `anatolia`, `civic`, `cobalt`), 3 renk/kontrast modu (`light`, `dark`, `high-contrast` WCAG AAA) ve 2 yoğunluk modu (`comfortable`, `compact`).
+- **Geliştirilmiş Angular Uygulama Kabuğu (`src/app/nextdesign/layout/`):** Daraltılabilir yan menü (icon-rail), mobil çekmece menü, sabitlenebilir favori modüller, dinamik ekmek kırıntısı (breadcrumb), tüm 46 modülde anlık geçiş sağlayan `Ctrl+K` Komut Paleti ve bildirim paneli.
+- **Çok Dillilik ve Arapça RTL Desteği:** Harici JSON sözlükleri (`tr`, `en`, `de`, `ar`), İngilizce yedekleme ve Arapça için otomatik sağdan sola (`dir="rtl"`) mantıksal CSS yerleşimi.
+- **Örnek Modül Şablonları (`src/app/pages/`):** Portal Ana Sayfası (`/home`), Canlı Tema Stüdyosu (`/nextdesign`), NextVoice geri bildirim ve üç etkili takip şablonu (`/nextvoice`), NextOrg kurum/birim dizin tablosu (`/nextorg`), NextDeveloper 12 rollü iş akışı (`/nextdeveloper`) ve kanonik modül giriş sayfaları (`/:moduleId`).
 
-NextRoadmap gereksinimleri, NextDesign UX/UI tasarım çalışmaları ve kanıtlarını yönetir. Ürün depoları varlıkları ve uygulamayı, NextSecurity bağımsız kabul doğrulamasını yönetir. Tescilli arayüzler kopyalanmaz.
+## Yerelde Çalıştırma
 
-## Proje çalışma alanları ve iş akışı
+```bash
+npm install
+npm start
+```
 
-- Her projenin/modülün sabit kimliği ile kökte tek klasör kullanılır. Yetkilendirilmiş çalışma başladığında klasör oluşturulup burada listelenir; sonraki güncellemelerde aynı klasör kullanılır. Yinelenen veya boş proje klasörleri oluşturulmaz.
-- Önce onaylı [NextRoadmap](https://github.com/human-centered-computing/nextroadmap) proje analizi ve ilgili HCC politikaları okunur. [Çalışma kayıt şablonu](templates/WORKSPACE.md) kullanılır.
-- Kapsam, rol, sorumlu insan, kesin kaynak sürümü, kanıt, karar, kısıtlar, ölçülebilir kabul ve insan faydası, bağımsız inceleme ve gerekli insan onayı kaydedilir. Kapsamı belirli değişiklikler incelenebilir PR'larla sunulur.
-- Gizli bilgiler, kişisel veriler ve hassas kanıtlar olağan Git geçmişinde tutulmaz; yetki dahilinde erişim kontrollü kanıta bağlantı verilir. Kendi çalışmasını onaylama, kapsamı sessizce genişletme ve kanıtsız sonuç iddiası yasaktır.
+## Docker ile Çalıştırma
 
-## Ortak tasarım temeli
+```bash
+docker compose up -d --build
+```
 
-- [Tasarım sistemi](DESIGN-SYSTEM.md) — ilkeler, katmanlar, durumlar, duyarlı tasarım, yerelleştirme ve yönetişim.
-- [Tasarım belirteçleri](TOKENS.md) — temalar ve uygulamalar için anlamsal token sözleşmesi.
-- [Bileşen sözleşmesi](COMPONENTS.md) — asgari yeniden kullanılabilir bileşen kümesi ve etkileşim gereksinimleri.
-- [Erişilebilirlik](ACCESSIBILITY.md) — varsayılan olarak erişilebilir tasarım gereksinimleri ve doğrulama kanıtları.
-- [Tasarım inceleme şablonu](templates/DESIGN-REVIEW.md) — insan merkezlilik, erişilebilirlik, yerelleştirme ve devir kontrol listesi.
+## Test ve Derleme
 
-## Projeler
+```bash
+npm test -- --watch=false
+npm run build
+```
 
-Henüz projeye özel çalışmaya başlanmamıştır.
+## Lisans
 
-## Ortak politika
-
-[Mühendislik standartları](https://github.com/human-centered-computing/.github/blob/main/ENGINEERING-STANDARDS.md) · [Yapay zekâ yönetişimi](https://github.com/human-centered-computing/.github/blob/main/AI-GOVERNANCE.md) · [Güvenlik](https://github.com/human-centered-computing/.github/blob/main/SECURITY.md).
-
-İngilizce esas sürümdür. Kök README dosyaları dört dilli standarda uyar. Depo özeldir; gelecekte yayın ve lisanslama uygun inceleme gerektirir. Yayın veya lisans hakkı verildiği anlamına gelmez.
+**GNU Affero General Public License v3.0 (AGPL-3.0)** ile lisanslanmıştır. Bkz. [LICENSE](LICENSE).

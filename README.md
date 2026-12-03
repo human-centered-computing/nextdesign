@@ -1,45 +1,40 @@
-# NextDesign
-
 [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md)
 
-## What is NextDesign?
+# NextDesign — Shared NextLife Angular Theme & UI Template
 
-The independent user experience, interface design and accessibility workspace of NextLife, serving all HCC projects. Research human needs and tasks, design original interfaces, and evaluate usability, inclusion and localization.
+> **Status:** Local Angular prototype & shared theme package (`@hcc/nextdesign-theme`). Not yet merged into `human-centered-computing/nextdesign` or `human-centered-computing/nextlife`. Planned modules listed from local `NextConfig` remain documentation scaffolds, not active backend services.
 
-**Status:** Private founding documentation workspace; no operational service, deployed agents, permissions, verified project results or automated enforcement is implied.
+## Purpose
 
-## Role and work standards
+NextDesign provides a unified, human-centered visual foundation and reusable Angular application shell template so every independent module in the **NextLife** ecosystem shares the same theme, accessibility guarantees, keyboard workflows, and multilingual/RTL layout.
 
-The **UX/UI designer** role in [NextDeveloper](https://github.com/human-centered-computing/nextdeveloper) works here as an authorized human, AI or hybrid actor. Human accountability, independent review and human approval remain required.
+## Key Capabilities
 
-- Authorized user research, task flows, information architecture and design alternatives.
-- Product-specific design identity, components, accessibility, responsive behavior, keyboard operation and language/localization requirements.
-- Prototype and usability evaluation records with consent and minimized personal data; link evidence and design versions.
-- Human approval of design concept; coordinate with HCTA, Architect and NextSecurity for independent acceptance tests.
+- **Shared Theme Package (`packages/theme/`):** Canonical CSS Custom Properties (`--nd-*`) with backward-compatible legacy `--nl-*` aliases, 4 institutional brand presets (`nextlife`, `anatolia`, `civic`, `cobalt`), 3 color/contrast modes (`light`, `dark`, `high-contrast` WCAG AAA), and 2 density modes (`comfortable`, `compact`).
+- **Upgraded Angular App Shell (`src/app/nextdesign/layout/`):** Collapsible desktop icon-rail sidebar, mobile slide-out drawer, pinned/favorite modules, sticky frosted topbar with live breadcrumbs, `Ctrl+K` quick command palette across all 46 catalog modules, and activity drawer.
+- **Multilingual & RTL by Design:** External JSON translation resources (`en`, `tr`, `de`, `ar`) with English fallback and CSS logical properties for automatic Arabic right-to-left (`dir="rtl"`) mirroring.
+- **Reference Module Templates (`src/app/pages/`):** Portal Home (`/home`), Live Theme Studio (`/nextdesign`), NextVoice feedback tracker (`/nextvoice`), NextOrg institutional directory table (`/nextorg`), NextDeveloper 12-role pipeline (`/nextdeveloper`), and canonical prepared module routes (`/:moduleId`).
 
-NextRoadmap owns requirements; NextDesign owns UX/UI design work and evidence. Product repositories own assets and implementation; NextSecurity independently verifies acceptance. Do not copy proprietary interfaces.
+## Running Locally
 
-## Project workspaces and workflow
+```bash
+npm install
+npm start
+```
 
-- Use one root-level directory per canonical project/module ID. When authorized work starts, create the directory and register it here; reuse it for revisions. Do not create duplicate or empty project directories.
-- Read the approved [NextRoadmap](https://github.com/human-centered-computing/nextroadmap) project analysis and relevant HCC policies first. Use [the work record template](templates/WORKSPACE.md).
-- Record scope, role, human owner, exact source revision, evidence, decisions, limitations, measurable acceptance and human benefit, independent review and required human authorization. Submit scoped changes through reviewable PRs.
-- Keep secrets, personal data and confidential evidence out of ordinary Git history; link access-controlled evidence where authorized. No self-approval. Do not silently widen scope or claim tested outcomes without evidence.
+## Running with Docker
 
-## Shared design foundation
+```bash
+docker compose up -d --build
+```
 
-- [Design system](DESIGN-SYSTEM.md) — principles, layers, states, responsive behavior, localization and governance.
-- [Design tokens](TOKENS.md) — semantic token contract for themes and implementations.
-- [Component contract](COMPONENTS.md) — minimum reusable component set and interaction requirements.
-- [Accessibility](ACCESSIBILITY.md) — accessible-by-default design requirements and validation evidence.
-- [Design review template](templates/DESIGN-REVIEW.md) — human-centered, accessibility, localization and handoff checklist.
+## Testing & Build Verification
 
-## Projects
+```bash
+npm test -- --watch=false
+npm run build
+```
 
-No project-specific work has been initiated yet.
+## License
 
-## Shared policy
-
-[Engineering standards](https://github.com/human-centered-computing/.github/blob/main/ENGINEERING-STANDARDS.md) · [AI governance](https://github.com/human-centered-computing/.github/blob/main/AI-GOVERNANCE.md) · [Security](https://github.com/human-centered-computing/.github/blob/main/SECURITY.md).
-
-English is canonical. Root READMEs follow the four-language standard. Repository is private; future publication and licensing require appropriate review. No release or license grant is implied.
+Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE](LICENSE).

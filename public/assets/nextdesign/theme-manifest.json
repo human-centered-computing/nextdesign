@@ -1,0 +1,50 @@
+{
+  "schema": "https://human-centered-computing.org/schemas/nextdesign-theme-manifest.v1.json",
+  "version": "1.0.0",
+  "provider": "nextdesign",
+  "themePackage": "@hcc/nextdesign-theme",
+  "institution": "harran.edu.tr",
+  "portalHomeUrl": "https://nextlife.harran.edu.tr/home",
+  "stylesheetUrl": "/api/nextdesign/theme.css",
+  "defaults": {
+    "mode": "light",
+    "brand": "nextlife",
+    "density": "comfortable",
+    "sidebarStyle": "dark",
+    "sidebarPosition": "start",
+    "topbarStyle": "glass",
+    "bgPattern": "solid",
+    "radiusPreset": "modern",
+    "surfaceStyle": "bordered",
+    "fontPreset": "jakarta",
+    "containerWidth": "standard",
+    "fontSizePx": 14,
+    "sidebarWidthPx": 272,
+    "topbarHeightPx": 64,
+    "logoHeightPx": 44,
+    "customPrimary": "#087f86",
+    "customSidebar": "#111418",
+    "customAccent": "#61d4cf",
+    "starColor": "#f5b942"
+  },
+  "cssVariables": {
+    "--nd-primary": "#087f86",
+    "--nd-primary-hover": "#066970",
+    "--nd-sidebar-bg": "#111418",
+    "--nd-sidebar-bg-deep": "#090b0e",
+    "--nd-sidebar-active-accent": "#61d4cf",
+    "--nd-topbar-bg": "#111418",
+    "--nd-topbar-bg-glass": "rgba(17, 20, 24, 0.94)",
+    "--nd-topbar-text": "#eef3f8",
+    "--nd-topbar-muted": "#9aa7b8",
+    "--nd-star-color": "#f5b942"
+  },
+  "brandPresets": [
+    { "id": "nextlife", "name": "NextLife Lagoon", "swatchPrimary": "#087f86", "swatchSidebar": "#111418", "swatchAccent": "#61d4cf" },
+    { "id": "anatolia", "name": "Anatolia Warm", "swatchPrimary": "#b44c26", "swatchSidebar": "#261b18", "swatchAccent": "#f3a678" },
+    { "id": "civic", "name": "Civic Forest", "swatchPrimary": "#176b4c", "swatchSidebar": "#112821", "swatchAccent": "#5ed3a1" },
+    { "id": "cobalt", "name": "Academic Cobalt", "swatchPrimary": "#1d56a8", "swatchSidebar": "#13223b", "swatchAccent": "#72adff" },
+    { "id": "plum", "name": "Bosphorus Plum", "swatchPrimary": "#6d28d9", "swatchSidebar": "#1c1433", "swatchAccent": "#c4b5fd" },
+    { "id": "slate", "name": "Obsidian Slate", "swatchPrimary": "#334155", "swatchSidebar": "#0f172a", "swatchAccent": "#38bdf8" }
+  ]
+}

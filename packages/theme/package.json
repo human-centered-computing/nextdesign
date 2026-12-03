@@ -1,0 +1,22 @@
+{
+  "name": "@hcc/nextdesign-theme",
+  "version": "0.1.0-pilot",
+  "description": "Shared design tokens, institutional theme presets, RTL-ready logical layout styles, and UI primitives for the NextLife ecosystem.",
+  "license": "AGPL-3.0-only",
+  "style": "index.scss",
+  "exports": {
+    ".": "./index.scss",
+    "./tokens": "./tokens.scss",
+    "./primitives": "./primitives.scss",
+    "./shell": "./shell.scss"
+  },
+  "keywords": [
+    "nextlife",
+    "nextdesign",
+    "human-centered-computing",
+    "design-system",
+    "angular",
+    "rtl",
+    "accessibility"
+  ]
+}
