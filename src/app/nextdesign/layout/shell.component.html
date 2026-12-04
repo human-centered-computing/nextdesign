@@ -17,7 +17,7 @@
   <aside class="nd-sidebar" [attr.aria-label]="'nav.allModules' | t">
     <div class="nd-sidebar__brand">
       <a [routerLink]="activeModule()?.route || '/home'" class="nd-active-app-brand" [title]="activeModule()?.name || ('nav.home' | t)">
-        <img class="nd-active-app-icon" src="assets/nextdesign/nextlife-harran-icon.png" alt="" width="38" height="38" />
+        <span class="nd-active-app-badge" aria-hidden="true">{{ activeModule()?.icon || 'NL' }}</span>
         <span class="nd-active-app-copy">
           <strong>{{ activeModule()?.name || ('nav.home' | t) }}</strong>
           <small>{{ activeModule() ? (activeModule()!.sectionKey | t) : ('app.tagline' | t) }}</small>
@@ -199,9 +199,6 @@
         <div class="nd-sidebar__empty">{{ 'cmd.noResults' | t }}</div>
       }
     </nav>
-    <footer class="nd-sidebar__footer">
-      <a href="https://github.com/human-centered-computing" target="_blank" rel="noopener noreferrer" class="nd-footer__link nd-sidebar__community">{{ 'app.tagline' | t }}</a>
-    </footer>
   </aside>
 
   <!-- Main Workspace Column -->
