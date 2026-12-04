@@ -1,3 +1,5 @@
+import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.service';
+import { NotificationDrawerComponent } from '@platform/features/nextnotify/notification-drawer.component';
 import { Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -19,12 +21,14 @@ import { SlideDrawerComponent } from '../components/slide-drawer.component';
     RouterLinkActive,
     FormsModule,
     TranslatePipe,
-    SlideDrawerComponent
+    SlideDrawerComponent,
+    NotificationDrawerComponent
   ],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss'
 })
 export class ShellComponent {
+  readonly notify=inject(NextNotifyService);
   readonly theme = inject(ThemeService);
   readonly i18n = inject(I18nService);
   readonly catalog = inject(ModuleCatalogService);

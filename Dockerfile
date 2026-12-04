@@ -13,7 +13,8 @@ ARG NEXTDESIGN_REVISION=local
 RUN npm run build && printf '{"provider":"nextdesign","revision":"%s"}\n' "$NEXTDESIGN_REVISION" > dist/nextdesign/browser/assets/frontend-version.json
 
 FROM nginx:1.27-alpine AS runtime
-ENV NGINX_ENVSUBST_FILTER="^(NEXTROLE_API_URL|NEXTSUPPORT_API_URL|NEXTLOG_API_URL|NEXTVOICE_API_URL|NEXTORG_API_URL)$"
+ENV NGINX_ENVSUBST_FILTER="^(NEXTROLE_API_URL|NEXTSUPPORT_API_URL|NEXTLOG_API_URL|NEXTVOICE_API_URL|NEXTORG_API_URL|NEXTNOTIFY_API_URL)$"
+ENV NEXTNOTIFY_API_URL=http://hcc-nextnotify-api:8098
 ENV NEXTORG_API_URL=http://hcc-nextorg-api:8101 NEXTVOICE_API_URL=http://hcc-nextvoice-api:8099
 ENV NEXTROLE_API_URL=http://hcc-nextrole-api:8096 NEXTSUPPORT_API_URL=http://hcc-nextsupport-api:8097 NEXTLOG_API_URL=http://hcc-nextlog-api:8095
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
