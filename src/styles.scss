@@ -9,3 +9,11 @@
   --nl-text: var(--nd-text); --nl-muted: var(--nd-text-muted); --nl-border: var(--nd-border);
   --nl-danger: var(--nd-danger); --nl-warning: var(--nd-warning); --nl-success: var(--nd-success);
 }
+
+.nd-menu-tooltip .mat-mdc-tooltip-surface {
+  background: var(--nd-text);
+  color: var(--nd-surface);
+  font-size: 12px;
+  line-height: 1.5;
+  max-width: min(280px, calc(100vw - 24px));
+}

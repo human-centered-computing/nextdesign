@@ -84,7 +84,9 @@
               routerLink="/home"
               routerLinkActive="nd-nav-item--active"
               class="nd-nav-item"
-              [title]="'nav.home' | t"
+              [matTooltip]="'nav.hint.home' | t"
+              [attr.aria-label]="'nav.home' | t"
+              matTooltipPosition="after" matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350"
             >
               <span class="nd-nav-item__badge nd-nav-item__badge--home" aria-hidden="true">⌂</span>
               <span class="nd-nav-item__label">{{ 'nav.home' | t }}</span>
@@ -95,7 +97,9 @@
               [routerLink]="supportMod.route"
               routerLinkActive="nd-nav-item--active"
               class="nd-nav-item"
-              [title]="supportMod.name"
+              [matTooltip]="('nav.hint.' + supportMod.id) | t"
+              [attr.aria-label]="supportMod.name"
+              matTooltipPosition="after" matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350"
             >
               <span
                 class="nd-nav-item__badge"
@@ -117,7 +121,9 @@
               routerLink="/nextdesign"
               routerLinkActive="nd-nav-item--active"
               class="nd-nav-item"
-              [title]="'nav.designStudio' | t"
+              [matTooltip]="'nav.hint.nextdesign' | t"
+              [attr.aria-label]="'nav.designStudio' | t"
+              matTooltipPosition="after" matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350"
             >
               <span class="nd-nav-item__badge nd-nav-item__badge--accent" aria-hidden="true">ND</span>
               <span class="nd-nav-item__label">{{ 'nav.designStudio' | t }}</span>
@@ -135,7 +141,9 @@
               [routerLink]="mod.route"
               routerLinkActive="nd-nav-item--active"
               class="nd-nav-item"
-              [title]="mod.name"
+              [matTooltip]="('nav.hint.' + mod.id) | t"
+              [attr.aria-label]="mod.name"
+              matTooltipPosition="after" matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350"
             >
               <span
                 class="nd-nav-item__badge nd-nav-item__badge--starred"
@@ -164,7 +172,9 @@
               [routerLink]="mod.route"
               routerLinkActive="nd-nav-item--active"
               class="nd-nav-item"
-              [title]="mod.name"
+              [matTooltip]="('nav.hint.' + mod.id) | t"
+              [attr.aria-label]="mod.name"
+              matTooltipPosition="after" matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350"
             >
               <span
                 class="nd-nav-item__badge"
