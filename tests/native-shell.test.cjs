@@ -11,7 +11,11 @@ for(const module of ['nextdeveloper','nextcontribution','nextledger']) {
     const nodes=[...dom.window.document.querySelectorAll('[id],form')];
     dom.window.eval(source);
     assert.ok(dom.window.document.querySelector('.nd-native-shell > .nd-sidebar'));
-    assert.ok(dom.window.document.querySelector('.nd-workspace > .nd-topbar'));
+    assert.ok(dom.window.document.querySelector('.nd-workspace > .nd-topbar.nd-topbar--centered'));
+    assert.ok(dom.window.document.querySelector('.nd-topbar__center .nd-center-logo'));
+    assert.ok(dom.window.document.querySelector('.nd-sidebar__search .nd-sidebar__input'));
+    assert.ok(dom.window.document.querySelector('#sidebar-toggle svg'));
+    assert.equal(dom.window.document.querySelector('.nl-sidebar'),null);
     assert.ok(dom.window.document.querySelector('.nd-workspace > .nd-main'));
     assert.equal(dom.window.document.querySelector('.nd-topbar__contributions'), null);
     assert.equal(dom.window.document.querySelector('.nd-sidebar__brand .nd-active-app-brand').getAttribute('href'), `/${module}/`);
@@ -39,8 +43,8 @@ test('native menu shares portal groups, pins and language control',async()=>{
  const w=dom.window;w.matchMedia=()=>({matches:false});w.document.documentElement.lang='tr';w.localStorage.setItem('nd_pinned_modules_v1',JSON.stringify(['nextorg']));w.eval(source);
  const nav=w.document.querySelector('#nextlife-modules');nav.innerHTML='<a href="/nextdeveloper/">NextDeveloper</a><a href="/nextorg">NextOrg</a><a href="/nextcode/">NextCode</a>';
  await new Promise(resolve=>setTimeout(resolve,0));
- const groups=[...nav.querySelectorAll('.nd-nav-group')];assert.deepEqual([...groups[0].querySelectorAll('a')].map(a=>new URL(a.href).pathname),['/home','/nextsupport','/nextdesign']);assert.equal(groups[1].querySelector('a').textContent,'NextOrg');
- const dev=groups.find(g=>g.querySelector('.nd-nav-group__title')?.textContent==='Geliştirici');assert.ok(dev);assert.deepEqual([...dev.querySelectorAll('a')].map(a=>a.textContent),['NextCode','NextDeveloper']);
+ const groups=[...nav.querySelectorAll('.nd-nav-group')];assert.deepEqual([...groups[0].querySelectorAll('a')].map(a=>new URL(a.href).pathname),['/home','/nextsupport','/nextdesign']);assert.equal(groups[1].querySelector('.nd-nav-item__label').textContent,'NextOrg');
+ const dev=groups.find(g=>g.querySelector('.nd-nav-group__title')?.textContent==='Geliştirici');assert.ok(dev);assert.deepEqual([...dev.querySelectorAll('.nd-nav-item__label')].map(a=>a.textContent),['NextCode','NextDeveloper']);
  let changed=false;w.document.querySelector('[data-lang="de"]').addEventListener('click',()=>changed=true);const select=w.document.querySelector('.nd-native-language');select.value='de';select.dispatchEvent(new w.Event('change'));assert.equal(changed,true);assert.ok(w.document.querySelector('#auth-controls').isConnected);dom.window.close();
 });
 test('Ledger header uses a user dropdown and keeps the original logout handler after auth refresh',async()=>{
@@ -96,4 +100,34 @@ test('native header uses the exact badge from the current menu',async()=>{
  await new Promise(resolve=>setTimeout(resolve,0));assert.equal(w.document.querySelector('.nd-active-app-badge').textContent,'DV');
  w.document.querySelector('#nextlife-modules').innerHTML='<a href="/nextdeveloper/"><span class="nav-icon">DX</span>NextDeveloper</a>';
  await new Promise(resolve=>setTimeout(resolve,0));assert.equal(w.document.querySelector('.nd-active-app-badge').textContent,'DX');dom.window.close();
+});
+
+test('native navigation uses catalog groups, canonical native hrefs and Angular search structure',async()=>{
+  const dom=new JSDOM(readFileSync('native/nextcontribution/public/index.html','utf8'),{url:'https://nextlife.example/nextcontribution/',runScripts:'outside-only'});
+  const w=dom.window;w.matchMedia=()=>({matches:false});w.document.documentElement.lang='tr';w.eval(source);
+  const nav=w.document.querySelector('#nextlife-modules');
+  nav.innerHTML='<section class="nav-section"><h2>Operasyon</h2><a href="/nextnotify" data-nd-section="Operasyon"><span class="nav-icon">NF</span><span class="nav-label">NextNotify</span></a></section><section class="nav-section"><h2>Geliştirici</h2><a href="/nextcode">NextCode</a><a href="/nextdeveloper">NextDeveloper</a></section><a href="/nextcontribution" data-nd-section="Analiz ve Sistem">NextContribution</a>';
+  await new Promise(resolve=>setTimeout(resolve,0));
+  assert.equal(nav.querySelector('.nav-section,.nav-icon,.nav-label'),null);
+  assert.equal(nav.querySelector('a[href="/nextcode/"]').querySelector('.nd-nav-item__badge').textContent,'CD');
+  assert.equal(nav.querySelector('a[href="/nextcontribution/"]').getAttribute('aria-current'),'page');
+  assert.ok([...nav.querySelectorAll('.nd-nav-group')].some(g=>g.querySelector('.nd-nav-group__title')?.textContent==='Operasyon'&&g.querySelector('a[href="/nextnotify"]')));
+  const input=w.document.querySelector('.nd-sidebar__input');input.value='NextNotify';input.dispatchEvent(new w.Event('input'));
+  assert.equal(nav.querySelector('a[href="/nextcode/"]').hidden,true);
+  assert.equal(nav.querySelector('a[href="/nextnotify"]').hidden,false);
+  w.document.querySelector('.nd-sidebar__search-clear').click();assert.equal(nav.querySelector('a[href="/nextcode/"]').hidden,false);
+  dom.window.close();
+});
+test('NextCode mounts exactly the same sidebar classes without replacing Forgejo content',async()=>{
+  const dom=new JSDOM('<!doctype html><html lang="tr"><body class="nd-forgejo-shell"><aside id="nd-code-sidebar"><a class="nd-code-brand" href="/home">NextLife</a><strong>NextCode</strong><input type="search"><nav><a href="/home">NextLife</a><h2>Geliştirici</h2><a href="/nextcode">NextCode</a><a href="/nextdeveloper">NextDeveloper</a><h2>Veri ve Katılım</h2><a href="/nextvoice">NextVoice</a></nav></aside><main id="forgejo-content">Repository content</main></body></html>',{url:'https://nextlife.example/nextcode/',runScripts:'outside-only'});
+  const w=dom.window;w.matchMedia=()=>({matches:false});const nativeContent=w.document.querySelector('#forgejo-content');w.eval(source);
+  assert.ok(w.document.querySelector('#nd-code-sidebar.nd-sidebar .nd-sidebar__brand'));
+  assert.equal(w.document.querySelector('.nd-active-app-badge').textContent,'CD');
+  assert.equal(w.document.querySelector('a.nd-nav-item--active').getAttribute('href'),'/nextcode/');
+  assert.ok(w.document.querySelector('.nd-sidebar__search .nd-sidebar__input'));
+  assert.equal(w.document.querySelector('#forgejo-content'),nativeContent);
+  w.document.querySelector('.nd-sidebar__collapse-btn').click();assert.ok(w.document.body.classList.contains('nd-shell--collapsed'));
+  const nav=w.document.querySelector('#nd-code-sidebar nav');nav.innerHTML='<h2>Geliştirici</h2><a href="/nextcode">NextCode</a>';
+  await new Promise(resolve=>setTimeout(resolve,0));assert.ok(nav.querySelector('.nd-nav-item__badge'));assert.equal(nav.querySelector('a.nd-nav-item--active').getAttribute('href'),'/nextcode/');
+  dom.window.close();
 });

@@ -10,6 +10,10 @@
   icon.href=(location.pathname.split('/').filter(Boolean)[0]==='nextcode'?'/assets/nextdesign/':base)+'nextlife-harran-favicon.png';
   for(const previous of document.head.querySelectorAll('link[rel~="icon"]'))previous.remove();
   document.head.appendChild(icon);
+  // Forgejo mounts its native controls first; the same adapter then standardizes the sidebar.
+  if(location.pathname.split('/').filter(Boolean)[0]==='nextcode'){
+    const navigation=document.createElement('script');navigation.src='/assets/nextdesign/native-shell.js';document.head.appendChild(navigation);
+  }
   const root = document.documentElement;
   const attributes = {
     mode:['light','dark','high-contrast'], brand:['nextlife','anatolia','civic','cobalt','plum','slate','custom'],

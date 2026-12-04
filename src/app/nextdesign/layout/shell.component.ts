@@ -118,6 +118,18 @@ export class ShellComponent {
       this.filteredNavSections().length > 0
   );
 
+  private readonly nativeMenuModules = new Set(['nextcode', 'nextdeveloper', 'nextcontribution', 'nextledger']);
+
+  moduleMenuHref(id: string, route: string): string {
+    return this.nativeMenuModules.has(id) ? `/${id}/` : route;
+  }
+
+  navigateModuleMenu(event: MouseEvent, id: string, route: string): void {
+    if (this.nativeMenuModules.has(id) || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    void this.router.navigateByUrl(route);
+  }
+
   private matchesQuery(
     name: string,
     id: string,
