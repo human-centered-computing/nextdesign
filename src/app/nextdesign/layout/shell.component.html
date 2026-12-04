@@ -254,7 +254,7 @@
           [title]="'topbar.notifications' | t"
         >
           <span aria-hidden="true">🔔</span>
-          <span class="nd-notify-btn__dot" aria-hidden="true"></span>
+          @if(notify.unread();as count){<span class="nd-badge" aria-live="polite">{{count}}</span>}
         </button>
 
         <div class="nd-profile-wrap">
@@ -355,18 +355,6 @@
   [subtitle]="catalog.institution()"
   (closed)="activityDrawerOpen.set(false)"
 >
-  <div class="nd-notice-list">
-    @for (notice of recentNotices; track notice.id) {
-      <article class="nd-card nd-notice-item">
-        <div class="nd-notice-item__top">
-          <strong>{{ notice.titleKey | t }}</strong>
-          <span class="nd-badge" [class]="'nd-badge nd-badge--' + notice.type">
-            {{ notice.timeKey | t }}
-          </span>
-        </div>
-        <p class="nd-muted">{{ notice.detailKey | t }}</p>
-      </article>
-    }
-  </div>
+  @if(activityDrawerOpen()){<nl-notification-drawer />}
 </nd-slide-drawer>
 

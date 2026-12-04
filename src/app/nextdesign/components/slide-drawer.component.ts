@@ -1,13 +1,16 @@
+import { A11yModule } from '@angular/cdk/a11y';
 import { Component, HostListener, input, output } from '@angular/core';
 
 @Component({
   selector: 'nd-slide-drawer',
   standalone: true,
+  imports: [A11yModule],
   template: `
     @if (open()) {
       <div class="nd-drawer-backdrop" (click)="closed.emit()" aria-hidden="true"></div>
       <aside
         class="nd-drawer"
+        cdkTrapFocus [cdkTrapFocusAutoCapture]="true"
         role="dialog"
         aria-modal="true"
         [attr.aria-label]="title()"
