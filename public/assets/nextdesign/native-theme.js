@@ -5,6 +5,11 @@
   const sheet = script?.dataset?.ndThemeStylesheet === 'forgejo.css' ? 'forgejo.css' : 'native-shell.css';
   const local = document.createElement('link'); local.rel='stylesheet'; local.href=base+sheet;
   document.head.appendChild(local);
+  // Reuse the supplied NextLife Harran icon in browser tabs, including NextCode.
+  const icon=document.createElement('link');icon.rel='icon';icon.type='image/png';
+  icon.href=(location.pathname.split('/').filter(Boolean)[0]==='nextcode'?'/assets/nextdesign/':base)+'nextlife-harran-icon.png';
+  for(const previous of document.head.querySelectorAll('link[rel~="icon"]'))previous.remove();
+  document.head.appendChild(icon);
   const root = document.documentElement;
   const attributes = {
     mode:['light','dark','high-contrast'], brand:['nextlife','anatolia','civic','cobalt','plum','slate','custom'],
