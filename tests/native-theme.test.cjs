@@ -29,6 +29,7 @@ test('native module footer uses a same-origin module-scoped contributions route'
   const dom=await render(()=>Promise.reject(new Error('offline')));
   const link=dom.window.document.querySelector('footer [data-nd-module-contributions]');
   assert.equal(link?.getAttribute('href'), '/module-contributions/nextdeveloper');
+  assert.equal(dom.window.document.querySelector('footer [data-nd-module-results]')?.getAttribute('href'),'/module-results/nextdeveloper');
   assert.equal(dom.window.document.querySelectorAll('[data-nd-module-contributions]').length,1);
   dom.window.close();
 });
@@ -40,9 +41,12 @@ test('NextCode keeps its native footer while receiving the shared NextLife foote
   assert.ok(original.querySelector('a[href="/licenses"]'));assert.equal(doc.querySelector('link[rel="icon"]').getAttribute('href'),'/assets/nextdesign/nextlife-harran-favicon.png');assert.equal(footer.querySelector('.nd-footer__logo').getAttribute('src'),'/assets/nextdesign/nextlife-harran-icon.png');
   assert.equal(footer.querySelector('.nd-footer__field').textContent,'İnsan Merkezli Bilişim');
   assert.equal(footer.querySelector('[data-nd-module-contributions]').getAttribute('href'),'/module-contributions/nextcode');
+  assert.equal(footer.querySelector('[data-nd-module-results]').getAttribute('href'),'/module-results/nextcode');
+  assert.equal(footer.querySelector('[data-nd-footer-i="humanImpact"]').textContent,'İnsana Etkisi');
   assert.equal(doc.querySelectorAll('[data-nd-module-contributions]').length,1);
   assert.match(footer.textContent,/2027/);assert.match(footer.textContent,/Murat Delen/);
   w.document.documentElement.lang='ar';await new Promise(resolve=>setTimeout(resolve,0));
   assert.equal(footer.querySelector('.nd-footer__field').textContent,'الحوسبة المتمحورة حول الإنسان');
+  assert.equal(footer.querySelector('[data-nd-footer-i="humanImpact"]').textContent,'الأثر على الإنسان');
   dom.window.close();
 });

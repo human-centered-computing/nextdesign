@@ -70,12 +70,14 @@ test('shared footer keeps the approved credit, Harran icon, localized links and 
     assert.ok(footer.querySelector('a[href="https://nextlife.harran.edu.tr/nextsupport"]'));
     assert.ok(footer.querySelector('a[href="https://nextlife.harran.edu.tr/NextEthics"]'));
     assert.equal(footer.querySelector('[data-nd-module-contributions]').getAttribute('href'),'/module-contributions/'+module);
+    const impact=footer.querySelector('[data-nd-module-results]');assert.equal(impact.getAttribute('href'),'/module-results/'+module);assert.equal(impact.hidden,false);assert.equal(w.document.querySelectorAll('[data-nd-module-results]').length,1);
     for(const lang of ['tr','de','ar','en']){
       w.document.documentElement.lang=lang;await new Promise(resolve=>setTimeout(resolve,0));
       const dict=JSON.parse(readFileSync(`public/assets/i18n/${lang}.json`,'utf8'));
       assert.equal(footer.querySelector('.nd-footer__role').textContent,dict['footer.role']);
       assert.equal(footer.querySelector('.nd-footer__field').textContent,dict['app.tagline']);
       assert.equal(footer.querySelector('[data-nd-footer-i="docs"]').textContent,dict['footer.documentation']);
+      assert.equal(footer.querySelector('[data-nd-footer-i="humanImpact"]').textContent,dict['footer.humanImpact']);
     }
     w.eval(source);assert.equal(w.document.querySelectorAll('.nd-footer--standard').length,1);
     w.localStorage.setItem('nd_theme_preferences_v3',JSON.stringify({showFooter:false}));
@@ -130,4 +132,12 @@ test('NextCode mounts exactly the same sidebar classes without replacing Forgejo
   const nav=w.document.querySelector('#nd-code-sidebar nav');nav.innerHTML='<h2>Geliştirici</h2><a href="/nextcode">NextCode</a>';
   await new Promise(resolve=>setTimeout(resolve,0));assert.ok(nav.querySelector('.nd-nav-item__badge'));assert.equal(nav.querySelector('a.nd-nav-item--active').getAttribute('href'),'/nextcode/');
   dom.window.close();
+});
+
+test('Angular shared footer links to NextResult for the selected module',()=>{
+ const html=readFileSync('src/app/nextdesign/layout/shell.component.html','utf8');
+ const footer=html.slice(html.indexOf('<footer class="nd-footer nd-footer--standard"'),html.indexOf('</footer>',html.indexOf('<footer class="nd-footer nd-footer--standard"')));
+ assert.ok(footer.includes("[routerLink]=\"['/module-results', moduleId]\""));
+ assert.ok(footer.includes("{{ 'footer.humanImpact' | t }}"));
+ assert.ok(footer.includes("[routerLink]=\"['/module-contributions', moduleId]\""));
 });
