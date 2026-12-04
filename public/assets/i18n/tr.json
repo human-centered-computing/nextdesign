@@ -335,5 +335,15 @@
   "studio.provider.local-manifest": "Yerel Manifest",
   "studio.provider.builtin-default": "Yerleşik Varsayılan",
   "nav.section.developer": "Geliştirici",
-  "profileMenu.account": "Hesabım"
+  "profileMenu.account": "Hesabım",
+  "footer.contributions": "Katkılar",
+  "contrib.title": "Modül katkıları",
+  "contrib.reports": "Kurum katkı raporları",
+  "contrib.empty": "Görülebilir katkı yok.",
+  "contrib.reportsEmpty": "Erişilebilir rapor yok.",
+  "contrib.unavailable": "Katkılar şu anda görüntülenemiyor.",
+  "contrib.reportsUnavailable": "Raporlar şu anda görüntülenemiyor.",
+  "contrib.unknown": "Modül bulunamadı.",
+  "contrib.loading": "Yükleniyor…",
+  "contrib.projectTitle": "Proje katkıları"
 }

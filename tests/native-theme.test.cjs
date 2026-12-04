@@ -24,3 +24,11 @@ test('all native apps reuse personal contrast, brand and density settings with b
   assert.equal(root.dataset.ndMode,'high-contrast');assert.equal(root.dataset.ndBrand,'cobalt');assert.equal(root.dataset.ndDensity,'compact');
   assert.equal(root.style.getPropertyValue('--nd-sidebar-w'),'360px');assert.equal(root.style.getPropertyValue('--nd-font-size-base'),'12px');assert.equal(root.style.getPropertyValue('--nd-bg'),'');dom.window.close();
 });
+
+test('native module footer uses a same-origin module-scoped contributions route', async()=>{
+  const dom=await render(()=>Promise.reject(new Error('offline')));
+  const link=dom.window.document.querySelector('footer [data-nd-module-contributions]');
+  assert.equal(link?.getAttribute('href'), '/module-contributions/nextdeveloper');
+  assert.equal(dom.window.document.querySelectorAll('[data-nd-module-contributions]').length,1);
+  dom.window.close();
+});

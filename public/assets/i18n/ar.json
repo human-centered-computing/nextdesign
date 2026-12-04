@@ -335,5 +335,15 @@
   "studio.provider.local-manifest": "بيان محلي",
   "studio.provider.builtin-default": "الافتراضي المدمج",
   "nav.section.developer": "التطوير",
-  "profileMenu.account": "حسابي"
+  "profileMenu.account": "حسابي",
+  "footer.contributions": "المساهمات",
+  "contrib.title": "مساهمات الوحدة",
+  "contrib.reports": "تقارير مساهمات المؤسسة",
+  "contrib.empty": "لا توجد مساهمات متاحة للعرض.",
+  "contrib.reportsEmpty": "لا توجد تقارير متاحة.",
+  "contrib.unavailable": "المساهمات غير متاحة حاليًا.",
+  "contrib.reportsUnavailable": "التقارير غير متاحة حاليًا.",
+  "contrib.unknown": "وحدة غير معروفة.",
+  "contrib.loading": "جارٍ التحميل…",
+  "contrib.projectTitle": "مساهمات المشروع"
 }

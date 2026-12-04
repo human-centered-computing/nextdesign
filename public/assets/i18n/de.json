@@ -335,5 +335,15 @@
   "studio.provider.local-manifest": "Lokales Manifest",
   "studio.provider.builtin-default": "Standardwerte",
   "nav.section.developer": "Entwicklung",
-  "profileMenu.account": "Mein Konto"
+  "profileMenu.account": "Mein Konto",
+  "footer.contributions": "Beiträge",
+  "contrib.title": "Modulbeiträge",
+  "contrib.reports": "Beitragsberichte der Institution",
+  "contrib.empty": "Keine sichtbaren Beiträge.",
+  "contrib.reportsEmpty": "Keine verfügbaren Berichte.",
+  "contrib.unavailable": "Beiträge sind derzeit nicht verfügbar.",
+  "contrib.reportsUnavailable": "Berichte sind derzeit nicht verfügbar.",
+  "contrib.unknown": "Unbekanntes Modul.",
+  "contrib.loading": "Wird geladen…",
+  "contrib.projectTitle": "Projektbeiträge"
 }
