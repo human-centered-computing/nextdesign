@@ -13,8 +13,9 @@ import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.serv
 afterEach(()=>TestBed.resetTestingModule());
 describe('module context across contribution and result pages',()=>{
  it('keeps the selected module when opening its contributions or results',()=>{
+  const navigateByUrl=vi.fn();
   TestBed.configureTestingModule({imports:[ShellComponent],providers:[
-   {provide:Router,useValue:{url:'/nextai',events:new Subject()}},
+   {provide:Router,useValue:{url:'/nextai',events:new Subject(),navigateByUrl}},
    {provide:ThemeService,useValue:{}},{provide:I18nService,useValue:{}},
    {provide:ModuleCatalogService,useValue:{findById:(id:string)=>['nextai','nextvoice'].includes(id)?{id,name:id,route:'/'+id,icon:id==='nextvoice'?'VC':'AI',sectionKey:'nav.section.analysis'}:undefined}},
    {provide:AuthSessionService,useValue:{}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
@@ -26,5 +27,11 @@ describe('module context across contribution and result pages',()=>{
   shell.currentPath.set('/home');expect(shell.footerModuleId()).toBe('nextlife');expect(shell.activeModule()?.icon).toBe('NL');
   shell.currentPath.set('/nextdesign');expect(shell.activeModule()?.icon).toBe('ND');
   shell.currentPath.set('/module-results/unknown');expect(shell.activeModule()).toBeNull();
+  for (const id of ['nextcode','nextdeveloper','nextcontribution','nextledger']) {
+   expect(shell.moduleMenuHref(id,'/'+id)).toBe('/'+id+'/');
+   const nativeClick=new MouseEvent('click',{cancelable:true});shell.navigateModuleMenu(nativeClick,id,'/'+id);expect(nativeClick.defaultPrevented).toBe(false);
+  }
+  expect(navigateByUrl).not.toHaveBeenCalled();
+  const angularClick=new MouseEvent('click',{cancelable:true});shell.navigateModuleMenu(angularClick,'nextvoice','/nextvoice');expect(angularClick.defaultPrevented).toBe(true);expect(navigateByUrl).toHaveBeenCalledWith('/nextvoice');
  });
 });

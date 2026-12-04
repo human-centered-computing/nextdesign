@@ -11,7 +11,7 @@ const moduleId = (window as Window & { nextLifeConfig?: { moduleId?: string } })
 class NativeApplicationRedirect {
   constructor() { window.location.replace(window.location.pathname.replace(/\/$/, '') + '/' + window.location.search + window.location.hash); }
 }
-const nativeIds = new Set(['nextdeveloper', 'nextcontribution', 'nextledger']);
+const nativeIds = new Set(['nextcode', 'nextdeveloper', 'nextcontribution', 'nextledger']);
 const applicationRoutes: Routes = moduleRoutes.filter(route => route.path !== 'nextdesign').map(route =>
   route.path === 'nextroadmap'
     ? { ...route, loadComponent: () => import('./pages/nextroadmap/nextroadmap.page').then(m => m.NextRoadmapPageComponent) }

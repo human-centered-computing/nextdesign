@@ -1211,5 +1211,8 @@
 .nd-sidebar__brand a:focus-visible { outline: 2px solid var(--nd-primary); outline-offset: 3px; }
 .nd-sidebar__nav { min-height: 0; overflow-y: auto; }
 @media (min-width: 961px) {
-  .nd-shell:not(.nd-native-shell) > .nd-sidebar { position: sticky; inset-block-start: 0; height: 100dvh; min-height: 0; overflow: hidden; }
+  .nd-shell > .nd-sidebar { position: sticky; inset-block-start: 0; height: 100dvh; min-height: 0; overflow: hidden; }
 }
+
+/* Hidden groups and search controls are shared by Angular and native navigation. */
+.nd-sidebar [hidden] { display:none !important; }

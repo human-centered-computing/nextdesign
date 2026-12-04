@@ -16,7 +16,7 @@
   <!-- Shared Collapsible Sidebar -->
   <aside class="nd-sidebar" [attr.aria-label]="'nav.allModules' | t">
     <div class="nd-sidebar__brand">
-      <a [routerLink]="activeModule()?.route || '/home'" class="nd-active-app-brand" [title]="activeModule()?.name || ('nav.home' | t)">
+      <a [href]="moduleMenuHref(activeModule()?.id || 'nextlife', activeModule()?.route || '/home')" (click)="navigateModuleMenu($event, activeModule()?.id || 'nextlife', activeModule()?.route || '/home')" class="nd-active-app-brand" [title]="activeModule()?.name || ('nav.home' | t)">
         <span class="nd-active-app-badge" aria-hidden="true">{{ activeModule()?.icon || 'NL' }}</span>
         <span class="nd-active-app-copy">
           <strong>{{ activeModule()?.name || ('nav.home' | t) }}</strong>
@@ -139,8 +139,10 @@
           <div class="nd-nav-group__title">{{ 'nav.pinned' | t }}</div>
           @for (mod of filteredPinnedModules(); track mod.id) {
             <a
-              [routerLink]="mod.route"
-              routerLinkActive="nd-nav-item--active"
+              [href]="moduleMenuHref(mod.id, mod.route)"
+              (click)="navigateModuleMenu($event, mod.id, mod.route)"
+              [class.nd-nav-item--active]="activeModule()?.id === mod.id"
+              [attr.aria-current]="activeModule()?.id === mod.id ? 'page' : null"
               class="nd-nav-item"
               [matTooltip]="('nav.hint.' + mod.id) | t"
               [attr.aria-label]="mod.name"
@@ -170,8 +172,10 @@
           <div class="nd-nav-group__title">{{ section.key | t }}</div>
           @for (mod of section.items; track mod.id) {
             <a
-              [routerLink]="mod.route"
-              routerLinkActive="nd-nav-item--active"
+              [href]="moduleMenuHref(mod.id, mod.route)"
+              (click)="navigateModuleMenu($event, mod.id, mod.route)"
+              [class.nd-nav-item--active]="activeModule()?.id === mod.id"
+              [attr.aria-current]="activeModule()?.id === mod.id ? 'page' : null"
               class="nd-nav-item"
               [matTooltip]="('nav.hint.' + mod.id) | t"
               [attr.aria-label]="mod.name"

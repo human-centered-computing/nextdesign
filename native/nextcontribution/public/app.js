@@ -488,6 +488,7 @@ function renderSidebarModules() {
         a.setAttribute('aria-current', 'page');
       }
       a.href = item.url || '#';
+      a.dataset.ndSection = sec.title;
       a.title = item.description || item.label;
 
       const iconEl = document.createElement('span');
