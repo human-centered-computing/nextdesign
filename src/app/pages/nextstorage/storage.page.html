@@ -1,0 +1,41 @@
+<section class="storage" [attr.dir]="i18n.dir()">
+  <header><div><p class="eyebrow">{{ mode==='nextvote'?'NextVote':mode==='nextmonitor'?'NextMonitor':'NextStorage' }}</p>
+  <h1>{{ mode==='nextvote'?copy().voteTitle:mode==='nextmonitor'?copy().monitorTitle:copy().title }}</h1>
+  <p>{{ mode==='nextvote'?copy().voteIntro:mode==='nextmonitor'?copy().monitorIntro:copy().intro }}</p></div>
+  <button type="button" (click)="load()" [disabled]="loading() || busy()">{{copy().refresh}}</button></header>
+  @if(error()){<div class="notice" role="alert">{{copy().error}}</div>}
+  @if(loading()){<p role="status">{{copy().loading}}</p>}
+  @if(mode==='nextmonitor'){
+    @if(metrics();as m){
+      <p class="muted">{{copy().checked}}: {{m.checkedAt | date:'medium'}}</p>
+      <div class="metrics">
+        @for(s of ['pending','uploading','quarantined','ready','failed','rejected'];track s){<article><span>{{status(s)}}</span><strong>{{count(s)}}</strong></article>}
+      </div>
+      <dl class="unknown"><div><dt>{{copy().capacity}}</dt><dd>{{copy().unknown}}</dd></div><div><dt>{{copy().backup}}</dt><dd>{{copy().unknown}}</dd></div><div><dt>{{copy().restore}}</dt><dd>{{copy().unknown}}</dd></div><div><dt>{{copy().availability}}</dt><dd>{{copy().unknown}}</dd></div></dl>
+      <p class="muted">{{copy().monitorNote}}</p>
+    }
+  }@else{
+    @if(mode==='nextvote'){
+      <div class="resource-list" aria-label="NextVote">
+        @for(r of resources();track r.id+'-'+r.revision){<button type="button" [disabled]="busy()" [attr.aria-pressed]="selected()?.id===r.id && selected()?.revision===r.revision" (click)="select(r)">{{r.title}} <small>{{r.revision}}</small></button>}
+        @empty{ @if(!loading()&&!error()){<p>{{copy().noResources}}</p>} }
+      </div>
+      @if(selected();as r){<p class="muted">{{r.purpose==='reference_material'?copy().reference:copy().response}} · {{r.canUpload?copy().open:copy().closed}}</p>}
+    }
+    @if(canUpload()&&!error()){
+      <label class="upload"><span>{{copy().upload}}</span><small>{{copy().types}}</small><input type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" (change)="upload($event)" [disabled]="busy()"/></label>
+    }
+    <p role="status" aria-live="polite">{{message()}}</p>
+    @if(!error()&&!loading()){
+      <div class="files">
+        @for(row of items();track rowKey(row)){
+          <article><div><strong>{{row.name}}</strong><small>{{row.mediaType}} · {{(row.size/1024).toFixed(1)}} KiB @if(row.createdAt){ · {{row.createdAt|date:'short'}}}</small>
+          @if(row.purpose==='reference_material'){<small>{{copy().reference}}</small>}@else if(row.purpose==='response_attachment'){<small>{{copy().response}}</small>}</div>
+          <span class="badge" [class.ready]="row.state==='ready'">{{status(row.state)}}</span>
+          <button type="button" [disabled]="row.state!=='ready'||busy()" (click)="download(row)">{{copy().download}}</button></article>
+        }@empty{<p class="muted">{{copy().empty}}</p>}
+      </div>
+      @if(truncated()){<p class="muted">{{copy().truncated}}</p>}
+    }
+  }
+</section>
