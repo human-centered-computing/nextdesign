@@ -66,3 +66,6 @@
 .nd-native-shell .nd-native-notifications { padding:8px; text-decoration:none; color:var(--nd-topbar-text); }
 .nd-native-shell .top-actions { display:flex; align-items:center; gap:10px; }
 .nd-native-shell .nd-native-profile-menu .avatar { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--nd-sidebar-active-bg); color:var(--nd-topbar-text); font-size:11px; }
+
+.nd-native-contributions-footer { padding: 1rem; border-block-start: 1px solid var(--nd-border); text-align: center; }
+[data-nd-module-contributions] { margin-inline: .75rem; color: var(--nd-primary); text-decoration: underline; }

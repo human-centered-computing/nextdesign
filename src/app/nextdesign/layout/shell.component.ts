@@ -40,9 +40,14 @@ export class ShellComponent {
   readonly sidebarQuery = signal<string>('');
 
   readonly activeModule = computed(() => {
-    const seg = this.currentPath().replace(/^\//, '').split('/')[0] || 'home';
+    const seg = this.currentPath().split(/[?#]/, 1)[0].replace(/^\//, '').split('/')[0].split(';', 1)[0] || 'home';
     if (seg === 'home') return null;
     return this.catalog.findById(seg) ?? null;
+  });
+
+  readonly footerModuleId = computed(() => {
+    const segment = this.currentPath().split(/[?#]/, 1)[0].split('/')[1]?.split(';', 1)[0];
+    return this.activeModule()?.id ?? (segment === 'nextdesign' ? segment : null);
   });
 
   readonly normalizedQuery = computed(() => this.sidebarQuery().trim().toLocaleLowerCase());
@@ -175,4 +180,3 @@ export class ShellComponent {
     this.logoFailed.set(true);
   }
 }
-

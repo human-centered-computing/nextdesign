@@ -27,6 +27,25 @@
   bridge.textContent=':root { --nl-primary:var(--nd-primary); --nl-primary-strong:var(--nd-primary-hover,var(--nd-primary)); --nl-secondary:var(--nd-secondary); --nl-bg:var(--nd-bg); --nl-surface:var(--nd-surface); --nl-soft:var(--nd-bg-subtle,var(--nd-bg)); --nl-text:var(--nd-text); --nl-muted:var(--nd-text-muted); --nl-border:var(--nd-border); }';
   document.head.appendChild(bridge); applyPreferences();
   window.addEventListener('storage',event=>{if(event.key==='nd_theme_preferences_v3')applyPreferences();});
+  const contributionsFooter = () => {
+    const id = window.location.pathname.split('/')[1];
+    if (!['nextdeveloper','nextcontribution','nextledger','nextcode'].includes(id) || document.querySelector('[data-nd-module-contributions]')) return;
+    const labels = {en:'Contributions',tr:'Katkılar',de:'Beiträge',ar:'المساهمات'};
+    const link = document.createElement('a');
+    link.href = '/module-contributions/' + id;
+    link.dataset.ndModuleContributions = 'true';
+    link.className = 'nd-footer__link';
+    const updateLabel = () => {
+      let saved; try { saved = localStorage.getItem('nd_lang_v1'); } catch {}
+      const lang = document.documentElement.lang.toLowerCase().split('-')[0];
+      link.textContent = labels[lang] || labels[saved] || labels.en;
+    };
+    const footer = document.querySelector('footer') || document.createElement('footer');
+    if (!footer.isConnected) { footer.className = 'nd-native-contributions-footer'; document.body.append(footer); }
+    footer.append(link); updateLabel();
+    new MutationObserver(updateLabel).observe(document.documentElement, {attributes:true,attributeFilter:['lang']});
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', contributionsFooter, {once:true}); else contributionsFooter();
   fetch('/api/nextdesign/theme',{cache:'no-store',credentials:'omit'})
     .then(response=>{if(!response.ok)throw new Error('Theme unavailable');return response.json();})
     .then(manifest=>{
