@@ -60,12 +60,18 @@
           <span class="nd-footer__role" data-nd-footer-i="role">Founder &amp; Human-Centered Transformation Architect</span>
         </div>
   
-        <div class="nd-footer__resources">
-          <span class="nd-footer__eyebrow" data-nd-footer-i="resources">Resources</span>
-          <nav class="nd-footer__links" aria-label="Footer links">
+        <div class="nd-footer__group nd-footer__ecosystem">
+          <span class="nd-footer__eyebrow" data-nd-footer-i="ecosystem">Ecosystem</span>
+          <nav class="nd-footer__links" aria-label="Ecosystem" data-nd-footer-nav="ecosystem">
           <a class="nd-footer__link" href="https://github.com/human-centered-computing" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></svg><span>GitHub</span><span class="nd-footer__external" aria-hidden="true">↗</span></a>
           <a class="nd-footer__link" href="https://github.com/human-centered-computing/nextagora" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.7-.8L3 21l1.8-5.8A8.5 8.5 0 1 1 21 11.5z"/><path d="M8 11h8M8 15h5"/></svg><span>NextAgora</span><span class="nd-footer__external" aria-hidden="true">↗</span></a>
-          <a class="nd-footer__link" href="https://github.com/human-centered-computing/human-centered-universe" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg><span>Human-Centered Universe</span><span class="nd-footer__external" aria-hidden="true">↗</span></a>
+          <a class="nd-footer__link" href="https://human-centered-computing.github.io/human-centered-universe" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg><span>Human-Centered Universe</span><span class="nd-footer__external" aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
+
+        <div class="nd-footer__group nd-footer__resources">
+          <span class="nd-footer__eyebrow" data-nd-footer-i="resources">Resources</span>
+          <nav class="nd-footer__links" aria-label="Resources" data-nd-footer-nav="resources">
           <a class="nd-footer__link" href="https://nextlife.harran.edu.tr/nextsupport"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C8 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-6-1-10 2zm0 0v15"/></svg><span data-nd-footer-i="docs">Documentation</span></a>
           <a class="nd-footer__link" href="https://nextlife.harran.edu.tr/NextEthics"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3 8 8 10 5-2 8-5 8-10V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg><span data-nd-footer-i="privacy">Privacy</span></a>
           <a hidden class="nd-footer__link nd-footer__contributions" data-nd-module-contributions="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v5m0 0H5v5m7-5h7v5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg><span data-nd-footer-i="contributions">Contributions</span></a>
@@ -91,6 +97,7 @@
       "credit": "Project leadership",
       "role": "Founder & Human-Centered Transformation Architect",
       "resources": "Resources",
+      "ecosystem": "Ecosystem",
       "docs": "Documentation",
       "privacy": "Privacy",
       "mission": "Built with humans and AI, for humanity.",
@@ -103,6 +110,7 @@
       "credit": "Proje liderliği",
       "role": "Kurucu ve İnsan Merkezli Dönüşüm Mimarı",
       "resources": "Kaynaklar",
+      "ecosystem": "Ekosistem",
       "docs": "Dokümantasyon",
       "privacy": "Gizlilik",
       "mission": "İnsanlık için, insan ve yapay zekâ iş birliğiyle geliştirildi.",
@@ -115,6 +123,7 @@
       "credit": "Projektleitung",
       "role": "Gründer und Architekt für menschenzentrierte Transformation",
       "resources": "Ressourcen",
+      "ecosystem": "Ökosystem",
       "docs": "Dokumentation",
       "privacy": "Datenschutz",
       "mission": "Von Menschen und KI gemeinsam entwickelt – für die Menschheit.",
@@ -127,6 +136,7 @@
       "credit": "قيادة المشروع",
       "role": "المؤسس ومهندس التحول المتمحور حول الإنسان",
       "resources": "الموارد",
+      "ecosystem": "المنظومة",
       "docs": "التوثيق",
       "privacy": "الخصوصية",
       "mission": "طُوّر بتعاون الإنسان والذكاء الاصطناعي من أجل الإنسانية.",
@@ -154,7 +164,7 @@
       const lang=(document.documentElement.lang||'en').toLowerCase().split('-')[0];
       const copy=footerLabels[lang]||footerLabels.en;
       for(const element of footer.querySelectorAll('[data-nd-footer-i]'))element.textContent=copy[element.dataset.ndFooterI];
-      footer.querySelector('nav').setAttribute('aria-label',copy.navigation);
+      for(const group of footer.querySelectorAll('[data-nd-footer-nav]'))group.setAttribute('aria-label',copy[group.dataset.ndFooterNav]);
       let preferences={};try{preferences=JSON.parse(localStorage.getItem('nd_theme_preferences_v3')||'{}')||{};}catch{}
       footer.hidden=preferences.showFooter===false;
     };

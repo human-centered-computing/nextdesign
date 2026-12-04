@@ -43,7 +43,9 @@ test('NextCode keeps its native footer while receiving the shared NextLife foote
   assert.equal(footer.querySelector('[data-nd-module-contributions]').getAttribute('href'),'/module-contributions/nextcode');
   assert.equal(footer.querySelector('[data-nd-module-results]').getAttribute('href'),'/module-results/nextcode');
   assert.equal(footer.querySelector('[data-nd-footer-i="humanImpact"]').textContent,'İnsana Etkisi');
-  for(const slug of ['nextagora','human-centered-universe'])assert.equal(footer.querySelector('a[href="https://github.com/human-centered-computing/'+slug+'"]').target,'_blank');
+  assert.equal(footer.querySelectorAll('.nd-footer__ecosystem a').length,3);
+  assert.equal(footer.querySelectorAll('.nd-footer__resources a').length,4);
+  for(const url of ['https://github.com/human-centered-computing/nextagora','https://human-centered-computing.github.io/human-centered-universe'])assert.equal(footer.querySelector('.nd-footer__ecosystem a[href="'+url+'"]').target,'_blank');
   assert.equal(doc.querySelectorAll('[data-nd-module-contributions]').length,1);
   assert.match(footer.textContent,/2027/);assert.match(footer.textContent,/Murat Delen/);
   w.document.documentElement.lang='ar';await new Promise(resolve=>setTimeout(resolve,0));

@@ -353,12 +353,18 @@
               <span class="nd-footer__role">{{ 'footer.role' | t }}</span>
             </div>
       
-            <div class="nd-footer__resources">
-              <span class="nd-footer__eyebrow">{{ 'footer.resources' | t }}</span>
-              <nav class="nd-footer__links" [attr.aria-label]="'footer.navigation' | t">
+            <div class="nd-footer__group nd-footer__ecosystem">
+              <span class="nd-footer__eyebrow">{{ 'footer.ecosystem' | t }}</span>
+              <nav class="nd-footer__links" [attr.aria-label]="'footer.ecosystem' | t">
               <a class="nd-footer__link" href="https://github.com/human-centered-computing" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></svg><span>GitHub</span><span class="nd-footer__external" aria-hidden="true">↗</span></a>
               <a class="nd-footer__link" href="https://github.com/human-centered-computing/nextagora" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.7-.8L3 21l1.8-5.8A8.5 8.5 0 1 1 21 11.5z"/><path d="M8 11h8M8 15h5"/></svg><span>NextAgora</span><span class="nd-footer__external" aria-hidden="true">↗</span></a>
-              <a class="nd-footer__link" href="https://github.com/human-centered-computing/human-centered-universe" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg><span>Human-Centered Universe</span><span class="nd-footer__external" aria-hidden="true">↗</span></a>
+              <a class="nd-footer__link" href="https://human-centered-computing.github.io/human-centered-universe" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg><span>Human-Centered Universe</span><span class="nd-footer__external" aria-hidden="true">↗</span></a>
+              </nav>
+            </div>
+
+            <div class="nd-footer__group nd-footer__resources">
+              <span class="nd-footer__eyebrow">{{ 'footer.resources' | t }}</span>
+              <nav class="nd-footer__links" [attr.aria-label]="'footer.resources' | t">
               <a class="nd-footer__link" href="https://nextlife.harran.edu.tr/nextsupport"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C8 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-6-1-10 2zm0 0v15"/></svg><span>{{ 'footer.documentation' | t }}</span></a>
               <a class="nd-footer__link" href="https://nextlife.harran.edu.tr/NextEthics"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3 8 8 10 5-2 8-5 8-10V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg><span>{{ 'footer.privacy' | t }}</span></a>
               @if (footerModuleId(); as moduleId) {
