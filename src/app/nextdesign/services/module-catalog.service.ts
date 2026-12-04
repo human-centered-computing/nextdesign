@@ -144,7 +144,7 @@ const FALLBACK_MODULE_ICONS: Record<string, string> = {
   nextvote: 'VT'
 };
 
-const RICH_TEMPLATES = new Set(['nextdesign', 'nextvoice', 'nextorg', 'nextdeveloper', 'nextid', 'nextroadmap']);
+const RICH_TEMPLATES = new Set(['nextdesign', 'nextvoice', 'nextorg', 'nextdeveloper', 'nextid', 'nextroadmap', 'nextnotify']);
 
 const TRANSLATED_DESC_IDS = new Set([
   'nextdesign',
