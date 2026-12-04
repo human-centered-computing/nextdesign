@@ -420,5 +420,17 @@
   "nav.hint.nexttask": "Verfolgen Sie Aufgaben, Zuständige und Termine.",
   "nav.hint.nextview": "Erkunden Sie Daten in verschiedenen Ansichten.",
   "nav.hint.nextvote": "Nehmen Sie an Abstimmungen teil und sehen Sie Ergebnisse.",
-  "nav.hint.nexthumancenteredtransformationarchitect": "Planen Sie eine menschenzentrierte Transformation."
+  "nav.hint.nexthumancenteredtransformationarchitect": "Planen Sie eine menschenzentrierte Transformation.",
+  "roadmap.runtime.title": "Auf diesem Computer geprüfte Versionen",
+  "roadmap.runtime.refresh": "Aktualisieren",
+  "roadmap.runtime.intro": "Diese Tabelle zeigt geprüfte laufende Docker-Komponenten. Die Modulkarten bewahren frühere Quellprüfungen getrennt auf.",
+  "roadmap.runtime.loading": "Installierte Versionen werden geladen…",
+  "roadmap.runtime.checked": "Zuletzt geprüft",
+  "roadmap.runtime.table": "Laufende Komponenten und fixierte Quellen",
+  "roadmap.runtime.installed": "Installierte Version",
+  "roadmap.runtime.target": "Kompatibles Ziel",
+  "roadmap.runtime.source": "Quellrevision",
+  "roadmap.runtime.unavailable": "Kein geprüfter Laufzeitnachweis verfügbar. Quellversionen werden nicht als installierte Versionen dargestellt.",
+  "roadmap.runtime.typescript": "TypeScript 6.0.3 ist die neueste von Angular 22 unterstützte Version; TypeScript 7 ist damit nicht kompatibel.",
+  "roadmap.runtime.database": "Datenbank-Hauptversionen richten sich nach Produktunterstützung und geprüfter Wiederherstellung."
 }

@@ -466,5 +466,17 @@
   "nav.hint.nexttask": "Görevleri, sorumluları ve teslim tarihlerini takip edin.",
   "nav.hint.nextview": "Verileri farklı görünümlerle inceleyin.",
   "nav.hint.nextvote": "Oylamalara katılın ve sonuçlarını inceleyin.",
-  "nav.hint.nexthumancenteredtransformationarchitect": "İnsan odaklı dönüşüm çalışmalarını planlayın."
+  "nav.hint.nexthumancenteredtransformationarchitect": "İnsan odaklı dönüşüm çalışmalarını planlayın.",
+  "roadmap.runtime.title": "Bu bilgisayarda doğrulanan sürümler",
+  "roadmap.runtime.refresh": "Yenile",
+  "roadmap.runtime.intro": "Bu tablo çalışan Docker bileşenlerinden doğrulanır. Aşağıdaki modül kartları, önceki kaynak incelemelerini ayrıca korur.",
+  "roadmap.runtime.loading": "Kurulu sürümler yükleniyor…",
+  "roadmap.runtime.checked": "Son doğrulama",
+  "roadmap.runtime.table": "Çalışan bileşenler ve sabitlenmiş kaynakları",
+  "roadmap.runtime.installed": "Kurulu sürüm",
+  "roadmap.runtime.target": "Uyumlu hedef",
+  "roadmap.runtime.source": "Kaynak revizyonu",
+  "roadmap.runtime.unavailable": "Henüz doğrulanmış çalışma kaydı yok. Kaynak sürümü, kurulu sürüm olarak gösterilmez.",
+  "roadmap.runtime.typescript": "TypeScript 6.0.3, Angular 22 tarafından desteklenen en güncel sürümdür; TypeScript 7 bu birleşimle uyumlu değildir.",
+  "roadmap.runtime.database": "Veritabanı ana sürümleri, ürünün desteklediği sürüme ve geri yükleme kontrolüne göre seçilir."
 }
