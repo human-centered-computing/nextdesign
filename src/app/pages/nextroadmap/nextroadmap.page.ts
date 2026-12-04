@@ -1,4 +1,6 @@
-import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, signal, DestroyRef, ChangeDetectionStrategy } from '@angular/core';
 import { ModuleCatalogService } from '../../nextdesign/services/module-catalog.service';
 import { I18nService } from '../../nextdesign/services/i18n.service';
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
@@ -22,6 +24,30 @@ const COPY = {
   styleUrl: './nextroadmap.page.scss'
 })
 export class NextRoadmapPageComponent {
+  private readonly http = inject(HttpClient);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly runtime = signal<{ checkedAt: string; components: Array<{id: string; name: string; version: string; target: string; sourceRevision: string}>; notes: string[] } | null>(null);
+  readonly runtimeState = signal<'loading' | 'ready' | 'unavailable'>('loading');
+  private runtimeRequest = 0;
+  constructor() { this.loadRuntime(); }
+  loadRuntime(): void {
+    const request = ++this.runtimeRequest;
+    this.runtimeState.set('loading'); this.runtime.set(null);
+    this.http.get<unknown>('/assets/deployment-versions.json', { headers: { 'Cache-Control': 'no-cache' } })
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: value => {
+          if (request !== this.runtimeRequest) return;
+          const data = value as {schemaVersion?: number; checkedAt?: string; components?: unknown; notes?: unknown};
+          const rows = data?.components;
+          if (data?.schemaVersion !== 1 || typeof data.checkedAt !== 'string' || !Array.isArray(rows) || !rows.length || rows.length > 100 || !rows.every(row => row && ['id','name','version','target','sourceRevision'].every(key => typeof row[key] === 'string' && row[key].length <= 240))) {
+            this.runtimeState.set('unavailable'); return;
+          }
+          this.runtime.set({checkedAt: data.checkedAt, components: rows, notes: Array.isArray(data.notes) ? data.notes.filter((note): note is string => typeof note === 'string' && /^roadmap\.runtime\.[a-zA-Z]+$/.test(note)).slice(0,10) : []});
+          this.runtimeState.set('ready');
+        },
+        error: () => { if (request === this.runtimeRequest) this.runtimeState.set('unavailable'); }
+      });
+  }
   readonly catalog = inject(ModuleCatalogService);
   readonly i18n = inject(I18nService);
   readonly copy = computed(() => COPY[this.i18n.lang()]);

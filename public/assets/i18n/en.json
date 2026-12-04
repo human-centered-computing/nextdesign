@@ -466,5 +466,17 @@
   "nav.hint.nexttask": "Track tasks, owners and due dates.",
   "nav.hint.nextview": "Explore data through different views.",
   "nav.hint.nextvote": "Participate in votes and view their results.",
-  "nav.hint.nexthumancenteredtransformationarchitect": "Plan human-centered transformation work."
+  "nav.hint.nexthumancenteredtransformationarchitect": "Plan human-centered transformation work.",
+  "roadmap.runtime.title": "Versions verified on this computer",
+  "roadmap.runtime.refresh": "Refresh",
+  "roadmap.runtime.intro": "This table records verified running Docker components. Module cards below retain earlier source assessments separately.",
+  "roadmap.runtime.loading": "Loading installed versions…",
+  "roadmap.runtime.checked": "Last verified",
+  "roadmap.runtime.table": "Running components and pinned sources",
+  "roadmap.runtime.installed": "Installed version",
+  "roadmap.runtime.target": "Compatible target",
+  "roadmap.runtime.source": "Source revision",
+  "roadmap.runtime.unavailable": "No verified runtime record is available. Source versions are not presented as installed versions.",
+  "roadmap.runtime.typescript": "TypeScript 6.0.3 is the latest version supported by Angular 22; TypeScript 7 is incompatible with this combination.",
+  "roadmap.runtime.database": "Database major versions follow product support and verified recovery checks."
 }

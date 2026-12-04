@@ -420,5 +420,17 @@
   "nav.hint.nexttask": "متابعة المهام والمسؤولين والمواعيد.",
   "nav.hint.nextview": "استعراض البيانات بطرق عرض مختلفة.",
   "nav.hint.nextvote": "المشاركة في التصويت واستعراض النتائج.",
-  "nav.hint.nexthumancenteredtransformationarchitect": "تخطيط أعمال التحول المتمحور حول الإنسان."
+  "nav.hint.nexthumancenteredtransformationarchitect": "تخطيط أعمال التحول المتمحور حول الإنسان.",
+  "roadmap.runtime.title": "الإصدارات المتحقق منها على هذا الجهاز",
+  "roadmap.runtime.refresh": "تحديث",
+  "roadmap.runtime.intro": "يعرض هذا الجدول مكونات Docker العاملة التي تم التحقق منها. تحتفظ بطاقات الوحدات أدناه بمراجعات المصادر السابقة بشكل منفصل.",
+  "roadmap.runtime.loading": "جارٍ تحميل الإصدارات المثبتة…",
+  "roadmap.runtime.checked": "آخر تحقق",
+  "roadmap.runtime.table": "المكونات العاملة والمصادر المثبتة",
+  "roadmap.runtime.installed": "الإصدار المثبت",
+  "roadmap.runtime.target": "الإصدار المستهدف المتوافق",
+  "roadmap.runtime.source": "مراجعة المصدر",
+  "roadmap.runtime.unavailable": "لا يتوفر سجل تشغيل متحقق منه بعد. لا تُعرض إصدارات المصدر كإصدارات مثبتة.",
+  "roadmap.runtime.typescript": "TypeScript 6.0.3 هو أحدث إصدار يدعمه Angular 22؛ ولا يتوافق TypeScript 7 مع هذه المجموعة.",
+  "roadmap.runtime.database": "تُختار الإصدارات الرئيسية لقاعدة البيانات وفق دعم المنتج والتحقق من الاستعادة."
 }

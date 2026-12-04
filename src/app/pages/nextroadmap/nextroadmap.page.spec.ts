@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NextRoadmapPageComponent } from './nextroadmap.page';
@@ -12,12 +14,15 @@ describe('NextRoadmap module details', () => {
   ]);
   beforeEach(() => {
     lang.set('tr');
-    TestBed.configureTestingModule({ imports: [NextRoadmapPageComponent], providers: [
+    TestBed.configureTestingModule({ imports: [NextRoadmapPageComponent], providers: [provideHttpClient(), provideHttpClientTesting(),
       { provide: ModuleCatalogService, useValue: { modules, loaded: signal(true) } },
       { provide: I18nService, useValue: { lang, t: (key: string) => key } }
     ] });
   });
-  afterEach(() => TestBed.resetTestingModule());
+  afterEach(() => {
+    TestBed.inject(HttpTestingController).match('/assets/deployment-versions.json').forEach(request => request.flush({}, {status: 503, statusText: 'Unavailable'}));
+    TestBed.resetTestingModule();
+  });
   it('renders readable details with separate baseline/candidate columns and evidence links', () => {
     const fixture = TestBed.createComponent(NextRoadmapPageComponent); fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
@@ -38,4 +43,30 @@ describe('NextRoadmap module details', () => {
     expect(root.querySelector('.mod-desc')?.getAttribute('lang')).toBe('en');
     expect(root.querySelector('.mod-desc')?.getAttribute('dir')).toBe('ltr');
   });
+  it('shows installed versions only from the separate verified runtime record', () => {
+    const fixture = TestBed.createComponent(NextRoadmapPageComponent); fixture.detectChanges();
+    TestBed.inject(HttpTestingController).expectOne('/assets/deployment-versions.json').flush({
+      schemaVersion: 1, checkedAt: '2026-12-04T19:00:00+03:00', notes: [],
+      components: [{id: 'java', name: 'Java', version: '25.0.5.1', target: '25 LTS', sourceRevision: 'a'.repeat(40)}]
+    }); fixture.detectChanges();
+    const section = fixture.nativeElement.querySelector('.runtime-inventory');
+    expect(section.textContent).toContain('25.0.5.1');
+    expect(section.querySelector('code').textContent.trim()).toBe('a'.repeat(12));
+    expect(fixture.nativeElement.querySelectorAll('article')).toHaveLength(2);
+  });
+  it('keeps installed versions unavailable when the runtime endpoint fails', () => {
+    const fixture = TestBed.createComponent(NextRoadmapPageComponent); fixture.detectChanges();
+    TestBed.inject(HttpTestingController).expectOne('/assets/deployment-versions.json').flush({}, {status: 503, statusText: 'Unavailable'});
+    fixture.detectChanges();
+    expect(fixture.componentInstance.runtimeState()).toBe('unavailable');
+    expect(fixture.nativeElement.querySelector('.runtime-inventory table')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.runtime-inventory').textContent).toContain('roadmap.runtime.unavailable');
+  });
+  it('rejects incomplete source-only records instead of calling them installed', () => {
+    const fixture = TestBed.createComponent(NextRoadmapPageComponent); fixture.detectChanges();
+    TestBed.inject(HttpTestingController).expectOne('/assets/deployment-versions.json').flush({schemaVersion: 1, checkedAt: '2026-12-04', components: [{id: 'java', name: 'Java'}]});
+    expect(fixture.componentInstance.runtime()).toBeNull();
+    expect(fixture.componentInstance.runtimeState()).toBe('unavailable');
+  });
+
 });

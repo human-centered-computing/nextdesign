@@ -9,6 +9,27 @@
   <p class="nd-muted">{{ 'roadmap.notice' | t }}</p>
 </section>
 
+
+<section class="nd-card runtime-inventory" aria-labelledby="runtime-heading">
+  <div class="roadmap-heading"><h2 id="runtime-heading">{{ 'roadmap.runtime.title' | t }}</h2>
+    <button type="button" class="nd-btn nd-btn--soft" (click)="loadRuntime()" [disabled]="runtimeState() === 'loading'">{{ 'roadmap.runtime.refresh' | t }}</button>
+  </div>
+  <p>{{ 'roadmap.runtime.intro' | t }}</p>
+  @if (runtimeState() === 'loading') { <p role="status">{{ 'roadmap.runtime.loading' | t }}</p> }
+  @else if (runtime(); as installed) {
+    <p class="nd-muted">{{ 'roadmap.runtime.checked' | t }}: <time [attr.datetime]="installed.checkedAt">{{ installed.checkedAt }}</time></p>
+    <div class="profile-scroll" tabindex="0" role="region" [attr.aria-label]="'roadmap.runtime.title' | t">
+      <table><caption>{{ 'roadmap.runtime.table' | t }}</caption>
+        <thead><tr><th scope="col">{{ 'roadmap.profile.component' | t }}</th><th scope="col">{{ 'roadmap.runtime.installed' | t }}</th><th scope="col">{{ 'roadmap.runtime.target' | t }}</th><th scope="col">{{ 'roadmap.runtime.source' | t }}</th></tr></thead>
+        <tbody>@for (row of installed.components; track row.id) {
+          <tr><th scope="row"><bdi>{{ row.name }}</bdi></th><td><bdi>{{ row.version }}</bdi></td><td><bdi>{{ row.target }}</bdi></td><td><code [attr.title]="row.sourceRevision">{{ row.sourceRevision.slice(0,12) }}</code></td></tr>
+        }</tbody>
+      </table>
+    </div>
+    @for (note of installed.notes; track note) { <p class="nd-muted">{{ note | t }}</p> }
+  } @else { <p role="status">{{ 'roadmap.runtime.unavailable' | t }}</p> }
+</section>
+
 @if (!catalog.loaded()) {
   <p role="status">{{ copy().loading }}</p>
 } @else if (catalog.modules().length === 0) {
