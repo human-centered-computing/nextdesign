@@ -2,7 +2,7 @@ import { VoiceAIComponent } from '../nextai/voice-ai.component';
 import { VoiceProjectsComponent } from '../nextproject/voice-projects.component';
 import { RepresentativeManagerComponent } from '../nextvoiceresponse/representative-manager.component';
 import { unitMatches,routingPath } from '../nextvoice/unit-search';
-import { Component,inject,signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -10,7 +10,8 @@ import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { FeedbackDetail,FeedbackKind,FeedbackSummary,NextVoiceService,RoutingUnit } from '../nextvoice/nextvoice.service';
 import { Beneficiary,NextVoiceCenterService } from './nextvoicecenter.service';
-@Component({selector:'app-nextvoicecenter',standalone:true,imports:[FormsModule,RepresentativeManagerComponent,VoiceProjectsComponent,VoiceAIComponent],templateUrl:'./nextvoicecenter-page.component.html',styleUrl:'./nextvoicecenter-page.component.css'})
+@Component({selector:'app-nextvoicecenter',standalone:true,imports:[FormsModule,RepresentativeManagerComponent,VoiceProjectsComponent,VoiceAIComponent],templateUrl:'./nextvoicecenter-page.component.html',changeDetection: ChangeDetectionStrategy.Eager,
+styleUrl:'./nextvoicecenter-page.component.css'})
 export class NextVoiceCenterPageComponent {
  readonly auth=inject(AuthService);readonly i18n=inject(I18nService);private readonly api=inject(NextVoiceCenterService);private readonly voice=inject(NextVoiceService);
  readonly records=signal<FeedbackSummary[]>([]);readonly selected=signal<FeedbackDetail|null>(null);readonly units=signal<RoutingUnit[]>([]);readonly people=signal<Beneficiary[]>([]);
@@ -44,3 +45,4 @@ export class NextVoiceCenterPageComponent {
  }
  private fail(error:unknown){this.error.set(this.t(error instanceof HttpErrorResponse?(error.status===403?'forbidden':error.status===409?'conflict':'error'):'error'));}
 }
+

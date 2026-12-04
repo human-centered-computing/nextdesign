@@ -1,9 +1,11 @@
+import { NextNotifyService } from '../nextnotify/nextnotify.service';
+import { NOTIFY_TEXT } from '../nextnotify/notify-text';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { SUPPORT_HANDOFF_TEXT } from './support-handoff';
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { combineLatest, forkJoin } from 'rxjs';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
@@ -16,7 +18,7 @@ import { NextSupportService } from './nextsupport.service';
   standalone: true,
   imports: [DatePipe, FormsModule, PageHeaderComponent, StatusBadgeComponent],
   template: `
-    <section class="nd-application nextsupport-page">
+    <section class="nextsupport-page">
       <nl-page-header
         eyebrow="Kurumsal teknik destek"
         title="NextSupport"
@@ -103,8 +105,8 @@ import { NextSupportService } from './nextsupport.service';
               <div><dt>Durum</dt><dd>{{ statusLabel(ticket.status) }}</dd></div>
               <div><dt>Talep sahibi</dt><dd>{{ ticket.requesterDisplayName || ticket.requesterUsername }}</dd></div>
               <div><dt>Atanan</dt><dd>{{ ticket.assignedUsername || 'Henüz atanmadı' }}</dd></div>
-              <div><dt>SLA ilk yanıt</dt><dd>{{ ticket.sla?.first_response_due_at | date:'short' }}</dd></div>
-              <div><dt>SLA çözüm</dt><dd>{{ ticket.sla?.resolution_due_at ? (ticket.sla?.resolution_due_at | date:'short') : 'Planlı' }}</dd></div>
+              <div><dt>SLA ilk yanıt</dt><dd>{{ $safeNavigationMigration(ticket.sla?.first_response_due_at) | date:'short' }}</dd></div>
+              <div><dt>SLA çözüm</dt><dd>{{ ticket.sla?.resolution_due_at ? ($safeNavigationMigration(ticket.sla?.resolution_due_at) | date:'short') : 'Planlı' }}</dd></div>
             </dl>
             <p class="description">{{ ticket.description }}</p>
 
@@ -143,6 +145,7 @@ import { NextSupportService } from './nextsupport.service';
       </section>
     </section>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .nextsupport-page { display: grid; gap: 22px; }
     .support-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
@@ -191,17 +194,20 @@ import { NextSupportService } from './nextsupport.service';
 })
 export class NextSupportPageComponent implements OnInit {
   private readonly api = inject(NextSupportService);
+  private readonly notify=inject(NextNotifyService);
+  readonly evaluationMode=signal(false);
   private readonly route=inject(ActivatedRoute);
   private readonly destroyRef=inject(DestroyRef);
   private readonly i18n=inject(I18nService);
   readonly softwareErrorMode=signal(false);
   readonly contextNotice=signal('');
   private catalogLoaded=false;
-  reportText(){return SUPPORT_HANDOFF_TEXT[this.i18n.language()];}
+  reportText(){const base=SUPPORT_HANDOFF_TEXT[this.i18n.language()];return this.evaluationMode()?{...base,title:NOTIFY_TEXT[this.i18n.language()].help}:base;}
   reportPlaceholder(){const t=this.reportText();return t.steps+':\n1.\n\n'+t.expected+':\n\n'+t.actual+':\n\n'+t.environment+':';}
   applyReportContext(params:ParamMap){
     const module=params.get('module');
-    if(params.get('kind')!=='software-error'||!module)return;
+    if(!['software-error','software-evaluation'].includes(params.get('kind')??'')||!module)return;
+    this.evaluationMode.set(params.get('kind')==='software-evaluation');
     const service=this.services().find(s=>s.code.toLowerCase()===module.toLowerCase());
     if(!service||!this.categories().some(c=>c.code==='TECHNICAL_INCIDENT')){this.contextNotice.set(this.reportText().invalid);return;}
     if((this.draft.title.trim()||this.draft.description.trim())&&this.draft.service!==service.code){this.contextNotice.set(this.reportText().pending);return;}
@@ -235,6 +241,7 @@ export class NextSupportPageComponent implements OnInit {
       if(!this.catalogLoaded){this.draft.category=categories[0]?.code??this.draft.category;this.draft.service=services[0]?.code??this.draft.service;this.catalogLoaded=true;}
       this.applyReportContext(params);
     });
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params=>{const ticket=params.get('ticket');if(ticket&&/^[A-Za-z0-9-]{1,160}$/.test(ticket))this.select(ticket);});
     this.refresh();
   }
 
@@ -253,7 +260,7 @@ export class NextSupportPageComponent implements OnInit {
   refreshTickets(): void {
     this.api.tickets({ size: 50, search: this.search || undefined }).subscribe((page) => {
       this.tickets.set(page.items);
-      if (!this.selected() && page.items.length) this.select(page.items[0].ticketNo);
+      if (!this.route.snapshot.queryParamMap.get('ticket') && !this.selected() && page.items.length) this.select(page.items[0].ticketNo);
     });
   }
 
@@ -272,10 +279,12 @@ export class NextSupportPageComponent implements OnInit {
   }
 
   select(ticketNo: string): void {
-    this.api.ticket(ticketNo).subscribe((ticket) => {
+    const id=this.route.snapshot.queryParamMap.get('ticket')===ticketNo ? this.route.snapshot.queryParamMap.get('notification')??undefined : undefined;
+    this.api.ticket(ticketNo,id).subscribe({next:(ticket) => {
       this.selected.set(ticket);
       this.nextStatus = ticket.status === 'NEW' ? 'TRIAGE' : ticket.status;
-    });
+      if(id&&ticket.notificationReceipt)void this.notify.acknowledge(id,ticket.notificationReceipt).catch(()=>this.contextNotice.set(NOTIFY_TEXT[this.i18n.language()].unavailable));
+    },error:()=>{this.selected.set(null);this.contextNotice.set(NOTIFY_TEXT[this.i18n.language()].unavailable);}});
   }
 
   changeStatus(ticketNo: string): void {
@@ -315,3 +324,4 @@ export class NextSupportPageComponent implements OnInit {
     return this.label(status);
   }
 }
+

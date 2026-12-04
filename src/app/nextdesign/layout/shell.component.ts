@@ -1,4 +1,7 @@
-import { Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
+import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.service';
+import { NotificationDrawerComponent } from '@platform/features/nextnotify/notification-drawer.component';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { Component, ElementRef, HostListener, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs/operators';
@@ -19,12 +22,16 @@ import { SlideDrawerComponent } from '../components/slide-drawer.component';
     RouterLinkActive,
     FormsModule,
     TranslatePipe,
-    SlideDrawerComponent
+    SlideDrawerComponent,
+    NotificationDrawerComponent,
+    MatTooltipModule
   ],
   templateUrl: './shell.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './shell.component.scss'
 })
 export class ShellComponent {
+  readonly notify=inject(NextNotifyService);
   readonly theme = inject(ThemeService);
   readonly i18n = inject(I18nService);
   readonly catalog = inject(ModuleCatalogService);
@@ -180,3 +187,4 @@ export class ShellComponent {
     this.logoFailed.set(true);
   }
 }
+

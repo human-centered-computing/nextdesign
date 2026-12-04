@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { ModuleMaturity } from '../services/module-catalog.service';
 import { StatusBadgeComponent } from './status-badge.component';
 
@@ -55,6 +55,7 @@ import { StatusBadgeComponent } from './status-badge.component';
       </header>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .nd-page-header {
       display: flex;
@@ -148,3 +149,4 @@ export class PageHeaderComponent {
   readonly maturity = input<ModuleMaturity | null>(null);
   readonly centered = input<boolean>(false);
 }
+

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { LayoutStateService } from '../../core/layout/layout-state.service';
@@ -10,6 +10,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
   selector: 'nl-sidebar',
   standalone: true,
   imports: [RouterLink, RouterLinkActive],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <aside class="nl-sidebar" [class.collapsed]="layout.leftSidebarMode() === 'collapsed'">
       <div class="sidebar-tools">
@@ -79,3 +80,4 @@ export class SidebarComponent {
     return this.i18n.translate(keys[title] ?? title);
   }
 }
+

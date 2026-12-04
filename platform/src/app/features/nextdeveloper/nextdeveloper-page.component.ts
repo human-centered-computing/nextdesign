@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
 import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge.component';
 
@@ -6,6 +6,7 @@ import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge.
   selector: 'nl-nextdeveloper-page',
   standalone: true,
   imports: [PageHeaderComponent, StatusBadgeComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <section class="nd-application nextdeveloper-page">
       <nl-page-header
@@ -48,3 +49,4 @@ import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge.
   `
 })
 export class NextDeveloperPageComponent {}
+

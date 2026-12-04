@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { NgClass } from '@angular/common';
 import { LayoutStateService } from '../../core/layout/layout-state.service';
@@ -12,6 +12,7 @@ import { ToastOutletComponent } from '../../core/notifications/toast-outlet.comp
   selector: 'nl-app-shell',
   standalone: true,
   imports: [NgClass, RouterOutlet, SidebarComponent, TopbarComponent, RightPanelComponent, ToastOutletComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <section class="nl-shell" [ngClass]="layout.layoutMode()">
       @if (loading.isLoading()) {
@@ -43,3 +44,4 @@ export class AppShellComponent {
   readonly layout = inject(LayoutStateService);
   readonly loading = inject(LoadingService);
 }
+

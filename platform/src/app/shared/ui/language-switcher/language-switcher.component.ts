@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AppLanguage, I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
@@ -6,6 +6,7 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
   selector: 'nl-language-switcher',
   standalone: true,
   imports: [TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="language-switcher" role="group" [attr.aria-label]="'common.language' | translate">
       @for (language of i18n.languages; track language.code) {
@@ -29,3 +30,4 @@ export class LanguageSwitcherComponent {
     this.i18n.setLanguage(language);
   }
 }
+

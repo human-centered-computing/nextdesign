@@ -1,8 +1,9 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ModuleCatalogService } from '../../nextdesign/services/module-catalog.service';
 import { I18nService } from '../../nextdesign/services/i18n.service';
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
 import { StatusBadgeComponent } from '../../nextdesign/components/status-badge.component';
+import { moduleProfile } from './module-profiles';
 import { groupRoadmap, roadmapLinks, type RoadmapLanguage, type RoadmapStage } from './roadmap-catalog';
 
 const COPY = {
@@ -17,6 +18,7 @@ const COPY = {
   standalone: true,
   imports: [TranslatePipe, StatusBadgeComponent],
   templateUrl: './nextroadmap.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './nextroadmap.page.scss'
 })
 export class NextRoadmapPageComponent {
@@ -25,6 +27,7 @@ export class NextRoadmapPageComponent {
   readonly copy = computed(() => COPY[this.i18n.lang()]);
   readonly groups = computed(() => groupRoadmap(this.catalog.modules()).map(group => ({
     ...group,
-    modules: group.modules.map(module => ({ ...module, links: roadmapLinks(module.id, this.i18n.lang()) }))
+    modules: group.modules.map(module => ({ ...module, links: roadmapLinks(module.id, this.i18n.lang()), profile: moduleProfile(module.id) }))
   })));
 }
+

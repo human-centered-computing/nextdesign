@@ -1,5 +1,5 @@
 import { unitMatches } from './unit-search';
-import { Component, computed, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, OnInit, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
@@ -10,6 +10,7 @@ import { ClosureRequest, FeedbackDetail, FeedbackKind, FeedbackSummary, RoutingU
 @Component({
   selector: 'nl-nextvoice-page', standalone: true, imports: [FormsModule, TranslatePipe],
   styleUrl: './nextvoice-page.component.css',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './nextvoice-page.component.html'
 })
 export class NextVoicePageComponent implements OnInit {
@@ -98,3 +99,4 @@ export class NextVoicePageComponent implements OnInit {
   async copyLink(){const record=this.selected();if(!record)return;this.copied.set(false);this.copyError.set(false);try{const url=new URL('/nextvoice',window.location.origin);url.searchParams.set('view','mine');url.searchParams.set('feedback',record.id);await navigator.clipboard.writeText(url.href);this.copied.set(true);}catch{this.copyError.set(true);}}
   date(value: string) {return new Intl.DateTimeFormat(this.i18n.locale(),{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));}
 }
+

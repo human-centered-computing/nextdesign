@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AuthService, mapNextLifeToken } from '../../core/auth/auth.service';
@@ -8,7 +8,7 @@ describe('NextContribution shared shell contract',()=>{
  let api:HttpTestingController;let page:NextContributionPageComponent;
  beforeEach(async()=>{
   localStorage.removeItem('nextlife.language');
-  TestBed.configureTestingModule({providers:[provideHttpClient(),provideHttpClientTesting(),{provide:AuthService,useValue:{user:()=>({id:'verified-subject',realmRoles:['nextcontribution.view','nextcontribution.create','nextcontribution.update']})}}]});
+  TestBed.configureTestingModule({providers:[provideHttpClient(withXhr()),provideHttpClientTesting(),{provide:AuthService,useValue:{user:()=>({id:'verified-subject',realmRoles:['nextcontribution.view','nextcontribution.create','nextcontribution.update']})}}]});
   api=TestBed.inject(HttpTestingController);page=TestBed.runInInjectionContext(()=>new NextContributionPageComponent());api.expectOne('/api/nextcontribution/contributions').flush([]);await Promise.resolve();
  });
  afterEach(()=>{api.verify();localStorage.removeItem('nextlife.language');});
@@ -26,3 +26,4 @@ describe('NextContribution shared shell contract',()=>{
   expect(page.selected()?.verificationStatus).toBe('DECLARED_UNVERIFIED');expect(page.ledger()?.integrity.proofVerified).toBe(false);
  });
 });
+

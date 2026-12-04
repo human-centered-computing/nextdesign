@@ -84,7 +84,9 @@
               routerLink="/home"
               routerLinkActive="nd-nav-item--active"
               class="nd-nav-item"
-              [title]="'nav.home' | t"
+              [matTooltip]="'nav.hint.home' | t"
+              [attr.aria-label]="'nav.home' | t"
+              matTooltipPosition="after" matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350"
             >
               <span class="nd-nav-item__badge nd-nav-item__badge--home" aria-hidden="true">⌂</span>
               <span class="nd-nav-item__label">{{ 'nav.home' | t }}</span>
@@ -95,7 +97,9 @@
               [routerLink]="supportMod.route"
               routerLinkActive="nd-nav-item--active"
               class="nd-nav-item"
-              [title]="supportMod.name"
+              [matTooltip]="('nav.hint.' + supportMod.id) | t"
+              [attr.aria-label]="supportMod.name"
+              matTooltipPosition="after" matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350"
             >
               <span
                 class="nd-nav-item__badge"
@@ -117,7 +121,9 @@
               routerLink="/nextdesign"
               routerLinkActive="nd-nav-item--active"
               class="nd-nav-item"
-              [title]="'nav.designStudio' | t"
+              [matTooltip]="'nav.hint.nextdesign' | t"
+              [attr.aria-label]="'nav.designStudio' | t"
+              matTooltipPosition="after" matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350"
             >
               <span class="nd-nav-item__badge nd-nav-item__badge--accent" aria-hidden="true">ND</span>
               <span class="nd-nav-item__label">{{ 'nav.designStudio' | t }}</span>
@@ -135,7 +141,9 @@
               [routerLink]="mod.route"
               routerLinkActive="nd-nav-item--active"
               class="nd-nav-item"
-              [title]="mod.name"
+              [matTooltip]="('nav.hint.' + mod.id) | t"
+              [attr.aria-label]="mod.name"
+              matTooltipPosition="after" matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350"
             >
               <span
                 class="nd-nav-item__badge nd-nav-item__badge--starred"
@@ -164,7 +172,9 @@
               [routerLink]="mod.route"
               routerLinkActive="nd-nav-item--active"
               class="nd-nav-item"
-              [title]="mod.name"
+              [matTooltip]="('nav.hint.' + mod.id) | t"
+              [attr.aria-label]="mod.name"
+              matTooltipPosition="after" matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350"
             >
               <span
                 class="nd-nav-item__badge"
@@ -254,7 +264,7 @@
           [title]="'topbar.notifications' | t"
         >
           <span aria-hidden="true">🔔</span>
-          <span class="nd-notify-btn__dot" aria-hidden="true"></span>
+          @if(notify.unread();as count){<span class="nd-badge" aria-live="polite">{{count}}</span>}
         </button>
 
         <div class="nd-profile-wrap">
@@ -360,17 +370,5 @@
   [subtitle]="catalog.institution()"
   (closed)="activityDrawerOpen.set(false)"
 >
-  <div class="nd-notice-list">
-    @for (notice of recentNotices; track notice.id) {
-      <article class="nd-card nd-notice-item">
-        <div class="nd-notice-item__top">
-          <strong>{{ notice.titleKey | t }}</strong>
-          <span class="nd-badge" [class]="'nd-badge nd-badge--' + notice.type">
-            {{ notice.timeKey | t }}
-          </span>
-        </div>
-        <p class="nd-muted">{{ notice.detailKey | t }}</p>
-      </article>
-    }
-  </div>
+  @if(activityDrawerOpen()){<nl-notification-drawer />}
 </nd-slide-drawer>

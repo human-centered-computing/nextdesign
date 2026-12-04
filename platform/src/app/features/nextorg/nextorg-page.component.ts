@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -6,7 +6,8 @@ import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { Institution, OrgUnit, NextOrgService } from './nextorg.service';
 
-@Component({selector:'app-nextorg-page',standalone:true,imports:[FormsModule],templateUrl:'./nextorg-page.component.html',styleUrl:'./nextorg-page.component.css'})
+@Component({selector:'app-nextorg-page',standalone:true,imports:[FormsModule],templateUrl:'./nextorg-page.component.html',changeDetection: ChangeDetectionStrategy.Eager,
+styleUrl:'./nextorg-page.component.css'})
 export class NextOrgPageComponent {
  readonly auth=inject(AuthService);readonly i18n=inject(I18nService);private readonly api=inject(NextOrgService);
  readonly institutions=signal<Institution[]>([]);readonly institution=signal<Institution|null>(null);
@@ -67,3 +68,4 @@ export class NextOrgPageComponent {
  }
  private fail(error:unknown){this.error.set(this.t(error instanceof HttpErrorResponse?(error.status===403?'forbidden':error.status===409?'conflict':'error'):'error'));}
 }
+

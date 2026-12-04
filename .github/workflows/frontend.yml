@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       - run: npm ci
       - run: npm test
@@ -78,3 +78,4 @@ jobs:
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
           python3 "$NEXTCONFIG_ROOT/scripts/release-frontend.py" --image "$FRONTEND_IMAGE" --revision "$FRONTEND_REVISION"
           python3 "$NEXTCONFIG_ROOT/scripts/apply-nextcode-design.py"
+

@@ -1,7 +1,6 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "baseUrl": "./",
     "outDir": "./dist/out-tsc",
     "forceConsistentCasingInFileNames": true,
     "strict": true,
@@ -19,22 +18,22 @@
     "module": "ES2022",
     "paths": {
       "@core/*": [
-        "platform/src/app/core/*"
+        "./platform/src/app/core/*"
       ],
       "@layout/*": [
-        "platform/src/app/layout/*"
+        "./platform/src/app/layout/*"
       ],
       "@shared/*": [
-        "platform/src/app/shared/*"
+        "./platform/src/app/shared/*"
       ],
       "@features/*": [
-        "platform/src/app/features/*"
+        "./platform/src/app/features/*"
       ],
       "@env/*": [
-        "platform/src/environments/*"
+        "./platform/src/environments/*"
       ],
       "@platform/*": [
-        "platform/src/app/*"
+        "./platform/src/app/*"
       ]
     }
   },

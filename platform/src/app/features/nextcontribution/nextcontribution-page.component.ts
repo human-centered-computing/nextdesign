@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
@@ -13,7 +13,8 @@ export interface Contribution {
  reviews:Record<string,unknown>[];corrections:Record<string,unknown>[];ledgerAnchors:Anchor[];
 }
 interface Ledger {anchors:Anchor[];integrity:{integrityAnchored:boolean;proofVerified:boolean;status:string};}
-@Component({selector:'nl-nextcontribution-page',standalone:true,imports:[FormsModule],templateUrl:'./nextcontribution-page.component.html',styleUrl:'./nextcontribution-page.component.css'})
+@Component({selector:'nl-nextcontribution-page',standalone:true,imports:[FormsModule],templateUrl:'./nextcontribution-page.component.html',changeDetection: ChangeDetectionStrategy.Eager,
+styleUrl:'./nextcontribution-page.component.css'})
 export class NextContributionPageComponent {
  readonly auth=inject(AuthService);readonly i18n=inject(I18nService);private readonly http=inject(HttpClient);
  readonly records=signal<Contribution[]>([]);readonly selected=signal<Contribution|null>(null);readonly ledger=signal<Ledger|null>(null);readonly busy=signal(false);readonly error=signal('');readonly notice=signal('');
@@ -50,3 +51,4 @@ export class NextContributionPageComponent {
  export(){const r=this.selected();if(!r)return;const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=r.contributionId+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  private async run(fn:()=>Promise<void>){if(this.busy())return;this.busy.set(true);this.error.set('');try{await fn();}catch(e){this.error.set(this.t('error')+(e instanceof HttpErrorResponse?' ('+e.status+')':''));}finally{this.busy.set(false);}}
 }
+

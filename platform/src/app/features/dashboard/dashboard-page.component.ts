@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { ModuleRegistryService } from '../../core/navigation/module-registry.service';
@@ -18,6 +18,7 @@ interface MetricCard {
   selector: 'nl-dashboard-page',
   standalone: true,
   imports: [RouterLink, DatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <section class="dashboard-page">
       <header class="dashboard-hero">
@@ -215,3 +216,4 @@ export class DashboardPageComponent implements OnInit, OnDestroy {
     window.clearInterval(this.clockTimer);
   }
 }
+

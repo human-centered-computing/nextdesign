@@ -1,5 +1,5 @@
 import { supportModuleId, SUPPORT_HANDOFF_TEXT } from '../../features/nextsupport/support-handoff';
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { APP_CONFIG } from '../../core/config/app-config';
 import { Router, RouterLink } from '@angular/router';
@@ -9,6 +9,7 @@ import { LayoutStateService } from '../../core/layout/layout-state.service';
   selector: 'nl-right-panel',
   standalone: true,
   imports: [RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <aside class="nl-right-panel">
       <section class="side-card notification-card">
@@ -94,3 +95,4 @@ export class RightPanelComponent {
   readonly layout = inject(LayoutStateService);
   readonly nextMessageUrl = inject(APP_CONFIG).links?.['nextmessage'] ?? '';
 }
+

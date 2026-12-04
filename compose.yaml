@@ -7,6 +7,11 @@ services:
     container_name: hcc-nextdesign-ui
     ports:
       - "127.0.0.1:4200:80"
+    volumes:
+      - ../nextconfig/harran.edu.tr/NextLife/module-catalog.json:/usr/share/nginx/html/assets/module-catalog.json:ro
+      - ../nextconfig/harran.edu.tr/NextLife/deployment/runtime.domain.json:/usr/share/nginx/html/assets/runtime-config.json:ro
+    networks:
+      - ingress
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health || exit 1"]
@@ -15,3 +20,8 @@ services:
       retries: 3
       start_period: 5s
 
+
+networks:
+  ingress:
+    external: true
+    name: hcc-harran-ingress

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
@@ -168,6 +168,7 @@ interface DeveloperTool {
         </section>
 
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './platform-overview.component.scss'
 })
 export class PlatformOverviewComponent {
@@ -250,3 +251,4 @@ export class PlatformOverviewComponent {
   });
 
 }
+

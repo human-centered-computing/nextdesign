@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { APP_CONFIG } from '../../core/config/app-config';
 
@@ -15,6 +15,7 @@ import { APP_CONFIG } from '../../core/config/app-config';
       </div>
     </section>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     :host { display: block; }
     .nextmessage-redirect {
@@ -63,3 +64,4 @@ export class NextMessageRedirectComponent {
   readonly nextMessageUrl = inject(APP_CONFIG).serviceLinks?.['nextmessage'] ?? '';
 
 }
+
