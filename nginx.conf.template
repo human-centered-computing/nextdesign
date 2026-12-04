@@ -24,5 +24,9 @@ server {
  location /api/nextnotify/ { set $upstream ${NEXTNOTIFY_API_URL}; proxy_pass $upstream; }
  location /api/nextsupport/ { set $upstream ${NEXTSUPPORT_API_URL}; proxy_pass $upstream; }
  location /api/nextlog/ { set $upstream ${NEXTLOG_API_URL}; rewrite ^/api/nextlog/(.*)$ /api/$1 break; proxy_pass $upstream; }
+ location = /api/nextstorage/monitor { set $upstream http://hcc-nextstorage-api:8099; proxy_pass $upstream; }
+ location /api/nextstorage/personal/ { client_max_body_size 11m; set $upstream http://hcc-nextstorage-api:8099; proxy_pass $upstream; }
+ location /api/nextstorage/ { return 404; }
+ location /api/nextvote/ { client_max_body_size 11m; set $upstream http://hcc-nextvote-api:8109; proxy_pass $upstream; }
  location / { try_files $uri $uri/ /index.html; }
 }

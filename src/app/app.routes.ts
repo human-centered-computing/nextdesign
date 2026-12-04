@@ -15,6 +15,7 @@ const nativeIds = new Set(['nextcode', 'nextdeveloper', 'nextcontribution', 'nex
 const applicationRoutes: Routes = moduleRoutes.filter(route => route.path !== 'nextdesign').map(route =>
   route.path === 'nextroadmap'
     ? { ...route, loadComponent: () => import('./pages/nextroadmap/nextroadmap.page').then(m => m.NextRoadmapPageComponent) }
+    : ['nextstorage','nextvote','nextmonitor'].includes(route.path ?? '') ? { ...route, loadComponent: () => import('./pages/nextstorage/storage.page').then(m => m.StoragePageComponent) }
     : nativeIds.has(route.path ?? '') ? { path: route.path, data: route.data, component: NativeApplicationRedirect } : route
 );
 const designRoute: Routes = !moduleId || moduleId === 'nextdesign' ? [{
