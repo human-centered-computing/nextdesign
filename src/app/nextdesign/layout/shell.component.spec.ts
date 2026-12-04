@@ -16,14 +16,15 @@ describe('module context across contribution and result pages',()=>{
   TestBed.configureTestingModule({imports:[ShellComponent],providers:[
    {provide:Router,useValue:{url:'/nextai',events:new Subject()}},
    {provide:ThemeService,useValue:{}},{provide:I18nService,useValue:{}},
-   {provide:ModuleCatalogService,useValue:{findById:(id:string)=>['nextai','nextvoice'].includes(id)?{id,name:id,route:'/'+id,sectionKey:'nav.section.analysis'}:undefined}},
+   {provide:ModuleCatalogService,useValue:{findById:(id:string)=>['nextai','nextvoice'].includes(id)?{id,name:id,route:'/'+id,icon:id==='nextvoice'?'VC':'AI',sectionKey:'nav.section.analysis'}:undefined}},
    {provide:AuthSessionService,useValue:{}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
    {provide:NextNotifyService,useValue:{unread:signal(0)}}
   ]}).overrideComponent(ShellComponent,{set:{template:'',imports:[]}});
   const shell=TestBed.createComponent(ShellComponent).componentInstance;
   shell.currentPath.set('/module-contributions/nextai?project=example');expect(shell.activeModule()?.id).toBe('nextai');expect(shell.footerModuleId()).toBe('nextai');
-  shell.currentPath.set('/module-results/nextvoice');expect(shell.activeModule()?.id).toBe('nextvoice');expect(shell.footerModuleId()).toBe('nextvoice');
-  shell.currentPath.set('/home');expect(shell.footerModuleId()).toBe('nextlife');
+  shell.currentPath.set('/module-results/nextvoice');expect(shell.activeModule()?.id).toBe('nextvoice');expect(shell.footerModuleId()).toBe('nextvoice');expect(shell.activeModule()?.icon).toBe('VC');
+  shell.currentPath.set('/home');expect(shell.footerModuleId()).toBe('nextlife');expect(shell.activeModule()?.icon).toBe('NL');
+  shell.currentPath.set('/nextdesign');expect(shell.activeModule()?.icon).toBe('ND');
   shell.currentPath.set('/module-results/unknown');expect(shell.activeModule()).toBeNull();
  });
 });

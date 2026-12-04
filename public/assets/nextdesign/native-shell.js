@@ -44,14 +44,10 @@
   const pathModule = location.pathname.split('/').filter(Boolean)[0];
   const moduleId = ['nextdeveloper','nextcontribution','nextledger'].includes(pathModule) ? pathModule : title.textContent.trim().toLowerCase();
   const start=document.createElement('div');start.className='nd-native-topbar-start';start.append(mobile);header.prepend(start);
-  const sidebarFooter=document.createElement('footer');sidebarFooter.className='nd-sidebar__footer';
   const activeBrand=document.createElement('a');activeBrand.className='nd-active-app-brand';activeBrand.href='/'+moduleId+'/';
   const activeCopy=document.createElement('span');activeCopy.className='nd-active-app-copy';
-  const activeSection=document.createElement('small');activeCopy.append(title,activeSection);const activeIcon=document.createElement('img');activeIcon.className='nd-active-app-icon';activeIcon.src='assets/nextdesign/nextlife-harran-icon.png';activeIcon.alt='';activeIcon.width=38;activeIcon.height=38;activeBrand.append(activeIcon,activeCopy);brand.prepend(activeBrand);
-  const community=document.createElement('a');community.className='nd-footer__link nd-sidebar__community';community.href='https://github.com/human-centered-computing';community.target='_blank';community.rel='noopener noreferrer';
-  sidebarFooter.append(community);sidebar.append(sidebarFooter);
-  const communityLabels={tr:'İnsan Merkezli Bilişim',en:'Human-Centered Computing',de:'Menschenzentrierte Informatik',ar:'الحوسبة المتمحورة حول الإنسان'};
-  const translateBrand=()=>{const lang=document.documentElement.lang;community.textContent=communityLabels[lang]||communityLabels.en;activeSection.textContent=(sectionNames[lang]||sectionNames.en)[sections[moduleId]??3];};
+  const activeSection=document.createElement('small');activeCopy.append(title,activeSection);const activeBadge=document.createElement('span');activeBadge.className='nd-active-app-badge';activeBadge.setAttribute('aria-hidden','true');activeBadge.textContent=({nextdeveloper:'DV',nextcontribution:'CT',nextledger:'NL'})[moduleId]||moduleId.replace(/^next/,'').slice(0,2).toUpperCase();activeBrand.append(activeBadge,activeCopy);brand.prepend(activeBrand);
+  const translateBrand=()=>{const lang=document.documentElement.lang;activeSection.textContent=(sectionNames[lang]||sectionNames.en)[sections[moduleId]??3];};
   translateBrand();new MutationObserver(translateBrand).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   const idOf=link=>new URL(link.href,location.href).pathname.split('/').filter(Boolean)[0]||'home';
   let rebuilding=false;
@@ -59,6 +55,7 @@
   const syncLinks=()=>{
     if(!nav||rebuilding)return;rebuilding=true;observer.disconnect();
     const links=new Map();for(const link of nav.querySelectorAll('a')){const id=idOf(link);if(!links.has(id))links.set(id,link);}
+    const menuBadge=links.get(moduleId)?.querySelector('.nav-icon,.nd-nav-item__badge')?.textContent.trim();if(menuBadge)activeBadge.textContent=menuBadge;
     const makeLink=(id,name)=>{const link=document.createElement('a');link.href='/'+id;const label=document.createElement('span');label.className='nav-label nd-nav-item__label';label.textContent=name;const badge=document.createElement('span');badge.className='nav-icon nd-nav-item__badge';badge.textContent=id==='home'?'⌂':id==='nextdesign'?'ND':name.replace('Next','').slice(0,2).toUpperCase();link.append(badge,label);return link;};
     if(links.size){
       if(!links.has('home'))links.set('home',makeLink('home','NextLife'));

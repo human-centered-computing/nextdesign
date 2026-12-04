@@ -49,9 +49,9 @@ export class ShellComponent {
   readonly activeModule = computed(() => {
     const segments = this.currentPath().split(/[?#]/, 1)[0].split('/').filter(Boolean).map(part => part.split(';', 1)[0]);
     const seg = ['module-contributions', 'module-results'].includes(segments[0]) ? segments[1] : segments[0];
-    if (!seg || seg === 'home' || seg === 'nextlife') return { id: 'nextlife', name: 'NextLife', route: '/home', sectionKey: 'app.tagline' };
+    if (!seg || seg === 'home' || seg === 'nextlife') return { id: 'nextlife', name: 'NextLife', route: '/home', icon: 'NL', sectionKey: 'app.tagline' };
     return this.catalog.findById(seg) ?? (seg === 'nextdesign'
-      ? { id: 'nextdesign', name: 'NextDesign', route: '/nextdesign', sectionKey: 'nav.section.analysis' }
+      ? { id: 'nextdesign', name: 'NextDesign', route: '/nextdesign', icon: 'ND', sectionKey: 'nav.section.analysis' }
       : null);
   });
 
