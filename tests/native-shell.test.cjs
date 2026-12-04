@@ -13,8 +13,11 @@ for(const module of ['nextdeveloper','nextcontribution','nextledger']) {
     assert.ok(dom.window.document.querySelector('.nd-native-shell > .nd-sidebar'));
     assert.ok(dom.window.document.querySelector('.nd-workspace > .nd-topbar'));
     assert.ok(dom.window.document.querySelector('.nd-workspace > .nd-main'));
-    assert.equal(dom.window.document.querySelector('.nd-topbar__contributions').getAttribute('href'), `/module-contributions/${module}`);
-    assert.equal(dom.window.document.querySelector('.nd-sidebar__footer .nd-active-app-brand').getAttribute('href'), `/${module}/`);
+    assert.equal(dom.window.document.querySelector('.nd-topbar__contributions'), null);
+    assert.equal(dom.window.document.querySelector('.nd-sidebar__brand .nd-active-app-brand').getAttribute('href'), `/${module}/`);
+    assert.equal(dom.window.document.querySelector('.nd-sidebar__brand .nd-active-app-icon').getAttribute('src'),'assets/nextdesign/nextlife-harran-icon.png');
+    assert.equal(dom.window.document.querySelector('.nd-sidebar__footer .nd-active-app-brand'),null);
+    assert.ok(dom.window.document.querySelector('.nd-native-mobile-toggle'));
     assert.equal(dom.window.document.querySelector('.nd-sidebar__footer a[target="_blank"]').href, 'https://github.com/human-centered-computing');
     for(const node of nodes)assert.ok(node.isConnected,`preserved node ${node.id}`);
     assert.equal(dom.window.document.querySelectorAll('#sidebar-toggle').length,1);
@@ -75,4 +78,13 @@ test('shared footer keeps the approved credit, Harran icon, localized links and 
     w.dispatchEvent(new w.StorageEvent('storage',{key:'nd_theme_preferences_v3'}));assert.equal(footer.hidden,true);
     dom.window.close();
   }
+});
+
+test('Angular shell keeps module identity above the menu and contribution links out of the topbar',()=>{
+  const html=readFileSync('src/app/nextdesign/layout/shell.component.html','utf8');
+  const sidebarBrand=html.slice(html.indexOf('<div class="nd-sidebar__brand">'),html.indexOf('@if (theme.showSidebarSearch())'));
+  assert.match(sidebarBrand,/nd-active-app-brand/);assert.match(sidebarBrand,/nextlife-harran-icon\.png/);
+  assert.doesNotMatch(html,/nd-topbar__contributions/);
+  assert.match(html,/nd-mobile-menu-btn/);
+  assert.match(readFileSync('src/index.html','utf8'),/rel="icon" type="image\/png" href="assets\/nextdesign\/nextlife-harran-icon\.png"/);
 });

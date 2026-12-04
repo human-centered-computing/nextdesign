@@ -21,7 +21,8 @@ body { background:var(--nd-bg); color:var(--nd-text); font-family:var(--nd-font-
 /* Shared NextLife navigation around the pinned NextCode-Core native views. */
 .nd-forgejo-shell { padding-inline-start:var(--nd-sidebar-w); }
 #nd-code-sidebar { box-sizing:border-box; position:fixed; inset-block:0; inset-inline-start:0; width:var(--nd-sidebar-w); z-index:1001; display:flex; flex-direction:column; gap:16px; padding:20px 14px; background:var(--nd-sidebar-bg); color:var(--nd-sidebar-text); border-inline-end:1px solid var(--nd-sidebar-border); }
-#nd-code-sidebar .nd-code-brand { color:var(--nd-sidebar-text); font-size:26px; font-weight:800; padding:8px; }
+#nd-code-sidebar .nd-code-brand { display:flex; align-items:center; gap:10px; color:var(--nd-sidebar-text); font-size:26px; font-weight:800; padding:8px; }
+#nd-code-sidebar .nd-code-brand::before { content:''; display:block; inline-size:38px; block-size:38px; flex-shrink:0; border-radius:9px; background:url('./nextlife-harran-icon.png') center/contain no-repeat; }
 #nd-code-sidebar strong { padding-inline:8px; color:var(--nd-sidebar-muted); }
 #nd-code-sidebar input { width:100%; min-width:0; padding:11px; border:1px solid var(--nd-sidebar-border); border-radius:var(--nd-radius-sm); color:var(--nd-sidebar-text); background:var(--nd-sidebar-hover); }
 #nd-code-sidebar nav { overflow:auto; min-height:0; display:flex; flex-direction:column; gap:4px; }
