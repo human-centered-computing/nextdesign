@@ -47,9 +47,12 @@ export class ShellComponent {
   readonly sidebarQuery = signal<string>('');
 
   readonly activeModule = computed(() => {
-    const seg = this.currentPath().split(/[?#]/, 1)[0].replace(/^\//, '').split('/')[0].split(';', 1)[0] || 'home';
-    if (seg === 'home') return null;
-    return this.catalog.findById(seg) ?? null;
+    const segments = this.currentPath().split(/[?#]/, 1)[0].split('/').filter(Boolean).map(part => part.split(';', 1)[0]);
+    const seg = ['module-contributions', 'module-results'].includes(segments[0]) ? segments[1] : segments[0];
+    if (!seg || seg === 'home' || seg === 'nextlife') return { id: 'nextlife', name: 'NextLife', route: '/home', sectionKey: 'app.tagline' };
+    return this.catalog.findById(seg) ?? (seg === 'nextdesign'
+      ? { id: 'nextdesign', name: 'NextDesign', route: '/nextdesign', sectionKey: 'nav.section.analysis' }
+      : null);
   });
 
   readonly footerModuleId = computed(() => {

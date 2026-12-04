@@ -54,6 +54,7 @@ describe('central frontend integration', () => {
       expect(shell?.children?.some(route => route.path === path)).toBe(true);
     }
     expect(shell?.children?.find(route => route.path === 'nextdesign')?.data?.['permission']).toBe('nextdesign.view');
+    expect(shell?.children?.find(route => route.path === 'module-results/:moduleId')?.data?.['permission']).toBe('nextresult.view');
   });
 
   it('uses the validating shared callback, without a preview sign-in shortcut', async () => {

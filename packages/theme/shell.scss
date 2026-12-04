@@ -1205,3 +1205,45 @@
     max-width: calc(100vw - 16px);
   }
 }
+
+/* Module identity and community stay below the module navigation. */
+.nd-sidebar__footer {
+  margin-block-start: auto;
+  padding: 16px 14px;
+  border-block-start: 1px solid var(--nd-sidebar-border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex-shrink: 0;
+}
+.nd-sidebar__community {
+  color: var(--nd-sidebar-muted);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+.nd-sidebar__community:hover { color: var(--nd-sidebar-text); }
+.nd-shell--collapsed .nd-sidebar__footer { display: none; }
+.nd-topbar__contributions {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding-inline: 10px;
+  border-radius: var(--nd-radius-sm);
+  color: var(--nd-topbar-text);
+  font-weight: 650;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.nd-topbar__contributions:hover,
+.nd-topbar__contributions--active { background: var(--nd-topbar-control-bg); color: var(--nd-primary); }
+.nd-topbar__contributions:focus-visible,
+.nd-sidebar__footer a:focus-visible { outline: 2px solid var(--nd-primary); outline-offset: 3px; }
+@media (max-width: 640px) {
+  .nd-topbar__contributions { padding-inline: 4px; font-size: 12px; }
+}
+
+.nd-sidebar__brand { justify-content: flex-end; }
+.nd-sidebar__nav { min-height: 0; overflow-y: auto; }
+@media (min-width: 961px) {
+  .nd-shell:not(.nd-native-shell) > .nd-sidebar { position: sticky; inset-block-start: 0; height: 100dvh; min-height: 0; overflow: hidden; }
+}

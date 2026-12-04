@@ -7,6 +7,10 @@
     <a class="nd-btn nd-btn--soft" href="https://github.com/human-centered-computing/nextroadmap/blob/main/NextLife-Framework/TECHNOLOGY-UPGRADE-PLAN.md" target="_blank" rel="noopener noreferrer" hreflang="en">{{ 'roadmap.migration' | t }} · EN</a>
   </nav>
   <p class="nd-muted">{{ 'roadmap.notice' | t }}</p>
+  <nav class="roadmap-links" [attr.aria-label]="'development.title' | t">
+    <a class="nd-btn nd-btn--soft" [routerLink]="['/module-contributions', 'nextroadmap']" [title]="'topbar.contributeHint' | t">{{ 'footer.contributions' | t }}</a>
+    <a class="nd-btn nd-btn--soft" [routerLink]="['/module-results', 'nextroadmap']">{{ 'development.title' | t }}</a>
+  </nav>
 </section>
 
 
@@ -144,6 +148,10 @@
                 <p class="mod-desc">{{ mod.descKey | t }}</p>
                 <p class="nd-muted">{{ 'roadmap.profile.unknownTech' | t }}</p>
               }
+              <nav class="roadmap-links" [attr.aria-label]="mod.name + ' — ' + ('development.title' | t)">
+                <a class="nd-btn nd-btn--soft nd-btn--sm" [routerLink]="['/module-contributions', mod.id]" [title]="'topbar.contributeHint' | t" [attr.aria-label]="mod.name + ' — ' + ('footer.contributions' | t)">{{ 'footer.contributions' | t }}</a>
+                <a class="nd-btn nd-btn--soft nd-btn--sm" [routerLink]="['/module-results', mod.id]" [attr.aria-label]="mod.name + ' — ' + ('development.title' | t)">{{ 'development.title' | t }}</a>
+              </nav>
               <div class="roadmap-links">
                 @if (mod.links.repository; as repo) {
                   <a class="nd-btn nd-btn--ghost nd-btn--sm" [href]="repo" target="_blank" rel="noopener noreferrer"
