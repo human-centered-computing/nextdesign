@@ -69,6 +69,9 @@ test('shared footer keeps the approved credit, Harran icon, localized links and 
     assert.match(footer.textContent,/Murat Delen/);assert.match(footer.textContent,/Human-Centered Transformation Architect/);assert.match(footer.textContent,/2027/);
     assert.ok(footer.querySelector('a[href="https://nextlife.harran.edu.tr/nextsupport"]'));
     assert.ok(footer.querySelector('a[href="https://nextlife.harran.edu.tr/NextEthics"]'));
+    for (const [slug,label] of [['nextagora','NextAgora'],['human-centered-universe','Human-Centered Universe']]){
+      const link=footer.querySelector('a[href="https://github.com/human-centered-computing/'+slug+'"]');assert.ok(link);assert.equal(link.querySelector('span').textContent,label);assert.equal(link.target,'_blank');assert.match(link.rel,/noopener/);
+    }
     assert.equal(footer.querySelector('[data-nd-module-contributions]').getAttribute('href'),'/module-contributions/'+module);
     const impact=footer.querySelector('[data-nd-module-results]');assert.equal(impact.getAttribute('href'),'/module-results/'+module);assert.equal(impact.hidden,false);assert.equal(w.document.querySelectorAll('[data-nd-module-results]').length,1);
     for(const lang of ['tr','de','ar','en']){
@@ -140,4 +143,9 @@ test('Angular shared footer links to NextResult for the selected module',()=>{
  assert.ok(footer.includes("[routerLink]=\"['/module-results', moduleId]\""));
  assert.ok(footer.includes("{{ 'footer.humanImpact' | t }}"));
  assert.ok(footer.includes("[routerLink]=\"['/module-contributions', moduleId]\""));
+});
+
+test('Angular footer includes both Human-Centered Computing project links',()=>{
+ const html=readFileSync('src/app/nextdesign/layout/shell.component.html','utf8');
+ for(const slug of ['nextagora','human-centered-universe'])assert.ok(html.includes('href="https://github.com/human-centered-computing/'+slug+'" target="_blank" rel="noopener noreferrer"'));
 });
