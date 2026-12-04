@@ -82,7 +82,7 @@ styles:[`
 export class AiManagementComponent implements OnInit {
  readonly i18n=inject(I18nService);t(key:string){return this.i18n.translate('ai.management.'+key);}
  private readonly api=inject(ApiClient);private readonly auth=inject(AuthService);
- readonly menus=['Dashboard','Providers','Models','Connections','Agents','Chat','Usage','Settings'];readonly activeMenus=['Providers','Models','Connections'];
+ readonly menus=['Dashboard','Providers','Models','Connections','Agents','Usage','Settings'];readonly activeMenus=['Providers','Models','Connections'];
  readonly providerTypes:ProviderType[]=['OPENAI','GEMINI','ANTHROPIC','LOCAL'];readonly transports:Transport[]=['API','CODEX_CLI','GEMINI_CLI','LOCAL','HYBRID'];
  readonly tab=signal('Providers');readonly loading=signal(true);readonly busy=signal(false);readonly error=signal('');readonly notice=signal('');readonly health=signal<Health|null>(null);
  readonly providers=signal<Record<string,Provider>>({});readonly models=signal<Record<string,Model>>({});readonly connections=signal<Record<string,Connection>>({});
