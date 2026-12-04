@@ -27,25 +27,133 @@
   bridge.textContent=':root { --nl-primary:var(--nd-primary); --nl-primary-strong:var(--nd-primary-hover,var(--nd-primary)); --nl-secondary:var(--nd-secondary); --nl-bg:var(--nd-bg); --nl-surface:var(--nd-surface); --nl-soft:var(--nd-bg-subtle,var(--nd-bg)); --nl-text:var(--nd-text); --nl-muted:var(--nd-text-muted); --nl-border:var(--nd-border); }';
   document.head.appendChild(bridge); applyPreferences();
   window.addEventListener('storage',event=>{if(event.key==='nd_theme_preferences_v3')applyPreferences();});
-  const contributionsFooter = () => {
-    const id = window.location.pathname.split('/')[1];
-    if (!['nextdeveloper','nextcontribution','nextledger','nextcode'].includes(id) || document.querySelector('[data-nd-module-contributions]')) return;
-    const labels = {en:'Contributions',tr:'Katkılar',de:'Beiträge',ar:'المساهمات'};
-    const link = document.createElement('a');
-    link.href = '/module-contributions/' + id;
-    link.dataset.ndModuleContributions = 'true';
-    link.className = 'nd-footer__link';
-    const updateLabel = () => {
-      let saved; try { saved = localStorage.getItem('nd_lang_v1'); } catch {}
-      const lang = document.documentElement.lang.toLowerCase().split('-')[0];
-      link.textContent = labels[lang] || labels[saved] || labels.en;
-    };
-    const footer = document.querySelector('footer') || document.createElement('footer');
-    if (!footer.isConnected) { footer.className = 'nd-native-contributions-footer'; document.body.append(footer); }
-    footer.append(link); updateLabel();
-    new MutationObserver(updateLabel).observe(document.documentElement, {attributes:true,attributeFilter:['lang']});
+  const sharedFooter = () => {
+    const moduleId=location.pathname.split('/').filter(Boolean)[0];
+    if(!['nextdeveloper','nextcontribution','nextledger','nextcode'].includes(moduleId))return;
+    const workspace=document.querySelector('.nd-native-shell > .nd-workspace');
+    const existing=document.querySelector('.nd-footer--standard');
+    // A native shell may mount after the theme script, including when a deferred script loads late.
+    if(existing){if(workspace&&existing.parentElement!==workspace)workspace.append(existing);return;}
+    // Common NextDesign footer; native product forms and original handlers are untouched.
+    const footerTemplate=document.createElement('template');
+    footerTemplate.innerHTML=`<footer class="nd-footer nd-footer--standard" aria-label="NextLife">
+    <div class="nd-footer__inner">
+      <div class="nd-footer__main">
+        <div class="nd-footer__brand">
+          <!-- NextLife Harran icon provided by the project founder. -->
+          <div class="nd-footer__logo-wrap"><img class="nd-footer__logo" src="assets/nextdesign/nextlife-harran-icon.png" alt="NextLife Harran" width="480" height="480"></div>
+          <span class="nd-footer__field" data-nd-footer-i="field">Human-Centered Computing</span>
+        </div>
+  
+        <div class="nd-footer__credit">
+          <span class="nd-footer__eyebrow" data-nd-footer-i="credit">Project leadership</span>
+          <strong><a class="nd-footer__founder" href="https://muratdelen.com" target="_blank" rel="noopener noreferrer"><bdi>Murat Delen</bdi></a></strong>
+          <span class="nd-footer__role" data-nd-footer-i="role">Founder &amp; Human-Centered Transformation Architect</span>
+        </div>
+  
+        <div class="nd-footer__resources">
+          <span class="nd-footer__eyebrow" data-nd-footer-i="resources">Resources</span>
+          <nav class="nd-footer__links" aria-label="Footer links">
+          <a class="nd-footer__link" href="https://github.com/human-centered-computing" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></svg><span>GitHub</span><span class="nd-footer__external" aria-hidden="true">↗</span></a>
+          <a class="nd-footer__link" href="https://nextlife.harran.edu.tr/nextsupport"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C8 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-6-1-10 2zm0 0v15"/></svg><span data-nd-footer-i="docs">Documentation</span></a>
+          <a class="nd-footer__link" href="https://nextlife.harran.edu.tr/NextEthics"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3 8 8 10 5-2 8-5 8-10V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg><span data-nd-footer-i="privacy">Privacy</span></a>
+          <a hidden class="nd-footer__link nd-footer__contributions" data-nd-module-contributions="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v5m0 0H5v5m7-5h7v5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg><span data-nd-footer-i="contributions">Contributions</span></a>
+        </nav>
+        </div>
+      </div>
+    </div>
+    <div class="nd-footer__bottom">
+      <div class="nd-footer__bottom-inner">
+        <div class="nd-footer__mission">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.5 8.8-8.5a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span data-nd-footer-i="mission">Built with humans and AI, for humanity.</span>
+        </div>
+        <span class="nd-footer__copyright">© 2027 <bdi>NextLife</bdi></span>
+      </div>
+    </div>
+  </footer>`;
+    const footer=footerTemplate.content.firstElementChild;
+    const footerLabels={
+    "en": {
+      "field": "Human-Centered Computing",
+      "credit": "Project leadership",
+      "role": "Founder & Human-Centered Transformation Architect",
+      "resources": "Resources",
+      "docs": "Documentation",
+      "privacy": "Privacy",
+      "mission": "Built with humans and AI, for humanity.",
+      "contributions": "Contributions",
+      "navigation": "Footer links"
+    },
+    "tr": {
+      "field": "İnsan Merkezli Bilişim",
+      "credit": "Proje liderliği",
+      "role": "Kurucu ve İnsan Merkezli Dönüşüm Mimarı",
+      "resources": "Kaynaklar",
+      "docs": "Dokümantasyon",
+      "privacy": "Gizlilik",
+      "mission": "İnsanlık için, insan ve yapay zekâ iş birliğiyle geliştirildi.",
+      "contributions": "Katkılar",
+      "navigation": "Alt bilgi bağlantıları"
+    },
+    "de": {
+      "field": "Menschenzentrierte Informatik",
+      "credit": "Projektleitung",
+      "role": "Gründer und Architekt für menschenzentrierte Transformation",
+      "resources": "Ressourcen",
+      "docs": "Dokumentation",
+      "privacy": "Datenschutz",
+      "mission": "Von Menschen und KI gemeinsam entwickelt – für die Menschheit.",
+      "contributions": "Beiträge",
+      "navigation": "Fußzeilenlinks"
+    },
+    "ar": {
+      "field": "الحوسبة المتمحورة حول الإنسان",
+      "credit": "قيادة المشروع",
+      "role": "المؤسس ومهندس التحول المتمحور حول الإنسان",
+      "resources": "الموارد",
+      "docs": "التوثيق",
+      "privacy": "الخصوصية",
+      "mission": "طُوّر بتعاون الإنسان والذكاء الاصطناعي من أجل الإنسانية.",
+      "contributions": "المساهمات",
+      "navigation": "روابط تذييل الصفحة"
+    }
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', contributionsFooter, {once:true}); else contributionsFooter();
+    const legacyContribution=document.querySelector('[data-nd-module-contributions]');
+    const contribution=footer.querySelector('[data-nd-module-contributions]');
+    const currentModule=location.pathname.split('/').filter(Boolean)[0];
+    if(['nextdeveloper','nextcontribution','nextledger','nextcode'].includes(currentModule)){
+      contribution.href='/module-contributions/'+currentModule;contribution.hidden=false;
+    }else if(legacyContribution){
+      contribution.href=legacyContribution.href;contribution.hidden=false;
+    }
+    if(legacyContribution){
+      const oldFooter=legacyContribution.closest('.nd-native-contributions-footer');
+      legacyContribution.remove();
+      if(oldFooter&&!oldFooter.children.length&&!oldFooter.textContent.trim())oldFooter.remove();
+    }
+    const syncFooter=()=>{
+      const lang=(document.documentElement.lang||'en').toLowerCase().split('-')[0];
+      const copy=footerLabels[lang]||footerLabels.en;
+      for(const element of footer.querySelectorAll('[data-nd-footer-i]'))element.textContent=copy[element.dataset.ndFooterI];
+      footer.querySelector('nav').setAttribute('aria-label',copy.navigation);
+      let preferences={};try{preferences=JSON.parse(localStorage.getItem('nd_theme_preferences_v3')||'{}')||{};}catch{}
+      footer.hidden=preferences.showFooter===false;
+    };
+    // Native shells own their workspace; Forgejo retains its existing legal footer.
+    if(workspace)workspace.append(footer);
+    else {
+      const platformFooter=[...document.querySelectorAll('footer:not(.nd-footer--standard)')].find(element=>!element.closest('aside,#nd-code-sidebar,.nd-sidebar'));
+      if(platformFooter)platformFooter.after(footer);else document.body.append(footer);
+    }
+    if(currentModule==='nextcode')footer.querySelector('.nd-footer__logo').src='/assets/nextdesign/nextlife-harran-icon.png';
+    syncFooter();
+    new MutationObserver(syncFooter).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    window.addEventListener('storage',event=>{if(event.key==='nd_theme_preferences_v3')syncFooter();});
+  
+    };
+  document.addEventListener('nd:native-shell-ready',sharedFooter);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sharedFooter,{once:true});else sharedFooter();
   fetch('/api/nextdesign/theme',{cache:'no-store',credentials:'omit'})
     .then(response=>{if(!response.ok)throw new Error('Theme unavailable');return response.json();})
     .then(manifest=>{
