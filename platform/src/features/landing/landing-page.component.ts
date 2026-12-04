@@ -1,4 +1,4 @@
-import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -6,6 +6,15 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { LanguageSwitcherComponent } from '../../shared/ui/language-switcher/language-switcher.component';
 import { PlatformOverviewComponent } from './platform-overview.component';
 import { FRAMEWORK_URL, LANDING_COPY, MODULES } from './landing-copy';
+
+type ModuleFilter = 'all' | 'identity' | 'participation' | 'work' | 'platform';
+
+const MODULE_GROUPS: Record<Exclude<ModuleFilter, 'all'>, readonly string[]> = {
+  identity: ['NextID', 'NextRole', 'NextApproval', 'NextAudit'],
+  participation: ['NextVoice', 'NextVote', 'NextResult', 'NextPerson', 'NextOrg', 'NextProject', 'NextTask', 'NextReport'],
+  work: ['NextDeveloper', 'NextDocs', 'NextFlow', 'NextForm', 'NextMessage', 'NextNotify', 'NextSearch', 'NextView'],
+  platform: ['NextAI', 'NextArchive', 'NextData', 'NextIntegration', 'NextKnowledge', 'NextLog', 'NextMonitor', 'NextStorage']
+};
 
 @Component({
   selector: 'nl-landing-page',
@@ -38,8 +47,8 @@ import { FRAMEWORK_URL, LANDING_COPY, MODULES } from './landing-copy';
               <h1 id="hero-title">{{ copy().title }}<br /><em>{{ copy().accent }}</em></h1>
               <p class="framework-lead">{{ copy().lead }}</p>
               <div class="framework-actions">
-                <a class="framework-button primary" href="#platform">{{ copy().explore }} <span aria-hidden="true">↗</span></a>
-                <button type="button" class="framework-button ghost" (click)="login()">{{ 'landing.login' | translate }} <span aria-hidden="true">→</span></button>
+                <button type="button" class="framework-button primary" (click)="login()">{{ 'landing.login' | translate }} <span aria-hidden="true">→</span></button>
+                <a class="framework-button ghost" href="#audiences">{{ copy().explore }} <span aria-hidden="true">↗</span></a>
               </div>
               <ul class="framework-principles">
                 @for (principle of copy().principles; track principle) { <li>{{ principle }}</li> }
@@ -59,6 +68,25 @@ import { FRAMEWORK_URL, LANDING_COPY, MODULES } from './landing-copy';
             <div><strong>03</strong><span>{{ copy().facts[0] }}</span></div>
             <div><strong>{{ modules.length }}</strong><span>{{ copy().facts[1] }}</span></div>
             <div><strong>Core</strong><span>{{ copy().facts[2] }}</span></div>
+          </div>
+        </section>
+
+
+        <section id="audiences" class="framework-wrap audience-section" aria-labelledby="audience-title">
+          <div class="audience-intro">
+            <p class="framework-eyebrow">{{ copy().audienceKicker }}</p>
+            <h2 id="audience-title">{{ copy().audienceTitle }}</h2>
+            <p>{{ copy().audienceLead }}</p>
+          </div>
+          <div class="audience-grid">
+            @for (audience of copy().audiences; track audience.title; let i = $index) {
+              <a class="audience-card" [href]="audienceTargets[i]">
+                <span class="audience-index" aria-hidden="true">0{{ i + 1 }}</span>
+                <h3>{{ audience.title }}</h3>
+                <p>{{ audience.text }}</p>
+                <span class="audience-arrow" aria-hidden="true">↗</span>
+              </a>
+            }
           </div>
         </section>
 
@@ -110,11 +138,28 @@ import { FRAMEWORK_URL, LANDING_COPY, MODULES } from './landing-copy';
           <h2 id="catalog-title">{{ copy().catalogTitle }}</h2>
           <p class="section-lead">{{ copy().catalogLead }}</p>
           <div class="catalog-status"><strong>{{ copy().status }}</strong><p>{{ copy().statusText }}</p></div>
+          <div class="catalog-tools">
+            <div class="module-search">
+              <label for="module-search">{{ copy().searchLabel }}</label>
+              <input id="module-search" type="search" autocomplete="off" [value]="moduleQuery()"
+                [placeholder]="copy().searchPlaceholder" (input)="setModuleQuery($event)" />
+            </div>
+            <div class="catalog-filters" role="group" [attr.aria-label]="copy().filterLabel">
+              @for (filter of categoryFilters; track filter; let i = $index) {
+                <button type="button" [class.active]="selectedFilter() === filter"
+                  [attr.aria-pressed]="selectedFilter() === filter" (click)="selectCategory(filter)">{{ copy().filters[i] }}</button>
+              }
+            </div>
+            <p class="catalog-count" role="status" aria-live="polite">{{ visibleModules().length }} / {{ modules.length }} {{ copy().visibleLabel }}</p>
+          </div>
           <ul class="module-grid" [attr.aria-label]="copy().documentation">
-            @for (name of modules; track name) {
+            @for (name of visibleModules(); track name) {
               <li><a [href]="docUrl(name)" target="_blank" rel="noopener noreferrer"><span>{{ name }}</span><span aria-hidden="true">↗</span></a></li>
             }
           </ul>
+          @if (visibleModules().length === 0) {
+            <p class="catalog-empty">{{ copy().noResults }}</p>
+          }
           <div class="core-panel"><div><span class="core-mark" aria-hidden="true">Core /</span><h3>{{ copy().coreTitle }}</h3><p>{{ copy().coreText }}</p></div>
             <a [href]="docUrl('Core')" target="_blank" rel="noopener noreferrer">{{ copy().coreRead }} <span aria-hidden="true">↗</span></a>
           </div>
@@ -147,11 +192,31 @@ export class LandingPageComponent {
   private readonly i18n = inject(I18nService);
   readonly copy = computed(() => LANDING_COPY[this.i18n.language()]);
   readonly modules = MODULES;
+  readonly categoryFilters: ModuleFilter[] = ['all', 'identity', 'participation', 'work', 'platform'];
+  readonly audienceTargets = ['#impact', '#service-details', '#developer'];
+  readonly moduleQuery = signal('');
+  readonly selectedFilter = signal<ModuleFilter>('all');
+  readonly visibleModules = computed(() => {
+    const query = this.moduleQuery().trim().toLowerCase();
+    const selected = this.selectedFilter();
+    return this.modules.filter(name =>
+      (selected === 'all' || MODULE_GROUPS[selected].includes(name)) &&
+      name.toLowerCase().includes(query)
+    );
+  });
   readonly workspaces = ['NextAgora', 'NextCode', 'NextContribution'];
   readonly sections = ['platform', 'workspaces', 'impact', 'services'];
   readonly frameworkUrl = FRAMEWORK_URL;
   readonly currentYear = new Date().getFullYear();
   mobileMenuOpen = false;
+
+  setModuleQuery(event: Event): void {
+    this.moduleQuery.set((event.target as HTMLInputElement).value);
+  }
+
+  selectCategory(category: ModuleFilter): void {
+    this.selectedFilter.set(category);
+  }
 
   docUrl(name: string): string {
     const file = this.i18n.language() === 'tr' ? 'README.tr.md' : 'README.md';
