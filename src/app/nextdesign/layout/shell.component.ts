@@ -1,5 +1,6 @@
 import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.service';
 import { NotificationDrawerComponent } from '@platform/features/nextnotify/notification-drawer.component';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -22,7 +23,8 @@ import { SlideDrawerComponent } from '../components/slide-drawer.component';
     FormsModule,
     TranslatePipe,
     SlideDrawerComponent,
-    NotificationDrawerComponent
+    NotificationDrawerComponent,
+    MatTooltipModule
   ],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss'

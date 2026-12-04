@@ -34,4 +34,40 @@
       const entries=Object.entries(manifest.cssVariables || {}).filter(([key,value])=>/^--nd-[a-z0-9-]+$/i.test(key)&&typeof value==='string'&&!/[{};<>]|url\s*\(|@import/i.test(value));
       const style=document.createElement('style');style.textContent=':root {'+entries.map(([key,value])=>key+':'+value).join(';')+'}';document.head.appendChild(style);applyPreferences();
     }).catch(()=>{/* Bundled design remains available when the provider is offline. */});
+  // The same descriptions as the central Angular menu, including native app sidebars.
+  const hintStyle=document.createElement('style');
+  hintStyle.textContent='.nd-native-menu-tooltip{position:fixed;z-index:10000;box-sizing:border-box;max-width:min(280px,calc(100vw - 24px));padding:9px 12px;border-radius:8px;background:var(--nd-text,#18202a);color:var(--nd-surface,#fff);font:12px/1.5 system-ui,sans-serif;box-shadow:0 4px 16px #0003;overflow-wrap:anywhere}.nd-native-menu-tooltip[hidden]{display:none}';
+  document.head.appendChild(hintStyle);
+  fetch(base+'menu-hints.json',{credentials:'same-origin'}).then(response=>{
+    if(!response.ok)throw new Error('Menu descriptions unavailable');return response.json();
+  }).then(hints=>{
+    if(!hints.en||!hints.tr)return;
+    const tip=document.createElement('div');tip.id='nd-native-menu-tooltip';tip.className='nd-native-menu-tooltip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip);
+    let active=null,timer;
+    const hide=()=>{clearTimeout(timer);tip.hidden=true;if(active){const ids=(active.getAttribute('aria-describedby')||'').split(' ').filter(id=>id&&id!==tip.id);if(ids.length)active.setAttribute('aria-describedby',ids.join(' '));else active.removeAttribute('aria-describedby');}active=null;};
+    const linkAt=target=>target instanceof Element?target.closest('.nd-sidebar__nav a, #nd-code-sidebar nav a'):null;
+    const show=link=>{
+      if(active===link)return;hide();
+      const id=new URL(link.href,location.href).pathname.split('/').filter(Boolean)[0]||'home';
+      const lang=document.documentElement.lang.split('-')[0];const text=hints[lang]?.[id]||hints.en[id];if(typeof text!=='string'||!text)return;
+      active=link;link.removeAttribute('title');link.setAttribute('aria-description',text);
+      timer=setTimeout(()=>{
+        if(!active?.isConnected){hide();return;}
+        tip.textContent=text;tip.dir=lang==='ar'?'rtl':'ltr';tip.hidden=false;
+        const rect=active.getBoundingClientRect(),width=tip.offsetWidth,height=tip.offsetHeight;
+        const left=rect.right+10+width<=innerWidth-12?rect.right+10:rect.left-width-10;
+        tip.style.left=Math.max(12,Math.min(left,innerWidth-width-12))+'px';
+        tip.style.top=Math.max(12,Math.min(rect.top+(rect.height-height)/2,innerHeight-height-12))+'px';
+        const ids=new Set((active.getAttribute('aria-describedby')||'').split(' ').filter(Boolean));ids.add(tip.id);active.setAttribute('aria-describedby',[...ids].join(' '));
+      },350);
+    };
+    document.addEventListener('mouseover',event=>{const link=linkAt(event.target);if(link)show(link);});
+    document.addEventListener('mouseout',event=>{if(active?.contains(event.target)&&!active.contains(event.relatedTarget)&&!tip.contains(event.relatedTarget))hide();});
+    tip.addEventListener('mouseleave',hide);
+    document.addEventListener('focusin',event=>{const link=linkAt(event.target);if(link)show(link);else hide();});
+    document.addEventListener('focusout',event=>{if(event.target===active)hide();});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape')hide();});
+    document.addEventListener('click',hide);window.addEventListener('resize',hide);document.addEventListener('scroll',hide,true);
+    new MutationObserver(hide).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  }).catch(()=>{/* Navigation remains usable if descriptions are unavailable. */});
 })();
