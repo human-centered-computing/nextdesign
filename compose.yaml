@@ -10,6 +10,7 @@ services:
     volumes:
       - ../nextconfig/harran.edu.tr/NextLife/module-catalog.json:/usr/share/nginx/html/assets/module-catalog.json:ro
       - ../nextconfig/harran.edu.tr/NextLife/deployment/runtime.domain.json:/usr/share/nginx/html/assets/runtime-config.json:ro
+      - ../nextconfig/harran.edu.tr/deployment/component-versions.json:/usr/share/nginx/html/assets/deployment-versions.json:ro
     networks:
       - ingress
     restart: unless-stopped

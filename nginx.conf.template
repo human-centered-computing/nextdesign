@@ -12,6 +12,7 @@ server {
  location = /assets/runtime-config.json { add_header Cache-Control no-store; }
  location = /api/nextdesign/theme { default_type application/json; add_header Cache-Control no-store; try_files /assets/nextdesign/theme-manifest.json =404; }
  location = /api/nextdesign/theme.css { default_type text/css; add_header Cache-Control no-store; try_files /assets/nextdesign/theme-tokens.css =404; }
+ location = /assets/deployment-versions.json { add_header Cache-Control no-store; try_files $uri =404; }
  location = /assets/frontend-version.json { add_header Cache-Control no-store; try_files $uri =404; }
  location /api/nextcontribution/ { set $upstream http://hcc-nextcontribution-api:8211; rewrite ^/api/nextcontribution/(.*)$ /api/v1/$1 break; proxy_pass $upstream; }
  location /api/nextproject/ { set $upstream http://hcc-nextproject-api:8103; proxy_pass $upstream; }
