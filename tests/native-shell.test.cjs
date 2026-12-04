@@ -69,14 +69,18 @@ test('shared footer keeps the approved credit, Harran icon, localized links and 
     assert.match(footer.textContent,/Murat Delen/);assert.match(footer.textContent,/Human-Centered Transformation Architect/);assert.match(footer.textContent,/2027/);
     assert.ok(footer.querySelector('a[href="https://nextlife.harran.edu.tr/nextsupport"]'));
     assert.ok(footer.querySelector('a[href="https://nextlife.harran.edu.tr/NextEthics"]'));
-    for (const [slug,label] of [['nextagora','NextAgora'],['human-centered-universe','Human-Centered Universe']]){
-      const link=footer.querySelector('a[href="https://github.com/human-centered-computing/'+slug+'"]');assert.ok(link);assert.equal(link.querySelector('span').textContent,label);assert.equal(link.target,'_blank');assert.match(link.rel,/noopener/);
+    assert.equal(footer.querySelectorAll('.nd-footer__ecosystem a').length,3);
+    assert.equal(footer.querySelectorAll('.nd-footer__resources a').length,4);
+    for (const [url,label] of [['https://github.com/human-centered-computing/nextagora','NextAgora'],['https://human-centered-computing.github.io/human-centered-universe','Human-Centered Universe']]){
+      const link=footer.querySelector('.nd-footer__ecosystem a[href="'+url+'"]');assert.ok(link);assert.equal(link.querySelector('span').textContent,label);assert.equal(link.target,'_blank');assert.match(link.rel,/noopener/);
     }
     assert.equal(footer.querySelector('[data-nd-module-contributions]').getAttribute('href'),'/module-contributions/'+module);
     const impact=footer.querySelector('[data-nd-module-results]');assert.equal(impact.getAttribute('href'),'/module-results/'+module);assert.equal(impact.hidden,false);assert.equal(w.document.querySelectorAll('[data-nd-module-results]').length,1);
     for(const lang of ['tr','de','ar','en']){
       w.document.documentElement.lang=lang;await new Promise(resolve=>setTimeout(resolve,0));
       const dict=JSON.parse(readFileSync(`public/assets/i18n/${lang}.json`,'utf8'));
+      assert.equal(footer.querySelector('.nd-footer__ecosystem nav').getAttribute('aria-label'),dict['footer.ecosystem']);
+      assert.equal(footer.querySelector('.nd-footer__resources nav').getAttribute('aria-label'),dict['footer.resources']);
       assert.equal(footer.querySelector('.nd-footer__role').textContent,dict['footer.role']);
       assert.equal(footer.querySelector('.nd-footer__field').textContent,dict['app.tagline']);
       assert.equal(footer.querySelector('[data-nd-footer-i="docs"]').textContent,dict['footer.documentation']);
@@ -147,5 +151,6 @@ test('Angular shared footer links to NextResult for the selected module',()=>{
 
 test('Angular footer includes both Human-Centered Computing project links',()=>{
  const html=readFileSync('src/app/nextdesign/layout/shell.component.html','utf8');
- for(const slug of ['nextagora','human-centered-universe'])assert.ok(html.includes('href="https://github.com/human-centered-computing/'+slug+'" target="_blank" rel="noopener noreferrer"'));
+ const ecosystem=html.slice(html.indexOf('<div class="nd-footer__group nd-footer__ecosystem">'),html.indexOf('<div class="nd-footer__group nd-footer__resources">'));
+ for(const url of ['https://github.com/human-centered-computing/nextagora','https://human-centered-computing.github.io/human-centered-universe'])assert.ok(ecosystem.includes('href="'+url+'" target="_blank" rel="noopener noreferrer"'));
 });
