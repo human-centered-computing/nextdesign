@@ -27,7 +27,6 @@
   const oldBody=shell.querySelector('.nl-shell-body');
   workspace.append(header,content); shell.append(sidebar,workspace); if(backdrop) shell.append(backdrop);
   if(oldBody && !oldBody.children.length) oldBody.remove();
-
   const mobile=document.createElement('button'); mobile.type='button'; mobile.className='nd-native-mobile-toggle';
   mobile.textContent='☰'; mobile.setAttribute('aria-label',toggle.getAttribute('aria-label') || 'Menu'); header.prepend(mobile);
   const close=()=>{shell.classList.remove('nd-shell--mobile-open');sidebar.classList.remove('open');mobile.setAttribute('aria-expanded','false'); if(backdrop)backdrop.classList.add('hidden');};
@@ -42,6 +41,20 @@
   try{if(localStorage.getItem('nd_sidebar_collapsed')==='1'){shell.classList.add('nd-shell--collapsed');sidebar.classList.add('collapsed');}}catch{}
   const sectionNames={tr:['Kimlik ve Yetki','Veri ve Katılım','Operasyon','Geliştirici','Analiz ve Sistem','Güvenlik ve Yönetişim'],en:['Identity & Access','Data & Participation','Operations','Developer','Analysis & System','Security & Governance'],de:['Identität und Zugriff','Daten und Beteiligung','Betrieb','Entwicklung','Analyse und System','Sicherheit und Governance'],ar:['الهوية والصلاحيات','البيانات والمشاركة','العمليات','التطوير','التحليل والنظام','الأمن والحوكمة']};
   const sections={"nextai": 4, "nextcode": 3, "nextcontribution": 4, "nextdeveloper": 3, "nextid": 0, "nextlog": 4, "nextorg": 0, "nextproject": 1, "nextresult": 1, "nextrole": 0, "nextsupport": 2, "nextvoice": 1, "nexthuman": 4, "nextledger": 5, "nextvoicecenter": 1, "nextvoiceresponse": 1};
+  const pathModule = location.pathname.split('/').filter(Boolean)[0];
+  const moduleId = ['nextdeveloper','nextcontribution','nextledger'].includes(pathModule) ? pathModule : title.textContent.trim().toLowerCase();
+  const contribution = document.createElement('a'); contribution.className='nd-topbar__contributions';
+  contribution.href='/module-contributions/'+moduleId;
+  const start=document.createElement('div');start.className='nd-native-topbar-start';start.append(mobile,contribution);header.prepend(start);
+  const sidebarFooter=document.createElement('footer');sidebarFooter.className='nd-sidebar__footer';
+  const activeBrand=document.createElement('a');activeBrand.className='nd-active-app-brand';activeBrand.href='/'+moduleId+'/';
+  const activeCopy=document.createElement('span');activeCopy.className='nd-active-app-copy';
+  const activeSection=document.createElement('small');activeCopy.append(title,activeSection);activeBrand.append(activeCopy);
+  const community=document.createElement('a');community.className='nd-footer__link nd-sidebar__community';community.href='https://github.com/human-centered-computing';community.target='_blank';community.rel='noopener noreferrer';
+  sidebarFooter.append(activeBrand,community);sidebar.append(sidebarFooter);
+  const contributionLabels={tr:['Katkı','Katkı için tıklayınız','İnsan Merkezli Bilişim'],en:['Contribute','Click to contribute','Human-Centered Computing'],de:['Beitragen','Zum Beitragen klicken','Menschenzentrierte Informatik'],ar:['المساهمة','انقر للمساهمة','الحوسبة المتمحورة حول الإنسان']};
+  const translateContribution=()=>{const lang=document.documentElement.lang;const labels=contributionLabels[lang]||contributionLabels.en;contribution.textContent=labels[0];contribution.title=labels[1];community.textContent=labels[2];activeSection.textContent=(sectionNames[lang]||sectionNames.en)[sections[moduleId]??3];};
+  translateContribution();new MutationObserver(translateContribution).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   const idOf=link=>new URL(link.href,location.href).pathname.split('/').filter(Boolean)[0]||'home';
   let rebuilding=false;
   const observer=new MutationObserver(()=>syncLinks());
@@ -102,4 +115,5 @@
   document.addEventListener('click',event=>{for(const menu of header.querySelectorAll('.nd-native-profile-menu[open]'))if(!menu.contains(event.target))menu.open=false;});
   document.addEventListener('keydown',event=>{if(event.key==='Escape')for(const menu of header.querySelectorAll('.nd-native-profile-menu[open]')){menu.open=false;menu.querySelector('summary').focus();}});
   new MutationObserver(()=>{localize();updateTheme();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-nd-mode']});
+  document.dispatchEvent(new Event('nd:native-shell-ready'));
 })();

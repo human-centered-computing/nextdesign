@@ -439,5 +439,20 @@
   "roadmap.runtime.source": "Quellrevision",
   "roadmap.runtime.unavailable": "Kein geprüfter Laufzeitnachweis verfügbar. Quellversionen werden nicht als installierte Versionen dargestellt.",
   "roadmap.runtime.typescript": "TypeScript 6.0.3 ist die neueste von Angular 22 unterstützte Version; TypeScript 7 ist damit nicht kompatibel.",
-  "roadmap.runtime.database": "Datenbank-Hauptversionen richten sich nach Produktunterstützung und geprüfter Wiederherstellung."
+  "roadmap.runtime.database": "Datenbank-Hauptversionen richten sich nach Produktunterstützung und geprüfter Wiederherstellung.",
+  "topbar.contribute": "Beitragen",
+  "topbar.contributeHint": "Zum Beitragen klicken",
+  "development.title": "Menschenzentrierte Entwicklung",
+  "moduleResults.intro": "Ausgangslage, erwarteten Nutzen und beobachtete Ergebnisse dieses Moduls getrennt verfolgen.",
+  "moduleResults.baseline": "Ausgangslage",
+  "moduleResults.expected": "Erwarteter Nutzen für Menschen",
+  "moduleResults.observed": "Was hat sich für Menschen verändert?",
+  "moduleResults.notRecorded": "Diese Information wurde noch nicht erfasst.",
+  "moduleResults.evidence": "Ergebnisdaten und Evidenzniveau",
+  "moduleResults.caution": "Selbst gemeldete Bewertungen sind kein unabhängig verifizierter Nutzen. Belege, betroffene Menschen, Unsicherheit und mögliche Schäden gemeinsam bewerten.",
+  "moduleResults.notConnected": "Die Ergebnisquelle dieses Moduls ist noch nicht verbunden. Ergebnisse anderer Module werden hier nicht angezeigt.",
+  "moduleResults.unavailable": "Ergebnisse sind derzeit nicht verfügbar. Fehlende Berechtigung oder ein Dienstausfall bedeuten nicht, dass keine Ergebnisse existieren.",
+  "moduleResults.empty": "Keine zugänglichen Ergebnisdaten für dieses Modul.",
+  "moduleResults.previous": "Zurück",
+  "moduleResults.next": "Weiter"
 }

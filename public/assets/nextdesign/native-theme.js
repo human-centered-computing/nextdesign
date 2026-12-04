@@ -29,7 +29,11 @@
   window.addEventListener('storage',event=>{if(event.key==='nd_theme_preferences_v3')applyPreferences();});
   const sharedFooter = () => {
     const moduleId=location.pathname.split('/').filter(Boolean)[0];
-    if(!['nextdeveloper','nextcontribution','nextledger','nextcode'].includes(moduleId)||document.querySelector('.nd-footer--standard'))return;
+    if(!['nextdeveloper','nextcontribution','nextledger','nextcode'].includes(moduleId))return;
+    const workspace=document.querySelector('.nd-native-shell > .nd-workspace');
+    const existing=document.querySelector('.nd-footer--standard');
+    // A native shell may mount after the theme script, including when a deferred script loads late.
+    if(existing){if(workspace&&existing.parentElement!==workspace)workspace.append(existing);return;}
     // Common NextDesign footer; native product forms and original handlers are untouched.
     const footerTemplate=document.createElement('template');
     footerTemplate.innerHTML=`<footer class="nd-footer nd-footer--standard" aria-label="NextLife">
@@ -136,11 +140,10 @@
       let preferences={};try{preferences=JSON.parse(localStorage.getItem('nd_theme_preferences_v3')||'{}')||{};}catch{}
       footer.hidden=preferences.showFooter===false;
     };
-    const workspace=document.querySelector('.nd-native-shell > .nd-workspace');
     // Native shells own their workspace; Forgejo retains its existing legal footer.
     if(workspace)workspace.append(footer);
     else {
-      const platformFooter=document.querySelector('footer:not(.nd-footer--standard)');
+      const platformFooter=[...document.querySelectorAll('footer:not(.nd-footer--standard)')].find(element=>!element.closest('aside,#nd-code-sidebar,.nd-sidebar'));
       if(platformFooter)platformFooter.after(footer);else document.body.append(footer);
     }
     if(currentModule==='nextcode')footer.querySelector('.nd-footer__logo').src='/assets/logos/logo.svg';
@@ -149,6 +152,7 @@
     window.addEventListener('storage',event=>{if(event.key==='nd_theme_preferences_v3')syncFooter();});
   
     };
+  document.addEventListener('nd:native-shell-ready',sharedFooter);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sharedFooter,{once:true});else sharedFooter();
   fetch('/api/nextdesign/theme',{cache:'no-store',credentials:'omit'})
     .then(response=>{if(!response.ok)throw new Error('Theme unavailable');return response.json();})

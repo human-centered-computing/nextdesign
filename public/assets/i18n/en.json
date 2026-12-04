@@ -485,5 +485,20 @@
   "roadmap.runtime.source": "Source revision",
   "roadmap.runtime.unavailable": "No verified runtime record is available. Source versions are not presented as installed versions.",
   "roadmap.runtime.typescript": "TypeScript 6.0.3 is the latest version supported by Angular 22; TypeScript 7 is incompatible with this combination.",
-  "roadmap.runtime.database": "Database major versions follow product support and verified recovery checks."
+  "roadmap.runtime.database": "Database major versions follow product support and verified recovery checks.",
+  "topbar.contribute": "Contribute",
+  "topbar.contributeHint": "Click to contribute",
+  "development.title": "Human-Centered Development",
+  "moduleResults.intro": "Track this module’s baseline, expected human benefit and observed outcomes separately.",
+  "moduleResults.baseline": "Baseline",
+  "moduleResults.expected": "Expected human benefit",
+  "moduleResults.observed": "What changed for people?",
+  "moduleResults.notRecorded": "This information has not been recorded.",
+  "moduleResults.evidence": "Outcome records and evidence level",
+  "moduleResults.caution": "Self-reported ratings are not independently verified human benefit. Consider evidence, affected people, uncertainty and possible harm alongside outcomes.",
+  "moduleResults.notConnected": "This module’s outcome source is not connected yet. Other modules’ results are not displayed here.",
+  "moduleResults.unavailable": "Results are currently unavailable. An access or service failure does not mean there are no outcomes.",
+  "moduleResults.empty": "No accessible outcome records for this module.",
+  "moduleResults.previous": "Previous",
+  "moduleResults.next": "Next"
 }

@@ -16,5 +16,11 @@
   const close=()=>{document.body.classList.remove('nd-code-menu-open');toggle.setAttribute('aria-expanded','false');backdrop.hidden=true;};
   toggle.addEventListener('click',()=>{const open=document.body.classList.toggle('nd-code-menu-open');toggle.setAttribute('aria-expanded',String(open));backdrop.hidden=!open;});
   backdrop.addEventListener('click',close);document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});
-  sidebar.append(brand,title,filter,nav);document.body.prepend(sidebar,backdrop);navbar.prepend(toggle);document.body.classList.add('nd-forgejo-shell');
+  const contribution=document.createElement('a');contribution.className='item nd-code-contributions';contribution.href='/module-contributions/nextcode';contribution.textContent=tr?'Katkı':'Contribute';contribution.title=tr?'Katkı için tıklayınız':'Click to contribute';navbar.prepend(contribution);
+  const footer=document.createElement('footer');footer.className='nd-code-sidebar-footer';
+  const activeBrand=document.createElement('a');activeBrand.href='/nextcode/';activeBrand.className='nd-code-active-brand';
+  const section=document.createElement('small');section.textContent=tr?'Geliştirici':'Developer';activeBrand.append(title,section);
+  const community=document.createElement('a');community.href='https://github.com/human-centered-computing';community.target='_blank';community.rel='noopener noreferrer';community.textContent=tr?'İnsan Merkezli Bilişim':'Human-Centered Computing';
+  footer.append(activeBrand,community);
+  sidebar.append(brand,filter,nav,footer);document.body.prepend(sidebar,backdrop);navbar.prepend(toggle);document.body.classList.add('nd-forgejo-shell');
 })();

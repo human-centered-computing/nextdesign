@@ -69,3 +69,6 @@
 
 .nd-native-contributions-footer { padding: 1rem; border-block-start: 1px solid var(--nd-border); text-align: center; }
 [data-nd-module-contributions] { margin-inline: .75rem; color: var(--nd-primary); text-decoration: underline; }
+
+.nd-native-shell .nd-native-topbar-start { grid-column:1; grid-row:1; display:flex; align-items:center; gap:8px; }
+.nd-native-shell .nd-native-topbar-start .nd-native-mobile-toggle { flex-shrink:0; }

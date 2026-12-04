@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, computed, inject, signal, DestroyRef, ChangeDetectionStrategy } from '@angular/core';
@@ -18,7 +19,7 @@ const COPY = {
 @Component({
   selector: 'nd-nextroadmap-page',
   standalone: true,
-  imports: [TranslatePipe, StatusBadgeComponent],
+  imports: [RouterLink, TranslatePipe, StatusBadgeComponent],
   templateUrl: './nextroadmap.page.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './nextroadmap.page.scss'

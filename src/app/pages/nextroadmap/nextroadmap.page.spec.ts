@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -14,7 +15,7 @@ describe('NextRoadmap module details', () => {
   ]);
   beforeEach(() => {
     lang.set('tr');
-    TestBed.configureTestingModule({ imports: [NextRoadmapPageComponent], providers: [provideHttpClient(), provideHttpClientTesting(),
+    TestBed.configureTestingModule({ imports: [NextRoadmapPageComponent], providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
       { provide: ModuleCatalogService, useValue: { modules, loaded: signal(true) } },
       { provide: I18nService, useValue: { lang, t: (key: string) => key } }
     ] });
@@ -34,6 +35,9 @@ describe('NextRoadmap module details', () => {
     expect(first.querySelector('th[scope="col"]')).toBeTruthy();
     expect(first.querySelector('a[href$="/NextID/TECHNOLOGY-VERSIONS.md"]')).toBeTruthy();
     expect(root.querySelectorAll('article')[1].textContent).toContain('roadmap.profile.unknownTech');
+    expect(first.querySelector('a[href="/module-contributions/nextid"]')).toBeTruthy();
+    expect(first.querySelector('a[href="/module-results/nextid"]')).toBeTruthy();
+    expect(root.querySelectorAll('article')[1].querySelector('a[href="/module-results/nextperson"]')).toBeTruthy();
   });
   it('marks the English detailed description fallback when Arabic is selected', () => {
     lang.set('ar');

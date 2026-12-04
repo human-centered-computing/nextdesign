@@ -485,5 +485,20 @@
   "roadmap.runtime.source": "Kaynak revizyonu",
   "roadmap.runtime.unavailable": "Henüz doğrulanmış çalışma kaydı yok. Kaynak sürümü, kurulu sürüm olarak gösterilmez.",
   "roadmap.runtime.typescript": "TypeScript 6.0.3, Angular 22 tarafından desteklenen en güncel sürümdür; TypeScript 7 bu birleşimle uyumlu değildir.",
-  "roadmap.runtime.database": "Veritabanı ana sürümleri, ürünün desteklediği sürüme ve geri yükleme kontrolüne göre seçilir."
+  "roadmap.runtime.database": "Veritabanı ana sürümleri, ürünün desteklediği sürüme ve geri yükleme kontrolüne göre seçilir.",
+  "topbar.contribute": "Katkı",
+  "topbar.contributeHint": "Katkı için tıklayınız",
+  "development.title": "İnsan Merkezli Gelişim",
+  "moduleResults.intro": "Bu modüle ait başlangıç durumu, beklenen insan faydası ve gözlenen sonuçlar ayrı izlenir.",
+  "moduleResults.baseline": "Önceki durum",
+  "moduleResults.expected": "Beklenen insan faydası",
+  "moduleResults.observed": "İnsanlar için ne değişti?",
+  "moduleResults.notRecorded": "Bu bilgi henüz kaydedilmedi.",
+  "moduleResults.evidence": "Sonuç kayıtları ve kanıt düzeyi",
+  "moduleResults.caution": "Öz bildirim puanları, bağımsız doğrulanmış insan faydası değildir. Sonuçlar dayanakları, etkilenen insanlar, belirsizlik ve olası zararlarla birlikte değerlendirilmelidir.",
+  "moduleResults.notConnected": "Bu modülün sonuç kaynağı henüz bağlı değil. Başka modüllerin sonuçları burada gösterilmez.",
+  "moduleResults.unavailable": "Sonuçlar şu anda görüntülenemiyor. Yetki veya servis erişimi sorunu, sonuç bulunmadığı anlamına gelmez.",
+  "moduleResults.empty": "Bu modüle ait erişilebilir sonuç kaydı yok.",
+  "moduleResults.previous": "Önceki",
+  "moduleResults.next": "Sonraki"
 }
