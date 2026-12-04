@@ -39,7 +39,90 @@
                 </div>
                 <nd-status-badge [maturity]="mod.maturity" />
               </div>
-              <p class="mod-desc">{{ mod.descKey | t }}</p>
+              @if (mod.profile; as profile) {
+                <p class="mod-desc" [attr.lang]="i18n.lang() === 'tr' ? 'tr' : 'en'" dir="ltr">{{ profile.purposeKey | t }}</p>
+                @if (i18n.lang() === 'de' || i18n.lang() === 'ar') {
+                  <small class="nd-muted">{{ 'roadmap.profile.englishPurpose' | t }}</small>
+                }
+                <details class="profile-details">
+                  <summary>{{ 'roadmap.profile.details' | t }}</summary>
+                  <div class="profile-content">
+                    <p>{{ ('roadmap.profile.kind.' + profile.kind) | t }}</p>
+                    @if (profile.sharedWith) {
+                      <p>{{ 'roadmap.profile.shared' | t }}: <bdi>{{ profile.sharedWith }}</bdi></p>
+                    }
+                    <p class="nd-muted">{{ 'roadmap.profile.asOf' | t }}: <time [attr.datetime]="profile.assessedOn">{{ profile.assessedOn }}</time></p>
+                    @if (profile.technology.length) {
+                      <div class="profile-scroll" tabindex="0" role="region" [attr.aria-label]="mod.name + ' — ' + ('roadmap.profile.technology' | t)">
+                        <table>
+                          <caption>{{ 'roadmap.profile.technology' | t }}</caption>
+                          <thead><tr>
+                            <th scope="col">{{ 'roadmap.profile.component' | t }}</th>
+                            <th scope="col">{{ 'roadmap.profile.observed' | t }}</th>
+                            <th scope="col">{{ 'roadmap.profile.candidate' | t }}</th>
+                            <th scope="col">{{ 'roadmap.profile.target' | t }}</th>
+                          </tr></thead>
+                          <tbody>
+                            @for (item of profile.technology; track item.name) {
+                              <tr>
+                                <th scope="row">
+                                  @if (item.sourceUrl) {
+                                    <a [href]="item.sourceUrl" target="_blank" rel="noopener noreferrer"><bdi>{{ item.name }}</bdi></a>
+                                  } @else { <bdi>{{ item.name }}</bdi> }
+                                </th>
+                                <td><bdi>{{ item.observed === 'Not verified' ? ('roadmap.profile.unverified' | t) : item.observed }}</bdi></td>
+                                <td><bdi>{{ item.candidate || ('roadmap.profile.unverified' | t) }}</bdi></td>
+                                <td><bdi>{{ item.target }}</bdi></td>
+                              </tr>
+                            }
+                          </tbody>
+                        </table>
+                      </div>
+                    } @else {
+                      <p class="nd-muted">{{ 'roadmap.profile.unknownTech' | t }}</p>
+                    }
+                    @if (profile.components.length) {
+                      <div class="profile-scroll" tabindex="0" role="region" [attr.aria-label]="mod.name + ' — ' + ('roadmap.profile.openSource' | t)">
+                        <table>
+                          <caption>{{ 'roadmap.profile.openSource' | t }}</caption>
+                          <thead><tr>
+                            <th scope="col">{{ 'roadmap.profile.component' | t }}</th>
+                            <th scope="col">{{ 'roadmap.profile.observed' | t }}</th>
+                            <th scope="col">{{ 'roadmap.profile.upstream' | t }}</th>
+                            <th scope="col">{{ 'roadmap.profile.license' | t }}</th>
+                          </tr></thead>
+                          <tbody>
+                            @for (item of profile.components; track item.name) {
+                              <tr>
+                                <th scope="row">
+                                  @if (item.sourceUrl) {
+                                    <a [href]="item.sourceUrl" target="_blank" rel="noopener noreferrer"><bdi>{{ item.name }}</bdi></a>
+                                  } @else { <bdi>{{ item.name }}</bdi> }
+                                </th>
+                                <td><bdi>{{ item.observed === 'Not verified' ? ('roadmap.profile.unverified' | t) : item.observed }}</bdi></td>
+                                <td><bdi>{{ item.latest }}</bdi></td>
+                                <td><bdi>{{ item.license }}</bdi></td>
+                              </tr>
+                            }
+                          </tbody>
+                        </table>
+                      </div>
+                    } @else {
+                      <p class="nd-muted">{{ 'roadmap.profile.unknownComponents' | t }}</p>
+                    }
+                    <p class="profile-note nd-muted">{{ 'roadmap.profile.versionNote' | t }}</p>
+                    <div class="roadmap-links">
+                      <a class="nd-btn nd-btn--soft nd-btn--sm" [href]="profile.technologyUrl" target="_blank" rel="noopener noreferrer" hreflang="en">{{ 'roadmap.profile.record' | t }} · EN</a>
+                      @if (profile.candidateUrl) {
+                        <a class="nd-btn nd-btn--ghost nd-btn--sm" [href]="profile.candidateUrl" target="_blank" rel="noopener noreferrer">{{ 'roadmap.profile.reviewCandidate' | t }}</a>
+                      }
+                    </div>
+                  </div>
+                </details>
+              } @else {
+                <p class="mod-desc">{{ mod.descKey | t }}</p>
+                <p class="nd-muted">{{ 'roadmap.profile.unknownTech' | t }}</p>
+              }
               <div class="roadmap-links">
                 @if (mod.links.repository; as repo) {
                   <a class="nd-btn nd-btn--ghost nd-btn--sm" [href]="repo" target="_blank" rel="noopener noreferrer"

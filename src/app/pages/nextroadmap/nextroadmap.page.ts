@@ -3,6 +3,7 @@ import { ModuleCatalogService } from '../../nextdesign/services/module-catalog.s
 import { I18nService } from '../../nextdesign/services/i18n.service';
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
 import { StatusBadgeComponent } from '../../nextdesign/components/status-badge.component';
+import { moduleProfile } from './module-profiles';
 import { groupRoadmap, roadmapLinks, type RoadmapLanguage, type RoadmapStage } from './roadmap-catalog';
 
 const COPY = {
@@ -26,7 +27,7 @@ export class NextRoadmapPageComponent {
   readonly copy = computed(() => COPY[this.i18n.lang()]);
   readonly groups = computed(() => groupRoadmap(this.catalog.modules()).map(group => ({
     ...group,
-    modules: group.modules.map(module => ({ ...module, links: roadmapLinks(module.id, this.i18n.lang()) }))
+    modules: group.modules.map(module => ({ ...module, links: roadmapLinks(module.id, this.i18n.lang()), profile: moduleProfile(module.id) }))
   })));
 }
 
