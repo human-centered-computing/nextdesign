@@ -344,5 +344,6 @@
   "contrib.unavailable": "Contributions are currently unavailable.",
   "contrib.reportsUnavailable": "Reports are currently unavailable.",
   "contrib.unknown": "Unknown module.",
-  "contrib.loading": "Loading…"
+  "contrib.loading": "Loading…",
+  "contrib.projectTitle": "Project contributions"
 }

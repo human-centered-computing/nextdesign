@@ -344,5 +344,6 @@
   "contrib.unavailable": "المساهمات غير متاحة حاليًا.",
   "contrib.reportsUnavailable": "التقارير غير متاحة حاليًا.",
   "contrib.unknown": "وحدة غير معروفة.",
-  "contrib.loading": "جارٍ التحميل…"
+  "contrib.loading": "جارٍ التحميل…",
+  "contrib.projectTitle": "مساهمات المشروع"
 }

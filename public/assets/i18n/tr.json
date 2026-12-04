@@ -344,5 +344,6 @@
   "contrib.unavailable": "Katkılar şu anda görüntülenemiyor.",
   "contrib.reportsUnavailable": "Raporlar şu anda görüntülenemiyor.",
   "contrib.unknown": "Modül bulunamadı.",
-  "contrib.loading": "Yükleniyor…"
+  "contrib.loading": "Yükleniyor…",
+  "contrib.projectTitle": "Proje katkıları"
 }

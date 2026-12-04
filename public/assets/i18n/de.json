@@ -344,5 +344,6 @@
   "contrib.unavailable": "Beiträge sind derzeit nicht verfügbar.",
   "contrib.reportsUnavailable": "Berichte sind derzeit nicht verfügbar.",
   "contrib.unknown": "Unbekanntes Modul.",
-  "contrib.loading": "Wird geladen…"
+  "contrib.loading": "Wird geladen…",
+  "contrib.projectTitle": "Projektbeiträge"
 }
