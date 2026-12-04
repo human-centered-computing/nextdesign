@@ -93,3 +93,10 @@ body { background:var(--nd-bg); color:var(--nd-text); font-family:var(--nd-font-
 /* Keep dropdown contents readable inside the deliberately dark top navbar. */
 #navbar details.dropdown .content { background:var(--nd-surface); color:var(--nd-text); border-color:var(--nd-border); }
 #navbar details.dropdown .content :is(a,button,.header) { color:var(--nd-text); }
+
+#nd-code-sidebar nav { flex:1; }
+.nd-code-sidebar-footer { margin-block-start:auto; padding-block-start:16px; border-block-start:1px solid var(--nd-sidebar-border); display:flex; flex-direction:column; gap:14px; font-size:12px; }
+.nd-code-sidebar-footer a { color:var(--nd-sidebar-muted); }
+.nd-code-active-brand { display:flex; flex-direction:column; gap:4px; }
+#nd-code-sidebar .nd-code-active-brand strong { padding:0; color:var(--nd-sidebar-text); font-size:16px; }
+.nd-code-contributions { font-weight:650; }

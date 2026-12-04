@@ -35,6 +35,11 @@ export function readVisibleItems(payload: unknown, moduleId: string, reports: bo
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <h1>Next Contribution · {{ (project() ? 'contrib.projectTitle' : 'contrib.title') | t }} · {{ moduleName() }}</h1>
+    @if (view().contributions.kind !== 'unknown') {
+      <nav class="roadmap-links" [attr.aria-label]="moduleName()">
+        <a class="nd-btn nd-btn--soft" [routerLink]="['/module-results', moduleId()]">{{ 'development.title' | t }} · NextResult</a>
+      </nav>
+    }
     @if (view().contributions.kind === 'unknown') {
       <p>{{ 'contrib.unknown' | t }}</p>
     } @else {
@@ -77,11 +82,11 @@ export class ModuleContributionsPage {
   private readonly selected = computed(() => {
     const id = this.moduleId();
     if (!this.catalog.loaded()) return '';
-    return isId(id) && (id === 'nextdesign' || this.catalog.findById(id)) ? id : null;
+    return isId(id) && (['nextdesign', 'nextlife'].includes(id) || this.catalog.findById(id)) ? id : null;
   });
   readonly moduleName = computed(() => {
     const id = this.selected();
-    return id ? (this.catalog.findById(id)?.name ?? 'Next Design') : '';
+    return id ? (this.catalog.findById(id)?.name ?? (id === 'nextlife' ? 'NextLife' : 'NextDesign')) : '';
   });
   private readonly scope = computed(() => ({ id: this.selected(), project: this.project() }));
   readonly view = toSignal(toObservable(this.scope).pipe(

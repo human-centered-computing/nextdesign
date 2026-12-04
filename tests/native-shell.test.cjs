@@ -12,6 +12,9 @@ for(const module of ['nextdeveloper','nextcontribution','nextledger']) {
     assert.ok(dom.window.document.querySelector('.nd-native-shell > .nd-sidebar'));
     assert.ok(dom.window.document.querySelector('.nd-workspace > .nd-topbar'));
     assert.ok(dom.window.document.querySelector('.nd-workspace > .nd-main'));
+    assert.equal(dom.window.document.querySelector('.nd-topbar__contributions').getAttribute('href'), `/module-contributions/${module}`);
+    assert.equal(dom.window.document.querySelector('.nd-sidebar__footer .nd-active-app-brand').getAttribute('href'), `/${module}/`);
+    assert.equal(dom.window.document.querySelector('.nd-sidebar__footer a[target="_blank"]').href, 'https://github.com/human-centered-computing');
     for(const node of nodes)assert.ok(node.isConnected,`preserved node ${node.id}`);
     assert.equal(dom.window.document.querySelectorAll('#sidebar-toggle').length,1);
     dom.window.eval(source);assert.equal(dom.window.document.querySelectorAll('.nd-native-filter').length,1);

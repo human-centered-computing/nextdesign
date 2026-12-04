@@ -432,5 +432,20 @@
   "roadmap.runtime.source": "مراجعة المصدر",
   "roadmap.runtime.unavailable": "لا يتوفر سجل تشغيل متحقق منه بعد. لا تُعرض إصدارات المصدر كإصدارات مثبتة.",
   "roadmap.runtime.typescript": "TypeScript 6.0.3 هو أحدث إصدار يدعمه Angular 22؛ ولا يتوافق TypeScript 7 مع هذه المجموعة.",
-  "roadmap.runtime.database": "تُختار الإصدارات الرئيسية لقاعدة البيانات وفق دعم المنتج والتحقق من الاستعادة."
+  "roadmap.runtime.database": "تُختار الإصدارات الرئيسية لقاعدة البيانات وفق دعم المنتج والتحقق من الاستعادة.",
+  "topbar.contribute": "المساهمة",
+  "topbar.contributeHint": "انقر للمساهمة",
+  "development.title": "التطوير المتمحور حول الإنسان",
+  "moduleResults.intro": "تُتابع الحالة الأولية والفائدة البشرية المتوقعة والنتائج المرصودة لهذه الوحدة بشكل منفصل.",
+  "moduleResults.baseline": "الحالة الأولية",
+  "moduleResults.expected": "الفائدة البشرية المتوقعة",
+  "moduleResults.observed": "ما الذي تغير للناس؟",
+  "moduleResults.notRecorded": "لم تُسجل هذه المعلومات بعد.",
+  "moduleResults.evidence": "سجلات النتائج ومستوى الأدلة",
+  "moduleResults.caution": "التقييمات الذاتية ليست فائدة بشرية مؤكدة بشكل مستقل. يجب تقييم الأدلة والأشخاص المتأثرين وعدم اليقين والأضرار المحتملة مع النتائج.",
+  "moduleResults.notConnected": "لم يتم ربط مصدر نتائج هذه الوحدة بعد. لا تُعرض هنا نتائج الوحدات الأخرى.",
+  "moduleResults.unavailable": "النتائج غير متاحة حاليًا. مشكلة الوصول أو الخدمة لا تعني عدم وجود نتائج.",
+  "moduleResults.empty": "لا توجد سجلات نتائج متاحة لهذه الوحدة.",
+  "moduleResults.previous": "السابق",
+  "moduleResults.next": "التالي"
 }

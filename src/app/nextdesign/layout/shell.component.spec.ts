@@ -1,0 +1,29 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ShellComponent } from './shell.component';
+import { ThemeService } from '../services/theme.service';
+import { I18nService } from '../services/i18n.service';
+import { ModuleCatalogService } from '../services/module-catalog.service';
+import { AuthSessionService } from '../services/auth-session.service';
+import { NextLifePortalApiService } from '../services/nextlife-portal-api.service';
+import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.service';
+afterEach(()=>TestBed.resetTestingModule());
+describe('module context across contribution and result pages',()=>{
+ it('keeps the selected module when opening its contributions or results',()=>{
+  TestBed.configureTestingModule({imports:[ShellComponent],providers:[
+   {provide:Router,useValue:{url:'/nextai',events:new Subject()}},
+   {provide:ThemeService,useValue:{}},{provide:I18nService,useValue:{}},
+   {provide:ModuleCatalogService,useValue:{findById:(id:string)=>['nextai','nextvoice'].includes(id)?{id,name:id,route:'/'+id,sectionKey:'nav.section.analysis'}:undefined}},
+   {provide:AuthSessionService,useValue:{}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
+   {provide:NextNotifyService,useValue:{unread:signal(0)}}
+  ]}).overrideComponent(ShellComponent,{set:{template:'',imports:[]}});
+  const shell=TestBed.createComponent(ShellComponent).componentInstance;
+  shell.currentPath.set('/module-contributions/nextai?project=example');expect(shell.activeModule()?.id).toBe('nextai');expect(shell.footerModuleId()).toBe('nextai');
+  shell.currentPath.set('/module-results/nextvoice');expect(shell.activeModule()?.id).toBe('nextvoice');expect(shell.footerModuleId()).toBe('nextvoice');
+  shell.currentPath.set('/home');expect(shell.footerModuleId()).toBe('nextlife');
+  shell.currentPath.set('/module-results/unknown');expect(shell.activeModule()).toBeNull();
+ });
+});

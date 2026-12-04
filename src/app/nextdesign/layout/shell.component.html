@@ -16,13 +16,6 @@
   <!-- Shared Collapsible Sidebar -->
   <aside class="nd-sidebar" [attr.aria-label]="'nav.allModules' | t">
     <div class="nd-sidebar__brand">
-      <a [routerLink]="activeModule()?.route || '/home'" class="nd-active-app-brand" [title]="activeModule()?.name || ('nav.home' | t)">
-        <span class="nd-active-app-copy">
-          <strong>{{ activeModule()?.name || ('nav.home' | t) }}</strong>
-          <small>{{ activeModule() ? (activeModule()!.sectionKey | t) : ('app.tagline' | t) }}</small>
-        </span>
-      </a>
-
       <button
         type="button"
         class="nd-sidebar__collapse-btn"
@@ -198,6 +191,15 @@
         <div class="nd-sidebar__empty">{{ 'cmd.noResults' | t }}</div>
       }
     </nav>
+    <footer class="nd-sidebar__footer">
+      <a [routerLink]="activeModule()?.route || '/home'" class="nd-active-app-brand" [title]="activeModule()?.name || ('nav.home' | t)">
+        <span class="nd-active-app-copy">
+          <strong>{{ activeModule()?.name || ('nav.home' | t) }}</strong>
+          <small>{{ activeModule() ? (activeModule()!.sectionKey | t) : ('app.tagline' | t) }}</small>
+        </span>
+      </a>
+      <a href="https://github.com/human-centered-computing" target="_blank" rel="noopener noreferrer" class="nd-footer__link nd-sidebar__community">{{ 'app.tagline' | t }}</a>
+    </footer>
   </aside>
 
   <!-- Main Workspace Column -->
@@ -205,6 +207,13 @@
     <!-- Clean 3-Column Sticky Topbar with Centered NextLife Logo -->
     <header class="nd-topbar nd-topbar--centered" role="banner">
       <div class="nd-topbar__start">
+        @if (footerModuleId(); as moduleId) {
+          <a [routerLink]="['/module-contributions', moduleId]" routerLinkActive="nd-topbar__contributions--active"
+             class="nd-topbar__contributions" [matTooltip]="'topbar.contributeHint' | t"
+             [title]="'topbar.contributeHint' | t" matTooltipPosition="below" [matTooltipShowDelay]="350">
+            {{ 'topbar.contribute' | t }}
+          </a>
+        }
         <button
           type="button"
           class="nd-btn nd-btn--ghost nd-btn--icon nd-mobile-menu-btn"
