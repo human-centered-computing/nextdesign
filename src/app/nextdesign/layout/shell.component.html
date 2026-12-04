@@ -333,31 +333,43 @@
     </main>
 
     @if (theme.showFooter()) {
-      <footer class="nd-footer">
-        @if (footerModuleId(); as moduleId) {
-          <a [routerLink]="['/module-contributions', moduleId]" class="nd-footer__link nd-footer__contributions">
-            {{ 'footer.contributions' | t }}
-          </a>
-        }
-        <span class="nd-footer__credit">
-          <span>{{ 'footer.builtByPrefix' | t }}</span>
-          <a
-            href="https://muratdelen.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="nd-footer__link"
-          >Murat DELEN</a>
-          @if ('footer.builtBySuffix' | t) {
-            <span>{{ 'footer.builtBySuffix' | t }}</span>
-          }
-          <span>·</span>
-          <a
-            href="https://github.com/human-centered-computing"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="nd-footer__link"
-          >{{ 'app.tagline' | t }}</a>
-        </span>
+      <footer class="nd-footer nd-footer--standard" aria-label="NextLife">
+        <div class="nd-footer__inner">
+          <div class="nd-footer__main">
+            <div class="nd-footer__brand">
+              <!-- Original NextLife logo: NextDesign/public/assets/logos/logo.svg -->
+              <div class="nd-footer__logo-wrap"><img class="nd-footer__logo" src="assets/logos/logo.svg" alt="NextLife" width="600" height="130"></div>
+              <span class="nd-footer__field">{{ 'app.tagline' | t }}</span>
+            </div>
+      
+            <div class="nd-footer__credit">
+              <span class="nd-footer__eyebrow">{{ 'footer.leadership' | t }}</span>
+              <strong><a class="nd-footer__founder" href="https://muratdelen.com" target="_blank" rel="noopener noreferrer"><bdi>Murat Delen</bdi></a></strong>
+              <span class="nd-footer__role">{{ 'footer.role' | t }}</span>
+            </div>
+      
+            <div class="nd-footer__resources">
+              <span class="nd-footer__eyebrow">{{ 'footer.resources' | t }}</span>
+              <nav class="nd-footer__links" [attr.aria-label]="'footer.navigation' | t">
+              <a class="nd-footer__link" href="https://github.com/human-centered-computing" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></svg><span>GitHub</span><span class="nd-footer__external" aria-hidden="true">↗</span></a>
+              <a class="nd-footer__link" href="https://nextlife.harran.edu.tr/nextsupport"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C8 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-6-1-10 2zm0 0v15"/></svg><span>{{ 'footer.documentation' | t }}</span></a>
+              <a class="nd-footer__link" href="https://nextlife.harran.edu.tr/NextEthics"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3 8 8 10 5-2 8-5 8-10V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg><span>{{ 'footer.privacy' | t }}</span></a>
+              @if (footerModuleId(); as moduleId) {
+                <a [routerLink]="['/module-contributions', moduleId]" class="nd-footer__link nd-footer__contributions"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v5m0 0H5v5m7-5h7v5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg><span>{{ 'footer.contributions' | t }}</span></a>
+              }
+            </nav>
+            </div>
+          </div>
+        </div>
+        <div class="nd-footer__bottom">
+          <div class="nd-footer__bottom-inner">
+            <div class="nd-footer__mission">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.5 8.8-8.5a5.5 5.5 0 0 0 0-7.8z"/></svg>
+              <span>{{ 'footer.mission' | t }}</span>
+            </div>
+            <span class="nd-footer__copyright">© 2027 <bdi>NextLife</bdi></span>
+          </div>
+        </div>
       </footer>
     }
   </div>

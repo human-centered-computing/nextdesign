@@ -46,3 +46,27 @@ test('Ledger header uses a user dropdown and keeps the original logout handler a
  assert.ok(w.document.querySelector('.nd-native-theme-toggle'));assert.ok(w.document.querySelector('.nd-native-notifications'));assert.equal(w.document.querySelectorAll('.nd-native-language').length,1);assert.equal(w.document.querySelector('.language-switcher').hidden,true);
  box.innerHTML='<div class="profile-chip"><span class="profile-name">Refreshed User</span><button class="profile-logout">Logout</button></div>';await new Promise(resolve=>setTimeout(resolve,0));assert.equal(box.querySelectorAll('details').length,1);dom.window.close();
 });
+
+test('shared footer keeps the approved credit, original logo, localized links and module contributions',async()=>{
+  for(const module of ['nextdeveloper','nextcontribution','nextledger']){
+    const dom=new JSDOM(readFileSync(`native/${module}/public/index.html`,'utf8'),{url:`https://nextlife.example/${module}/`,runScripts:'outside-only'});
+    const w=dom.window;w.matchMedia=()=>({matches:false});w.document.documentElement.lang='en';w.eval(source);
+    const footer=w.document.querySelector('.nd-workspace > .nd-footer--standard');assert.ok(footer);
+    assert.equal(footer.querySelector('.nd-footer__logo').getAttribute('src'),'assets/logos/logo.svg');
+    assert.match(footer.textContent,/Murat Delen/);assert.match(footer.textContent,/Human-Centered Transformation Architect/);assert.match(footer.textContent,/2027/);
+    assert.ok(footer.querySelector('a[href="https://nextlife.harran.edu.tr/nextsupport"]'));
+    assert.ok(footer.querySelector('a[href="https://nextlife.harran.edu.tr/NextEthics"]'));
+    assert.equal(footer.querySelector('[data-nd-module-contributions]').getAttribute('href'),'/module-contributions/'+module);
+    for(const lang of ['tr','de','ar','en']){
+      w.document.documentElement.lang=lang;await new Promise(resolve=>setTimeout(resolve,0));
+      const dict=JSON.parse(readFileSync(`public/assets/i18n/${lang}.json`,'utf8'));
+      assert.equal(footer.querySelector('.nd-footer__role').textContent,dict['footer.role']);
+      assert.equal(footer.querySelector('.nd-footer__field').textContent,dict['app.tagline']);
+      assert.equal(footer.querySelector('[data-nd-footer-i="docs"]').textContent,dict['footer.documentation']);
+    }
+    w.eval(source);assert.equal(w.document.querySelectorAll('.nd-footer--standard').length,1);
+    w.localStorage.setItem('nd_theme_preferences_v3',JSON.stringify({showFooter:false}));
+    w.dispatchEvent(new w.StorageEvent('storage',{key:'nd_theme_preferences_v3'}));assert.equal(footer.hidden,true);
+    dom.window.close();
+  }
+});
