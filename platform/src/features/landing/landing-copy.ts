@@ -12,6 +12,16 @@ interface LandingCopy {
   diagram: string[];
   diagramNote: string;
   facts: string[];
+  audienceKicker: string;
+  audienceTitle: string;
+  audienceLead: string;
+  audiences: { title: string; text: string }[];
+  searchLabel: string;
+  searchPlaceholder: string;
+  filterLabel: string;
+  filters: string[];
+  visibleLabel: string;
+  noResults: string;
   visionKicker: string;
   visionTitle: string;
   vision: string;
@@ -69,6 +79,20 @@ const BASE_LANDING_COPY: Record<Exclude<AppLanguage, 'de'>, LandingCopy> = {
     diagram: ['Birlikte düşün', 'Katılımla geliştir', 'Sorumlu biçimde uygula', 'İnsana etkisini değerlendir'],
     diagramNote: 'Her adımda insan. Her kararda sorumluluk.',
     facts: ['ortak çalışma alanı', 'modül tanımı', 'paylaşılan mimari'],
+    audienceKicker: 'NEXTLIFE İLE BAŞLAYIN',
+    audienceTitle: 'Size uygun yolu seçin.',
+    audienceLead: 'İhtiyacınıza göre doğru alana ulaşın. Tüm modülleri tek tek incelemek zorunda değilsiniz.',
+    audiences: [
+      { title: 'Katılın ve geri bildirim verin', text: 'Görüşlerin, ihtiyaçların ve önerilerin nasıl değerlendirildiğini keşfedin.' },
+      { title: 'Kurumsal platformu keşfedin', text: 'Kimlik, süreç, veri ve kurumsal hizmetlerin ortak mimarisini görün.' },
+      { title: 'Birlikte geliştirin', text: 'Yazılım geliştirme, katkı kayıtları ve insan denetimli yapay zekâ yaklaşımını inceleyin.' }
+    ],
+    searchLabel: 'Modül ara',
+    searchPlaceholder: 'Örn. NextID, belge, NextAI...',
+    filterLabel: 'Modül kategorileri',
+    filters: ['Tümü', 'Kimlik ve güvenlik', 'Katılım ve etki', 'İş akışları', 'Veri ve altyapı'],
+    visibleLabel: 'modül gösteriliyor',
+    noResults: 'Aramanıza uygun modül bulunamadı. Aramayı veya kategori seçimini değiştirin.',
     visionKicker: '01 / VİZYON',
     visionTitle: 'Teknolojiyi insanın yaşamıyla birlikte düşünmek.',
     vision: 'NextLife; katılımı, emeğin görünürlüğünü ve birlikte çalışabilir dijital hizmetleri merkeze alan bir platform ve ekosistem girişimidir. Amacımız, kurumların dönüşümünü insanların ihtiyaçları ve haklarıyla birlikte ele almak.',
@@ -121,6 +145,20 @@ const BASE_LANDING_COPY: Record<Exclude<AppLanguage, 'de'>, LandingCopy> = {
     diagram: ['Think together', 'Develop through participation', 'Put ideas into practice responsibly', 'Evaluate human outcomes'],
     diagramNote: 'People at every step. Responsibility in every decision.',
     facts: ['shared workspaces', 'module specifications', 'shared architecture'],
+    audienceKicker: 'START WITH NEXTLIFE',
+    audienceTitle: 'Find your way in.',
+    audienceLead: 'Start with what you need, without navigating the entire platform catalog.',
+    audiences: [
+      { title: 'Participate and share feedback', text: 'Explore how needs, suggestions and feedback can become accountable actions.' },
+      { title: 'Explore the institutional platform', text: 'Understand the shared architecture for identity, workflows, data and services.' },
+      { title: 'Build together', text: 'Discover software development, contribution records and human-supervised AI.' }
+    ],
+    searchLabel: 'Search modules',
+    searchPlaceholder: 'e.g. NextID, NextAI, NextDocs...',
+    filterLabel: 'Module categories',
+    filters: ['All', 'Identity and security', 'Participation and impact', 'Workflows', 'Data and infrastructure'],
+    visibleLabel: 'modules shown',
+    noResults: 'No modules match your search. Try another term or category.',
     visionKicker: '01 / VISION',
     visionTitle: 'Thinking about technology through human experience.',
     vision: 'NextLife is a platform and ecosystem initiative centered on participation, recognition of contributions and interoperable digital services. We aim to connect institutional transformation with people’s needs and rights.',
@@ -173,6 +211,20 @@ const BASE_LANDING_COPY: Record<Exclude<AppLanguage, 'de'>, LandingCopy> = {
     diagram: ['نفكر معاً', 'نطور بالمشاركة', 'نطبق بمسؤولية', 'نقيّم الأثر على الإنسان'],
     diagramNote: 'الإنسان في كل خطوة. والمسؤولية في كل قرار.',
     facts: ['مساحات عمل مشتركة', 'تعريفاً للوحدات', 'بنية مشتركة'],
+    audienceKicker: 'ابدأ مع NEXTLIFE',
+    audienceTitle: 'اختر المسار المناسب لك.',
+    audienceLead: 'ابدأ بما تحتاجه دون تصفح قائمة الوحدات بأكملها.',
+    audiences: [
+      { title: 'شارك وأرسل الملاحظات', text: 'تعرف على كيفية تحويل الاحتياجات والاقتراحات إلى إجراءات قابلة للمساءلة.' },
+      { title: 'اكتشف المنصة المؤسسية', text: 'تعرف على البنية المشتركة للهوية وسير العمل والبيانات والخدمات.' },
+      { title: 'طوّر معنا', text: 'استكشف تطوير البرمجيات وسجلات المساهمة والذكاء الاصطناعي الخاضع للإشراف البشري.' }
+    ],
+    searchLabel: 'ابحث عن وحدة',
+    searchPlaceholder: 'مثال: NextID أو NextAI أو NextDocs...',
+    filterLabel: 'فئات الوحدات',
+    filters: ['الكل', 'الهوية والأمن', 'المشاركة والأثر', 'سير العمل', 'البيانات والبنية التحتية'],
+    visibleLabel: 'وحدة معروضة',
+    noResults: 'لا توجد وحدات تطابق بحثك. جرب عبارة أو فئة أخرى.',
     visionKicker: '01 / الرؤية',
     visionTitle: 'نفهم التكنولوجيا من خلال التجربة الإنسانية.',
     vision: 'NextLife مبادرة لمنصة ومنظومة تركز على المشاركة وتقدير المساهمات والخدمات الرقمية القابلة للتكامل. نهدف إلى ربط التحول المؤسسي باحتياجات الناس وحقوقهم.',
