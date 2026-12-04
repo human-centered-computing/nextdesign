@@ -1,5 +1,5 @@
 import { APP_CONFIG } from '../../core/config/app-config';
-import { Component, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -14,6 +14,7 @@ import { LanguageSwitcherComponent } from '../../shared/ui/language-switcher/lan
   selector: 'nl-topbar',
   standalone: true,
   imports: [FormsModule, RouterLink, TranslatePipe, LanguageSwitcherComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <header class="nl-topbar">
       <button
@@ -296,3 +297,4 @@ export class TopbarComponent {
     }
   }
 }
+

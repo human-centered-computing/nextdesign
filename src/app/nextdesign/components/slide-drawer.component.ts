@@ -1,4 +1,4 @@
-import { Component, HostListener, input, output } from '@angular/core';
+import { Component, HostListener, input, output, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'nd-slide-drawer',
@@ -37,6 +37,7 @@ import { Component, HostListener, input, output } from '@angular/core';
       </aside>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .nd-drawer-backdrop {
       position: fixed;
@@ -115,3 +116,4 @@ export class SlideDrawerComponent {
     }
   }
 }
+

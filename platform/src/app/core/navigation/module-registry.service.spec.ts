@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { APP_CONFIG } from '../config/app-config';
@@ -10,7 +10,7 @@ const role = { id: 'nextrole', label: 'NextRole', url: 'https://nextrole.harran.
 describe('ModuleRegistryService', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), { provide: APP_CONFIG, useValue: {} }] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), { provide: APP_CONFIG, useValue: {} }] });
   });
   afterEach(() => { TestBed.inject(HttpTestingController).verify(); TestBed.resetTestingModule(); vi.useRealTimers(); });
 
@@ -61,3 +61,4 @@ describe('ModuleRegistryService', () => {
     expect(registry.applications().map(a=>a.url)).toEqual(['https://nextlife.harran.edu.tr/nextrole','https://nextlife.harran.edu.tr/nextid']);
   });
 });
+

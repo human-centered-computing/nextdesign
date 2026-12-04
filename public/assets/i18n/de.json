@@ -345,5 +345,8 @@
   "contrib.reportsUnavailable": "Berichte sind derzeit nicht verfügbar.",
   "contrib.unknown": "Unbekanntes Modul.",
   "contrib.loading": "Wird geladen…",
-  "contrib.projectTitle": "Projektbeiträge"
+  "contrib.projectTitle": "Projektbeiträge",
+  "roadmap.standards": "Softwarestandards",
+  "roadmap.migration": "Fahrplan für Technologieaktualisierungen",
+  "roadmap.notice": "Quellversionen, Migrationsziele und verifizierte Testergebnisse werden getrennt erfasst. Ein vorgeschlagenes Upgrade ist noch nicht installiert."
 }

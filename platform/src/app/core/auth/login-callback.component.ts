@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from './auth.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
@@ -7,6 +7,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
   selector: 'nl-login-callback',
   standalone: true,
   imports: [RouterLink, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <main class="auth-callback">
       <section>
@@ -43,3 +44,4 @@ export class LoginCallbackComponent implements OnInit {
     }
   }
 }
+

@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:22-alpine AS build
+FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -12,7 +12,7 @@ COPY scripts ./scripts
 ARG NEXTDESIGN_REVISION=local
 RUN npm run build && printf '{"provider":"nextdesign","revision":"%s"}\n' "$NEXTDESIGN_REVISION" > dist/nextdesign/browser/assets/frontend-version.json
 
-FROM nginx:1.27-alpine AS runtime
+FROM nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3 AS runtime
 ENV NGINX_ENVSUBST_FILTER="^(NEXTROLE_API_URL|NEXTSUPPORT_API_URL|NEXTLOG_API_URL|NEXTVOICE_API_URL|NEXTORG_API_URL)$"
 ENV NEXTORG_API_URL=http://hcc-nextorg-api:8101 NEXTVOICE_API_URL=http://hcc-nextvoice-api:8099
 ENV NEXTROLE_API_URL=http://hcc-nextrole-api:8096 NEXTSUPPORT_API_URL=http://hcc-nextsupport-api:8097 NEXTLOG_API_URL=http://hcc-nextlog-api:8095
@@ -25,3 +25,4 @@ LABEL org.opencontainers.image.revision=$NEXTDESIGN_REVISION
 EXPOSE 80
 HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 CMD wget -qO- http://127.0.0.1/health >/dev/null || exit 1
 LABEL org.opencontainers.image.source="https://github.com/human-centered-computing/nextdesign"
+

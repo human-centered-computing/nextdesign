@@ -1,8 +1,9 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'nl-empty-state',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <section class="ui-empty-state">
       <span class="ui-empty-icon" aria-hidden="true">{{ icon() }}</span>
@@ -19,3 +20,4 @@ export class EmptyStateComponent {
   readonly description = input('Henüz görüntülenecek kayıt bulunmuyor.');
   readonly icon = input('·');
 }
+

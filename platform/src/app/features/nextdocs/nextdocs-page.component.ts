@@ -1,5 +1,5 @@
 import { APP_CONFIG } from '../../core/config/app-config';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AuthService } from '../../core/auth/auth.service';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
 import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge.component';
@@ -31,6 +31,7 @@ const nextStorageConsoleRoles = ['nextstorage.console.admin', 'nextstorage.admin
   selector: 'nl-nextdocs-page',
   standalone: true,
   imports: [PageHeaderComponent, StatusBadgeComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <section class="nd-application nextdocs-page">
       <nl-page-header
@@ -153,3 +154,4 @@ export class NextDocsPageComponent {
     });
   });
 }
+

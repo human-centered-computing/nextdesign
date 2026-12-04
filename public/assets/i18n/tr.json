@@ -345,5 +345,8 @@
   "contrib.reportsUnavailable": "Raporlar şu anda görüntülenemiyor.",
   "contrib.unknown": "Modül bulunamadı.",
   "contrib.loading": "Yükleniyor…",
-  "contrib.projectTitle": "Proje katkıları"
+  "contrib.projectTitle": "Proje katkıları",
+  "roadmap.standards": "Yazılım standartları",
+  "roadmap.migration": "Teknoloji güncelleme yol haritası",
+  "roadmap.notice": "Kaynak sürümleri, geçiş hedefleri ve doğrulanmış test sonuçları ayrı kaydedilir. Önerilen bir güncelleme, kurulduğu anlamına gelmez."
 }

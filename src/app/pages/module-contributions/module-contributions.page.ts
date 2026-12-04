@@ -1,5 +1,5 @@
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, combineLatest, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
@@ -32,6 +32,7 @@ export function readVisibleItems(payload: unknown, moduleId: string, reports: bo
 @Component({
   standalone: true,
   imports: [RouterLink, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <h1>Next Contribution · {{ (project() ? 'contrib.projectTitle' : 'contrib.title') | t }} · {{ moduleName() }}</h1>
     @if (view().contributions.kind === 'unknown') {
@@ -105,3 +106,4 @@ export class ModuleContributionsPage {
       catchError(() => of(state('unavailable'))), startWith(state('loading')));
   }
 }
+

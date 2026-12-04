@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
@@ -75,7 +75,8 @@ interface Health { healthy:boolean; code?:string; latencyMs:number; checkedAt:st
  </div>}
  } @else {<p>{{t('permission')}}</p>}
  </div></div>}
-</section>`,styles:[`
+</section>`,changeDetection: ChangeDetectionStrategy.Eager,
+styles:[`
 .management{padding:1.5rem;border:1px solid var(--border-color,#ddd);border-radius:12px}nav{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}button{padding:.6rem .85rem;cursor:pointer;border:1px solid #9ca3af;border-radius:6px;background:var(--surface-color,#fff);color:inherit}button:disabled{cursor:default;opacity:.5}.selected{border-color:#2563eb;background:#dbeafe;color:#172554}small{display:block;font-size:.65rem}.columns{display:grid;grid-template-columns:1fr 1fr;gap:2rem}label{display:flex;flex-direction:column;gap:.3rem;margin:.8rem 0}input,select{font:inherit;padding:.6rem;border:1px solid #9ca3af;border-radius:5px;max-width:100%;background:var(--surface-color,#fff);color:inherit}.check{flex-direction:row;align-items:center}.record{display:flex;flex-direction:column;text-align:start;width:100%;margin:.6rem 0;gap:.25rem}.hint,.record span{font-size:.85rem}.error{color:#b91c1c}.test{margin-top:1.5rem;border-top:1px solid #ddd}@media(max-width:750px){.columns{grid-template-columns:1fr}}
 `]})
 export class AiManagementComponent implements OnInit {
@@ -98,3 +99,4 @@ export class AiManagementComponent implements OnInit {
  this.api.put('nextai/'+path+'/'+encodeURIComponent(this.id),value).subscribe({next:()=>{this.busy.set(false);this.editing=true;this.notice.set(this.t('saved'));this.load();},error:()=>{this.busy.set(false);this.error.set(this.t('saveError'));}});}
  test(){if(!this.canManage()||this.busy())return;this.busy.set(true);this.health.set(null);this.api.post<Health>('nextai/connections/'+encodeURIComponent(this.id)+'/test',{modelId:this.testModel}).subscribe({next:h=>{this.health.set(h);this.busy.set(false);},error:()=>{this.busy.set(false);this.error.set(this.t('testError'));}});}
 }
+

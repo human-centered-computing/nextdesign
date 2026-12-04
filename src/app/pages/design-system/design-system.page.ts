@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ThemeService } from '../../nextdesign/services/theme.service';
 import { I18nService } from '../../nextdesign/services/i18n.service';
@@ -11,6 +11,7 @@ import { SlideDrawerComponent } from '../../nextdesign/components/slide-drawer.c
   selector: 'nd-design-system-page',
   standalone: true,
   imports: [FormsModule, TranslatePipe, PageHeaderComponent, StatusBadgeComponent, SlideDrawerComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <nd-page-header
       [centered]="true"
@@ -717,3 +718,4 @@ export class DesignSystemPageComponent {
     URL.revokeObjectURL(url);
   }
 }
+

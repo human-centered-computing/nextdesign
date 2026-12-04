@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Routes } from '@angular/router';
 import { ShellComponent } from './nextdesign/layout/shell.component';
 import { authGuard } from '@platform/core/auth/auth.guard';
@@ -6,7 +6,8 @@ import { permissionChildGuard } from '@platform/core/auth/permission.guard';
 import { moduleRoutes } from '@platform/app.routes';
 
 const moduleId = (window as Window & { nextLifeConfig?: { moduleId?: string } }).nextLifeConfig?.moduleId;
-@Component({ standalone: true, template: '' })
+@Component({ standalone: true, changeDetection: ChangeDetectionStrategy.Eager,
+ template: '' })
 class NativeApplicationRedirect {
   constructor() { window.location.replace(window.location.pathname.replace(/\/$/, '') + '/' + window.location.search + window.location.hash); }
 }
@@ -39,3 +40,4 @@ export const routes: Routes = [
   ] },
   { path: '**', loadComponent: () => import('@platform/pages/not-found/not-found-page.component').then(m => m.NotFoundPageComponent) }
 ];
+

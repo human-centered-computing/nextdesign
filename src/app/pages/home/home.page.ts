@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ModuleCatalogService } from '../../nextdesign/services/module-catalog.service';
@@ -15,6 +15,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
   selector: 'nd-home-page',
   standalone: true,
   imports: [RouterLink, FormsModule, TranslatePipe, StatusBadgeComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <!-- Clean Centered Hero + Integrated Key Metrics -->
     <section class="nd-card home-hero">
@@ -370,4 +371,5 @@ export class HomePageComponent {
     void this.portalApi.refreshAll();
   }
 }
+
 

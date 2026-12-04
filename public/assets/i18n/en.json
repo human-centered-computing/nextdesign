@@ -345,5 +345,8 @@
   "contrib.reportsUnavailable": "Reports are currently unavailable.",
   "contrib.unknown": "Unknown module.",
   "contrib.loading": "Loading…",
-  "contrib.projectTitle": "Project contributions"
+  "contrib.projectTitle": "Project contributions",
+  "roadmap.standards": "Software standards",
+  "roadmap.migration": "Technology upgrade roadmap",
+  "roadmap.notice": "Source versions, migration targets and verified test results are recorded separately. A proposed upgrade does not mean it is installed."
 }

@@ -1,8 +1,9 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'nl-page-header',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <header class="ui-page-header">
       <div>
@@ -25,3 +26,4 @@ export class PageHeaderComponent {
   readonly description = input('');
   readonly eyebrow = input('');
 }
+

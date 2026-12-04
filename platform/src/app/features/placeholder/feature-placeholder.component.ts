@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
@@ -8,6 +8,7 @@ import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge.
   selector: 'nl-feature-placeholder',
   standalone: true,
   imports: [PageHeaderComponent, EmptyStateComponent, StatusBadgeComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <section class="feature-page">
       <nl-page-header
@@ -30,3 +31,4 @@ export class FeaturePlaceholderComponent {
   private readonly route = inject(ActivatedRoute);
   readonly title = this.route.snapshot.data['title'] ?? 'NextLife Modülü';
 }
+

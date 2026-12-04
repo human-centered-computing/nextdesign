@@ -1,9 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ToastService } from './toast.service';
 
 @Component({
   selector: 'nl-toast-outlet',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <aside class="toast-outlet" aria-label="Sistem bildirimleri" aria-live="polite">
       @for (toast of toasts.messages(); track toast.id) {
@@ -31,3 +32,4 @@ import { ToastService } from './toast.service';
 export class ToastOutletComponent {
   readonly toasts = inject(ToastService);
 }
+

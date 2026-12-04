@@ -345,5 +345,8 @@
   "contrib.reportsUnavailable": "التقارير غير متاحة حاليًا.",
   "contrib.unknown": "وحدة غير معروفة.",
   "contrib.loading": "جارٍ التحميل…",
-  "contrib.projectTitle": "مساهمات المشروع"
+  "contrib.projectTitle": "مساهمات المشروع",
+  "roadmap.standards": "معايير البرمجيات",
+  "roadmap.migration": "خارطة تحديث التقنيات",
+  "roadmap.notice": "تُسجّل إصدارات المصدر وأهداف الانتقال ونتائج الاختبارات الموثّقة بشكل منفصل. التحديث المقترح لا يعني أنه مثبّت."
 }

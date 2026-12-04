@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { SUPPORT_HANDOFF_TEXT } from './support-handoff';
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { combineLatest, forkJoin } from 'rxjs';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
@@ -103,8 +103,8 @@ import { NextSupportService } from './nextsupport.service';
               <div><dt>Durum</dt><dd>{{ statusLabel(ticket.status) }}</dd></div>
               <div><dt>Talep sahibi</dt><dd>{{ ticket.requesterDisplayName || ticket.requesterUsername }}</dd></div>
               <div><dt>Atanan</dt><dd>{{ ticket.assignedUsername || 'Henüz atanmadı' }}</dd></div>
-              <div><dt>SLA ilk yanıt</dt><dd>{{ ticket.sla?.first_response_due_at | date:'short' }}</dd></div>
-              <div><dt>SLA çözüm</dt><dd>{{ ticket.sla?.resolution_due_at ? (ticket.sla?.resolution_due_at | date:'short') : 'Planlı' }}</dd></div>
+              <div><dt>SLA ilk yanıt</dt><dd>{{ $safeNavigationMigration(ticket.sla?.first_response_due_at) | date:'short' }}</dd></div>
+              <div><dt>SLA çözüm</dt><dd>{{ ticket.sla?.resolution_due_at ? ($safeNavigationMigration(ticket.sla?.resolution_due_at) | date:'short') : 'Planlı' }}</dd></div>
             </dl>
             <p class="description">{{ ticket.description }}</p>
 
@@ -143,6 +143,7 @@ import { NextSupportService } from './nextsupport.service';
       </section>
     </section>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .nextsupport-page { display: grid; gap: 22px; }
     .support-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
@@ -315,3 +316,4 @@ export class NextSupportPageComponent implements OnInit {
     return this.label(status);
   }
 }
+

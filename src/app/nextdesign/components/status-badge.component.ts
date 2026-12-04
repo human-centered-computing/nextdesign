@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { ModuleMaturity } from '../services/module-catalog.service';
 import { TranslatePipe } from '../pipes/t.pipe';
 
@@ -6,6 +6,7 @@ import { TranslatePipe } from '../pipes/t.pipe';
   selector: 'nd-status-badge',
   standalone: true,
   imports: [TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (maturity(); as m) {
       @switch (m) {
@@ -49,3 +50,4 @@ export class StatusBadgeComponent {
   readonly variant = input<'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info'>('neutral');
   readonly showDot = input<boolean>(false);
 }
+

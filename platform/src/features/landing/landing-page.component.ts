@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -84,7 +84,7 @@ import { FRAMEWORK_URL, LANDING_COPY, MODULES } from './landing-copy';
           <aside class="research-note"><span aria-hidden="true">↔</span><p>{{ copy().research }}</p></aside>
           <details class="framework-video">
             <summary>{{ copy().video }}</summary>
-            <video controls preload="none" playsinline poster="assets/videos/nextlife-intro-poster.png" [attr.aria-label]="copy().video">
+            <video controls preload="none" playsinline poster="assets/videos/nextlife-intro-poster.jpg" [attr.aria-label]="copy().video">
               <source src="assets/videos/nextlife-intro.mp4" type="video/mp4" />
             </video>
           </details>
@@ -138,6 +138,7 @@ import { FRAMEWORK_URL, LANDING_COPY, MODULES } from './landing-copy';
       </footer>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './landing-page.component.scss'
 })
 export class LandingPageComponent {
@@ -168,3 +169,4 @@ export class LandingPageComponent {
 
   closeMobileMenu(): void { this.mobileMenuOpen = false; }
 }
+
