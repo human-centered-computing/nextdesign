@@ -32,3 +32,17 @@ test('native module footer uses a same-origin module-scoped contributions route'
   assert.equal(dom.window.document.querySelectorAll('[data-nd-module-contributions]').length,1);
   dom.window.close();
 });
+
+test('NextCode keeps its native footer while receiving the shared NextLife footer',async()=>{
+  const dom=new JSDOM('<!doctype html><html lang="tr"><head></head><body><main>Repositories</main><footer id="forgejo-original"><a href="/licenses">Licenses</a></footer></body></html>',{url:'https://nextlife.example/nextcode/',runScripts:'outside-only'});
+  const w=dom.window;w.fetch=()=>Promise.reject(new Error('offline'));w.eval(source);await new Promise(resolve=>setTimeout(resolve,0));
+  const doc=w.document,original=doc.querySelector('#forgejo-original'),footer=doc.querySelector('.nd-footer--standard');assert.ok(original&&footer);
+  assert.ok(original.querySelector('a[href="/licenses"]'));assert.equal(footer.querySelector('.nd-footer__logo').getAttribute('src'),'/assets/logos/logo.svg');
+  assert.equal(footer.querySelector('.nd-footer__field').textContent,'İnsan Merkezli Bilişim');
+  assert.equal(footer.querySelector('[data-nd-module-contributions]').getAttribute('href'),'/module-contributions/nextcode');
+  assert.equal(doc.querySelectorAll('[data-nd-module-contributions]').length,1);
+  assert.match(footer.textContent,/2027/);assert.match(footer.textContent,/Murat Delen/);
+  w.document.documentElement.lang='ar';await new Promise(resolve=>setTimeout(resolve,0));
+  assert.equal(footer.querySelector('.nd-footer__field').textContent,'الحوسبة المتمحورة حول الإنسان');
+  dom.window.close();
+});

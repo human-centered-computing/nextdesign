@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { JSDOM } = require('jsdom');
 const source=readFileSync('public/assets/nextdesign/native-shell.js','utf8');
+const themeSource=readFileSync('public/assets/nextdesign/native-theme.js','utf8');
 for(const module of ['nextdeveloper','nextcontribution','nextledger']) {
   test(`${module} adopts the shared shell without replacing application forms or IDs`,()=>{
     const html=readFileSync(`native/${module}/public/index.html`,'utf8');
@@ -50,7 +51,7 @@ test('Ledger header uses a user dropdown and keeps the original logout handler a
 test('shared footer keeps the approved credit, original logo, localized links and module contributions',async()=>{
   for(const module of ['nextdeveloper','nextcontribution','nextledger']){
     const dom=new JSDOM(readFileSync(`native/${module}/public/index.html`,'utf8'),{url:`https://nextlife.example/${module}/`,runScripts:'outside-only'});
-    const w=dom.window;w.matchMedia=()=>({matches:false});w.document.documentElement.lang='en';w.eval(source);
+    const w=dom.window;w.matchMedia=()=>({matches:false});w.document.documentElement.lang='en';w.fetch=()=>Promise.reject(new Error('offline'));w.eval(themeSource);w.eval(source);await new Promise(resolve=>setTimeout(resolve,0));
     const footer=w.document.querySelector('.nd-workspace > .nd-footer--standard');assert.ok(footer);
     assert.equal(footer.querySelector('.nd-footer__logo').getAttribute('src'),'assets/logos/logo.svg');
     assert.match(footer.textContent,/Murat Delen/);assert.match(footer.textContent,/Human-Centered Transformation Architect/);assert.match(footer.textContent,/2027/);
