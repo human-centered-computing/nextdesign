@@ -40,8 +40,8 @@
     <div class="nd-footer__inner">
       <div class="nd-footer__main">
         <div class="nd-footer__brand">
-          <!-- Original NextLife logo: NextDesign/public/assets/logos/logo.svg -->
-          <div class="nd-footer__logo-wrap"><img class="nd-footer__logo" src="assets/logos/logo.svg" alt="NextLife" width="600" height="130"></div>
+          <!-- NextLife Harran icon provided by the project founder. -->
+          <div class="nd-footer__logo-wrap"><img class="nd-footer__logo" src="assets/nextdesign/nextlife-harran-icon.png" alt="NextLife Harran" width="480" height="480"></div>
           <span class="nd-footer__field" data-nd-footer-i="field">Human-Centered Computing</span>
         </div>
   
@@ -146,7 +146,7 @@
       const platformFooter=[...document.querySelectorAll('footer:not(.nd-footer--standard)')].find(element=>!element.closest('aside,#nd-code-sidebar,.nd-sidebar'));
       if(platformFooter)platformFooter.after(footer);else document.body.append(footer);
     }
-    if(currentModule==='nextcode')footer.querySelector('.nd-footer__logo').src='/assets/logos/logo.svg';
+    if(currentModule==='nextcode')footer.querySelector('.nd-footer__logo').src='/assets/nextdesign/nextlife-harran-icon.png';
     syncFooter();
     new MutationObserver(syncFooter).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     window.addEventListener('storage',event=>{if(event.key==='nd_theme_preferences_v3')syncFooter();});

@@ -51,14 +51,14 @@ test('Ledger header uses a user dropdown and keeps the original logout handler a
  box.innerHTML='<div class="profile-chip"><span class="profile-name">Refreshed User</span><button class="profile-logout">Logout</button></div>';await new Promise(resolve=>setTimeout(resolve,0));assert.equal(box.querySelectorAll('details').length,1);dom.window.close();
 });
 
-test('shared footer keeps the approved credit, original logo, localized links and module contributions',async()=>{
+test('shared footer keeps the approved credit, Harran icon, localized links and module contributions',async()=>{
   for(const module of ['nextdeveloper','nextcontribution','nextledger']){
     const dom=new JSDOM(readFileSync(`native/${module}/public/index.html`,'utf8'),{url:`https://nextlife.example/${module}/`,runScripts:'outside-only'});
     const w=dom.window;w.matchMedia=()=>({matches:false});w.document.documentElement.lang='en';w.fetch=()=>Promise.reject(new Error('offline'));w.eval(themeSource);
     // Exercise both creation orders: footer before the shell, then shell-ready relocation.
     w.document.dispatchEvent(new w.Event('DOMContentLoaded'));w.eval(source);await new Promise(resolve=>setTimeout(resolve,0));
     const footer=w.document.querySelector('.nd-workspace > .nd-footer--standard');assert.ok(footer);
-    assert.equal(footer.querySelector('.nd-footer__logo').getAttribute('src'),'assets/logos/logo.svg');
+    assert.equal(footer.querySelector('.nd-footer__logo').getAttribute('src'),'assets/nextdesign/nextlife-harran-icon.png');
     assert.match(footer.textContent,/Murat Delen/);assert.match(footer.textContent,/Human-Centered Transformation Architect/);assert.match(footer.textContent,/2027/);
     assert.ok(footer.querySelector('a[href="https://nextlife.harran.edu.tr/nextsupport"]'));
     assert.ok(footer.querySelector('a[href="https://nextlife.harran.edu.tr/NextEthics"]'));

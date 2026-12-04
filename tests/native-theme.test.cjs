@@ -37,7 +37,7 @@ test('NextCode keeps its native footer while receiving the shared NextLife foote
   const dom=new JSDOM('<!doctype html><html lang="tr"><head></head><body><aside id="nd-code-sidebar"><footer class="nd-code-sidebar-footer">NextCode</footer></aside><main>Repositories</main><footer id="forgejo-original"><a href="/licenses">Licenses</a></footer></body></html>',{url:'https://nextlife.example/nextcode/',runScripts:'outside-only'});
   const w=dom.window;w.fetch=()=>Promise.reject(new Error('offline'));w.eval(source);await new Promise(resolve=>setTimeout(resolve,0));
   const doc=w.document,original=doc.querySelector('#forgejo-original'),footer=doc.querySelector('.nd-footer--standard');assert.ok(original&&footer);assert.equal(footer.previousElementSibling,original);assert.equal(footer.closest('aside'),null);
-  assert.ok(original.querySelector('a[href="/licenses"]'));assert.equal(footer.querySelector('.nd-footer__logo').getAttribute('src'),'/assets/logos/logo.svg');
+  assert.ok(original.querySelector('a[href="/licenses"]'));assert.equal(footer.querySelector('.nd-footer__logo').getAttribute('src'),'/assets/nextdesign/nextlife-harran-icon.png');
   assert.equal(footer.querySelector('.nd-footer__field').textContent,'İnsan Merkezli Bilişim');
   assert.equal(footer.querySelector('[data-nd-module-contributions]').getAttribute('href'),'/module-contributions/nextcode');
   assert.equal(doc.querySelectorAll('[data-nd-module-contributions]').length,1);
