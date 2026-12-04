@@ -28,6 +28,8 @@ describe('LandingPageComponent', () => {
     expect(page.textContent).toContain('insan onayı gerektirir');
     expect(page.textContent).toContain('Kurucu fikir ve tasarım yönü:');
     expect(page.querySelectorAll('.module-grid a')).toHaveLength(28);
+    expect(page.querySelectorAll('.audience-card')).toHaveLength(3);
+    expect(page.querySelector('#module-search')).not.toBeNull();
     expect(page.textContent).toContain('Kurumunuzun dijital yaşam platformu.');
     expect(page.textContent).toContain('Kimlikten sürece, veriden karara tek platform.');
     expect(page.textContent).toContain('NextCollect');
@@ -37,6 +39,28 @@ describe('LandingPageComponent', () => {
     const ids = Array.from(page.querySelectorAll('[id]'), (element) => element.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(auth.initialize).not.toHaveBeenCalled();
+  });
+
+  it('filters and searches the module catalog without altering the underlying modules', () => {
+    const fixture = TestBed.createComponent(LandingPageComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.selectCategory('identity');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.module-grid a')).toHaveLength(4);
+
+    const search: HTMLInputElement = fixture.nativeElement.querySelector('#module-search');
+    search.value = 'NextID';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.module-grid a')).toHaveLength(1);
+    expect(fixture.nativeElement.querySelector('.module-grid a')?.textContent).toContain('NextID');
+
+    search.value = '';
+    search.dispatchEvent(new Event('input'));
+    component.selectCategory('all');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.module-grid a')).toHaveLength(28);
   });
 
   it('updates content, document links and direction when the language changes', () => {
