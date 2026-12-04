@@ -98,14 +98,14 @@ const BASE_LANDING_COPY: Record<Exclude<AppLanguage, 'de'>, LandingCopy> = {
     vision: 'NextLife; katılımı, emeğin görünürlüğünü ve birlikte çalışabilir dijital hizmetleri merkeze alan bir platform ve ekosistem girişimidir. Amacımız, kurumların dönüşümünü insanların ihtiyaçları ve haklarıyla birlikte ele almak.',
     framework: 'NextLife Framework, bu vizyonun ortak mimarisini, modül tanımlarını, entegrasyon kurallarını ve araştırmadan uygulamaya geçiş çalışmalarını barındırır.',
     workspacesTitle: 'Düşünceden ortak üretime.',
-    workspacesLead: 'Fikirleri geliştirmek, yazılım üretimini planlamak ve katkıyı görünür kılmak için üç çalışma alanı.',
+    workspacesLead: 'Farklı alanlardaki problemler için belirsizlikleri birlikte tartışıyor, olası çözümleri kurgulayıp sınıyor ve kanıta dayalı projelerle hayata geçiriyoruz. Ortak amacımız insan merkezli dönüşüm.',
     workspaces: [
-      'Fikirlerin tartışıldığı, araştırmaların ve proje önerilerinin birlikte geliştirildiği çalışma alanı.',
-      'GitLab tabanlı, yerel öncelikli yazılım geliştirme ortamı için hazırlanan platform önerisi.',
-      'Projelerdeki emeği, katkının kanıtlarını ve doğrulama süreçlerini kayıt altına almayı hedefleyen çalışma alanı.'
+      'Belirsizlikleri, ihtiyaçları ve problemleri birlikte tartışır; farklı bakış açılarını, varsayımları ve mevcut kanıtları değerlendiririz.',
+      'Olası çözümleri senaryolar ve düşünce deneyleriyle kurgular; varsayımları, sonuçları ve insana etkilerini sınarız.',
+      'Kanıtlarla geliştirilen çözüm önerilerini projelere dönüştürür, uygular ve gerçek yaşamda ortaya çıkan faydayı ve etkileri değerlendiririz.'
     ],
     read: 'Çalışma alanını incele',
-    research: 'NextAgora’da geliştirilen fikirler, Human-Centered Universe içindeki hikâyeler ve düşünce deneyleriyle araştırılabilir. Ortaya çıkan sorular yeniden tartışmaya döner; kurgusal senaryolar bilimsel kanıt yerine geçmez.',
+    research: 'Bu döngü eğitimden sağlığa, çevreden kurumsal süreçlere kadar farklı alanlarda insan merkezli dönüşümü destekler. Senaryolarda ortaya çıkan soruları araştırma ve gerçek yaşam kanıtlarıyla değerlendirir, öğrendiklerimizi yeniden tartışmaya ve iyileştirmeye taşırız.',
     video: 'NextLife tanıtım videosunu izle',
     impactKicker: '02 / GERİ BİLDİRİMDEN ETKİYE',
     impactTitle: 'Dinlemekle başlar. Etkisini anlamakla devam eder.',
@@ -164,14 +164,14 @@ const BASE_LANDING_COPY: Record<Exclude<AppLanguage, 'de'>, LandingCopy> = {
     vision: 'NextLife is a platform and ecosystem initiative centered on participation, recognition of contributions and interoperable digital services. We aim to connect institutional transformation with people’s needs and rights.',
     framework: 'NextLife Framework brings together the shared architecture, module specifications, integration conventions and research-to-practice work behind this vision.',
     workspacesTitle: 'From ideas to shared creation.',
-    workspacesLead: 'Three workspaces for developing ideas, planning software development and recognizing contributions.',
+    workspacesLead: 'Across different fields, we discuss uncertainties together, build and test possible solutions, and put them into practice through evidence-based projects. Our shared purpose is human-centered transformation.',
     workspaces: [
-      'A workspace for deliberation, collaborative research and the development of project proposals.',
-      'A proposal for a local-first software development platform built around GitLab.',
-      'A workspace that aims to document contributions, their evidence and verification across projects.'
+      'We discuss uncertainties, needs and problems together, examining different perspectives, assumptions and available evidence.',
+      'We explore possible solutions through scenarios and thought experiments, testing assumptions, consequences and their effects on people.',
+      'We turn evidence-informed solutions into projects, put them into practice and evaluate their benefits and effects in real life.'
     ],
     read: 'Explore the workspace',
-    research: 'Ideas developed in NextAgora can be explored through stories and thought experiments in Human-Centered Universe. The resulting questions return to discussion; fictional scenarios are not empirical evidence.',
+    research: 'This cycle supports human-centered transformation across education, health, the environment and institutional processes. We examine questions raised by scenarios through research and real-world evidence, then bring what we learn back into discussion and improvement.',
     video: 'Watch the NextLife introduction',
     impactKicker: '02 / FROM FEEDBACK TO IMPACT',
     impactTitle: 'Start by listening. Keep learning from the outcomes.',
@@ -230,14 +230,14 @@ const BASE_LANDING_COPY: Record<Exclude<AppLanguage, 'de'>, LandingCopy> = {
     vision: 'NextLife مبادرة لمنصة ومنظومة تركز على المشاركة وتقدير المساهمات والخدمات الرقمية القابلة للتكامل. نهدف إلى ربط التحول المؤسسي باحتياجات الناس وحقوقهم.',
     framework: 'يجمع NextLife Framework البنية المشتركة وتعريفات الوحدات وقواعد التكامل ومساحات الانتقال من البحث إلى التطبيق التي تدعم هذه الرؤية.',
     workspacesTitle: 'من الأفكار إلى الإنتاج المشترك.',
-    workspacesLead: 'ثلاث مساحات لتطوير الأفكار وتخطيط تطوير البرمجيات وإبراز المساهمات.',
+    workspacesLead: 'نناقش معًا أوجه عدم اليقين في مشكلات من مجالات مختلفة، ونصوغ الحلول المحتملة ونختبرها، ثم نطبقها عبر مشاريع قائمة على الأدلة. هدفنا المشترك هو التحول المتمحور حول الإنسان.',
     workspaces: [
-      'مساحة للنقاش والبحث التعاوني وتطوير مقترحات المشاريع.',
-      'مقترح لمنصة تطوير برمجيات تعطي الأولوية للعمل المحلي وتعتمد على GitLab.',
-      'مساحة تهدف إلى توثيق المساهمات وأدلتها وعمليات التحقق منها عبر المشاريع.'
+      'نناقش أوجه عدم اليقين والاحتياجات والمشكلات، ونقيّم وجهات النظر والافتراضات والأدلة المتاحة.',
+      'نستكشف الحلول المحتملة عبر السيناريوهات والتجارب الفكرية، ونختبر الافتراضات والنتائج وتأثيرها على الناس.',
+      'نحوّل الحلول المطورة بالأدلة إلى مشاريع ونطبقها ونقيّم فوائدها وتأثيرها في الحياة الواقعية.'
     ],
     read: 'استكشف مساحة العمل',
-    research: 'يمكن استكشاف أفكار NextAgora من خلال القصص والتجارب الفكرية في Human-Centered Universe. تعود الأسئلة الناتجة إلى النقاش؛ فالسيناريوهات الخيالية ليست أدلة تجريبية.',
+    research: 'تدعم هذه الدورة التحول المتمحور حول الإنسان في التعليم والصحة والبيئة والعمليات المؤسسية. ندرس الأسئلة الناتجة عن السيناريوهات بالبحث والأدلة الواقعية، ونعيد ما نتعلمه إلى النقاش والتحسين.',
     video: 'شاهد الفيديو التعريفي لـ NextLife',
     impactKicker: '02 / من الملاحظات إلى الأثر',
     impactTitle: 'نبدأ بالاستماع. ونتعلم من النتائج.',
@@ -268,5 +268,15 @@ const BASE_LANDING_COPY: Record<Exclude<AppLanguage, 'de'>, LandingCopy> = {
   }
 };
 
-// German uses canonical English for the existing long-form landing content.
-export const LANDING_COPY: Record<AppLanguage, LandingCopy> = { ...BASE_LANDING_COPY, de: BASE_LANDING_COPY.en };
+// Untranslated German long-form content retains canonical English fallback.
+export const LANDING_COPY: Record<AppLanguage, LandingCopy> = { ...BASE_LANDING_COPY, de: {
+  ...BASE_LANDING_COPY.en,
+  workspacesTitle: 'Von Ideen zur gemeinsamen Umsetzung.',
+  workspacesLead: 'Wir diskutieren Unsicherheiten in unterschiedlichen Bereichen, entwerfen und prüfen mögliche Lösungen und setzen sie in evidenzbasierten Projekten um. Unser gemeinsames Ziel ist eine menschenzentrierte Transformation.',
+  workspaces: [
+    'Wir diskutieren Unsicherheiten, Bedürfnisse und Probleme und prüfen unterschiedliche Perspektiven, Annahmen und vorhandene Belege.',
+    'Wir erkunden mögliche Lösungen in Szenarien und Gedankenexperimenten und prüfen Annahmen, Folgen und Auswirkungen auf Menschen.',
+    'Wir entwickeln aus evidenzgestützten Lösungen Projekte, setzen sie um und bewerten ihren Nutzen und ihre Auswirkungen im Alltag.'
+  ],
+  research: 'Dieser Kreislauf unterstützt menschenzentrierte Transformation in Bildung, Gesundheit, Umwelt und institutionellen Prozessen. Fragen aus Szenarien prüfen wir durch Forschung und reale Belege; Erkenntnisse fließen in Diskussion und Verbesserung zurück.'
+} };

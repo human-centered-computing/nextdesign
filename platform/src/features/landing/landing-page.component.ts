@@ -42,7 +42,7 @@ const MODULE_GROUPS: Record<Exclude<ModuleFilter, 'all'>, readonly string[]> = {
       <main>
         <section class="framework-hero" aria-labelledby="hero-title">
           <div class="framework-wrap hero-layout">
-            <div>
+            <div class="hero-copy">
               <p class="framework-eyebrow"><span class="live-dot"></span>{{ copy().eyebrow }}</p>
               <h1 id="hero-title">{{ copy().title }}<br /><em>{{ copy().accent }}</em></h1>
               <p class="framework-lead">{{ copy().lead }}</p>
@@ -55,7 +55,8 @@ const MODULE_GROUPS: Record<Exclude<ModuleFilter, 'all'>, readonly string[]> = {
               </ul>
             </div>
             <div class="journey-panel">
-              <div class="journey-heading"><img src="assets/logos/nextlife-mark.svg" alt="" /><span>{{ copy().diagramLabel }}</span></div>
+              <div class="journey-art" aria-hidden="true"><div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div><span class="orbit-point point-one"></span><span class="orbit-point point-two"></span><span class="orbit-point point-three"></span><img src="assets/logos/nextlife-mark.svg" alt="" /></div>
+              <div class="journey-heading"><span>{{ copy().diagramLabel }}</span></div>
               <ol class="journey-list">
                 @for (step of copy().diagram; track step; let i = $index) {
                   <li><span aria-hidden="true">0{{ i + 1 }}</span><strong>{{ step }}</strong></li>
@@ -204,7 +205,7 @@ export class LandingPageComponent {
       name.toLowerCase().includes(query)
     );
   });
-  readonly workspaces = ['NextAgora', 'NextCode', 'NextContribution'];
+  readonly workspaces = ['NextAgora', 'Human-Centered Universe', 'NextProject'];
   readonly sections = ['platform', 'workspaces', 'impact', 'services'];
   readonly frameworkUrl = FRAMEWORK_URL;
   readonly currentYear = new Date().getFullYear();
@@ -219,6 +220,7 @@ export class LandingPageComponent {
   }
 
   docUrl(name: string): string {
+    if (name === 'Human-Centered Universe') return 'https://github.com/human-centered-computing/human-centered-universe';
     const file = this.i18n.language() === 'tr' ? 'README.tr.md' : 'README.md';
     return `${FRAMEWORK_URL}/blob/main/${name}/${file}`;
   }

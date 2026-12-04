@@ -1,3 +1,4 @@
+import { AiWorkspaceComponent } from './ai-workspace.component';
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { FormsModule } from '@angular/forms';
@@ -11,14 +12,15 @@ interface Provider { name:string; type:ProviderType; enabled:boolean; }
 interface Model { name:string; providerId:string; remoteId:string; enabled:boolean; }
 interface Connection { name:string; providerId:string; type:Transport; endpoint:string; secretRef:string; enabled:boolean; approved:boolean; primaryConnectionId:string; fallbackConnectionId:string; fallbackModelId:string; }
 interface Health { healthy:boolean; code?:string; latencyMs:number; checkedAt:string; fallbackUsed?:boolean; }
-@Component({selector:'app-ai-management',standalone:true,imports:[FormsModule],template:`
+@Component({selector:'app-ai-management',standalone:true,imports:[FormsModule,AiWorkspaceComponent],template:`
 <section class="management" aria-labelledby="management-heading">
  <h2 id="management-heading">{{t('heading')}}</h2>
  <p>{{t('intro')}}</p>
- <nav [attr.aria-label]="t('navigation')">@for(item of menus;track item){<button type="button" [disabled]="busy()||!activeMenus.includes(item)" [class.selected]="tab()===item" [attr.aria-pressed]="tab()===item" (click)="selectTab(item)">{{item}} @if(!activeMenus.includes(item)){<small>{{t('planned')}}</small>}</button>}</nav>
+ <nav [attr.aria-label]="t('navigation')">@for(item of menus;track item){<button type="button" [disabled]="busy()" [class.selected]="tab()===item" [attr.aria-pressed]="tab()===item" (click)="selectTab(item)">{{label(item)}}</button>}</nav>
  @if(error()){<p role="alert" class="error">{{error()}}</p>}
  @if(notice()){<p role="status">{{notice()}}</p>}
  @if(loading()){<p role="status">{{t('loading')}}</p>} @else {
+ @if(!registryMenus.includes(tab())){@for(section of [tab()];track section){<app-ai-workspace [section]="section"/>}} @else {
  <div class="columns"><div>
  <h3>{{tab()}}</h3>
  @if(tab()==='Providers'){
@@ -74,7 +76,7 @@ interface Health { healthy:boolean; code?:string; latencyMs:number; checkedAt:st
  @if(health();as h){<p role="status">{{h.healthy?t('healthy'):t('unhealthy')}} · {{h.latencyMs}} ms · {{h.checkedAt}} {{h.code||''}} @if(h.fallbackUsed){· {{t('fallbackUsed')}}}</p>}
  </div>}
  } @else {<p>{{t('permission')}}</p>}
- </div></div>}
+ </div></div>}}
 </section>`,changeDetection: ChangeDetectionStrategy.Eager,
 styles:[`
 .management{padding:1.5rem;border:1px solid var(--border-color,#ddd);border-radius:12px}nav{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}button{padding:.6rem .85rem;cursor:pointer;border:1px solid #9ca3af;border-radius:6px;background:var(--surface-color,#fff);color:inherit}button:disabled{cursor:default;opacity:.5}.selected{border-color:#2563eb;background:#dbeafe;color:#172554}small{display:block;font-size:.65rem}.columns{display:grid;grid-template-columns:1fr 1fr;gap:2rem}label{display:flex;flex-direction:column;gap:.3rem;margin:.8rem 0}input,select{font:inherit;padding:.6rem;border:1px solid #9ca3af;border-radius:5px;max-width:100%;background:var(--surface-color,#fff);color:inherit}.check{flex-direction:row;align-items:center}.record{display:flex;flex-direction:column;text-align:start;width:100%;margin:.6rem 0;gap:.25rem}.hint,.record span{font-size:.85rem}.error{color:#b91c1c}.test{margin-top:1.5rem;border-top:1px solid #ddd}@media(max-width:750px){.columns{grid-template-columns:1fr}}
@@ -82,20 +84,21 @@ styles:[`
 export class AiManagementComponent implements OnInit {
  readonly i18n=inject(I18nService);t(key:string){return this.i18n.translate('ai.management.'+key);}
  private readonly api=inject(ApiClient);private readonly auth=inject(AuthService);
- readonly menus=['Dashboard','Providers','Models','Connections','Agents','Usage','Settings'];readonly activeMenus=['Providers','Models','Connections'];
+ readonly menus=['Dashboard','Providers','Models','Connections','Agents','Usage','Settings'];readonly activeMenus=this.menus;readonly registryMenus=['Providers','Models','Connections'];
  readonly providerTypes:ProviderType[]=['OPENAI','GEMINI','ANTHROPIC','LOCAL'];readonly transports:Transport[]=['API','CODEX_CLI','GEMINI_CLI','LOCAL','HYBRID'];
- readonly tab=signal('Providers');readonly loading=signal(true);readonly busy=signal(false);readonly error=signal('');readonly notice=signal('');readonly health=signal<Health|null>(null);
+ readonly tab=signal('Dashboard');readonly loading=signal(true);readonly busy=signal(false);readonly error=signal('');readonly notice=signal('');readonly health=signal<Health|null>(null);
  readonly providers=signal<Record<string,Provider>>({});readonly models=signal<Record<string,Model>>({});readonly connections=signal<Record<string,Connection>>({});
  id='';editing=false;testModel='';provider:Provider={name:'',type:'OPENAI',enabled:true};model:Model={name:'',providerId:'',remoteId:'',enabled:true};connection=this.emptyConnection();
  ngOnInit(){this.load();}canManage(){return this.auth.hasPermission('nextai.manage');}
  providerEntries(){return Object.entries(this.providers());}modelEntries(){return Object.entries(this.models());}connectionEntries(){return Object.entries(this.connections());}leafConnections(){return this.connectionEntries().filter(([id,c])=>c.type!=='HYBRID'&&id!==this.id);}
- selectTab(tab:string){this.tab.set(tab);this.reset();}
+ label(item:string){return this.i18n.translate('ai.workspace.'+item);}
+ selectTab(tab:string){if(this.busy()||!this.menus.includes(tab))return;this.tab.set(tab);this.reset();}
  emptyConnection():Connection{return {name:'',providerId:'',type:'API',endpoint:'',secretRef:'',enabled:false,approved:false,primaryConnectionId:'',fallbackConnectionId:'',fallbackModelId:''};}
  reset(){this.id='';this.editing=false;this.provider={name:'',type:'OPENAI',enabled:true};this.model={name:'',providerId:'',remoteId:'',enabled:true};this.connection=this.emptyConnection();this.health.set(null);this.testModel='';this.error.set('');this.notice.set('');}
  editProvider(id:string,p:Provider){this.reset();this.id=id;this.editing=true;this.provider={...p};}editModel(id:string,m:Model){this.reset();this.id=id;this.editing=true;this.model={...m};}editConnection(id:string,c:Connection){this.reset();this.id=id;this.editing=true;this.connection={...c};}
  setEndpoint(){const p=this.providers()[this.connection.providerId];this.connection.endpoint=p?({OPENAI:'https://api.openai.com/v1/chat/completions',GEMINI:'https://generativelanguage.googleapis.com/v1beta',ANTHROPIC:'https://api.anthropic.com/v1/messages',LOCAL:'http://127.0.0.1:11434/api/chat'}[p.type]):'';}
  private load(){this.loading.set(true);forkJoin({providers:this.api.get<Record<string,Provider>>('nextai/registry/providers'),models:this.api.get<Record<string,Model>>('nextai/models'),connections:this.api.get<Record<string,Connection>>('nextai/connections')}).subscribe({next:r=>{this.providers.set(r.providers);this.models.set(r.models);this.connections.set(r.connections);this.loading.set(false);},error:()=>{this.error.set(this.t('loadError'));this.loading.set(false);}});}
- save(){if(!this.canManage()||this.busy())return;this.busy.set(true);this.error.set('');const path=this.tab()==='Providers'?'registry/providers':this.tab().toLowerCase();const value=this.tab()==='Providers'?this.provider:this.tab()==='Models'?this.model:this.connection;
+ save(){if(!this.canManage()||this.busy()||!this.registryMenus.includes(this.tab()))return;this.busy.set(true);this.error.set('');const path=this.tab()==='Providers'?'registry/providers':this.tab().toLowerCase();const value=this.tab()==='Providers'?this.provider:this.tab()==='Models'?this.model:this.connection;
  this.api.put('nextai/'+path+'/'+encodeURIComponent(this.id),value).subscribe({next:()=>{this.busy.set(false);this.editing=true;this.notice.set(this.t('saved'));this.load();},error:()=>{this.busy.set(false);this.error.set(this.t('saveError'));}});}
  test(){if(!this.canManage()||this.busy())return;this.busy.set(true);this.health.set(null);this.api.post<Health>('nextai/connections/'+encodeURIComponent(this.id)+'/test',{modelId:this.testModel}).subscribe({next:h=>{this.health.set(h);this.busy.set(false);},error:()=>{this.busy.set(false);this.error.set(this.t('testError'));}});}
 }

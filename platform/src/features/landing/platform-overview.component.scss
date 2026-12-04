@@ -23,3 +23,18 @@ a:focus-visible { outline: 3px solid #d6933a; outline-offset: 5px; }
   .services-heading { align-items: start; flex-direction: column; gap: 20px; }
   .value-card { min-height: auto; }
 }
+
+.service-group { margin-top:36px; }
+.service-group-title { display:flex; align-items:center; gap:14px; margin:0 0 18px; color:#eaf3e7; font-size:20px; font-weight:600; }
+.service-group-title span { border:1px solid #ffffff35; border-radius:20px; padding:3px 9px; font-size:12px; color:#c0d2c2; }
+.service-card h4 { margin:0 0 10px; color:#f2f7ed; font-size:19px; line-height:1.35; overflow-wrap:anywhere; }
+.service-card>div { min-width:0; }
+.service-availability { max-width:900px; color:#c0d2d6; font-size:13px; line-height:1.7; border-inline-start:2px solid #95b89b; padding-inline-start:16px; }
+
+/* Explicit foregrounds prevent shared heading tokens from darkening text on these panels. */
+.developer-manifesto h3, .developer-experience-copy h3 { color:#f6faf7; }
+.developer-manifesto p, .developer-experience-copy p { color:#c8dce0; }
+.developer-manifesto>span, .developer-experience .section-kicker { color:#a9e4cf; }
+.developer-tags span { color:#e7f3ee; background:#ffffff0d; border-color:#82b4ac66; }
+.developer-tool-grid strong { color:#a9e4cf; }
+.developer-tool-grid span { color:#c8dce0; }

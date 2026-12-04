@@ -1,3 +1,4 @@
+import { PLATFORM_SERVICE_CATALOG } from './platform-service-catalog';
 import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
@@ -5,12 +6,6 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 interface PlatformValue {
   icon: string;
   title: string;
-  description: string;
-}
-
-interface PlatformService {
-  code: string;
-  name: string;
   description: string;
 }
 
@@ -70,17 +65,23 @@ interface DeveloperTool {
               <p>{{ 'landing.servicesText' | translate }}</p>
             </div>
 
+            <p class="service-availability">{{ availabilityNote() }}</p>
+            @for (group of serviceGroups(); track group.id) {
+            <section class="service-group" [attr.aria-labelledby]="group.id">
+            <h3 class="service-group-title" [id]="group.id">{{ group.title }} <span>{{ group.services.length }}</span></h3>
             <div class="services-grid">
-              @for (service of services(); track service.name) {
+              @for (service of group.services; track service.name) {
                 <article class="service-card">
                   <span class="service-code">{{ service.code }}</span>
                   <div>
-                    <h3>{{ service.name }}</h3>
+                    <h4>{{ service.name }}</h4>
                     <p>{{ service.description }}</p>
                   </div>
                 </article>
               }
             </div>
+            </section>
+            }
           </div>
         </section>
 
@@ -190,31 +191,16 @@ export class PlatformOverviewComponent {
     ];
   });
 
-  readonly services = computed<PlatformService[]>(() => {
-    this.i18n.language();
-    return [
-      { code: 'ID', name: 'NextID', description: this.i18n.translate('service.nextid') },
-      { code: 'RL', name: 'NextRole', description: this.i18n.translate('service.nextrole') },
-      { code: 'LG', name: 'NextLog', description: this.i18n.translate('service.nextlog') },
-      { code: 'FL', name: 'NextFlow', description: this.i18n.translate('service.nextflow') },
-      { code: 'AP', name: 'NextApproval', description: this.i18n.translate('service.nextapproval') },
-      { code: 'FM', name: 'NextForm', description: this.i18n.translate('service.nextform') },
-      { code: 'CL', name: 'NextCollect', description: this.i18n.translate('service.nextcollect') },
-      { code: 'DT', name: 'NextData', description: this.i18n.translate('service.nextdata') },
-      { code: 'DC', name: 'NextDocs', description: this.i18n.translate('service.nextdocs') },
-      { code: 'SR', name: 'NextSearch', description: this.i18n.translate('service.nextsearch') },
-      { code: 'VW', name: 'NextView', description: this.i18n.translate('service.nextview') },
-      { code: 'TS', name: 'NextTask', description: this.i18n.translate('service.nexttask') },
-      { code: 'VC', name: 'NextVoice', description: this.i18n.translate('service.nextvoice') },
-      { code: 'VT', name: 'NextVote', description: this.i18n.translate('service.nextvote') },
-      { code: 'MS', name: 'NextMessage', description: this.i18n.translate('service.nextmessage') },
-      { code: 'AI', name: 'NextAI', description: this.i18n.translate('service.nextai') },
-      { code: 'DV', name: 'NextDeveloper', description: this.i18n.translate('service.nextdeveloper') },
-      { code: 'TN', name: 'NextTenant', description: this.i18n.translate('service.nexttenant') },
-      { code: 'GW', name: 'NextGateway', description: this.i18n.translate('service.nextgateway') },
-      { code: 'EV', name: 'NextEventBus', description: this.i18n.translate('service.nexteventbus') },
-      { code: 'CF', name: 'NextConfig', description: this.i18n.translate('service.nextconfig') }
-    ];
+  readonly serviceGroups = computed(() => {
+    const language = this.i18n.language();
+    return PLATFORM_SERVICE_CATALOG.map(group => ({
+      id: group.id,
+      title: group.labels[language],
+      services: group.items.map(service => ({
+        code: service.code, name: service.name,
+        description: service.translationKey ? this.i18n.translate(service.translationKey) : (service[language] ?? service.en ?? '')
+      }))
+    }));
   });
 
   readonly securityItems = computed(() => {
