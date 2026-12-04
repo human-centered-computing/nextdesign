@@ -86,7 +86,7 @@ test('Angular shell keeps module identity above the menu and contribution links 
   assert.match(sidebarBrand,/nd-active-app-brand/);assert.match(sidebarBrand,/nd-active-app-badge/);assert.match(sidebarBrand,/activeModule\(\)\?\.icon/);assert.doesNotMatch(html,/nd-sidebar__community|nd-sidebar__footer/);
   assert.doesNotMatch(html,/nd-topbar__contributions/);
   assert.match(html,/nd-mobile-menu-btn/);
-  assert.match(readFileSync('src/index.html','utf8'),/rel="icon" type="image\/png" href="assets\/nextdesign\/nextlife-harran-icon\.png"/);
+  assert.match(readFileSync('src/index.html','utf8'),/rel="icon" type="image\/png" href="assets\/nextdesign\/nextlife-harran-favicon\.png"/);
 });
 
 test('native header uses the exact badge from the current menu',async()=>{

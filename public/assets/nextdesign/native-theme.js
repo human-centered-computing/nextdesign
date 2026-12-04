@@ -7,7 +7,7 @@
   document.head.appendChild(local);
   // Reuse the supplied NextLife Harran icon in browser tabs, including NextCode.
   const icon=document.createElement('link');icon.rel='icon';icon.type='image/png';
-  icon.href=(location.pathname.split('/').filter(Boolean)[0]==='nextcode'?'/assets/nextdesign/':base)+'nextlife-harran-icon.png';
+  icon.href=(location.pathname.split('/').filter(Boolean)[0]==='nextcode'?'/assets/nextdesign/':base)+'nextlife-harran-favicon.png';
   for(const previous of document.head.querySelectorAll('link[rel~="icon"]'))previous.remove();
   document.head.appendChild(icon);
   const root = document.documentElement;

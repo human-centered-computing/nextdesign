@@ -12,7 +12,7 @@ async function render(fetch, preferences) {
 }
 test('native screens retain their bundled full design when the provider is offline', async()=>{
   const dom=await render(()=>Promise.reject(new Error('offline')));
-  assert.equal(dom.window.document.querySelector('link').getAttribute('href'),'assets/nextdesign/native-shell.css');assert.equal(dom.window.document.querySelector('link[rel="icon"]').getAttribute('href'),'assets/nextdesign/nextlife-harran-icon.png');dom.window.close();
+  assert.equal(dom.window.document.querySelector('link').getAttribute('href'),'assets/nextdesign/native-shell.css');assert.equal(dom.window.document.querySelector('link[rel="icon"]').getAttribute('href'),'assets/nextdesign/nextlife-harran-favicon.png');dom.window.close();
 });
 test('remote manifests cannot add unrelated properties, external URLs or style markup',async()=>{
   const dom=await render(async()=>({ok:true,json:async()=>({provider:'nextdesign',cssVariables:{'--nd-primary':'#123456','--other-property':'red','--nd-url':'url(https://invalid.example)','--nd-injection':'red;}body{display:none}'}})}));
@@ -37,7 +37,7 @@ test('NextCode keeps its native footer while receiving the shared NextLife foote
   const dom=new JSDOM('<!doctype html><html lang="tr"><head></head><body><aside id="nd-code-sidebar"><footer class="nd-code-sidebar-footer">NextCode</footer></aside><main>Repositories</main><footer id="forgejo-original"><a href="/licenses">Licenses</a></footer></body></html>',{url:'https://nextlife.example/nextcode/',runScripts:'outside-only'});
   const w=dom.window;w.fetch=()=>Promise.reject(new Error('offline'));w.eval(source);await new Promise(resolve=>setTimeout(resolve,0));
   const doc=w.document,original=doc.querySelector('#forgejo-original'),footer=doc.querySelector('.nd-footer--standard');assert.ok(original&&footer);assert.equal(footer.previousElementSibling,original);assert.equal(footer.closest('aside'),null);
-  assert.ok(original.querySelector('a[href="/licenses"]'));assert.equal(doc.querySelector('link[rel="icon"]').getAttribute('href'),'/assets/nextdesign/nextlife-harran-icon.png');assert.equal(footer.querySelector('.nd-footer__logo').getAttribute('src'),'/assets/nextdesign/nextlife-harran-icon.png');
+  assert.ok(original.querySelector('a[href="/licenses"]'));assert.equal(doc.querySelector('link[rel="icon"]').getAttribute('href'),'/assets/nextdesign/nextlife-harran-favicon.png');assert.equal(footer.querySelector('.nd-footer__logo').getAttribute('src'),'/assets/nextdesign/nextlife-harran-icon.png');
   assert.equal(footer.querySelector('.nd-footer__field').textContent,'İnsan Merkezli Bilişim');
   assert.equal(footer.querySelector('[data-nd-module-contributions]').getAttribute('href'),'/module-contributions/nextcode');
   assert.equal(doc.querySelectorAll('[data-nd-module-contributions]').length,1);

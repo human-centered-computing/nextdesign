@@ -19,6 +19,7 @@ check() {
   docker exec "$container" wget -qO- http://127.0.0.1/assets/nextdesign/native-shell.css >/dev/null
   docker exec "$container" wget -qO- http://127.0.0.1/assets/nextdesign/native-shell.js >/dev/null
   docker exec "$container" wget -qO- http://127.0.0.1/assets/nextdesign/nextlife-harran-icon.png >/dev/null
+  docker exec "$container" wget -qO- http://127.0.0.1/assets/nextdesign/nextlife-harran-favicon.png >/dev/null
   docker exec "$container" cat /usr/share/nginx/html/assets/frontend-version.json
   cleanup
 }
