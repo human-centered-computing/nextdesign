@@ -105,8 +105,8 @@ import { NextSupportService } from './nextsupport.service';
               <div><dt>Durum</dt><dd>{{ statusLabel(ticket.status) }}</dd></div>
               <div><dt>Talep sahibi</dt><dd>{{ ticket.requesterDisplayName || ticket.requesterUsername }}</dd></div>
               <div><dt>Atanan</dt><dd>{{ ticket.assignedUsername || 'Henüz atanmadı' }}</dd></div>
-              <div><dt>SLA ilk yanıt</dt><dd>{{ $safeNavigationMigration(ticket.sla?.first_response_due_at) | date:'short' }}</dd></div>
-              <div><dt>SLA çözüm</dt><dd>{{ ticket.sla?.resolution_due_at ? ($safeNavigationMigration(ticket.sla?.resolution_due_at) | date:'short') : 'Planlı' }}</dd></div>
+              <div><dt>SLA ilk yanıt</dt><dd>{{ ticket.sla?.first_response_due_at | date:'short' }}</dd></div>
+              <div><dt>SLA çözüm</dt><dd>{{ ticket.sla?.resolution_due_at ? (ticket.sla?.resolution_due_at | date:'short') : 'Planlı' }}</dd></div>
             </dl>
             <p class="description">{{ ticket.description }}</p>
 

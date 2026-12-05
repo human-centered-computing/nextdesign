@@ -15,6 +15,7 @@ const nativeIds = new Set(['nextcode', 'nextdeveloper', 'nextcontribution', 'nex
 const applicationRoutes: Routes = moduleRoutes.filter(route => route.path !== 'nextdesign').map(route =>
   route.path === 'nextroadmap'
     ? { ...route, loadComponent: () => import('./pages/nextroadmap/nextroadmap.page').then(m => m.NextRoadmapPageComponent) }
+    : route.path === 'nextsupport' ? { ...route, loadComponent: () => import('./pages/nextsupport/nextsupport.page').then(m => m.SupportPageComponent) }
     : ['nextstorage','nextvote','nextmonitor'].includes(route.path ?? '') ? { ...route, loadComponent: () => import('./pages/nextstorage/storage.page').then(m => m.StoragePageComponent) }
     : nativeIds.has(route.path ?? '') ? { path: route.path, data: route.data, component: NativeApplicationRedirect } : route
 );
@@ -37,6 +38,7 @@ export const routes: Routes = [
     { path: 'module-results/:moduleId', data: { permission: 'nextresult.view' }, loadComponent: () => import('./pages/module-results/module-results.page').then(m => m.ModuleResultsPage) },
     { path: 'module-contributions/:moduleId', loadComponent: () => import('./pages/module-contributions/module-contributions.page').then(m => m.ModuleContributionsPage) },
     { path: 'nextshield', data: { permission: 'nextshield.view' }, loadComponent: () => import('./pages/nextshield/nextshield.page').then(m => m.NextShieldPage) },
+    { path: 'nextsupport/:moduleId', loadComponent: () => import('./pages/nextsupport/nextsupport.page').then(m => m.SupportPageComponent) },
     { path: 'nextdeveloper/docs', data: { permission: 'nextdeveloper.view' }, loadComponent: () => import('./pages/developer-docs/developer-docs.page').then(m => m.DeveloperDocsPage) },
     { path: 'nextdeveloper/:moduleId', data: { permission: 'nextdeveloper.view' }, loadComponent: () => import('./pages/developer-docs/developer-docs.page').then(m => m.DeveloperDocsPage) },
     ...applicationRoutes, ...designRoute,

@@ -24,6 +24,9 @@ describe('module context across contribution and result pages',()=>{
   const shell=TestBed.createComponent(ShellComponent).componentInstance;
   shell.currentPath.set('/module-contributions/nextai?project=example');expect(shell.activeModule()?.id).toBe('nextai');expect(shell.footerModuleId()).toBe('nextai');
   shell.currentPath.set('/module-results/nextvoice');expect(shell.activeModule()?.id).toBe('nextvoice');expect(shell.footerModuleId()).toBe('nextvoice');expect(shell.activeModule()?.icon).toBe('VC');
+  expect(shell.documentationUrl()).toBe('https://nextlife.harran.edu.tr/nextsupport/nextvoice');
+  shell.currentPath.set('/nextsupport/nextai?help=guide');expect(shell.documentationUrl()).toBe('https://nextlife.harran.edu.tr/nextsupport/nextai');
+  shell.currentPath.set('/nextsupport/unknown');expect(shell.documentationUrl()).toBe('https://nextlife.harran.edu.tr/nextsupport');
   shell.currentPath.set('/home');expect(shell.footerModuleId()).toBe('nextlife');expect(shell.activeModule()?.icon).toBe('NL');
   shell.currentPath.set('/nextdesign');expect(shell.activeModule()?.icon).toBe('ND');
   shell.currentPath.set('/module-results/unknown');expect(shell.activeModule()).toBeNull();

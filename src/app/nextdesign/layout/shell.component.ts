@@ -60,6 +60,14 @@ export class ShellComponent {
     return this.activeModule()?.id ?? (segment === 'nextdesign' ? segment : null);
   });
 
+  readonly documentationUrl = computed(() => {
+    const segments = this.currentPath().split(/[?#]/, 1)[0].split('/').filter(Boolean).map(part => part.split(';', 1)[0]);
+    const id = segments[0] === 'nextsupport' && segments[1]
+      ? (segments[1] === 'nextlife' || this.catalog.findById(segments[1]) ? segments[1] : null)
+      : this.footerModuleId();
+    return 'https://nextlife.harran.edu.tr/nextsupport' + (id ? '/' + encodeURIComponent(id) : '');
+  });
+
   readonly normalizedQuery = computed(() => this.sidebarQuery().trim().toLocaleLowerCase());
 
   readonly showCoreHome = computed(() => {

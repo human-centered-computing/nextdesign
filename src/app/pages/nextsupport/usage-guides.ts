@@ -1,0 +1,12 @@
+/** User-facing instructions for implemented screens; planned modules use an explicit fallback. */
+export const USAGE_GUIDES: Record<string, readonly string[]> = {
+  nextlife: ['NextID hesabınızla oturum açın.', 'Sol menüden erişiminiz olan modülü seçin. Modülleri menüde arayabilir ve sık kullandıklarınızı sabitleyebilirsiniz.', 'Bildirimleri üst çubuktan, seçili modülün kullanım kılavuzunu footer içindeki Dokümantasyon bağlantısından açın.'],
+  nextnotify: ['Bildirim merkezinde kaynak ve durum filtreleriyle aradığınız bildirimi bulun.', 'Bildirimi seçip ayrıntılarını ve hangi modülden geldiğini inceleyin.', 'Tercihler bölümünden uygulama içi bildirim ayarlarınızı düzenleyin.'],
+  nextproject: ['Arama alanına proje adını yazıp aramayı başlatın.', 'Listeden bir proje seçerek problem, başlangıç durumu ve beklenen faydayı inceleyin.', 'Projenin katkı bağlantısından ilgili katkı alanına geçin; diğer sonuçlar için sayfalama düğmelerini kullanın.'],
+  nextrole: ['Kullanıcı arama alanından ilgili kişiyi seçip uygulama erişimlerini inceleyin.', 'Grup görünümünden gruptan gelen yetkiler ile doğrudan atanan rolleri ayırt edin.', 'Yetki verme izniniz varsa hedefi ve rolü seçin, işlem önizlemesini kontrol edip gerekçeyi girin. Yetki Geçmişi bölümünden değişiklikleri takip edin.'],
+  nextsupport: ['Destek al düğmesiyle talep ekranını açın.', 'Başlık, kategori, servis, öncelik ve açıklama alanlarını doldurup Talep aç düğmesine basın.', 'Ticket kuyruğundan kaydınızı seçerek durumunu ve yanıtları takip edin.'],
+  nextroadmap: ['Modülleri geliştirme aşamalarına göre listelenen kartlardan inceleyin.', 'Karttaki ayrıntıları açarak modülün kapsamını ve teknoloji bilgilerini görün.', 'GitHub deposu ve analiz bağlantılarından yayımlanmış kaynaklara ulaşın.'],
+  nextstorage: ['Kişisel dosyalarınızın listelenmesini bekleyin; yükleme hatasında yeniden deneyin.', 'Yükleme yetkiniz varsa PDF, PNG veya JPEG dosyası seçin. Dosya boş olmamalı ve 10 MB sınırını aşmamalıdır.', 'Listeden dosyanın indirme işlemini başlatın ve yükleme sonucunu ekrandaki mesajdan kontrol edin.'],
+  nextvote: ['Ek kaynakları listesinden ilgili kaynağı seçin.', 'Seçilen kaynağın eklerini inceleyin veya indirin.', 'Yükleme izniniz varsa PDF, PNG veya JPEG biçiminde, en fazla 10 MB boyutunda bir ek seçin.'],
+  nextmonitor: ['İzleme ekranını açarak servis ve kapasite göstergelerini inceleyin.', 'Son kontrol zamanını kontrol edin; ekran 30 saniyede bir yenilenir.', 'Veriler yüklenemiyorsa yeniden deneyin; devam eden sorun için destek talebi açın.'],
+};
