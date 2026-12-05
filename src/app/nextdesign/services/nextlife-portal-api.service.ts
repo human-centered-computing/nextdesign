@@ -234,8 +234,8 @@ export class NextLifePortalApiService {
       if (total !== null) return { metric: total.toLocaleString() };
     }
     if (id === 'nextsupport') {
-      const open = this.pickNumber(payload, ['openTickets', 'activeCount', 'total', 'tickets']);
-      if (open !== null) return { metric: `${open}` };
+      const modules = this.pickNumber(payload, ['moduleCount']);
+      if (modules !== null) return { metric: `${modules}` };
     }
     if (id === 'nextorg') {
       const items = Array.isArray(payload['items'])

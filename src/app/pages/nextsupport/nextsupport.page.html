@@ -4,11 +4,11 @@
     <p>Yetkili olduğunuz modülün kılavuzlarını okuyun veya kılavuzlara dayalı yapay zekâ desteğine soru sorun.</p>
     <nav class="support-actions" aria-label="Destek seçenekleri">
       <a class="nd-btn nd-btn--primary" routerLink="/nextsupport" [queryParams]="{help: 'new', module: moduleId()}">Yapay zekâya sor</a>
-      <a class="nd-btn nd-btn--soft" routerLink="/nextsupport" [queryParams]="{help: 'tickets'}">Destek taleplerim</a>
-      @if (moduleId() || showTickets()) { <a class="nd-btn nd-btn--soft" routerLink="/nextsupport">Kılavuzlara göz at</a> }
+      @if (moduleId() || showOnline()) { <a class="nd-btn nd-btn--soft" routerLink="/nextsupport">Kılavuzlara göz at</a> }
     </nav>
   </section>
-  @if (showTickets()) {
+  @if (retiredRequest()) { <p role="status">Eski talep sistemi kullanımdan kaldırıldı. Çevrim içi destekten yardım alabilirsiniz.</p> }
+  @if (showOnline()) {
     <nl-nextsupport-page />
   } @else if (moduleId()) {
     @if (!catalog.loaded()) { <p role="status">Kılavuz yükleniyor…</p> }
@@ -27,11 +27,6 @@
         @if (mod.maturity === 'planned') { <p>Bu modül analiz / planlama aşamasındadır; kullanım işlemleri henüz hazır olmayabilir.</p> }
         <h3>Sorun yaşarsanız</h3><p>Yaptığınız işlemi, beklediğiniz sonucu ve hata mesajını sorunuzda açıklayın. Parolanızı veya erişim anahtarınızı paylaşmayın.</p>
       </article>
-      <section class="nd-card" aria-label="Uygulama geribildirimi">
-        <h2>{{ mod.name }} hakkında geribildirim</h2>
-        <p>Uygulamayla ilgili deneyiminizi ve geliştirme önerilerinizi paylaşın.</p>
-        <a class="nd-btn nd-btn--primary" routerLink="/nextsupport" [queryParams]="{help: 'tickets', module: mod.id, kind: 'software-evaluation'}">Uygulama için geribildirim gönder</a>
-      </section>
     } @else { <section class="nd-card" role="status"><h2>Modül bulunamadı</h2><p>Geçerli bir modül seçmek için tüm kullanım kılavuzlarına dönün.</p><a routerLink="/nextsupport">Kılavuzlara dön</a></section> }
   } @else {
     <section class="nd-card guide"><h2>NextLife ile başlayın</h2><p>NextID hesabınızla oturum açın, sol menüden modül seçin ve o modülün footer alanındaki Dokümantasyon bağlantısıyla kullanım bilgilerine ulaşın.</p><a routerLink="/nextsupport/nextlife">NextLife kullanım kılavuzu →</a></section>

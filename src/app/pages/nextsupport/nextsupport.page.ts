@@ -23,7 +23,8 @@ export class SupportPageComponent {
     ? { id: 'nextlife', name: 'NextLife', description: 'Kurumsal modüllere erişim ve kişisel çalışma alanı', maturity: 'active-pilot' }
     : this.catalog.findById(this.moduleId() ?? ''));
   readonly steps = computed(() => USAGE_GUIDES[this.moduleId() ?? ''] ?? []);
-  readonly showTickets = computed(() => ['help', 'ticket', 'kind', 'notification'].some(key => this.query().has(key)));
+  readonly showOnline = computed(() => ['help', 'ticket', 'kind', 'notification'].some(key => this.query().has(key)));
+  readonly retiredRequest = computed(() => this.query().has('ticket') || this.query().has('notification') || this.query().get('help') === 'tickets');
   search = '';
   readonly stages: Record<string, string> = { 'active-pilot': 'Yerel pilot', prepared: 'Dağıtıma hazırlanmış', workspace: 'Bağlı çalışma alanları', planned: 'Analiz / planlama' };
   filteredModules() {

@@ -84,7 +84,7 @@ export class RightPanelComponent {
   readonly config=inject(APP_CONFIG);
   private readonly router=inject(Router);
   reportText(){return SUPPORT_HANDOFF_TEXT[this.i18n.language()];}
-  reportQuery(){return {module:supportModuleId(this.router.url,this.config.moduleId),kind:'software-error'};}
+  reportQuery(){return {module:supportModuleId(this.router.url,this.config.moduleId),help:'new'};}
   reportUrl(){const url=new URL('/nextsupport',this.config.portalHomeUrl||window.location.origin);for(const [key,value] of Object.entries(this.reportQuery()))url.searchParams.set(key,value);return url.href;}
 
   readonly demo = inject(APP_CONFIG).features.localUser;

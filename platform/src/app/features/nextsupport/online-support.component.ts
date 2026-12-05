@@ -100,7 +100,7 @@ export class OnlineSupportComponent {
 
   selectModule(module: string): void {
     if (this.busy() || !this.modules().some(m => m.id === module)) return;
-    void this.router.navigate([], {relativeTo: this.route, queryParams: {help: 'new', module}, queryParamsHandling: 'merge'});
+    void this.router.navigate([], {relativeTo: this.route, queryParams: {help: 'new', module, ticket: null, notification: null, kind: null}, queryParamsHandling: 'merge'});
   }
 
   private loadGuides(selected: string): void {
