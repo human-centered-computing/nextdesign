@@ -105,3 +105,9 @@ Each summary item links directly to the relevant section and exact version of th
 ## Optional NextHuman assistance inside the Council workspace
 
 Offer NextHuman in the Council's report view as optional text/voice assistance via the authorized NextAI agent API. Let a member request a quick summary, locate the exact evidence for a concern, or ask what is missing without leaving the review. Keep the original report and underlying NextRoadmap analysis accessible and make agent output clearly distinguishable from member findings. No extra approval step is added; only authorized people make Council decisions. See [NextHuman's role](../NextHuman/ANALYSIS.md#human-centered-ai-for-nextcouncil).
+
+## 2026-12-05 — human Council decisions and ethics enforcement
+
+The founder confirmed that the human committee is the authorized human Council in NextCouncil. NextCouncil owns adopted decisions and their reasoned revisions; NextEthics displays those decisions, maps them to scoped rules and checks application compliance, evidence, violations and remediation. It cannot invent, automatically approve or independently amend Council decisions. Technical baseline observations are not Council decisions. Source authenticity, institution/audience, human authority, effective dates and revocation must be verified before activation. Missing source/evidence means NOT_CONNECTED or UNKNOWN/HOLD.
+
+[Detailed decision/control contract](https://github.com/human-centered-computing/nextethics/blob/main/docs/COUNCIL-DECISIONS.md). The current workspace is read-only and the authoritative Council decision connector is not yet implemented; no real decision or approval is fabricated. This clarification supersedes wording that could imply a separate autonomous NextEthics decision authority.

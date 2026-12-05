@@ -693,6 +693,28 @@
           }
         ]
       }
+    },
+    {
+      "module": "NextEthics",
+      "status": "workspace-awaiting-council-connector",
+      "configurationPath": "harran.edu.tr/NextEthics",
+      "productPath": "https://github.com/human-centered-computing/nextethics",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextethics",
+      "navigation": {
+        "enabled": true,
+        "id": "nextethics",
+        "label": "Next Ethics",
+        "section": "Güvenlik ve Yönetişim",
+        "icon": "ET",
+        "permission": "nextethics.view",
+        "description": "Kurul kararları ve uygulama kontrolleri; karar kaynağı bağlantısı bekleniyor",
+        "url": "https://nextlife.harran.edu.tr/nextethics",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextlife-ui/health"
+          }
+        ]
+      }
     }
   ],
   "routing": {

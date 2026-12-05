@@ -83,7 +83,7 @@ export class AuthService {
       return true;
     }
 
-    if ((permission.startsWith('nextcontribution.') || permission.startsWith('nextorg.') || permission.startsWith('nextvoice.center.') || permission.startsWith('nextproject.') || permission.startsWith('nextresult.') || permission.startsWith('nextai.') || permission.startsWith('nextshield.'))) {
+    if ((permission.startsWith('nextcontribution.') || permission.startsWith('nextorg.') || permission.startsWith('nextvoice.center.') || permission.startsWith('nextproject.') || permission.startsWith('nextresult.') || permission.startsWith('nextai.') || permission.startsWith('nextshield.') || permission.startsWith('nextethics.'))) {
       return (this.userState()?.realmRoles ?? []).includes(permission);
     }
     const roles = this.userState()?.roles ?? [];

@@ -38,6 +38,8 @@ describe('NextRoadmap module details', () => {
     expect(first.querySelector('a[href="/module-contributions/nextid"]')).toBeTruthy();
     expect(first.querySelector('a[href="/module-results/nextid"]')).toBeTruthy();
     expect(first.querySelector('a[href="/nextdeveloper/nextid"]')).toBeTruthy();
+    expect(root.querySelector('a[href="/nextdeveloper/standards"]')).toBeTruthy();
+    expect(root.querySelector('a[href="/nextdeveloper/technology-upgrade"]')).toBeTruthy();
     expect(root.querySelectorAll('article')[1].querySelector('a[href="/nextdeveloper/nextperson"]')).toBeTruthy();
     expect(root.querySelectorAll('article')[1].querySelector('a[href="/module-results/nextperson"]')).toBeTruthy();
   });

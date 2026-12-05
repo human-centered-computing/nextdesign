@@ -78,7 +78,7 @@
       "name": "NextDeveloper",
       "status": "implemented-local-pilot",
       "repository": "nextdeveloper",
-      "sourceRevision": "3432c1a2a7ee8a0fbe1a990a8a2c9fb27984df41",
+      "sourceRevision": "2c35f15dfba53e727c40e2e00a336f0a9212d24d",
       "documentCount": 23,
       "apiPublished": false
     },
@@ -339,7 +339,7 @@
       "name": "NextDesign",
       "status": "documentation-or-legacy-migration-pending",
       "repository": "nextdesign",
-      "sourceRevision": "882c4ebac95c1ca443c80d57d3c27463ca7e6a7c",
+      "sourceRevision": "ec9f516263068b3c7943410bea7dcab61d76ceb2",
       "documentCount": 12,
       "apiPublished": false
     },
@@ -393,7 +393,7 @@
       "name": "NextRoadmap",
       "status": "implemented-local-pilot",
       "repository": "nextroadmap",
-      "sourceRevision": "8701bd8b39c778562684765e38075ee22f3619de",
+      "sourceRevision": "7b7afeb0df6992dbf0ab8e576288ada0d2eb97a8",
       "documentCount": 5,
       "apiPublished": false
     },
@@ -431,6 +431,33 @@
       "repository": "nextshield",
       "sourceRevision": "00ba86a7336750f0c09ce98d7a97177dc43e042b",
       "documentCount": 15,
+      "apiPublished": false
+    },
+    {
+      "id": "nextethics",
+      "name": "NextEthics",
+      "status": "workspace-awaiting-council-connector",
+      "repository": "nextethics",
+      "sourceRevision": "f47b51b7aa0da0aa00718c790f306cdf421f061e",
+      "documentCount": 12,
+      "apiPublished": false
+    },
+    {
+      "id": "standards",
+      "name": "Software standards",
+      "status": "published-guidance",
+      "repository": "nextroadmap",
+      "sourceRevision": "7b7afeb0df6992dbf0ab8e576288ada0d2eb97a8",
+      "documentCount": 1,
+      "apiPublished": false
+    },
+    {
+      "id": "technology-upgrade",
+      "name": "Technology upgrade roadmap",
+      "status": "published-guidance",
+      "repository": "nextroadmap",
+      "sourceRevision": "7b7afeb0df6992dbf0ab8e576288ada0d2eb97a8",
+      "documentCount": 1,
       "apiPublished": false
     }
   ]
