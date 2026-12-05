@@ -73,6 +73,7 @@
           <span class="nd-footer__eyebrow" data-nd-footer-i="resources">Resources</span>
           <nav class="nd-footer__links" aria-label="Resources" data-nd-footer-nav="resources">
           <a class="nd-footer__link" href="https://nextlife.harran.edu.tr/nextsupport"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C8 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-6-1-10 2zm0 0v15"/></svg><span data-nd-footer-i="docs">Documentation</span></a>
+          <a class="nd-footer__link" data-nextsupport-online="true"><span data-nd-footer-i="aiSupport">Ask AI</span></a>
           <a class="nd-footer__link" href="https://nextlife.harran.edu.tr/NextEthics"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3 8 8 10 5-2 8-5 8-10V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg><span data-nd-footer-i="privacy">Privacy</span></a>
           <a hidden class="nd-footer__link nd-footer__contributions" data-nd-module-contributions="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v5m0 0H5v5m7-5h7v5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg><span data-nd-footer-i="contributions">Contributions</span></a>
           <a hidden class="nd-footer__link nd-footer__impact" data-nd-module-results="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.5a5.5 5.5 0 0 0 0-7.8z"/><path d="M3 11h5l2-3 3 6 2-3h6"/></svg><span data-nd-footer-i="humanImpact">Human Impact</span></a>
@@ -99,6 +100,7 @@
       "resources": "Resources",
       "ecosystem": "Ecosystem",
       "docs": "Documentation",
+      "aiSupport": "Ask AI",
       "privacy": "Privacy",
       "mission": "Built with humans and AI, for humanity.",
       "contributions": "Contributions",
@@ -112,6 +114,7 @@
       "resources": "Kaynaklar",
       "ecosystem": "Ekosistem",
       "docs": "Dokümantasyon",
+      "aiSupport": "Yapay zekâya sor",
       "privacy": "Gizlilik",
       "mission": "İnsanlık için, insan ve yapay zekâ iş birliğiyle geliştirildi.",
       "contributions": "Katkılar",
@@ -125,6 +128,7 @@
       "resources": "Ressourcen",
       "ecosystem": "Ökosystem",
       "docs": "Dokumentation",
+      "aiSupport": "KI fragen",
       "privacy": "Datenschutz",
       "mission": "Von Menschen und KI gemeinsam entwickelt – für die Menschheit.",
       "contributions": "Beiträge",
@@ -138,6 +142,7 @@
       "resources": "الموارد",
       "ecosystem": "المنظومة",
       "docs": "التوثيق",
+      "aiSupport": "اسأل الذكاء الاصطناعي",
       "privacy": "الخصوصية",
       "mission": "طُوّر بتعاون الإنسان والذكاء الاصطناعي من أجل الإنسانية.",
       "contributions": "المساهمات",
@@ -149,6 +154,8 @@
     const contribution=footer.querySelector('[data-nd-module-contributions]');
     const impact=footer.querySelector('[data-nd-module-results]');
     const currentModule=location.pathname.split('/').filter(Boolean)[0];
+    footer.querySelector('[data-nextsupport-online]').href='https://nextlife.harran.edu.tr/nextsupport?help=new&module='+encodeURIComponent(currentModule);
+    footer.querySelector('[data-nd-footer-i="docs"]').closest('a').href='https://nextlife.harran.edu.tr/nextsupport/'+encodeURIComponent(currentModule);
     if(['nextdeveloper','nextcontribution','nextledger','nextcode'].includes(currentModule)){
       contribution.href='/module-contributions/'+currentModule;contribution.hidden=false;
       impact.href='/module-results/'+currentModule;impact.hidden=false;

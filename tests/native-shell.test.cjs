@@ -67,10 +67,11 @@ test('shared footer keeps the approved credit, Harran icon, localized links and 
     const footer=w.document.querySelector('.nd-workspace > .nd-footer--standard');assert.ok(footer);
     assert.equal(footer.querySelector('.nd-footer__logo').getAttribute('src'),'assets/nextdesign/nextlife-harran-icon.png');
     assert.match(footer.textContent,/Murat Delen/);assert.match(footer.textContent,/Human-Centered Transformation Architect/);assert.match(footer.textContent,/2027/);
-    assert.ok(footer.querySelector('a[href="https://nextlife.harran.edu.tr/nextsupport"]'));
+    assert.equal(footer.querySelector('[data-nd-footer-i="docs"]').closest('a').getAttribute('href'),'https://nextlife.harran.edu.tr/nextsupport/'+module);
+    assert.equal(footer.querySelector('[data-nextsupport-online]').getAttribute('href'),'https://nextlife.harran.edu.tr/nextsupport?help=new&module='+module);
     assert.ok(footer.querySelector('a[href="https://nextlife.harran.edu.tr/NextEthics"]'));
     assert.equal(footer.querySelectorAll('.nd-footer__ecosystem a').length,3);
-    assert.equal(footer.querySelectorAll('.nd-footer__resources a').length,4);
+    assert.equal(footer.querySelectorAll('.nd-footer__resources a').length,5);
     for (const [url,label] of [['https://github.com/human-centered-computing/nextagora','NextAgora'],['https://human-centered-computing.github.io/human-centered-universe','Human-Centered Universe']]){
       const link=footer.querySelector('.nd-footer__ecosystem a[href="'+url+'"]');assert.ok(link);assert.equal(link.querySelector('span').textContent,label);assert.equal(link.target,'_blank');assert.match(link.rel,/noopener/);
     }

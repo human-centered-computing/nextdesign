@@ -42,9 +42,11 @@ test('NextCode keeps its native footer while receiving the shared NextLife foote
   assert.equal(footer.querySelector('.nd-footer__field').textContent,'İnsan Merkezli Bilişim');
   assert.equal(footer.querySelector('[data-nd-module-contributions]').getAttribute('href'),'/module-contributions/nextcode');
   assert.equal(footer.querySelector('[data-nd-module-results]').getAttribute('href'),'/module-results/nextcode');
+  assert.equal(footer.querySelector('[data-nextsupport-online]').getAttribute('href'),'https://nextlife.harran.edu.tr/nextsupport?help=new&module=nextcode');
+  assert.equal(footer.querySelector('[data-nd-footer-i="docs"]').closest('a').getAttribute('href'),'https://nextlife.harran.edu.tr/nextsupport/nextcode');
   assert.equal(footer.querySelector('[data-nd-footer-i="humanImpact"]').textContent,'İnsana Etkisi');
   assert.equal(footer.querySelectorAll('.nd-footer__ecosystem a').length,3);
-  assert.equal(footer.querySelectorAll('.nd-footer__resources a').length,4);
+  assert.equal(footer.querySelectorAll('.nd-footer__resources a').length,5);
   for(const url of ['https://github.com/human-centered-computing/nextagora','https://human-centered-computing.github.io/human-centered-universe'])assert.equal(footer.querySelector('.nd-footer__ecosystem a[href="'+url+'"]').target,'_blank');
   assert.equal(doc.querySelectorAll('[data-nd-module-contributions]').length,1);
   assert.match(footer.textContent,/2027/);assert.match(footer.textContent,/Murat Delen/);

@@ -54,6 +54,6 @@ Module API and guide snapshots are available at `/nextdeveloper/<module-id>`, fo
 
 ### NextSupport online pilot
 
-`/nextsupport?help=new` opens online documentation-grounded AI support. The first pilot uses `module=nextnotify`, including the NextNotify guide's help action. Pinned guide excerpts remain readable if generation is unavailable; existing support records remain under “Destek taleplerim”.
+`/nextsupport?help=new` opens online documentation-grounded AI support. The selected module is carried by `module=<id>` from the shared footer or guide. The list covers all 49 configured modules, filtered by server-side user permissions. The existing NextAI `support-ai` agent answers from authorized pinned guide excerpts. Modules without an approved guide explicitly report insufficient evidence. Guide excerpts remain readable if generation is unavailable; existing support records remain under “Destek taleplerim”.
 
 Set `NEXTSUPPORT_ONLINE_API_URL` to the Java 25 NextSupport candidate (default `http://hcc-nextsupport-java:8197`). Nginx sends only `/api/nextsupport/online/` there; all other support APIs retain `NEXTSUPPORT_API_URL` and the existing Python service. Build with Node 26. See [NextSupport pilot setup and acceptance](https://github.com/human-centered-computing/nextsupport/blob/feat/nextsupport-java-ai/docs/JAVA-ONLINE-SUPPORT-PILOT.md). This change does not switch the institution's live deployment.

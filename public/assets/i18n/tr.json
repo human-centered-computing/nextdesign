@@ -582,5 +582,6 @@
   "ethics.on": "Etkin",
   "ethics.off": "Kurum ayarıyla kapalı",
   "ethics.source": "Kaynak ve gözlem zamanı",
-  "ethics.notAudit": "Bu bir politika ayarı kontrolüdür; bağımsız denetim, tespit kalitesi testi veya kurul kararının uygulandığına dair kanıt değildir."
+  "ethics.notAudit": "Bu bir politika ayarı kontrolüdür; bağımsız denetim, tespit kalitesi testi veya kurul kararının uygulandığına dair kanıt değildir.",
+  "footer.aiSupport": "Yapay zekâya sor"
 }

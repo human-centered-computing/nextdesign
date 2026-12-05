@@ -1,15 +1,14 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize } from 'rxjs';
+import { Subject, finalize, takeUntil } from 'rxjs';
 import { ApiClient } from '../../core/http/api-client.service';
 
 interface Guide { title: string; url: string; excerpt: string }
 interface Answer { answer: string; sources: Guide[] }
 interface Turn { question: string; result: Answer }
-const MODULES: Record<string,string> = { nextnotify: 'NextNotify' };
-const HELP = 'https://github.com/human-centered-computing/nextnotify/blob/bdfc2c495ef11d62a833d79d09013308949bd9bb/README.md#implemented-mvp';
+interface ModuleOption { id: string; name: string; hasGuides: boolean }
 
 @Component({
   selector: 'nl-online-support',
@@ -21,12 +20,14 @@ const HELP = 'https://github.com/human-centered-computing/nextnotify/blob/bdfc2c
       <p>Modülünüzü seçin. Yanıtlar yapay zekâ tarafından hazırlanır; kaynakları kontrol edin ve parola gibi gizli bilgiler paylaşmayın.</p>
       <label for="support-module">Modül</label>
       <select id="support-module" [ngModel]="module()" (ngModelChange)="selectModule($event)" [disabled]="busy()">
-        @for (item of modules; track item[0]) { <option [value]="item[0]">{{item[1]}}</option> }
+        <option value="">Modül seçin</option>
+        @if (module() && !selectedModule()) { <option [value]="module()" disabled>{{module()}} — erişim doğrulanamadı</option> }
+        @for (item of modules(); track item.id) { <option [value]="item.id">{{item.name}}</option> }
       </select>
       <form (ngSubmit)="ask()">
         <label for="support-question">Teknik sorunuz</label>
         <textarea id="support-question" name="question" rows="3" maxlength="1600" [(ngModel)]="question"></textarea>
-        <button type="submit" [disabled]="busy() || !question.trim()">Yapay zekâya sor</button>
+        <button type="submit" [disabled]="busy() || !selectedModule() || !question.trim()">Yapay zekâya sor</button>
       </form>
       <div role="status">
         @if (busy()) { <p>Yanıt hazırlanıyor…</p> }
@@ -35,7 +36,7 @@ const HELP = 'https://github.com/human-centered-computing/nextnotify/blob/bdfc2c
       <section aria-label="Destek konuşması">
         @for (turn of turns(); track $index) {
           <article><h2>{{turn.question}}</h2><p class="answer">{{turn.result.answer}}</p>
-            <h3>Yanıta sağlanan kılavuzlar</h3>
+            @if (turn.result.sources.length) { <h3>Yanıta sağlanan kılavuzlar</h3> }
             <ul>@for (source of turn.result.sources; track source.url) {
               <li><a [href]="source.url" target="_blank" rel="noopener noreferrer">{{source.title}}</a></li>
             }</ul>
@@ -47,9 +48,11 @@ const HELP = 'https://github.com/human-centered-computing/nextnotify/blob/bdfc2c
         <ul>@for (guide of guides(); track guide.url) {
           <li><a [href]="guide.url" target="_blank" rel="noopener noreferrer">{{guide.title}}</a><p>{{guide.excerpt}}</p></li>
         }</ul>
-      } @else {
-        <a [href]="fallbackGuide" target="_blank" rel="noopener noreferrer">NextNotify genel kılavuzu</a>
+      } @else if (module()) {
+        <p>Bu modül için onaylı kılavuz henüz bulunmuyor veya erişim doğrulanamadı. Kaynak yeterli olmadan yanıt üretilmez.</p>
       }
+      @if (module()) { <a [href]="fallbackGuide()">Seçili modülün kılavuz sayfası</a> }
+      @else { <a href="/nextsupport">Tüm modül kılavuzları</a> }
     </section>
   `,
   styles: [`
@@ -65,9 +68,12 @@ export class OnlineSupportComponent {
   private readonly api = inject(ApiClient);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
-  readonly modules = Object.entries(MODULES);
-  readonly fallbackGuide = HELP;
-  readonly module = signal(this.route.snapshot.queryParamMap.get('module')?.toLowerCase() ?? 'nextnotify');
+  private readonly router = inject(Router);
+  private readonly contextChanged = new Subject<void>();
+  readonly modules = signal<ModuleOption[]>([]);
+  readonly module = signal('');
+  readonly selectedModule = computed(() => this.modules().find(m => m.id === this.module()));
+  readonly fallbackGuide = computed(() => '/nextsupport/' + encodeURIComponent(this.module()));
   readonly guides = signal<Guide[]>([]);
   readonly turns = signal<Turn[]>([]);
   readonly busy = signal(false);
@@ -75,36 +81,43 @@ export class OnlineSupportComponent {
   question = '';
 
   constructor() {
-    const requested = this.module();
-    if (!Object.hasOwn(MODULES, requested)) {
-      this.module.set('nextnotify');
-      this.error.set('Bu modül henüz pilot desteğe dahil değil. NextNotify kılavuzuna göz atabilirsiniz.');
-    }
-    this.loadGuides();
+    this.api.get<ModuleOption[]>('nextsupport/online/modules').pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: modules => this.modules.set(modules),
+      error: () => this.error.set('Modül erişimleri doğrulanamadı. Kılavuzlara göz atabilirsiniz.')
+    });
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      const selected = (params.get('module') ?? '').toLowerCase();
+      if (selected === this.module()) return;
+      this.contextChanged.next();
+      this.module.set(selected);
+      this.turns.set([]);
+      this.guides.set([]);
+      this.question = '';
+      this.error.set('');
+      if (selected) this.loadGuides(selected);
+    });
   }
 
   selectModule(module: string): void {
-    if (!Object.hasOwn(MODULES, module) || this.busy()) return;
-    this.module.set(module);
-    this.turns.set([]);
-    this.error.set('');
-    this.loadGuides();
+    if (this.busy() || !this.modules().some(m => m.id === module)) return;
+    void this.router.navigate([], {relativeTo: this.route, queryParams: {help: 'new', module}, queryParamsHandling: 'merge'});
   }
 
-  private loadGuides(): void {
-    const selected = this.module();
-    this.guides.set([]);
-    this.api.get<Guide[]>(`nextsupport/online/${selected}/guides`).pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({next: guides => { if (selected === this.module()) this.guides.set(guides); }, error: () => {}});
+  private loadGuides(selected: string): void {
+    this.api.get<Guide[]>(`nextsupport/online/${encodeURIComponent(selected)}/guides`)
+      .pipe(takeUntil(this.contextChanged), takeUntilDestroyed(this.destroyRef))
+      .subscribe({next: guides => this.guides.set(guides), error: () => {
+        this.error.set('Seçili modülün kılavuzlarına erişim doğrulanamadı.');
+      }});
   }
 
   ask(): void {
     const question = this.question.trim();
-    if (!question || this.busy()) return;
+    if (!question || !this.selectedModule() || this.busy()) return;
     this.busy.set(true);
     this.error.set('');
     this.api.post<Answer>(`nextsupport/online/${this.module()}/answer`, {question})
-      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.busy.set(false)))
+      .pipe(takeUntil(this.contextChanged), takeUntilDestroyed(this.destroyRef), finalize(() => this.busy.set(false)))
       .subscribe({
         next: result => {
           this.turns.update(turns => [...turns.slice(-9), {question, result}]);

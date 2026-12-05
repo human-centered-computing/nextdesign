@@ -582,5 +582,6 @@
   "ethics.on": "Enabled",
   "ethics.off": "Disabled by institution setting",
   "ethics.source": "Source and observation time",
-  "ethics.notAudit": "This is a policy configuration check, not an independent audit, detector-quality test or proof that a Council decision was implemented."
+  "ethics.notAudit": "This is a policy configuration check, not an independent audit, detector-quality test or proof that a Council decision was implemented.",
+  "footer.aiSupport": "Ask AI"
 }

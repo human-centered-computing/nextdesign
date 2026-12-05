@@ -366,6 +366,7 @@
               <span class="nd-footer__eyebrow">{{ 'footer.resources' | t }}</span>
               <nav class="nd-footer__links" [attr.aria-label]="'footer.resources' | t">
               <a class="nd-footer__link" [href]="documentationUrl()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C8 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-6-1-10 2zm0 0v15"/></svg><span>{{ 'footer.documentation' | t }}</span></a>
+              <a class="nd-footer__link" [href]="onlineSupportUrl()" data-nextsupport-online="true">{{ 'footer.aiSupport' | t }}</a>
               <a class="nd-footer__link" href="https://nextlife.harran.edu.tr/NextEthics"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3 8 8 10 5-2 8-5 8-10V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg><span>{{ 'footer.privacy' | t }}</span></a>
               @if (footerModuleId(); as moduleId) {
                 <a [routerLink]="['/module-contributions', moduleId]" class="nd-footer__link nd-footer__contributions"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v5m0 0H5v5m7-5h7v5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg><span>{{ 'footer.contributions' | t }}</span></a>

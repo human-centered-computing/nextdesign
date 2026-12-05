@@ -25,6 +25,8 @@ describe('module context across contribution and result pages',()=>{
   shell.currentPath.set('/module-contributions/nextai?project=example');expect(shell.activeModule()?.id).toBe('nextai');expect(shell.footerModuleId()).toBe('nextai');
   shell.currentPath.set('/module-results/nextvoice');expect(shell.activeModule()?.id).toBe('nextvoice');expect(shell.footerModuleId()).toBe('nextvoice');expect(shell.activeModule()?.icon).toBe('VC');
   expect(shell.documentationUrl()).toBe('https://nextlife.harran.edu.tr/nextsupport/nextvoice');
+  expect(shell.onlineSupportUrl()).toBe('https://nextlife.harran.edu.tr/nextsupport?help=new&module=nextvoice');
+  shell.currentPath.set('/nextsupport?help=new&module=nextai');expect(shell.onlineSupportUrl()).toBe('https://nextlife.harran.edu.tr/nextsupport?help=new&module=nextai');
   shell.currentPath.set('/nextsupport/nextai?help=guide');expect(shell.documentationUrl()).toBe('https://nextlife.harran.edu.tr/nextsupport/nextai');
   shell.currentPath.set('/nextsupport/unknown');expect(shell.documentationUrl()).toBe('https://nextlife.harran.edu.tr/nextsupport');
   shell.currentPath.set('/home');expect(shell.footerModuleId()).toBe('nextlife');expect(shell.activeModule()?.icon).toBe('NL');

@@ -536,5 +536,6 @@
   "ethics.on": "Aktiviert",
   "ethics.off": "Durch Institutionseinstellung deaktiviert",
   "ethics.source": "Quelle und Beobachtungszeit",
-  "ethics.notAudit": "Konfigurationsprüfung, kein unabhängiges Audit, Erkennungstest oder Nachweis einer Ratsumsetzung."
+  "ethics.notAudit": "Konfigurationsprüfung, kein unabhängiges Audit, Erkennungstest oder Nachweis einer Ratsumsetzung.",
+  "footer.aiSupport": "KI fragen"
 }

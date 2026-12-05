@@ -60,12 +60,22 @@ export class ShellComponent {
     return this.activeModule()?.id ?? (segment === 'nextdesign' ? segment : null);
   });
 
+  readonly documentationModuleId = computed(() => {
+    const [path, query = ''] = this.currentPath().split('?');
+    const segments = path.split('/').filter(Boolean).map(part => part.split(';', 1)[0]);
+    if (segments[0] === 'nextsupport') {
+      const selected = segments[1] ?? new URLSearchParams(query).get('module');
+      if (selected) return selected === 'nextlife' || this.catalog.findById(selected) ? selected : null;
+    }
+    return this.footerModuleId();
+  });
   readonly documentationUrl = computed(() => {
-    const segments = this.currentPath().split(/[?#]/, 1)[0].split('/').filter(Boolean).map(part => part.split(';', 1)[0]);
-    const id = segments[0] === 'nextsupport' && segments[1]
-      ? (segments[1] === 'nextlife' || this.catalog.findById(segments[1]) ? segments[1] : null)
-      : this.footerModuleId();
+    const id = this.documentationModuleId();
     return 'https://nextlife.harran.edu.tr/nextsupport' + (id ? '/' + encodeURIComponent(id) : '');
+  });
+  readonly onlineSupportUrl = computed(() => {
+    const id = this.documentationModuleId();
+    return 'https://nextlife.harran.edu.tr/nextsupport?help=new' + (id ? '&module=' + encodeURIComponent(id) : '');
   });
 
   readonly normalizedQuery = computed(() => this.sidebarQuery().trim().toLocaleLowerCase());
