@@ -41,3 +41,7 @@ npm run build
 
 **GNU Affero General Public License v3.0 (AGPL-3.0)** ile lisanslanmıştır. Bkz. [LICENSE](LICENSE).
 
+
+## NextLife entegrasyonu — yerel pilot
+
+Modül, NextLife ortak kabuğunda ve dört dilli arayüzünde `/nextshield` yolundadır. Tarayıcı istekleri `nextshield-api` hedefli RS256 NextID erişim belirteci, yapılandırılan `institution_id` ve tam `nextshield.view` rolünü gerektirir. `NEXTSHIELD_ISSUER`, `NEXTSHIELD_JWKS_URL`, `NEXTSHIELD_INSTITUTION_ID` ayarlanır. Ortak servis anahtarı yalnızca güvenilir NextAI çağrılarında kullanılır; tarayıcıya gönderilmez. Maskeleme, geri yükleme ve silme oturum sahibine bağlıdır. Başka kullanıcı veya servis, oturum anahtarlarını bilse de kullanıcının verilerini geri yükleyemez. [NextConfig dağıtımı](https://github.com/human-centered-computing/nextconfig/tree/main/harran.edu.tr/NextShield). Metin tespiti eksik olabilir; üretim onayı değildir.

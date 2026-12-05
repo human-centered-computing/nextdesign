@@ -108,6 +108,7 @@ const FALLBACK_MODULE_SECTIONS: Record<string, string> = {
   nextsearch: 'Analiz ve Sistem',
   nextaudit: 'Güvenlik ve Yönetişim',
   nextcouncil: 'Güvenlik ve Yönetişim',
+  nextshield: 'Güvenlik ve Yönetişim',
   nextsecurity: 'Güvenlik ve Yönetişim'
 };
 
@@ -148,6 +149,7 @@ const RICH_TEMPLATES = new Set(['nextdesign', 'nextvoice', 'nextorg', 'nextdevel
 
 const TRANSLATED_DESC_IDS = new Set([
   'nextdesign',
+  'nextshield',
   'nextmessage',
   'nextvoice',
   'nextvoicecenter',

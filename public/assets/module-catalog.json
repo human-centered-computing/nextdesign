@@ -668,6 +668,31 @@
           }
         ]
       }
+    },
+    {
+      "module": "NextShield",
+      "status": "implemented-local-pilot",
+      "configurationPath": "harran.edu.tr/NextShield",
+      "productPath": "https://github.com/human-centered-computing/nextshield",
+      "entryUrl": "https://nextlife.harran.edu.tr/nextshield",
+      "navigation": {
+        "enabled": true,
+        "id": "nextshield",
+        "label": "NextShield",
+        "section": "Güvenlik ve Yönetişim",
+        "icon": "SH",
+        "permission": "nextshield.view",
+        "description": "Kişisel verileri yerelde maskele ve geri yükle",
+        "url": "https://nextlife.harran.edu.tr/nextshield",
+        "healthChecks": [
+          {
+            "url": "http://hcc-nextshield-api:8188/healthz",
+            "expectJson": {
+              "status": "ok"
+            }
+          }
+        ]
+      }
     }
   ],
   "routing": {
