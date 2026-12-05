@@ -6,7 +6,7 @@
       "name": "NextAI",
       "status": "implemented-local-pilot",
       "repository": "nextai",
-      "sourceRevision": "1e42a928e2cc424bb16fda530e0a28f43e3dab1b",
+      "sourceRevision": "5649212e6e80a37fafb15ff3f8c25bccb00991a1",
       "documentCount": 19,
       "apiPublished": true
     },
@@ -339,7 +339,7 @@
       "name": "NextDesign",
       "status": "documentation-or-legacy-migration-pending",
       "repository": "nextdesign",
-      "sourceRevision": "bc185e847645d774c4c466fade857aa9daec615d",
+      "sourceRevision": "882c4ebac95c1ca443c80d57d3c27463ca7e6a7c",
       "documentCount": 12,
       "apiPublished": false
     },
