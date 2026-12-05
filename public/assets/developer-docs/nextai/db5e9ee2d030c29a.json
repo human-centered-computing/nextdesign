@@ -1,0 +1,437 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "NextAI Provider-neutral Gateway",
+    "version": "1.1.0",
+    "description": "Implemented text pilot. External masking is mandatory; local masking is institution-managed. Not production approval."
+  },
+  "servers": [
+    {
+      "url": "/api/nextai"
+    }
+  ],
+  "security": [
+    {
+      "NextID": []
+    }
+  ],
+  "paths": {
+    "/gateway/v1/generate": {
+      "post": {
+        "operationId": "generateDraft",
+        "summary": "Generate a governed text draft",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Unverified human-review draft; actual model/connection returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or classification policy"
+          },
+          "401": {
+            "description": "Missing or invalid NextID token"
+          },
+          "403": {
+            "description": "Missing institution scope or nextai.create"
+          },
+          "429": {
+            "description": "Gateway concurrency limit"
+          },
+          "503": {
+            "description": "Unapproved, disabled or unavailable destination"
+          }
+        }
+      }
+    },
+    "/gateway/v1/providers/{id}/generate": {
+      "post": {
+        "operationId": "generateViaProviderRoute",
+        "summary": "Generate through a centrally configured provider alias",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteGenerationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Unverified human-review draft; actual model/connection returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or classification policy"
+          },
+          "401": {
+            "description": "Missing or invalid NextID token"
+          },
+          "403": {
+            "description": "Missing institution scope or nextai.create"
+          },
+          "429": {
+            "description": "Gateway concurrency limit"
+          },
+          "503": {
+            "description": "Unapproved, disabled or unavailable destination"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/gateway/v1/providers": {
+      "get": {
+        "operationId": "listProviderRoutes",
+        "summary": "List central provider routes and registry readiness; requires nextai.view",
+        "responses": {
+          "200": {
+            "description": "NextAI route catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProviderRoute"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token"
+          },
+          "403": {
+            "description": "Institution scope or role missing"
+          }
+        }
+      }
+    },
+    "/settings": {
+      "get": {
+        "operationId": "getWorkspaceSettings",
+        "summary": "Read settings (nextai.view)",
+        "responses": {
+          "200": {
+            "description": "Settings; no external masking bypass",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid identity"
+          },
+          "403": {
+            "description": "Operation or institution scope denied"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putWorkspaceSettings",
+        "summary": "Update institution settings (nextai.manage)",
+        "responses": {
+          "200": {
+            "description": "Settings; no external masking bypass",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid identity"
+          },
+          "403": {
+            "description": "Operation or institution scope denied"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceSettings"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/policy": {
+      "get": {
+        "operationId": "readPrivacyPolicy",
+        "summary": "Read assistance readiness and mandatory privacy metadata (nextai.view)",
+        "responses": {
+          "200": {
+            "description": "mode, providerConfigured, requiresHumanReview, automaticActionsEnabled and privacy.privacy fields declare externalMasking=MANDATORY, onShieldFailure=BLOCK, confidential=LOCAL_ONLY and restricted=DENY."
+          },
+          "401": {
+            "description": "Invalid identity"
+          },
+          "403": {
+            "description": "Operation or institution scope denied"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "NextID": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "GenerationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "module",
+          "purpose",
+          "dataClassification",
+          "modelId",
+          "connectionId",
+          "text",
+          "maxOutputTokens"
+        ],
+        "properties": {
+          "module": {
+            "type": "string",
+            "pattern": "^Next[A-Za-z0-9]{1,60}$"
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "dataClassification": {
+            "type": "string",
+            "enum": [
+              "PUBLIC",
+              "INTERNAL",
+              "CONFIDENTIAL",
+              "RESTRICTED"
+            ]
+          },
+          "modelId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "connectionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "maxOutputTokens": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
+          }
+        }
+      },
+      "GenerationResult": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "module",
+          "modelId",
+          "connectionId",
+          "text",
+          "fallbackUsed",
+          "requiresHumanReview",
+          "verified",
+          "executedActions"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "connectionId": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 48000
+          },
+          "fallbackUsed": {
+            "type": "boolean"
+          },
+          "requiresHumanReview": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "verified": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "executedActions": {
+            "type": "array",
+            "maxItems": 0,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "RouteGenerationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "module",
+          "purpose",
+          "dataClassification",
+          "text",
+          "maxOutputTokens"
+        ],
+        "properties": {
+          "module": {
+            "type": "string",
+            "pattern": "^Next[A-Za-z0-9]{1,60}$"
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "dataClassification": {
+            "type": "string",
+            "enum": [
+              "PUBLIC",
+              "INTERNAL",
+              "CONFIDENTIAL",
+              "RESTRICTED"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "maxOutputTokens": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
+          }
+        }
+      },
+      "ProviderRoute": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "modelId",
+          "connectionId",
+          "enabled",
+          "local"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "connectionId": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "local": {
+            "type": "boolean"
+          }
+        }
+      },
+      "WorkspaceSettings": {
+        "type": "object",
+        "required": [
+          "generationEnabled",
+          "externalEnabled",
+          "maxInputCharacters",
+          "maxOutputTokens"
+        ],
+        "properties": {
+          "generationEnabled": {
+            "type": "boolean"
+          },
+          "externalEnabled": {
+            "type": "boolean",
+            "description": "Permit approved external destinations; masking remains mandatory."
+          },
+          "localMaskingEnabled": {
+            "type": "boolean",
+            "default": false,
+            "description": "Require masking for LOCAL generation too; nextai.manage required to change."
+          },
+          "maxInputCharacters": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16000
+          },
+          "maxOutputTokens": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
+          }
+        }
+      }
+    }
+  }
+}

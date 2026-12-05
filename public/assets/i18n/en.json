@@ -538,5 +538,22 @@
   "shield.category": "Category",
   "shield.selectionHint": "Select 2–250 characters in the original text first.",
   "shield.importError": "Unsupported file or limit exceeded. Use a supported text file of at most 16,000 characters.",
-  "shield.imported": "Text imported locally. Select encode when ready."
+  "shield.imported": "Text imported locally. Select encode when ready.",
+  "developerDocs.title": "API & documentation",
+  "developerDocs.intro": "Versioned API contracts, integration guides and module analyses.",
+  "developerDocs.allModules": "All modules",
+  "developerDocs.search": "Find a module",
+  "developerDocs.unavailable": "Documentation is unavailable for this module.",
+  "developerDocs.loading": "Loading documentation…",
+  "developerDocs.snapshot": "Source revision:",
+  "developerDocs.scope": "A published document does not grant API access or establish production readiness. Examples are not executed by this page.",
+  "developerDocs.noApi": "No API contract has been published in this documentation snapshot. Consult the guides and analysis.",
+  "developerDocs.documents": "Documents",
+  "developerDocs.empty": "No published document is included yet.",
+  "developerDocs.source": "View source revision",
+  "developerDocs.download": "Download document",
+  "developerDocs.languageFallback": "Original source language shown; a translation is not available for this document.",
+  "developerDocs.api": "API contract & usage",
+  "developerDocs.guide": "Guide",
+  "developerDocs.analysis": "Analysis"
 }

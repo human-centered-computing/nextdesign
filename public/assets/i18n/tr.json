@@ -538,5 +538,22 @@
   "shield.category": "Kategori",
   "shield.selectionHint": "Önce orijinal metinde 2–250 karakter seçin.",
   "shield.importError": "Desteklenmeyen dosya veya sınır aşıldı. En fazla 16.000 karakterlik desteklenen metin dosyası kullanın.",
-  "shield.imported": "Metin yerelde okundu. Hazır olduğunuzda maskeleyin."
+  "shield.imported": "Metin yerelde okundu. Hazır olduğunuzda maskeleyin.",
+  "developerDocs.title": "API ve dokümanlar",
+  "developerDocs.intro": "Sürümlü API sözleşmeleri, entegrasyon rehberleri ve modül analizleri.",
+  "developerDocs.allModules": "Tüm modüller",
+  "developerDocs.search": "Modül bul",
+  "developerDocs.unavailable": "Bu modülün dokümanları kullanılamıyor.",
+  "developerDocs.loading": "Dokümanlar yükleniyor…",
+  "developerDocs.snapshot": "Kaynak sürümü:",
+  "developerDocs.scope": "Bir dokümanın yayımlanması API yetkisi veya üretim hazırlığı sağlamaz. Bu sayfa örnekleri çalıştırmaz.",
+  "developerDocs.noApi": "Bu doküman sürümünde yayımlanmış API sözleşmesi yok. Rehberlere ve analize bakın.",
+  "developerDocs.documents": "Dokümanlar",
+  "developerDocs.empty": "Henüz yayımlanmış doküman eklenmedi.",
+  "developerDocs.source": "Kaynak sürümünü aç",
+  "developerDocs.download": "Dokümanı indir",
+  "developerDocs.languageFallback": "Doküman kaynak dilinde gösteriliyor; bu dokümanın seçili dilde çevirisi yok.",
+  "developerDocs.api": "API sözleşmesi ve kullanım",
+  "developerDocs.guide": "Rehber",
+  "developerDocs.analysis": "Analiz"
 }

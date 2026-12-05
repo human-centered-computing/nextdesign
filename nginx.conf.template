@@ -8,6 +8,7 @@ server {
  resolver 127.0.0.11 valid=10s;
  add_header X-Content-Type-Options nosniff always;
  location /assets/i18n/ { add_header Cache-Control "no-cache, must-revalidate"; try_files $uri =404; }
+ location /assets/developer-docs/ { add_header Cache-Control "no-cache, must-revalidate" always; try_files $uri =404; }
  location = /health { return 200 'ok'; add_header Content-Type text/plain; }
  location = /assets/module-catalog.json { add_header Cache-Control no-store always; try_files $uri =404; }
  location = /assets/runtime-config.json { add_header Cache-Control no-store; }

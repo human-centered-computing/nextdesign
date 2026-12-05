@@ -104,5 +104,6 @@
   "deliveryTest": "Test suite",
   "deliveryAdvanced": "Advanced bundle input (optional)",
   "deliveryFilesLimit": "Select a folder containing 1–20 changed text files, including tests.",
-  "deliveryReasonRequired": "Enter a decision rationale first."
+  "deliveryReasonRequired": "Enter a decision rationale first.",
+  "apiDocumentation": "API & documentation"
 }

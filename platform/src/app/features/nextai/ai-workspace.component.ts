@@ -8,7 +8,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 interface Route {id:string;name:string;modelId:string;connectionId:string;enabled:boolean;local:boolean;}
 interface Dashboard {providers:number;models:number;connections:number;agents:number;enabledRoutes:number;routes:Route[];generationEnabled:boolean;}
-interface Settings {generationEnabled:boolean;externalEnabled:boolean;maxInputCharacters:number;maxOutputTokens:number;}
+interface Settings {localMaskingEnabled?:boolean;generationEnabled:boolean;externalEnabled:boolean;maxInputCharacters:number;maxOutputTokens:number;}
 interface Agent {name:string;instructions:string;routeId:string;dataClassification:string;maxOutputTokens:number;enabled:boolean;}
 interface Event {requestId:string;checkedAt:string;module:string;modelId:string;connectionId:string;success:boolean;fallbackUsed:boolean;latencyMs:number;inputCharacters:number;outputCharacters:number;code:string;}
 interface Usage {requests:number;successes:number;failures:number;latencyMs:number;inputCharacters:number;outputCharacters:number;since:string;recent:Event[];}
@@ -37,10 +37,11 @@ template:`
   @empty{<tr><td colspan="5">{{t('empty')}}</td></tr>}</tbody></table></div>
  }
  @if(section==='Settings'&&settings){
-  <p>{{t('settingsHint')}}</p>
+  <p>{{t('settingsHint')}}</p><p>{{t('externalMaskingMandatory')}}</p><a href="/nextdeveloper/nextai">{{t('apiDocumentation')}}</a>
   <form (ngSubmit)="saveSettings()" #settingsForm="ngForm"><fieldset [disabled]="!canManage()||busy()">
    <label class="check"><input type="checkbox" name="generation" [(ngModel)]="settings.generationEnabled">{{t('generationEnabled')}}</label>
    <label class="check"><input type="checkbox" name="external" [(ngModel)]="settings.externalEnabled">{{t('externalEnabled')}}</label>
+   <label class="check"><input type="checkbox" name="localMasking" [(ngModel)]="settings.localMaskingEnabled">{{t('localMaskingEnabled')}}</label>
    <label>{{t('maxInput')}}<input type="number" name="inputLimit" [(ngModel)]="settings.maxInputCharacters" required min="1" max="16000" step="1"></label>
    <label>{{t('maxOutput')}}<input type="number" name="outputLimit" [(ngModel)]="settings.maxOutputTokens" required min="1" max="8192" step="1"></label>
    @if(canManage()){<button type="submit" [disabled]="settingsForm.invalid||busy()">{{t('save')}}</button>}

@@ -104,5 +104,6 @@
   "deliveryTest": "Test yöntemi",
   "deliveryAdvanced": "İleri düzey paket girişi (isteğe bağlı)",
   "deliveryFilesLimit": "Testler dahil 1–20 değişen metin dosyası içeren klasörü seçin.",
-  "deliveryReasonRequired": "Önce karar gerekçesini yazın."
+  "deliveryReasonRequired": "Önce karar gerekçesini yazın.",
+  "apiDocumentation": "API ve dokümanlar"
 }

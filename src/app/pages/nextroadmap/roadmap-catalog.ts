@@ -18,6 +18,7 @@ export interface DocumentLink {
 }
 const ORG_URL = 'https://github.com/human-centered-computing';
 const DOCUMENTS: Readonly<Partial<Record<string, ModuleDocuments>>> = {
+  nextshield: { repository: 'nextshield', analysis: { en: 'NextShield/ANALYSIS.md', tr: 'NextShield/ANALYSIS.tr.md' } },
   nextai: { repository: 'nextai', analysis: { en: 'NextAI/ANALYSIS.md', tr: 'NextAI/ANALYSIS.tr.md' } },
   nextagora: { repository: 'nextagora', analysis: { en: 'NextAgora/ANALYSIS.md' } },
   nextapproval: { repository: 'nextapproval', analysis: { en: 'NextApproval/ANALYSIS.md', tr: 'NextApproval/ANALYSIS.tr.md' } },

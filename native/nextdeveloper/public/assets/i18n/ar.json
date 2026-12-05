@@ -104,5 +104,6 @@
   "deliveryTest": "طريقة الاختبار",
   "deliveryAdvanced": "إدخال حزمة متقدم (اختياري)",
   "deliveryFilesLimit": "اختر مجلدًا يحتوي على ١–٢٠ ملفًا نصيًا معدلاً مع الاختبارات.",
-  "deliveryReasonRequired": "اكتب مبرر القرار أولاً."
+  "deliveryReasonRequired": "اكتب مبرر القرار أولاً.",
+  "apiDocumentation": "واجهات API والوثائق"
 }

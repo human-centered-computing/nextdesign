@@ -104,5 +104,6 @@
   "deliveryTest": "Testverfahren",
   "deliveryAdvanced": "Erweiterte Paketeingabe (optional)",
   "deliveryFilesLimit": "Ordner mit 1–20 geänderten Textdateien einschließlich Tests auswählen.",
-  "deliveryReasonRequired": "Zuerst eine Entscheidungsbegründung eingeben."
+  "deliveryReasonRequired": "Zuerst eine Entscheidungsbegründung eingeben.",
+  "apiDocumentation": "API und Dokumentation"
 }

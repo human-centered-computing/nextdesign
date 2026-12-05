@@ -492,5 +492,22 @@
   "shield.category": "Kategorie",
   "shield.selectionHint": "Wählen Sie zuerst 2–250 Zeichen im Originaltext.",
   "shield.importError": "Datei nicht unterstützt oder zu groß. Verwenden Sie eine unterstützte Textdatei mit maximal 16.000 Zeichen.",
-  "shield.imported": "Text lokal importiert. Starten Sie die Maskierung, wenn Sie bereit sind."
+  "shield.imported": "Text lokal importiert. Starten Sie die Maskierung, wenn Sie bereit sind.",
+  "developerDocs.title": "API und Dokumentation",
+  "developerDocs.intro": "Versionierte API-Verträge, Integrationsleitfäden und Modulanalysen.",
+  "developerDocs.allModules": "Alle Module",
+  "developerDocs.search": "Modul suchen",
+  "developerDocs.unavailable": "Die Dokumentation dieses Moduls ist nicht verfügbar.",
+  "developerDocs.loading": "Dokumentation wird geladen…",
+  "developerDocs.snapshot": "Quellrevision:",
+  "developerDocs.scope": "Ein Dokument gewährt keinen API-Zugriff und belegt keine Produktionsreife. Beispiele werden hier nicht ausgeführt.",
+  "developerDocs.noApi": "In diesem Dokumentationsstand ist kein API-Vertrag veröffentlicht. Siehe Leitfäden und Analyse.",
+  "developerDocs.documents": "Dokumente",
+  "developerDocs.empty": "Noch kein veröffentlichtes Dokument enthalten.",
+  "developerDocs.source": "Quellrevision öffnen",
+  "developerDocs.download": "Dokument herunterladen",
+  "developerDocs.languageFallback": "Die Originalsprache wird angezeigt; keine Übersetzung für dieses Dokument verfügbar.",
+  "developerDocs.api": "API-Vertrag und Nutzung",
+  "developerDocs.guide": "Leitfaden",
+  "developerDocs.analysis": "Analyse"
 }

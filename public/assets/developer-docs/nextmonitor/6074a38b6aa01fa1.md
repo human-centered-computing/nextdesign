@@ -1,0 +1,3 @@
+# NextStorage monitoring pilot
+
+The NextDesign NextMonitor page displays tenant-scoped file state counts from GET /api/nextstorage/monitor. Requires the signed NextID tenant, approved browser client, nextstorage audience and nextmonitor.view. Counts cover metadata states, not available capacity. The page refreshes at 30-second intervals and removes stale values while refreshing or when the API is unavailable. No document names, actor IDs, object IDs or content are included. API reachability is not service availability; capacity, backup, restore and availability remain unknown until independently measured. No alerting, backups or full operational monitoring are claimed. Production acceptance requires separate capacity, recovery and availability evidence.

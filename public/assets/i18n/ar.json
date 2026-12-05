@@ -492,5 +492,22 @@
   "shield.category": "الفئة",
   "shield.selectionHint": "حدد أولًا من حرفين إلى 250 حرفًا في النص الأصلي.",
   "shield.importError": "ملف غير مدعوم أو تجاوز الحد. استخدم ملفًا نصيًا مدعومًا لا يتجاوز 16000 حرف.",
-  "shield.imported": "تم استيراد النص محليًا. ابدأ الإخفاء عندما تكون جاهزًا."
+  "shield.imported": "تم استيراد النص محليًا. ابدأ الإخفاء عندما تكون جاهزًا.",
+  "developerDocs.title": "واجهات API والوثائق",
+  "developerDocs.intro": "عقود API ذات إصدارات وأدلة التكامل وتحليلات الوحدات.",
+  "developerDocs.allModules": "جميع الوحدات",
+  "developerDocs.search": "البحث عن وحدة",
+  "developerDocs.unavailable": "وثائق هذه الوحدة غير متاحة.",
+  "developerDocs.loading": "جارٍ تحميل الوثائق…",
+  "developerDocs.snapshot": "إصدار المصدر:",
+  "developerDocs.scope": "نشر وثيقة لا يمنح صلاحية API ولا يثبت الجاهزية للإنتاج. لا تنفذ هذه الصفحة الأمثلة.",
+  "developerDocs.noApi": "لم يُنشر عقد API ضمن هذه النسخة من الوثائق. راجع الأدلة والتحليل.",
+  "developerDocs.documents": "الوثائق",
+  "developerDocs.empty": "لم تُدرج وثيقة منشورة بعد.",
+  "developerDocs.source": "فتح إصدار المصدر",
+  "developerDocs.download": "تنزيل الوثيقة",
+  "developerDocs.languageFallback": "تُعرض لغة المصدر الأصلية؛ لا تتوفر ترجمة لهذه الوثيقة.",
+  "developerDocs.api": "عقد API والاستخدام",
+  "developerDocs.guide": "دليل",
+  "developerDocs.analysis": "تحليل"
 }

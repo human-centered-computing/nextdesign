@@ -161,7 +161,10 @@ export const NEXTAI_TRANSLATIONS = {
     "ai.chat.limit": "Konuşma bağlam sınırını aşıyor. Mesajı kısaltın veya yeni konuşma başlatın.",
     "ai.chat.failed": "Geçerli yanıt alınamadı. Mesajınız korundu; yeniden deneyin.",
     "ai.chat.busy": "NextAI meşgul. Biraz sonra yeniden deneyin.",
-    "ai.chat.unavailable": "Sağlayıcıya ulaşılamıyor. Mesajınız korundu; daha sonra yeniden deneyin."
+    "ai.chat.unavailable": "Sağlayıcıya ulaşılamıyor. Mesajınız korundu; daha sonra yeniden deneyin.",
+    "ai.workspace.externalMaskingMandatory": "Kurum dışı maskeleme otomatik ve zorunludur. Maskeleme başarısızsa dış istek gönderilmez.",
+    "ai.workspace.localMaskingEnabled": "Kurum içi modellere gönderilen girdileri de maskele",
+    "ai.workspace.apiDocumentation": "API ve dokümanlar"
   },
   "en": {
     "ai.workspace.agentIdHint": "Required stable ID: 1–64 lowercase Latin letters, digits or hyphens, e.g. analyst-ai. Use the Name field for a readable title.",
@@ -325,7 +328,10 @@ export const NEXTAI_TRANSLATIONS = {
     "ai.chat.limit": "Conversation exceeds the context limit. Shorten your message or start a new conversation.",
     "ai.chat.failed": "Could not obtain a valid response. Your message is preserved; try again.",
     "ai.chat.busy": "NextAI is busy. Try again shortly.",
-    "ai.chat.unavailable": "Provider unavailable. Your message is preserved; try again later."
+    "ai.chat.unavailable": "Provider unavailable. Your message is preserved; try again later.",
+    "ai.workspace.externalMaskingMandatory": "External masking is automatic and mandatory. If shielding fails, no external request is sent.",
+    "ai.workspace.localMaskingEnabled": "Also mask inputs to institution-local models",
+    "ai.workspace.apiDocumentation": "API & documentation"
   },
   "de": {
     "ai.workspace.agentIdHint": "Erforderliche feste ID: 1–64 kleine lateinische Buchstaben, Ziffern oder Bindestriche, z. B. analyst-ai. Anzeigenamen im Feld Name eingeben.",
@@ -489,7 +495,10 @@ export const NEXTAI_TRANSLATIONS = {
     "ai.chat.limit": "Kontextgrenze überschritten. Nachricht kürzen oder neues Gespräch beginnen.",
     "ai.chat.failed": "Keine gültige Antwort erhalten. Ihre Nachricht bleibt erhalten; erneut versuchen.",
     "ai.chat.busy": "NextAI ist ausgelastet. Versuchen Sie es später erneut.",
-    "ai.chat.unavailable": "Anbieter nicht erreichbar. Ihre Nachricht bleibt erhalten; später erneut versuchen."
+    "ai.chat.unavailable": "Anbieter nicht erreichbar. Ihre Nachricht bleibt erhalten; später erneut versuchen.",
+    "ai.workspace.externalMaskingMandatory": "Externe Maskierung ist automatisch und verpflichtend. Bei Fehlern wird keine externe Anfrage gesendet.",
+    "ai.workspace.localMaskingEnabled": "Eingaben an institutionsinterne Modelle ebenfalls maskieren",
+    "ai.workspace.apiDocumentation": "API und Dokumentation"
   },
   "ar": {
     "ai.workspace.agentIdHint": "معرّف ثابت مطلوب: من 1 إلى 64 حرفًا لاتينيًا صغيرًا أو رقمًا أو شرطة، مثل analyst-ai. اكتب العنوان في حقل الاسم.",
@@ -653,6 +662,9 @@ export const NEXTAI_TRANSLATIONS = {
     "ai.chat.limit": "تجاوزت المحادثة حد السياق. اختصر الرسالة أو ابدأ محادثة جديدة.",
     "ai.chat.failed": "تعذر الحصول على رد صالح. تم الاحتفاظ برسالتك؛ حاول مجددًا.",
     "ai.chat.busy": "NextAI مشغول. حاول مجددًا بعد قليل.",
-    "ai.chat.unavailable": "المزود غير متاح. تم الاحتفاظ برسالتك؛ حاول لاحقًا."
+    "ai.chat.unavailable": "المزود غير متاح. تم الاحتفاظ برسالتك؛ حاول لاحقًا.",
+    "ai.workspace.externalMaskingMandatory": "الإخفاء الخارجي تلقائي وإلزامي. لا يُرسل طلب خارجي عند فشل الحماية.",
+    "ai.workspace.localMaskingEnabled": "إخفاء مدخلات النماذج داخل المؤسسة أيضًا",
+    "ai.workspace.apiDocumentation": "واجهات API والوثائق"
   }
 };

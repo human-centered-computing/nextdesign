@@ -153,6 +153,7 @@
                 <a class="nd-btn nd-btn--soft nd-btn--sm" [routerLink]="['/module-results', mod.id]" [attr.aria-label]="mod.name + ' — ' + ('development.title' | t)">{{ 'development.title' | t }}</a>
               </nav>
               <div class="roadmap-links">
+                <a class="nd-btn nd-btn--primary nd-btn--sm" [href]="'/nextdeveloper/' + mod.id" [attr.aria-label]="mod.name + ' — ' + ('developerDocs.title' | t)">{{ 'developerDocs.title' | t }}</a>
                 @if (mod.links.repository; as repo) {
                   <a class="nd-btn nd-btn--ghost nd-btn--sm" [href]="repo" target="_blank" rel="noopener noreferrer"
                      [attr.aria-label]="mod.name + ' — ' + copy().repository">{{ copy().repository }} ↗</a>

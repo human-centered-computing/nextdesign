@@ -1,0 +1,437 @@
+{
+  "schemaVersion": 1,
+  "modules": [
+    {
+      "id": "nextai",
+      "name": "NextAI",
+      "status": "implemented-local-pilot",
+      "repository": "nextai",
+      "sourceRevision": "1e42a928e2cc424bb16fda530e0a28f43e3dab1b",
+      "documentCount": 19,
+      "apiPublished": true
+    },
+    {
+      "id": "nextagora",
+      "name": "NextAgora",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 1,
+      "apiPublished": false
+    },
+    {
+      "id": "nextapproval",
+      "name": "NextApproval",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 6,
+      "apiPublished": false
+    },
+    {
+      "id": "nextarchive",
+      "name": "NextArchive",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 1,
+      "apiPublished": false
+    },
+    {
+      "id": "nextaudit",
+      "name": "NextAudit",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 5,
+      "apiPublished": false
+    },
+    {
+      "id": "nextcode",
+      "name": "NextCode",
+      "status": "implemented-local-pilot",
+      "repository": "nextcode",
+      "sourceRevision": "225a5f4b7d583eed268b1c835321629b33076485",
+      "documentCount": 15,
+      "apiPublished": false
+    },
+    {
+      "id": "nextcontribution",
+      "name": "NextContribution",
+      "status": "implemented-local-pilot",
+      "repository": "nextcontribution",
+      "sourceRevision": "36a41a4f316751be7ae45073d16f5117f3c92788",
+      "documentCount": 16,
+      "apiPublished": false
+    },
+    {
+      "id": "nextdata",
+      "name": "NextData",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 1,
+      "apiPublished": false
+    },
+    {
+      "id": "nextdeveloper",
+      "name": "NextDeveloper",
+      "status": "implemented-local-pilot",
+      "repository": "nextdeveloper",
+      "sourceRevision": "3432c1a2a7ee8a0fbe1a990a8a2c9fb27984df41",
+      "documentCount": 23,
+      "apiPublished": false
+    },
+    {
+      "id": "nextdocs",
+      "name": "NextDocs",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 1,
+      "apiPublished": false
+    },
+    {
+      "id": "nextflow",
+      "name": "NextFlow",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 6,
+      "apiPublished": false
+    },
+    {
+      "id": "nextform",
+      "name": "NextForm",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 1,
+      "apiPublished": false
+    },
+    {
+      "id": "nextid",
+      "name": "NextID",
+      "status": "independent-source-and-domain-deployment-prepared",
+      "repository": "nextid",
+      "sourceRevision": "3df3c268596779df3793a3eb2686609317208210",
+      "documentCount": 12,
+      "apiPublished": false
+    },
+    {
+      "id": "nextintegration",
+      "name": "NextIntegration",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 6,
+      "apiPublished": false
+    },
+    {
+      "id": "nextknowledge",
+      "name": "NextKnowledge",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 1,
+      "apiPublished": false
+    },
+    {
+      "id": "nextlife",
+      "name": "NextLife",
+      "status": "independent-source-and-domain-deployment-prepared",
+      "repository": "nextlife",
+      "sourceRevision": "8bb803125322ad5518c8f52aabf1358e34a2c603",
+      "documentCount": 8,
+      "apiPublished": false
+    },
+    {
+      "id": "nextlog",
+      "name": "NextLog",
+      "status": "independent-source-and-domain-deployment-prepared",
+      "repository": "nextlog",
+      "sourceRevision": "65d20d2cf650cf26f98962edb754c4c698a317bb",
+      "documentCount": 11,
+      "apiPublished": false
+    },
+    {
+      "id": "nextmessage",
+      "name": "NextMessage",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 1,
+      "apiPublished": false
+    },
+    {
+      "id": "nextmonitor",
+      "name": "NextMonitor",
+      "status": "implemented-local-pilot",
+      "repository": "nextmonitor",
+      "sourceRevision": "ec2b4809e3b60cdde8a2e35af952bdec6a4ff595",
+      "documentCount": 11,
+      "apiPublished": false
+    },
+    {
+      "id": "nextnotify",
+      "name": "NextNotify",
+      "status": "local-docker-notification-pilot",
+      "repository": "nextnotify",
+      "sourceRevision": "bdfc2c495ef11d62a833d79d09013308949bd9bb",
+      "documentCount": 6,
+      "apiPublished": false
+    },
+    {
+      "id": "nextorg",
+      "name": "NextOrg",
+      "status": "independent-directory-and-nextlife-management-pilot",
+      "repository": "nextorg",
+      "sourceRevision": "4168a9ca0742932ce5afb960ebd7edc3267b40b7",
+      "documentCount": 10,
+      "apiPublished": false
+    },
+    {
+      "id": "nextperson",
+      "name": "NextPerson",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 1,
+      "apiPublished": false
+    },
+    {
+      "id": "nextproject",
+      "name": "NextProject",
+      "status": "implemented-local-pilot",
+      "repository": "nextproject",
+      "sourceRevision": "19b1f2e14abd545113bd0db9e6bfdcd0bee06c54",
+      "documentCount": 12,
+      "apiPublished": false
+    },
+    {
+      "id": "nextreport",
+      "name": "NextReport",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 1,
+      "apiPublished": false
+    },
+    {
+      "id": "nextresult",
+      "name": "NextResult",
+      "status": "implemented-local-pilot",
+      "repository": "nextresult",
+      "sourceRevision": "6b8c1503bfa5fdc82199e1b3407f66d168c65616",
+      "documentCount": 12,
+      "apiPublished": false
+    },
+    {
+      "id": "nextrole",
+      "name": "NextRole",
+      "status": "independent-source-and-domain-deployment-prepared",
+      "repository": "nextrole",
+      "sourceRevision": "10ceb9ff5f96d5ea06516fc8b3018c40eb14613a",
+      "documentCount": 10,
+      "apiPublished": false
+    },
+    {
+      "id": "nextsearch",
+      "name": "NextSearch",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 1,
+      "apiPublished": false
+    },
+    {
+      "id": "nextstorage",
+      "name": "NextStorage",
+      "status": "implemented-local-pilot",
+      "repository": "nextstorage",
+      "sourceRevision": "86d12849b30bc9466b67f9e878a9f8bf50caaec4",
+      "documentCount": 11,
+      "apiPublished": false
+    },
+    {
+      "id": "nextsupport",
+      "name": "NextSupport",
+      "status": "independent-source-and-domain-deployment-prepared",
+      "repository": "nextsupport",
+      "sourceRevision": "733b1660d773fb8a5835ad20004a58245db7433d",
+      "documentCount": 6,
+      "apiPublished": false
+    },
+    {
+      "id": "nexttask",
+      "name": "NextTask",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 6,
+      "apiPublished": false
+    },
+    {
+      "id": "nextview",
+      "name": "NextView",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 1,
+      "apiPublished": false
+    },
+    {
+      "id": "nextvoice",
+      "name": "NextVoice",
+      "status": "independent-feedback-submission-tracking-pilot",
+      "repository": "nextvoice",
+      "sourceRevision": "001ebe2ae31c638cdde23b736809586f4a6ff010",
+      "documentCount": 11,
+      "apiPublished": false
+    },
+    {
+      "id": "nextvote",
+      "name": "NextVote",
+      "status": "implemented-local-pilot",
+      "repository": "nextvote",
+      "sourceRevision": "55918934ccffce8dbec942fbc8f5eeb9f45c5a97",
+      "documentCount": 11,
+      "apiPublished": false
+    },
+    {
+      "id": "nextarchitecture",
+      "name": "NextArchitecture",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 1,
+      "apiPublished": false
+    },
+    {
+      "id": "nextcollect",
+      "name": "NextCollect",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 2,
+      "apiPublished": false
+    },
+    {
+      "id": "nextconfig",
+      "name": "NextConfig",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": "nextconfig",
+      "sourceRevision": "98a447e13b7b7d08eba41164bed50e7c84325de4",
+      "documentCount": 13,
+      "apiPublished": false
+    },
+    {
+      "id": "nextcouncil",
+      "name": "NextCouncil",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 5,
+      "apiPublished": false
+    },
+    {
+      "id": "nextdesign",
+      "name": "NextDesign",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": "nextdesign",
+      "sourceRevision": "bc185e847645d774c4c466fade857aa9daec615d",
+      "documentCount": 12,
+      "apiPublished": false
+    },
+    {
+      "id": "nextdevops",
+      "name": "NextDevOps",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 1,
+      "apiPublished": false
+    },
+    {
+      "id": "nexthuman",
+      "name": "NextHuman",
+      "status": "implemented-local-pilot",
+      "repository": "nexthuman",
+      "sourceRevision": "7e536c56394e7468cb89f68915b7417ccb845b1b",
+      "documentCount": 7,
+      "apiPublished": false
+    },
+    {
+      "id": "nexthumancenteredtransformationarchitect",
+      "name": "NextHumanCenteredTransformationArchitect",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 1,
+      "apiPublished": false
+    },
+    {
+      "id": "nextledger",
+      "name": "NextLedger",
+      "status": "implemented-local-pilot",
+      "repository": "nextledger",
+      "sourceRevision": "c0d1dd5752d1319039acbb9682d9d4ee3f4c9f6a",
+      "documentCount": 12,
+      "apiPublished": false
+    },
+    {
+      "id": "nextopensource",
+      "name": "NextOpenSource",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": "nextopensource",
+      "sourceRevision": "50e39dd150a0ff3744b6f34e8069753586b2e3ce",
+      "documentCount": 5,
+      "apiPublished": false
+    },
+    {
+      "id": "nextroadmap",
+      "name": "NextRoadmap",
+      "status": "implemented-local-pilot",
+      "repository": "nextroadmap",
+      "sourceRevision": "8701bd8b39c778562684765e38075ee22f3619de",
+      "documentCount": 5,
+      "apiPublished": false
+    },
+    {
+      "id": "nextsecurity",
+      "name": "NextSecurity",
+      "status": "documentation-or-legacy-migration-pending",
+      "repository": null,
+      "sourceRevision": null,
+      "documentCount": 1,
+      "apiPublished": false
+    },
+    {
+      "id": "nextvoicecenter",
+      "name": "NextVoiceCenter",
+      "status": "workspace-of-nextvoice",
+      "repository": "nextvoice",
+      "sourceRevision": "001ebe2ae31c638cdde23b736809586f4a6ff010",
+      "documentCount": 5,
+      "apiPublished": false
+    },
+    {
+      "id": "nextvoiceresponse",
+      "name": "NextVoiceResponse",
+      "status": "workspace-of-nextvoice",
+      "repository": "nextvoice",
+      "sourceRevision": "001ebe2ae31c638cdde23b736809586f4a6ff010",
+      "documentCount": 5,
+      "apiPublished": false
+    },
+    {
+      "id": "nextshield",
+      "name": "NextShield",
+      "status": "implemented-local-pilot",
+      "repository": "nextshield",
+      "sourceRevision": "00ba86a7336750f0c09ce98d7a97177dc43e042b",
+      "documentCount": 15,
+      "apiPublished": false
+    }
+  ]
+}
