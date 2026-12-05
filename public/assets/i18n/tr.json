@@ -526,5 +526,17 @@
   "shield.cleared": "Oturum silindi ve sayfa temizlendi.",
   "shield.deleteFailed": "Sayfa temizlendi. Sunucudaki silme doğrulanamadı; eşleştirme otomatik sona erer.",
   "shield.expired": "Oturumun süresi doldu. Sayfa temizlendi.",
-  "mod.desc.nextshield": "Metni dış yapay zekâ ile paylaşmadan önce kişisel verileri yerelde maskeleyin. Yanıtı aynı özel oturumda geri yükleyin."
+  "mod.desc.nextshield": "Metni dış yapay zekâ ile paylaşmadan önce kişisel verileri yerelde maskeleyin. Yanıtı aynı özel oturumda geri yükleyin.",
+  "shield.workflow": "Gizlilik akışı",
+  "shield.import": "Metin dosyası içe aktar",
+  "shield.importHint": "TXT, CSV, TSV veya Markdown, en fazla 16.000 karakter. Dosya tarayıcıda okunur; maskeleme kurum hizmetinde yapılır. PDF, DOCX, OCR ve NER planlanmıştır.",
+  "shield.characters": "karakter",
+  "shield.addSelection": "Seçili metni maskele",
+  "shield.dictionary": "Özel eşleştirme sözlüğü",
+  "shield.dictionaryHint": "Yalnızca bu kullanıcı oturumunda görünür. Bu sözlüğü dış yapay zekâya kopyalamayın.",
+  "shield.token": "Yer tutucu",
+  "shield.category": "Kategori",
+  "shield.selectionHint": "Önce orijinal metinde 2–250 karakter seçin.",
+  "shield.importError": "Desteklenmeyen dosya veya sınır aşıldı. En fazla 16.000 karakterlik desteklenen metin dosyası kullanın.",
+  "shield.imported": "Metin yerelde okundu. Hazır olduğunuzda maskeleyin."
 }

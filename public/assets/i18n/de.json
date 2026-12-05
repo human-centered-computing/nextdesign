@@ -480,5 +480,17 @@
   "shield.cleared": "Sitzung gelöscht und Seite geleert.",
   "shield.deleteFailed": "Seite geleert. Serverlöschung nicht bestätigt; die Zuordnung läuft automatisch ab.",
   "shield.expired": "Sitzung abgelaufen. Seite geleert.",
-  "mod.desc.nextshield": "Maskieren Sie personenbezogene Daten lokal, bevor Sie Text mit externer KI teilen. Stellen Sie die Antwort in derselben privaten Sitzung wieder her."
+  "mod.desc.nextshield": "Maskieren Sie personenbezogene Daten lokal, bevor Sie Text mit externer KI teilen. Stellen Sie die Antwort in derselben privaten Sitzung wieder her.",
+  "shield.workflow": "Datenschutzablauf",
+  "shield.import": "Textdatei importieren",
+  "shield.importHint": "TXT, CSV, TSV oder Markdown, maximal 16.000 Zeichen. Im Browser gelesen; Maskierung durch den Institutionsdienst. PDF, DOCX, OCR und NER sind geplant.",
+  "shield.characters": "Zeichen",
+  "shield.addSelection": "Ausgewählten Text maskieren",
+  "shield.dictionary": "Privates Tokenverzeichnis",
+  "shield.dictionaryHint": "Nur in dieser Benutzersitzung sichtbar. Niemals an externe KI kopieren.",
+  "shield.token": "Platzhalter",
+  "shield.category": "Kategorie",
+  "shield.selectionHint": "Wählen Sie zuerst 2–250 Zeichen im Originaltext.",
+  "shield.importError": "Datei nicht unterstützt oder zu groß. Verwenden Sie eine unterstützte Textdatei mit maximal 16.000 Zeichen.",
+  "shield.imported": "Text lokal importiert. Starten Sie die Maskierung, wenn Sie bereit sind."
 }

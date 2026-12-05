@@ -9,6 +9,7 @@ server {
  add_header X-Content-Type-Options nosniff always;
  location /assets/i18n/ { add_header Cache-Control "no-cache, must-revalidate"; try_files $uri =404; }
  location = /health { return 200 'ok'; add_header Content-Type text/plain; }
+ location = /assets/module-catalog.json { add_header Cache-Control no-store always; try_files $uri =404; }
  location = /assets/runtime-config.json { add_header Cache-Control no-store; }
  location = /api/nextdesign/theme { default_type application/json; add_header Cache-Control no-store; try_files /assets/nextdesign/theme-manifest.json =404; }
  location = /api/nextdesign/theme.css { default_type text/css; add_header Cache-Control no-store; try_files /assets/nextdesign/theme-tokens.css =404; }

@@ -526,5 +526,17 @@
   "shield.cleared": "Session deleted and page cleared.",
   "shield.deleteFailed": "Page cleared. Server deletion could not be confirmed; the mapping expires automatically.",
   "shield.expired": "Session expired. Page cleared.",
-  "mod.desc.nextshield": "Mask personal information locally before sharing text with external AI. Restore the response in the same private session."
+  "mod.desc.nextshield": "Mask personal information locally before sharing text with external AI. Restore the response in the same private session.",
+  "shield.workflow": "Privacy workflow",
+  "shield.import": "Import a text file",
+  "shield.importHint": "TXT, CSV, TSV or Markdown, up to 16,000 characters. Read in your browser; masking uses the institution service. PDF, DOCX, OCR and NER are planned.",
+  "shield.characters": "characters",
+  "shield.addSelection": "Mask selected text",
+  "shield.dictionary": "Private token dictionary",
+  "shield.dictionaryHint": "Visible only in this user session. Never copy this dictionary to an external AI.",
+  "shield.token": "Placeholder",
+  "shield.category": "Category",
+  "shield.selectionHint": "Select 2–250 characters in the original text first.",
+  "shield.importError": "Unsupported file or limit exceeded. Use a supported text file of at most 16,000 characters.",
+  "shield.imported": "Text imported locally. Select encode when ready."
 }
