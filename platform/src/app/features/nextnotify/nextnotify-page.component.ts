@@ -55,5 +55,5 @@ export class NextNotifyPageComponent {
   categoryNames(){return [...new Set(['status',...Object.keys(this.prefs?.categories??{}),...this.items().map(n=>n.category)])];}
   async loadPreferences(){this.tab='preferences';this.error.set(false);try{this.prefs=await this.notify.preferences();for(const m of this.moduleNames())this.prefs.modules[m]??='immediate';for(const c of this.categoryNames())this.prefs.categories[c]??='immediate';}catch{this.error.set(true);this.message.set(this.t().error);}}
   async save(){if(!this.prefs)return;this.saving.set(true);try{this.prefs=await this.notify.save(this.prefs);this.message.set(this.t().saved);}catch{this.message.set(this.t().saveError);}finally{this.saving.set(false);}}
-  supportUrl(){const u=new URL(this.notify.centerUrl());u.pathname='/nextsupport';u.search='module=nextnotify&kind=software-evaluation';return u.href;}
+  supportUrl(){const u=new URL(this.notify.centerUrl());u.pathname='/nextsupport';u.search='help=new&module=nextnotify';return u.href;}
 }

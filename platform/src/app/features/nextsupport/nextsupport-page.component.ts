@@ -1,3 +1,4 @@
+import { OnlineSupportComponent } from './online-support.component';
 import { NextNotifyService } from '../nextnotify/nextnotify.service';
 import { NOTIFY_TEXT } from '../nextnotify/notify-text';
 import { ActivatedRoute, ParamMap } from '@angular/router';
@@ -16,8 +17,9 @@ import { NextSupportService } from './nextsupport.service';
 @Component({
   selector: 'nl-nextsupport-page',
   standalone: true,
-  imports: [DatePipe, FormsModule, PageHeaderComponent, StatusBadgeComponent],
+  imports: [DatePipe, FormsModule, PageHeaderComponent, StatusBadgeComponent, OnlineSupportComponent],
   template: `
+    @if (onlineSupport()) { <nl-online-support /> } @else {
     <section class="nextsupport-page">
       <nl-page-header
         eyebrow="Kurumsal teknik destek"
@@ -144,6 +146,7 @@ import { NextSupportService } from './nextsupport.service';
         </aside>
       </section>
     </section>
+    }
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
@@ -235,7 +238,21 @@ export class NextSupportPageComponent implements OnInit {
 
   readonly openCount = computed(() => this.dashboard().openCount);
 
+  readonly onlineSupport=signal(false);
+
   ngOnInit(): void {
+    let legacyInitialized = false;
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      const showOnline = params.get('help') === 'new';
+      this.onlineSupport.set(showOnline);
+      if (!showOnline && !legacyInitialized) {
+        legacyInitialized = true;
+        this.initializeLegacy();
+      }
+    });
+  }
+
+  private initializeLegacy(): void {
     combineLatest([forkJoin({ categories: this.api.categories(), services: this.api.services() }),this.route.queryParamMap]).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(([{categories,services},params])=>{
       this.categories.set(categories);this.services.set(services);
       if(!this.catalogLoaded){this.draft.category=categories[0]?.code??this.draft.category;this.draft.service=services[0]?.code??this.draft.service;this.catalogLoaded=true;}
