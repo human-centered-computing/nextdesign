@@ -526,5 +526,5 @@
   "shield.cleared": "Oturum silindi ve sayfa temizlendi.",
   "shield.deleteFailed": "Sayfa temizlendi. Sunucudaki silme doğrulanamadı; eşleştirme otomatik sona erer.",
   "shield.expired": "Oturumun süresi doldu. Sayfa temizlendi.",
-  "desc.nextshield": "Metni dış yapay zekâ ile paylaşmadan önce kişisel verileri yerelde maskeleyin. Yanıtı aynı özel oturumda geri yükleyin."
+  "mod.desc.nextshield": "Metni dış yapay zekâ ile paylaşmadan önce kişisel verileri yerelde maskeleyin. Yanıtı aynı özel oturumda geri yükleyin."
 }

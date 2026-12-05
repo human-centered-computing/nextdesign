@@ -526,5 +526,5 @@
   "shield.cleared": "Session deleted and page cleared.",
   "shield.deleteFailed": "Page cleared. Server deletion could not be confirmed; the mapping expires automatically.",
   "shield.expired": "Session expired. Page cleared.",
-  "desc.nextshield": "Mask personal information locally before sharing text with external AI. Restore the response in the same private session."
+  "mod.desc.nextshield": "Mask personal information locally before sharing text with external AI. Restore the response in the same private session."
 }

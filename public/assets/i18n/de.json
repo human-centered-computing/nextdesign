@@ -480,5 +480,5 @@
   "shield.cleared": "Sitzung gelöscht und Seite geleert.",
   "shield.deleteFailed": "Seite geleert. Serverlöschung nicht bestätigt; die Zuordnung läuft automatisch ab.",
   "shield.expired": "Sitzung abgelaufen. Seite geleert.",
-  "desc.nextshield": "Maskieren Sie personenbezogene Daten lokal, bevor Sie Text mit externer KI teilen. Stellen Sie die Antwort in derselben privaten Sitzung wieder her."
+  "mod.desc.nextshield": "Maskieren Sie personenbezogene Daten lokal, bevor Sie Text mit externer KI teilen. Stellen Sie die Antwort in derselben privaten Sitzung wieder her."
 }

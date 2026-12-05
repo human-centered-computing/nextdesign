@@ -396,7 +396,7 @@ export class ModuleCatalogService implements OnDestroy {
   async loadCatalog(): Promise<void> {
     try {
       const raw = await firstValueFrom(
-        this.http.get<RawCatalog>('assets/module-catalog.json')
+        this.http.get<RawCatalog>('assets/module-catalog.json', { headers: { 'Cache-Control': 'no-cache' } })
       );
       this.institution.set(raw.institution || 'harran.edu.tr');
       if (raw.routing?.portalBaseUrl) {
