@@ -51,3 +51,9 @@ The PII-Shield interaction review informed text-file import (TXT/CSV/TSV/MD), se
 ## API documentation portal and privacy policy
 
 Module API and guide snapshots are available at `/nextdeveloper/<module-id>`, for example `/nextdeveloper/nextai`; `/nextdeveloper/docs` lists all institution modules. NextRoadmap links each module to its documents. The portal shows committed source revisions, original-language fallback, local downloads and an explicit notice when no API contract is published. It does not execute examples or grant API permissions. NextAI external masking is mandatory; institution-local masking is a management setting. Pause, external access and size controls also govern legacy assistance. See [API usage](https://github.com/human-centered-computing/nextai/blob/main/docs/API-USAGE.md).
+
+### NextSupport online pilot
+
+`/nextsupport?help=new` opens online documentation-grounded AI support. The first pilot uses `module=nextnotify`, including the NextNotify guide's help action. Pinned guide excerpts remain readable if generation is unavailable; existing support records remain under “Destek taleplerim”.
+
+Set `NEXTSUPPORT_ONLINE_API_URL` to the Java 25 NextSupport candidate (default `http://hcc-nextsupport-java:8197`). Nginx sends only `/api/nextsupport/online/` there; all other support APIs retain `NEXTSUPPORT_API_URL` and the existing Python service. Build with Node 26. See [NextSupport pilot setup and acceptance](https://github.com/human-centered-computing/nextsupport/blob/feat/nextsupport-java-ai/docs/JAVA-ONLINE-SUPPORT-PILOT.md). This change does not switch the institution's live deployment.

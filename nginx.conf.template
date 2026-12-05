@@ -24,6 +24,7 @@ server {
  location /api/nextvoice/ { set $upstream ${NEXTVOICE_API_URL}; proxy_pass $upstream; }
  location /api/nextrole/ { set $upstream ${NEXTROLE_API_URL}; proxy_pass $upstream; }
  location /api/nextnotify/ { set $upstream ${NEXTNOTIFY_API_URL}; proxy_pass $upstream; }
+ location /api/nextsupport/online/ { set $upstream ${NEXTSUPPORT_ONLINE_API_URL}; proxy_read_timeout 70s; proxy_pass $upstream; }
  location /api/nextsupport/ { set $upstream ${NEXTSUPPORT_API_URL}; proxy_pass $upstream; }
  location /api/nextlog/ { set $upstream ${NEXTLOG_API_URL}; rewrite ^/api/nextlog/(.*)$ /api/$1 break; proxy_pass $upstream; }
  location = /api/nextstorage/monitor { set $upstream http://hcc-nextstorage-api:8099; proxy_pass $upstream; }

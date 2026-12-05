@@ -9,7 +9,7 @@ interface Guide { title: string; url: string; excerpt: string }
 interface Answer { answer: string; sources: Guide[] }
 interface Turn { question: string; result: Answer }
 const MODULES: Record<string,string> = { nextnotify: 'NextNotify' };
-const HELP = 'https://github.com/human-centered-computing/nextnotify/blob/main/README.md#implemented-mvp';
+const HELP = 'https://github.com/human-centered-computing/nextnotify/blob/bdfc2c495ef11d62a833d79d09013308949bd9bb/README.md#implemented-mvp';
 
 @Component({
   selector: 'nl-online-support',
@@ -45,7 +45,7 @@ const HELP = 'https://github.com/human-centered-computing/nextnotify/blob/main/R
       <h2>Kılavuzlara göz at</h2>
       @if (guides().length) {
         <ul>@for (guide of guides(); track guide.url) {
-          <li><a [href]="guide.url" target="_blank" rel="noopener noreferrer">{{guide.title}}</a></li>
+          <li><a [href]="guide.url" target="_blank" rel="noopener noreferrer">{{guide.title}}</a><p>{{guide.excerpt}}</p></li>
         }</ul>
       } @else {
         <a [href]="fallbackGuide" target="_blank" rel="noopener noreferrer">NextNotify genel kılavuzu</a>

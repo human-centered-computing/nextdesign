@@ -29,6 +29,7 @@ import { NextSupportService } from './nextsupport.service';
         <nl-status-badge label="NextID korumalı" tone="success" />
       </nl-page-header>
 
+      <a href="/nextsupport?help=new">Yapay zekâya sor</a>
       <section class="support-metrics">
         <article><span>Açık ticket</span><strong>{{ openCount() }}</strong></article>
         <article><span>Kritik</span><strong>{{ priorityCount('P1_CRITICAL') }}</strong></article>

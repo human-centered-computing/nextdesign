@@ -1,11 +1,11 @@
 <div lang="tr">
   <section class="nd-card support-hero">
     <h1>{{ moduleId() ? (module()?.name || 'Modül') + ' kullanım kılavuzu' : 'NextSupport · Yardım ve kullanım kılavuzları' }}</h1>
-    <p>Sistemi kullanmaya başlayın, modül kılavuzlarını inceleyin veya destek ekibine talebinizi iletin.</p>
+    <p>Yetkili olduğunuz modülün kılavuzlarını okuyun veya kılavuzlara dayalı yapay zekâ desteğine soru sorun.</p>
     <nav class="support-actions" aria-label="Destek seçenekleri">
-      <a class="nd-btn nd-btn--primary" routerLink="/nextsupport" [queryParams]="{help: 'new', module: moduleId(), kind: moduleId() ? 'software-error' : null}">Destek al</a>
+      <a class="nd-btn nd-btn--primary" routerLink="/nextsupport" [queryParams]="{help: 'new', module: moduleId()}">Yapay zekâya sor</a>
       <a class="nd-btn nd-btn--soft" routerLink="/nextsupport" [queryParams]="{help: 'tickets'}">Destek taleplerim</a>
-      @if (moduleId() || showTickets()) { <a class="nd-btn nd-btn--soft" routerLink="/nextsupport">Tüm kullanım kılavuzları</a> }
+      @if (moduleId() || showTickets()) { <a class="nd-btn nd-btn--soft" routerLink="/nextsupport">Kılavuzlara göz at</a> }
     </nav>
   </section>
   @if (showTickets()) {
@@ -21,16 +21,16 @@
           <ol>@for (step of steps(); track step) { <li>{{ step }}</li> }</ol>
         } @else {
           <h3>Başlarken</h3>
-          <ol><li>NextID hesabınızla oturum açın ve menüden {{ mod.name }} modülünü seçin.</li><li>Ekranda hesabınıza sunulan işlemleri ve açıklamaları inceleyin.</li><li>Yardıma ihtiyaç duyduğunuzda bu sayfadaki Destek al düğmesiyle modülü belirterek talep açın.</li></ol>
+          <ol><li>NextID hesabınızla oturum açın ve menüden {{ mod.name }} modülünü seçin.</li><li>Ekranda hesabınıza sunulan işlemleri ve açıklamaları inceleyin.</li><li>Yardıma ihtiyaç duyduğunuzda bu sayfadaki Yapay zekâya sor düğmesiyle modülü belirterek soru sorun.</li></ol>
           <p role="status">Bu modülün ayrıntılı işlem kılavuzu henüz yayımlanmadı.</p>
         }
         @if (mod.maturity === 'planned') { <p>Bu modül analiz / planlama aşamasındadır; kullanım işlemleri henüz hazır olmayabilir.</p> }
-        <h3>Sorun yaşarsanız</h3><p>Yaptığınız işlemi, beklediğiniz sonucu ve hata mesajını destek talebine yazın. Parolanızı veya erişim anahtarınızı paylaşmayın.</p>
+        <h3>Sorun yaşarsanız</h3><p>Yaptığınız işlemi, beklediğiniz sonucu ve hata mesajını sorunuzda açıklayın. Parolanızı veya erişim anahtarınızı paylaşmayın.</p>
       </article>
       <section class="nd-card" aria-label="Uygulama geribildirimi">
         <h2>{{ mod.name }} hakkında geribildirim</h2>
         <p>Uygulamayla ilgili deneyiminizi ve geliştirme önerilerinizi paylaşın.</p>
-        <a class="nd-btn nd-btn--primary" routerLink="/nextsupport" [queryParams]="{help: 'new', module: mod.id, kind: 'software-evaluation'}">Uygulama için geribildirim gönder</a>
+        <a class="nd-btn nd-btn--primary" routerLink="/nextsupport" [queryParams]="{help: 'tickets', module: mod.id, kind: 'software-evaluation'}">Uygulama için geribildirim gönder</a>
       </section>
     } @else { <section class="nd-card" role="status"><h2>Modül bulunamadı</h2><p>Geçerli bir modül seçmek için tüm kullanım kılavuzlarına dönün.</p><a routerLink="/nextsupport">Kılavuzlara dön</a></section> }
   } @else {
