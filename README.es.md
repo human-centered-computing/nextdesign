@@ -4,6 +4,8 @@
 
 # NextDesign — Tema compartido de NextLife y plantilla de interfaz en Angular
 
+[Flujo de trabajo y algoritmo (inglés)](docs/WORKFLOW.md)
+
 > **Estado:** prototipo Angular local y paquete de tema compartido (`@hcc/nextdesign-theme`). Aún no integrado en `human-centered-computing/nextdesign` ni `human-centered-computing/nextlife`. Los módulos planificados del `NextConfig` local son documentación preliminar, no servicios backend activos.
 
 ## Propósito

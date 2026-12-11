@@ -4,6 +4,8 @@
 
 # NextDesign — Tema Angular a hevpar a NextLife û şablona navrûyê
 
+[Herikîna kar û algorîtma (Îngilîzî)](docs/WORKFLOW.md)
+
 > **Rewş:** prototîpa Angular a herêmî û pakêta temaya hevpar (`@hcc/nextdesign-theme`). Hîn di `human-centered-computing/nextdesign` an `human-centered-computing/nextlife` de nehatiye yek kirin. Modulên plankirî yên `NextConfig`-a herêmî tenê çarçoveyên belgekirinê ne, ne xizmetên backend ên çalak.
 
 ## Armanc

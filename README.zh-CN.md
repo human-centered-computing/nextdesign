@@ -4,6 +4,8 @@
 
 # NextDesign — NextLife 共享 Angular 主题与界面模板
 
+[工作流程与算法（英文）](docs/WORKFLOW.md)
+
 > **状态：** 本地 Angular 原型及共享主题包 (`@hcc/nextdesign-theme`)。尚未合并到 `human-centered-computing/nextdesign` 或 `human-centered-computing/nextlife`。本地 `NextConfig` 所列规划模块为文档脚手架，并非运行中的后端服务。
 
 ## 用途

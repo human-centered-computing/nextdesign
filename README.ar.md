@@ -6,6 +6,8 @@
 
 # NextDesign — نظام السمات وقالب Angular المشترك لمنظومة NextLife
 
+[سير العمل والخوارزمية (بالإنجليزية)](docs/WORKFLOW.md)
+
 > **الحالة:** نموذج Angular محلي وحزمة سمات مشتركة (`@hcc/nextdesign-theme`). لم يُدمج بعد في مستودعات `human-centered-computing/nextdesign` أو `human-centered-computing/nextlife`. الوحدات المخططة المأخوذة من `NextConfig` هي هياكل توثيق وليست خدمات خلفية نشطة.
 
 ## الهدف
