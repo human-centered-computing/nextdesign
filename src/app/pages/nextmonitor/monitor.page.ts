@@ -1,0 +1,76 @@
+import { DatePipe } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { AiWorkspaceComponent } from '@platform/features/nextai/ai-workspace.component';
+import { timeout } from 'rxjs';
+import { AuthSessionService } from '../../nextdesign/services/auth-session.service';
+import { I18nService } from '../../nextdesign/services/i18n.service';
+import { ModuleCatalogService } from '../../nextdesign/services/module-catalog.service';
+
+const copy = {
+  en: {title:'Module operations', intro:'See which NextLife modules are available and which need attention.', refresh:'Refresh', storage:'Storage metrics', filter:'Find a module', available:'Available', unknown:'Not verified', status:'Status', last:'Registry checked', error:'The module registry could not be verified.', waiting:'Checking module health…', empty:'No matching modules.', controls:'Live service controls are not enabled. Missing health information does not mean a module is stopped.', open:'Open module', details:'Technical details', operations:'Service controls', start:'Start', stop:'Stop', logs:'Open NextLog', summary:'Provider and model status', usage:'Recent calls and errors', noDiagnostics:'This module has no detailed telemetry connected yet.', demo:'Test card', demoNote:'Try the switch here. This does not affect any service.', toggle:'Test switch', running:'On', stopped:'Off'},
+  tr: {title:'Modül çalışma durumu', intro:'NextLife modüllerinden hangilerinin erişilebilir olduğunu ve hangilerinin kontrol gerektirdiğini görün.', refresh:'Yenile', storage:'Depolama göstergeleri', filter:'Modül ara', available:'Erişilebilir', unknown:'Doğrulanamadı', status:'Durum', last:'Son kayıt kontrolü', error:'Modül kayıt servisi doğrulanamadı.', waiting:'Modül durumu kontrol ediliyor…', empty:'Eşleşen modül yok.', controls:'Gerçek servisleri açıp kapatma henüz etkin değil. Sağlık kaydı yoksa modülün kapalı olduğu varsayılmaz.', open:'Modüle git', details:'Teknik ayrıntılar', operations:'Servis işlemleri', start:'Başlat', stop:'Durdur', logs:'NextLog’u aç', summary:'Sağlayıcı ve model durumu', usage:'Son çağrılar ve hatalar', noDiagnostics:'Bu modülün ayrıntılı telemetrisi henüz bağlı değil.', demo:'Deneme kartı', demoNote:'Anahtarı burada deneyin. Hiçbir servisin durumu değişmez.', toggle:'Deneme anahtarı', running:'Açık', stopped:'Kapalı'},
+  de: {title:'Modulbetrieb', intro:'Sehen Sie, welche NextLife-Module erreichbar sind oder geprüft werden müssen.', refresh:'Aktualisieren', storage:'Speicherkennzahlen', filter:'Modul suchen', available:'Erreichbar', unknown:'Nicht verifiziert', status:'Status', last:'Letzte Registerprüfung', error:'Das Modulregister konnte nicht verifiziert werden.', waiting:'Modulstatus wird geprüft…', empty:'Keine passenden Module.', controls:'Start und Stopp sind in dieser Vorschau nicht verfügbar. Ein fehlender Statuseintrag bedeutet nicht, dass das Modul gestoppt wurde.', open:'Modul öffnen', details:'Technische Details', operations:'Dienststeuerung', start:'Starten', stop:'Stoppen', logs:'NextLog öffnen', summary:'Anbieter- und Modellstatus', usage:'Letzte Aufrufe und Fehler', noDiagnostics:'Für dieses Modul sind noch keine detaillierten Telemetriedaten verbunden.', demo:'Testkarte', demoNote:'Testen Sie den Schalter ohne Auswirkungen auf Dienste.', toggle:'Testschalter', running:'An', stopped:'Aus'},
+  ar: {title:'حالة تشغيل الوحدات', intro:'اطّلع على وحدات NextLife المتاحة والتي تحتاج إلى مراجعة.', refresh:'تحديث', storage:'مؤشرات التخزين', filter:'ابحث عن وحدة', available:'متاحة', unknown:'لم تُتحقق حالتها', status:'الحالة', last:'آخر فحص للسجل', error:'تعذر التحقق من سجل الوحدات.', waiting:'جارٍ فحص حالة الوحدات…', empty:'لا توجد وحدات مطابقة.', controls:'التشغيل والإيقاف غير متاحين في هذه المعاينة. غياب سجل الحالة لا يعني إيقاف الوحدة.', open:'فتح الوحدة', details:'التفاصيل التقنية', operations:'التحكم بالخدمة', start:'تشغيل', stop:'إيقاف', logs:'فتح NextLog', summary:'حالة المزوّد والنموذج', usage:'الطلبات والأخطاء الأخيرة', noDiagnostics:'لم تُربط بيانات رصد تفصيلية بهذه الوحدة بعد.', demo:'بطاقة اختبار', demoNote:'جرّب المفتاح دون تغيير حالة أي خدمة.', toggle:'مفتاح تجريبي', running:'قيد التشغيل', stopped:'متوقفة'}
+};
+
+interface RegistrySnapshot { modules: { id: string }[]; checkedAt?: string | null }
+
+@Component({
+  selector:'nd-monitor-page',
+  standalone:true,
+  imports:[DatePipe,RouterLink,AiWorkspaceComponent],
+  templateUrl:'./monitor.page.html',
+  styleUrl:'./monitor.page.scss'
+})
+export class NextMonitorPage {
+  readonly catalog = inject(ModuleCatalogService);
+  readonly i18n = inject(I18nService);
+  private readonly auth = inject(AuthSessionService);
+  private readonly http = inject(HttpClient);
+  private readonly destroy = inject(DestroyRef);
+  readonly labels = computed(() => copy[this.i18n.lang()] ?? copy.en);
+  readonly query = signal('');
+  readonly expanded = signal<string | null>(null);
+  readonly aiView = signal<'Dashboard' | 'Usage'>('Dashboard');
+  readonly canViewLogs = computed(() => this.auth.hasPermission('nextlog.view'));
+  readonly loading = signal(false);
+  readonly error = signal(false);
+  readonly checkedAt = signal<string | null>(null);
+  readonly observed = signal<ReadonlySet<string>>(new Set());
+  readonly canViewStorage = computed(() => this.auth.hasPermission('nextstorage.view'));
+  readonly rows = computed(() => {
+    const query = this.query().trim().toLocaleLowerCase();
+    const modules = this.catalog.modules().filter(m => this.auth.hasPermission(m.permission));
+    return modules
+      .filter(m => !query || (m.name + ' ' + m.id).toLocaleLowerCase().includes(query))
+      .map(m => ({...m, available: this.observed().has(m.id)}));
+  });
+  constructor() { this.refresh(); }
+  toggleDetails(id: string): void {
+    this.aiView.set('Dashboard');
+    this.expanded.update(open => open === id ? null : id);
+  }
+  refresh(): void {
+    if (this.loading()) return;
+    this.loading.set(true);
+    this.error.set(false);
+    this.http.get<RegistrySnapshot>('/api/modules').pipe(timeout(10000), takeUntilDestroyed(this.destroy)).subscribe({
+      next: data => {
+        if (!Array.isArray(data.modules)) { this.fail(); return; }
+        this.observed.set(new Set(data.modules.map(m => m.id)));
+        this.checkedAt.set(data.checkedAt && Number.isFinite(Date.parse(data.checkedAt)) ? data.checkedAt : null);
+        this.loading.set(false);
+      },
+      error: () => this.fail()
+    });
+  }
+  private fail(): void {
+    this.observed.set(new Set());
+    this.checkedAt.set(null);
+    this.error.set(true);
+    this.loading.set(false);
+  }
+}
