@@ -7,6 +7,7 @@ import { AiWorkspaceComponent } from '@platform/features/nextai/ai-workspace.com
 import { timeout } from 'rxjs';
 import { AuthSessionService } from '../../nextdesign/services/auth-session.service';
 import { I18nService } from '../../nextdesign/services/i18n.service';
+import { LocalMonitorPilotControl } from './local-pilot-control';
 import { ModuleCatalogService } from '../../nextdesign/services/module-catalog.service';
 
 const copy = {
@@ -16,12 +17,20 @@ const copy = {
   ar: {title:'حالة تشغيل الوحدات', intro:'اطّلع على وحدات NextLife المتاحة والتي تحتاج إلى مراجعة.', refresh:'تحديث', storage:'مؤشرات التخزين', filter:'ابحث عن وحدة', available:'متاحة', unknown:'لم تُتحقق حالتها', status:'الحالة', last:'آخر فحص للسجل', error:'تعذر التحقق من سجل الوحدات.', waiting:'جارٍ فحص حالة الوحدات…', empty:'لا توجد وحدات مطابقة.', controls:'التشغيل والإيقاف غير متاحين في هذه المعاينة. غياب سجل الحالة لا يعني إيقاف الوحدة.', open:'فتح الوحدة', details:'التفاصيل التقنية', operations:'التحكم بالخدمة', start:'تشغيل', stop:'إيقاف', logs:'فتح NextLog', summary:'حالة المزوّد والنموذج', usage:'الطلبات والأخطاء الأخيرة', noDiagnostics:'لم تُربط بيانات رصد تفصيلية بهذه الوحدة بعد.', demo:'بطاقة اختبار', demoNote:'جرّب المفتاح دون تغيير حالة أي خدمة.', toggle:'مفتاح تجريبي', running:'قيد التشغيل', stopped:'متوقفة'}
 };
 
+const pilotCopy = {
+  en: {title:'Local test module A', note:'This controls only an isolated fixture. It does not modify any NextLife service.', disabled:'Test control unavailable or not authorized.', heading:'Verified test state'},
+  tr: {title:'Yerel test modülü A', note:'Yalnızca yalıtılmış test hedefini değiştirir. Hiçbir NextLife servisine dokunmaz.', disabled:'Test kontrolü bağlı değil veya yetki doğrulanmadı.', heading:'Doğrulanmış test durumu'},
+  de: {title:'Lokales Testmodul A', note:'Steuert nur das isolierte Testziel, keinen NextLife-Dienst.', disabled:'Teststeuerung nicht verfügbar oder nicht autorisiert.', heading:'Verifizierter Teststatus'},
+  ar: {title:'وحدة الاختبار المحلية A', note:'يتحكم في هدف الاختبار المعزول فقط، ولا يغيّر أي خدمة NextLife.', disabled:'التحكم غير متاح أو غير مصرح به.', heading:'حالة الاختبار المؤكدة'}
+};
+
 interface RegistrySnapshot { modules: { id: string }[]; checkedAt?: string | null }
 
 @Component({
   selector:'nd-monitor-page',
   standalone:true,
   imports:[DatePipe,RouterLink,AiWorkspaceComponent],
+  providers:[LocalMonitorPilotControl],
   templateUrl:'./monitor.page.html',
   styleUrl:'./monitor.page.scss'
 })
@@ -36,6 +45,8 @@ export class NextMonitorPage {
   readonly expanded = signal<string | null>(null);
   readonly aiView = signal<'Dashboard' | 'Usage'>('Dashboard');
   readonly canViewLogs = computed(() => this.auth.hasPermission('nextlog.view'));
+  readonly pilot = inject(LocalMonitorPilotControl);
+  readonly pilotLabels = computed(() => pilotCopy[this.i18n.lang()] ?? pilotCopy.en);
   readonly loading = signal(false);
   readonly error = signal(false);
   readonly checkedAt = signal<string | null>(null);
@@ -54,6 +65,7 @@ export class NextMonitorPage {
     this.expanded.update(open => open === id ? null : id);
   }
   refresh(): void {
+    this.pilot.refresh();
     if (this.loading()) return;
     this.loading.set(true);
     this.error.set(false);

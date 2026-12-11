@@ -7,6 +7,17 @@
     </div>
   </header>
   <aside class="notice">{{ labels().controls }}</aside>
+  <section class="details" aria-labelledby="monitor-pilot-title" [attr.aria-busy]="pilot.working()">
+    <h2 id="monitor-pilot-title">{{ pilotLabels().title }}</h2>
+    <p>{{ pilotLabels().note }}</p>
+    <p role="status">{{ pilotLabels().heading }}:
+      {{ pilot.state() === 'active' ? labels().running : pilot.state() === 'stopped' ? labels().stopped : pilotLabels().disabled }}
+    </p>
+    <div class="actions">
+      <button type="button" [disabled]="pilot.working() || pilot.state() !== 'stopped'" (click)="pilot.change('start')">{{ labels().start }}</button>
+      <button type="button" [disabled]="pilot.working() || pilot.state() !== 'active'" (click)="pilot.change('stop')">{{ labels().stop }}</button>
+    </div>
+  </section>
   <div class="toolbar">
     <label>{{ labels().filter }} <input type="search" [value]="query()" (input)="query.set($any($event.target).value)"></label>
     @if (checkedAt()) { <p>{{ labels().last }}: <time [attr.datetime]="checkedAt()">{{ checkedAt() | date:'medium' }}</time></p> }
