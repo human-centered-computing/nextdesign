@@ -981,7 +981,7 @@ function renderTaskDetail() {
       <button type="button" class="btn" id="delivery-init" ${state.delivery?.enabled ? '' : 'disabled'}>${t('deliveryInit')}</button>`}
     ${state.delivery?.managed ? `<label>${t('deliveryReviewMode')}<select id="delivery-review-mode"><option value="AI">AI</option><option value="HUMAN">${t('deliveryHumanReview')}</option></select></label><div class="actions-grid">
       <button type="button" class="btn" id="delivery-next">${t('deliveryNext')}</button>
-      ${localSave.project ? (localSave.supported ? `<button type="button" class="btn" id="delivery-save-nextcode"${localSave.enabled ? '' : ' disabled'}>${t('localNextCodeSave')}</button>` : '') :
+      ${localSave.project ? (localSave.canSave ? `<button type="button" class="btn" id="delivery-save-nextcode"${localSave.enabled ? '' : ' disabled'}>${t('localNextCodeSave')}</button>` : '') :
         `<button type="button" class="btn" id="delivery-publish">${t('deliveryPublish')}</button>`}
       <button type="button" class="btn" id="delivery-deploy">${t('deliveryDeploy')}</button><button type="button" class="btn" id="delivery-reconcile">${t('deliveryReconcile')}</button>
     </div><details><summary>${t('deliveryHumanCode')}</summary><p>${t('deliveryHumanHint')}</p>
