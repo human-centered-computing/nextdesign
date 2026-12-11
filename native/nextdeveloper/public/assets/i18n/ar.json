@@ -105,5 +105,13 @@
   "deliveryAdvanced": "إدخال حزمة متقدم (اختياري)",
   "deliveryFilesLimit": "اختر مجلدًا يحتوي على ١–٢٠ ملفًا نصيًا معدلاً مع الاختبارات.",
   "deliveryReasonRequired": "اكتب مبرر القرار أولاً.",
-  "apiDocumentation": "واجهات API والوثائق"
+  "apiDocumentation": "واجهات API والوثائق",
+  "localNextCodeOpen": "فتح NextCode المؤسسي",
+  "localNextCodeUnavailable": "الحفظ المحلي غير متاح لهذا المشروع أو لهذا الإصدار من الخادم.",
+  "localNextCodeVerified": "تم التحقق من الحفظ المحلي في NextCode.",
+  "localNextCodeScope": "التطبيق والفرع",
+  "localNextCodeReceipt": "معرّف التسليم",
+  "localNextCodeAwaiting": "لم يُنشر على GitHub. يلزم اعتماد منفصل.",
+  "localNextCodeSave": "حفظ المراجعة المعتمدة في NextCode",
+  "localNextCodeUnverified": "لم يتحقق الخادم من إيصال الحفظ المحلي في NextCode."
 }

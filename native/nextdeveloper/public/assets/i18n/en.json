@@ -105,5 +105,13 @@
   "deliveryAdvanced": "Advanced bundle input (optional)",
   "deliveryFilesLimit": "Select a folder containing 1–20 changed text files, including tests.",
   "deliveryReasonRequired": "Enter a decision rationale first.",
-  "apiDocumentation": "API & documentation"
+  "apiDocumentation": "API & documentation",
+  "localNextCodeOpen": "Open institution NextCode",
+  "localNextCodeUnavailable": "Local NextCode save is unavailable for this project or server version.",
+  "localNextCodeVerified": "Local NextCode save verified.",
+  "localNextCodeScope": "Application and branch",
+  "localNextCodeReceipt": "Handoff identity",
+  "localNextCodeAwaiting": "GitHub was not published. A separate approval is required.",
+  "localNextCodeSave": "Save approved revision to NextCode",
+  "localNextCodeUnverified": "The server did not verify a local NextCode receipt."
 }

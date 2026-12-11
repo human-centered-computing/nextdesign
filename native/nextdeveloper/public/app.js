@@ -1,3 +1,5 @@
+import { localHandoffOf, nextCodeSaveState } from './local-handoff.js';
+
 const MODULE_ROLES = ["ORCHESTRATOR", "ANALYST", "HUMAN_CENTERED_TRANSFORMATION_ARCHITECT", "OPEN_SOURCE_SPECIALIST", "ARCHITECT", "UX_UI_DESIGNER", "DEVELOPER", "TEST_SPECIALIST", "SECURITY_SPECIALIST", "AUDITOR", "DEVOPS", "HUMAN_APPROVER"];
 const PILOT_ACTORS = [
   { id: 'human-maintainer-1', label: 'Maintainer (human-maintainer-1)', token: 'pilot-maint-token-01' },
@@ -859,6 +861,7 @@ function renderTaskDetail() {
   const spec = task.spec;
   const rev = task.currentRevisionId || 'rev-v1';
   const contribution = d.contributionSummary || {};
+  const localSave = nextCodeSaveState(spec.repositoryRef, state.delivery, task.state);
   const latestRun = (d.pipelineRuns && d.pipelineRuns.length > 0) ? d.pipelineRuns[0] : null;
   const s = state.integrationStatus || {};
   const isLocalOnlyData = spec.dataClassification === 'CONFIDENTIAL' || spec.dataClassification === 'RESTRICTED';
@@ -964,6 +967,13 @@ function renderTaskDetail() {
 
     <h3>${t('deliveryTitle')}</h3>
     <p>${t('deliveryNotice')}</p>
+    ${localSave.project ? `<p><a href="/nextcode/">${t('localNextCodeOpen')}</a></p>
+      ${localSave.supported ? '' : `<p class="muted">${t('localNextCodeUnavailable')}</p>`}
+      ${localSave.receipt ? `<div class="meta-box" role="status"><strong>${t('localNextCodeVerified')}</strong>
+        <p>${t('localNextCodeScope')}: <code>${escapeHtml(localSave.receipt.workspacePath)}</code> · <code>${escapeHtml(localSave.receipt.localBranch)}</code></p>
+        <p>Commit: <code>${escapeHtml(localSave.receipt.finalCommitSha)}</code></p>
+        <p>${t('localNextCodeReceipt')}: <code>${escapeHtml(localSave.receipt.materialDigest)}</code></p>
+        <p>${t('localNextCodeAwaiting')}</p></div>` : ''}` : ''}
     <p><strong>${escapeHtml(state.delivery?.nextRole || '')}</strong> ${escapeHtml(state.delivery?.release_status || '')}</p>
     ${state.delivery?.managed ? `<p>${t('deliveryProfile')}: ${escapeHtml(state.delivery.profile)} · ${escapeHtml(state.delivery.environment_name)} · ${escapeHtml(state.delivery.development_mode)}</p>` : `
       <label>${t('deliveryProfile')}<input id="delivery-profile" placeholder="example-staging" /></label>
@@ -971,7 +981,8 @@ function renderTaskDetail() {
       <button type="button" class="btn" id="delivery-init" ${state.delivery?.enabled ? '' : 'disabled'}>${t('deliveryInit')}</button>`}
     ${state.delivery?.managed ? `<label>${t('deliveryReviewMode')}<select id="delivery-review-mode"><option value="AI">AI</option><option value="HUMAN">${t('deliveryHumanReview')}</option></select></label><div class="actions-grid">
       <button type="button" class="btn" id="delivery-next">${t('deliveryNext')}</button>
-      <button type="button" class="btn" id="delivery-publish">${t('deliveryPublish')}</button>
+      ${localSave.project ? (localSave.supported ? `<button type="button" class="btn" id="delivery-save-nextcode"${localSave.enabled ? '' : ' disabled'}>${t('localNextCodeSave')}</button>` : '') :
+        `<button type="button" class="btn" id="delivery-publish">${t('deliveryPublish')}</button>`}
       <button type="button" class="btn" id="delivery-deploy">${t('deliveryDeploy')}</button><button type="button" class="btn" id="delivery-reconcile">${t('deliveryReconcile')}</button>
     </div><details><summary>${t('deliveryHumanCode')}</summary><p>${t('deliveryHumanHint')}</p>
       <label>${t('deliveryFiles')}<input id="delivery-human-files" type="file" webkitdirectory multiple /></label>
@@ -996,7 +1007,7 @@ function renderTaskDetail() {
     <h3>${t('sectionHumanGate')}</h3><label>${t('moduleRationale')}<textarea id="final-decision-rationale" rows="3"></textarea></label>
     <div class="actions-grid">
       <button type="button" class="btn btn-success" id="act-approve">${t('btnApprove')}</button>
-      <button type="button" class="btn btn-primary" id="act-publish-gh"${state.delivery?.managed ? ' hidden' : ''}${(task.state === 'HUMAN_APPROVED' || task.state === 'DELIVERED') && latestRun?.generatedFilesJson ? '' : ' disabled title="Requires HUMAN_APPROVED state with verified artifacts"'}>🐙 GitHub Dal &amp; PR Gönder (nd/...)</button>
+      <button type="button" class="btn btn-primary" id="act-publish-gh"${state.delivery?.managed || localSave.project ? ' hidden' : ''}${(task.state === 'HUMAN_APPROVED' || task.state === 'DELIVERED') && latestRun?.generatedFilesJson ? '' : ' disabled title="Requires HUMAN_APPROVED state with verified artifacts"'}>🐙 GitHub Dal &amp; PR Gönder (nd/...)</button>
       <button type="button" class="btn btn-primary" id="act-deliver"${state.delivery?.managed ? ' hidden' : ''}>${t('btnDeliver')}</button>
       <button type="button" class="btn" id="act-request-changes">${t('moduleRequestChanges')}</button>
       <button type="button" class="btn btn-warn" id="act-block">${t('btnStopBlock')}</button>
@@ -1087,6 +1098,11 @@ function renderTaskDetail() {
   }), t('deliveryUpdated'), t('deliveryWorking'), nextDelivery);
   const publishDelivery = document.getElementById('delivery-publish');
   if (publishDelivery) publishDelivery.onclick = () => runAction(() => apiFetch(deliveryBase+'/publish', {method:'POST'}),t('deliveryUpdated'));
+  const saveLocalDelivery = document.getElementById('delivery-save-nextcode');
+  if (saveLocalDelivery && localSave.enabled) saveLocalDelivery.onclick = () => runAction(async () => {
+    const result = await apiFetch(deliveryBase + '/save-nextcode', {method:'POST'});
+    if (!localHandoffOf(result)) throw new Error(t('localNextCodeUnverified'));
+  },t('localNextCodeVerified'),t('deliveryWorking'),saveLocalDelivery);
   const deployDelivery = document.getElementById('delivery-deploy');
   if (deployDelivery) deployDelivery.onclick = () => runAction(() => apiFetch(deliveryBase+'/deploy', {method:'POST'}),t('deliveryUpdated'),t('deliveryWorking'),deployDelivery);
   const reconcileDelivery = document.getElementById('delivery-reconcile');
