@@ -1,6 +1,6 @@
-> **Central frontend workspace:** NextLife application screens now live in `platform/src`, the shared shell and Theme Studio in `src`, reusable styles in `packages`, and independent native frontends in `native`. Build and release this repository once to update all consumers. See [release setup](docs/FRONTEND-RELEASE.md).
+[English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-[English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md)
+> **Central frontend workspace:** NextLife application screens now live in `platform/src`, the shared shell and Theme Studio in `src`, reusable styles in `packages`, and independent native frontends in `native`. Build and release this repository once to update all consumers. See [release setup](docs/FRONTEND-RELEASE.md).
 
 # NextDesign — Shared NextLife Angular Theme & UI Template
 
@@ -40,7 +40,6 @@ npm run build
 ## License
 
 Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE](LICENSE).
-
 
 ## NextLife integration — local pilot
 

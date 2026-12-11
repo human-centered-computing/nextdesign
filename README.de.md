@@ -1,6 +1,6 @@
-> **Zentrales Frontend:** Anwendungsseiten liegen unter `platform/src`, die gemeinsame Oberfläche unter `src`, Stile unter `packages` und native Oberflächen unter `native`. [Bereitstellung](docs/FRONTEND-RELEASE.md).
+[English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-[English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md)
+> **Zentrales Frontend:** Anwendungsseiten liegen unter `platform/src`, die gemeinsame Oberfläche unter `src`, Stile unter `packages` und native Oberflächen unter `native`. [Bereitstellung](docs/FRONTEND-RELEASE.md).
 
 # NextDesign — Gemeinsames NextLife Angular Theme & UI-Template
 
@@ -26,7 +26,6 @@ docker compose up -d --build
 ## Lizenz
 
 Lizenziert unter der **GNU Affero General Public License v3.0 (AGPL-3.0)**. Siehe [LICENSE](LICENSE).
-
 
 ## NextLife-Integration — lokaler Pilot
 
