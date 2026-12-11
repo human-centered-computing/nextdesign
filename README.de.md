@@ -4,6 +4,8 @@
 
 # NextDesign — Gemeinsames NextLife Angular Theme & UI-Template
 
+[Ablauf und Algorithmus (Englisch)](docs/WORKFLOW.md)
+
 > **Status:** Lokaler Angular-Prototyp und gemeinsames Theme-Paket (`@hcc/nextdesign-theme`). Noch nicht in `human-centered-computing/nextdesign` oder `human-centered-computing/nextlife` zusammengeführt. Geplante Module aus dem lokalen `NextConfig`-Katalog sind Dokumentationsgerüste, keine aktiven Dienste.
 
 ## Zweck

@@ -4,6 +4,8 @@
 
 # NextDesign — Ortak NextLife Angular Tema ve Arayüz Şablonu
 
+[İş akışı ve algoritma](docs/WORKFLOW.tr.md)
+
 > **Durum:** Yerel Angular prototipi ve ortak tema paketi (`@hcc/nextdesign-theme`). Henüz `human-centered-computing/nextdesign` veya `human-centered-computing/nextlife` uzak depolarına birleştirilmemiştir. Yerel `NextConfig` kataloğundan listelenen "Planlanan" modüller dokümantasyon iskelesidir, canlı arka uç servisi değildir.
 
 ## Amaç

@@ -4,6 +4,8 @@
 
 # NextDesign — NextLife 共有 Angular テーマ＆UI テンプレート
 
+[ワークフローとアルゴリズム（英語）](docs/WORKFLOW.md)
+
 > **状態：** ローカル Angular 試作と共有テーマパッケージ（`@hcc/nextdesign-theme`）。`human-centered-computing/nextdesign` および `human-centered-computing/nextlife` には未マージです。ローカルの `NextConfig` にある予定モジュールは文書の骨組みであり、運用中のバックエンドではありません。
 
 ## 目的
