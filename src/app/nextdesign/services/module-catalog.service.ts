@@ -284,11 +284,18 @@ export class ModuleCatalogService implements OnDestroy {
     const offline = new Set(this.offlineIds());
     const signedIn = this.auth.authenticated();
 
-    return this.configuredHealthModules().filter((m) => {
-      if (offline.has(m.id)) return false;
+    const visible = this.configuredHealthModules().filter((m) => {
+      // Operators must be able to inspect health even if the registry is degraded.
+      if (offline.has(m.id) && m.id !== 'nextmonitor') return false;
       if (!signedIn && !PUBLIC_WHEN_SIGNED_OUT.has(m.id)) return false;
       return this.auth.hasPermission(m.id === 'nextvoice' || m.id === 'nextvoiceresponse' ? undefined : m.permission || `${m.id}.view`) && (allowed ? allowed.has(m.id) : true);
     });
+    const monitor = visible.find(m => m.id === 'nextmonitor');
+    if (!monitor) return visible;
+    const ordered = visible.filter(m => m !== monitor);
+    const firstInSection = ordered.findIndex(m => m.sectionKey === monitor.sectionKey);
+    ordered.splice(firstInSection === -1 ? ordered.length : firstInSection, 0, monitor);
+    return ordered;
   });
 
   roleModuleCount(role: RoleScopeId): number {

@@ -1,0 +1,62 @@
+<section class="monitor" [attr.dir]="i18n.dir()" aria-labelledby="monitor-title">
+  <header>
+    <div><p class="eyebrow">NextMonitor</p><h1 id="monitor-title">{{ labels().title }}</h1><p>{{ labels().intro }}</p></div>
+    <div class="actions">
+      <button type="button" [disabled]="loading()" (click)="refresh()">{{ labels().refresh }}</button>
+      @if (canViewStorage()) { <a routerLink="/nextmonitor/storage">{{ labels().storage }}</a> }
+    </div>
+  </header>
+  <aside class="notice">{{ labels().controls }}</aside>
+  <section class="details" aria-labelledby="monitor-pilot-title" [attr.aria-busy]="pilot.working()">
+    <h2 id="monitor-pilot-title">{{ pilotLabels().title }}</h2>
+    <p>{{ pilotLabels().note }}</p>
+    <p role="status">{{ pilotLabels().heading }}:
+      {{ pilot.state() === 'active' ? labels().running : pilot.state() === 'stopped' ? labels().stopped : pilotLabels().disabled }}
+    </p>
+    <div class="actions">
+      <button type="button" [disabled]="pilot.working() || pilot.state() !== 'stopped'" (click)="pilot.change('start')">{{ labels().start }}</button>
+      <button type="button" [disabled]="pilot.working() || pilot.state() !== 'active'" (click)="pilot.change('stop')">{{ labels().stop }}</button>
+    </div>
+  </section>
+  <div class="toolbar">
+    <label>{{ labels().filter }} <input type="search" [value]="query()" (input)="query.set($any($event.target).value)"></label>
+    @if (checkedAt()) { <p>{{ labels().last }}: <time [attr.datetime]="checkedAt()">{{ checkedAt() | date:'medium' }}</time></p> }
+  </div>
+  @if (loading() || !catalog.loaded()) { <p role="status">{{ labels().waiting }}</p> }
+  @if (error()) { <p role="alert" class="notice">{{ labels().error }}</p> }
+  @if (!loading() && catalog.loaded() && rows().length === 0) { <p role="status">{{ labels().empty }}</p> }
+  <ul [attr.aria-label]="labels().status" [attr.aria-busy]="loading()">
+    @for (row of rows(); track row.id) {
+      <li [class.available]="row.available" [class.expanded]="expanded() === row.id">
+        <button type="button" class="module-summary" [attr.aria-expanded]="expanded() === row.id"
+          [attr.aria-controls]="'monitor-details-' + row.id" (click)="toggleDetails(row.id)">
+          <span><strong>{{ row.name }}</strong><small>{{ row.sectionLabel }}</small></span>
+          <span class="badge" [class.available]="row.available"><span class="lamp" aria-hidden="true"></span>{{ row.available ? labels().available : labels().unknown }}</span>
+          <span aria-hidden="true">{{ expanded() === row.id ? '−' : '+' }}</span>
+        </button>
+        <div [id]="'monitor-details-' + row.id" [hidden]="expanded() !== row.id">
+          @if (expanded() === row.id) {
+            <section class="details" [attr.aria-label]="row.name + ' · ' + labels().details">
+              <p>{{ row.description }}</p>
+              <div class="actions" role="group" [attr.aria-label]="labels().operations">
+                @if (!row.available) { <button type="button" disabled [title]="labels().controls">{{ labels().start }}</button> }
+                @if (row.available) { <button type="button" disabled [title]="labels().controls">{{ labels().stop }}</button> }
+                @if (row.available && row.id !== 'nextmonitor') { <a [routerLink]="row.route">{{ labels().open }}</a> }
+                @if (canViewLogs()) { <a routerLink="/nextlog">{{ labels().logs }}</a> }
+              </div>
+              @if (row.id === 'nextai') {
+                <div class="actions secondary">
+                  <button type="button" [attr.aria-pressed]="aiView() === 'Dashboard'" (click)="aiView.set('Dashboard')">{{ labels().summary }}</button>
+                  <button type="button" [attr.aria-pressed]="aiView() === 'Usage'" (click)="aiView.set('Usage')">{{ labels().usage }}</button>
+                </div>
+                <app-ai-workspace [section]="aiView()"/>
+              } @else {
+                <p>{{ labels().noDiagnostics }}</p>
+              }
+            </section>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+</section>
