@@ -7,17 +7,6 @@
     </div>
   </header>
   <aside class="notice">{{ labels().controls }}</aside>
-  <section class="details" aria-labelledby="monitor-pilot-title" [attr.aria-busy]="pilot.working()">
-    <h2 id="monitor-pilot-title">{{ pilotLabels().title }}</h2>
-    <p>{{ pilotLabels().note }}</p>
-    <p role="status">{{ pilotLabels().heading }}:
-      {{ pilot.state() === 'active' ? labels().running : pilot.state() === 'stopped' ? labels().stopped : pilotLabels().disabled }}
-    </p>
-    <div class="actions">
-      <button type="button" [disabled]="pilot.working() || pilot.state() !== 'stopped'" (click)="pilot.change('start')">{{ labels().start }}</button>
-      <button type="button" [disabled]="pilot.working() || pilot.state() !== 'active'" (click)="pilot.change('stop')">{{ labels().stop }}</button>
-    </div>
-  </section>
   <div class="toolbar">
     <label>{{ labels().filter }} <input type="search" [value]="query()" (input)="query.set($any($event.target).value)"></label>
     @if (checkedAt()) { <p>{{ labels().last }}: <time [attr.datetime]="checkedAt()">{{ checkedAt() | date:'medium' }}</time></p> }
@@ -26,21 +15,43 @@
   @if (error()) { <p role="alert" class="notice">{{ labels().error }}</p> }
   @if (!loading() && catalog.loaded() && rows().length === 0) { <p role="status">{{ labels().empty }}</p> }
   <ul [attr.aria-label]="labels().status" [attr.aria-busy]="loading()">
-    @for (row of rows(); track row.id) {
-      <li [class.available]="row.available" [class.expanded]="expanded() === row.id">
-        <button type="button" class="module-summary" [attr.aria-expanded]="expanded() === row.id"
-          [attr.aria-controls]="'monitor-details-' + row.id" (click)="toggleDetails(row.id)">
-          <span><strong>{{ row.name }}</strong><small>{{ row.sectionLabel }}</small></span>
-          <span class="badge" [class.available]="row.available"><span class="lamp" aria-hidden="true"></span>{{ row.available ? labels().available : labels().unknown }}</span>
-          <span aria-hidden="true">{{ expanded() === row.id ? '−' : '+' }}</span>
+    <li class="module-card" [attr.data-state]="pilot.state() === 'active' ? 'running' : pilot.state() ?? 'unknown'" [class.expanded]="expanded() === 'pilot'">
+      <div class="card-head">
+        <button type="button" class="module-summary" [attr.aria-expanded]="expanded() === 'pilot'" aria-controls="monitor-details-pilot" (click)="toggleDetails('pilot')">
+          <span><strong>{{ pilotLabels().title }}</strong><small>{{ pilotLabels().heading }}</small></span>
+          <span aria-hidden="true">{{ expanded() === 'pilot' ? '−' : '+' }}</span>
         </button>
+        <p class="badge" role="status"><span class="lamp" aria-hidden="true"></span>{{ pilot.state() === 'active' ? labels().running : pilot.state() === 'stopped' ? labels().stopped : labels().unknown }}</p>
+      </div>
+      <div class="card-actions" [attr.aria-busy]="pilot.working()">
+        @if (pilot.state(); as state) {
+          <button type="button" [attr.aria-disabled]="pilot.working()" (click)="pilot.change(state === 'active' ? 'stop' : 'start')">{{ state === 'active' ? labels().stop : labels().start }}</button>
+        } @else {
+          <small>{{ pilotLabels().disabled }}</small>
+        }
+      </div>
+      <section id="monitor-details-pilot" class="details" [hidden]="expanded() !== 'pilot'" [attr.aria-label]="pilotLabels().title + ' · ' + labels().details">
+        <p>{{ pilotLabels().note }}</p>
+        @if (pilot.failed()) { <p role="status">{{ pilotLabels().disabled }}</p> }
+      </section>
+    </li>
+    @for (row of rows(); track row.id) {
+      <li class="module-card" [attr.data-state]="row.available ? 'running' : 'unknown'" [class.expanded]="expanded() === row.id">
+        <div class="card-head">
+          <button type="button" class="module-summary" [attr.aria-expanded]="expanded() === row.id"
+            [attr.aria-controls]="'monitor-details-' + row.id" (click)="toggleDetails(row.id)">
+            <span><strong>{{ row.name }}</strong><small>{{ row.sectionLabel }}</small></span>
+            <span aria-hidden="true">{{ expanded() === row.id ? '−' : '+' }}</span>
+          </button>
+          <p class="badge"><span class="lamp" aria-hidden="true"></span>{{ row.available ? labels().available : labels().unknown }}</p>
+        </div>
         <div [id]="'monitor-details-' + row.id" [hidden]="expanded() !== row.id">
           @if (expanded() === row.id) {
             <section class="details" [attr.aria-label]="row.name + ' · ' + labels().details">
               <p>{{ row.description }}</p>
+              <p>{{ labels().status }}: {{ row.available ? labels().available : labels().unknown }}</p>
               <div class="actions" role="group" [attr.aria-label]="labels().operations">
-                @if (!row.available) { <button type="button" disabled [title]="labels().controls">{{ labels().start }}</button> }
-                @if (row.available) { <button type="button" disabled [title]="labels().controls">{{ labels().stop }}</button> }
+                @if (row.available) { <button type="button" disabled>{{ labels().stop }}</button> }
                 @if (row.available && row.id !== 'nextmonitor') { <a [routerLink]="row.route">{{ labels().open }}</a> }
                 @if (canViewLogs()) { <a routerLink="/nextlog">{{ labels().logs }}</a> }
               </div>
