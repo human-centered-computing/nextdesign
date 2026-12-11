@@ -46,12 +46,12 @@ test('NextCode never sends an old server to the generic publish route', t => {
 });
 
 test('NextCode button is disabled until the existing human approval gate', t => {
-  const w = setup(t, 'SCOPED', { managed: true, nextCodeLocalSave: true });
+  const w = setup(t, 'SCOPED', { managed: true, nextCodeLocalSave: true, canSaveNextCode: true });
   assert.equal(w.document.querySelector('#delivery-save-nextcode').disabled, true);
 });
 
 test('Authorized product button invokes only authenticated local save and renders verified local receipt', async t => {
-  const w = setup(t, 'HUMAN_APPROVED', { managed: true, nextCodeLocalSave: true, publication_json: JSON.stringify(receipt) });
+  const w = setup(t, 'HUMAN_APPROVED', { managed: true, nextCodeLocalSave: true, canSaveNextCode: true, publication_json: JSON.stringify(receipt) });
   const calls = [];
   w.fetch = async (url, options) => {
     calls.push([url, options]);
@@ -69,7 +69,16 @@ test('Authorized product button invokes only authenticated local save and render
 });
 
 test('A GitHub-shaped receipt is never presented as a local save', t => {
-  const w = setup(t, 'HUMAN_APPROVED', { managed: true, nextCodeLocalSave: true,
+  const w = setup(t, 'HUMAN_APPROVED', { managed: true, nextCodeLocalSave: true, canSaveNextCode: true,
     publication_json: { ...receipt, pullRequestUrl: 'https://github.com/example/example/pull/3' } });
   assert.equal(w.document.querySelector('#task-detail [role="status"]'), null);
+});
+
+test('View-only and old servers may show proof but never an actionable save button', t => {
+  for (const actorCapability of [{}, { canSaveNextCode: false }]) {
+    const w = setup(t, 'HUMAN_APPROVED', { managed: true, nextCodeLocalSave: true,
+      ...actorCapability, publication_json: JSON.stringify(receipt) });
+    assert.equal(w.document.querySelector('#delivery-save-nextcode'), null);
+    assert.match(w.document.querySelector('#task-detail [role="status"]').textContent, /GitHub was not published/);
+  }
 });

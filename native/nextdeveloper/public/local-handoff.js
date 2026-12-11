@@ -22,6 +22,7 @@ export function localHandoffOf(value) {
 export function nextCodeSaveState(repository, delivery, taskState) {
   const project = String(repository || '').toLowerCase() === 'human-centered-computing/nextcode';
   const supported = project && delivery?.managed === true && delivery.nextCodeLocalSave === true;
-  return { project, supported, enabled: supported && ['HUMAN_APPROVED', 'DELIVERED'].includes(taskState),
+  const canSave = supported && delivery?.canSaveNextCode === true;
+  return { project, supported, canSave, enabled: canSave && ['HUMAN_APPROVED', 'DELIVERED'].includes(taskState),
     receipt: supported ? localHandoffOf(delivery.publication_json) : null };
 }
