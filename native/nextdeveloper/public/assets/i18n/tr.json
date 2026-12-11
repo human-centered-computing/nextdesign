@@ -105,5 +105,13 @@
   "deliveryAdvanced": "İleri düzey paket girişi (isteğe bağlı)",
   "deliveryFilesLimit": "Testler dahil 1–20 değişen metin dosyası içeren klasörü seçin.",
   "deliveryReasonRequired": "Önce karar gerekçesini yazın.",
-  "apiDocumentation": "API ve dokümanlar"
+  "apiDocumentation": "API ve dokümanlar",
+  "localNextCodeOpen": "Kurumsal NextCode’u aç",
+  "localNextCodeUnavailable": "Bu proje veya sunucu sürümü için yerel NextCode kaydı kullanılamıyor.",
+  "localNextCodeVerified": "Yerel NextCode kaydı doğrulandı.",
+  "localNextCodeScope": "Uygulama ve dal",
+  "localNextCodeReceipt": "Teslim kimliği",
+  "localNextCodeAwaiting": "GitHub’a yayımlanmadı. Ayrı onay gerekiyor.",
+  "localNextCodeSave": "Onaylı sürümü NextCode’a kaydet",
+  "localNextCodeUnverified": "Sunucu, doğrulanmış bir yerel NextCode teslim fişi vermedi."
 }

@@ -105,5 +105,13 @@
   "deliveryAdvanced": "Erweiterte Paketeingabe (optional)",
   "deliveryFilesLimit": "Ordner mit 1–20 geänderten Textdateien einschließlich Tests auswählen.",
   "deliveryReasonRequired": "Zuerst eine Entscheidungsbegründung eingeben.",
-  "apiDocumentation": "API und Dokumentation"
+  "apiDocumentation": "API und Dokumentation",
+  "localNextCodeOpen": "Institutionelles NextCode öffnen",
+  "localNextCodeUnavailable": "Für dieses Projekt oder diese Serverversion ist lokales Speichern nicht verfügbar.",
+  "localNextCodeVerified": "Lokales Speichern in NextCode bestätigt.",
+  "localNextCodeScope": "Anwendung und Branch",
+  "localNextCodeReceipt": "Übergabe-ID",
+  "localNextCodeAwaiting": "Nicht auf GitHub veröffentlicht. Eine separate Freigabe ist erforderlich.",
+  "localNextCodeSave": "Freigegebenen Stand in NextCode speichern",
+  "localNextCodeUnverified": "Der Server hat keinen lokalen NextCode-Beleg bestätigt."
 }
