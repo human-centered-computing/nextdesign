@@ -4,6 +4,7 @@ import { ShellComponent } from './nextdesign/layout/shell.component';
 import { authGuard } from '@platform/core/auth/auth.guard';
 import { permissionChildGuard } from '@platform/core/auth/permission.guard';
 import { moduleRoutes } from '@platform/app.routes';
+import { localDefaultRoutes, usesLocalDefaultRoutes } from './pages/local-default/local-default.routes';
 
 const moduleId = (window as Window & { nextLifeConfig?: { moduleId?: string } }).nextLifeConfig?.moduleId;
 @Component({ standalone: true, changeDetection: ChangeDetectionStrategy.Eager,
@@ -25,7 +26,7 @@ const designRoute: Routes = !moduleId || moduleId === 'nextdesign' ? [{
   loadComponent: () => import('./pages/design-system/design-system.page').then(m => m.DesignSystemPageComponent)
 }] : [];
 
-export const routes: Routes = [
+const existingRoutes: Routes = [
   ...(moduleId ? [{ path: '', pathMatch: 'full' as const, redirectTo: '/' + moduleId },
     { path: 'home', pathMatch: 'full' as const, redirectTo: '/' + moduleId }] : [{
     path: '', pathMatch: 'full' as const,
@@ -51,3 +52,6 @@ export const routes: Routes = [
   { path: '**', loadComponent: () => import('@platform/pages/not-found/not-found-page.component').then(m => m.NotFoundPageComponent) }
 ];
 
+
+export const routes: Routes = usesLocalDefaultRoutes((window as Window & { nextLifeConfig?: unknown }).nextLifeConfig)
+  ? localDefaultRoutes : existingRoutes;
