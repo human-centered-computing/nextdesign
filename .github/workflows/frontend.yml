@@ -129,4 +129,5 @@ jobs:
       - name: Record the immutable image reference
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
-        run: printf 'Institution frontend: ghcr.io/human-centered-computing/nextdesign-frontend@%s\n' "$DIGEST" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          printf 'Institution frontend: ghcr.io/human-centered-computing/nextdesign-frontend@%s\n' "$DIGEST" >> "$GITHUB_STEP_SUMMARY"
