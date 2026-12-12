@@ -7,6 +7,7 @@ import { AiWorkspaceComponent } from '@platform/features/nextai/ai-workspace.com
 import { timeout } from 'rxjs';
 import { AuthSessionService } from '../../nextdesign/services/auth-session.service';
 import { I18nService } from '../../nextdesign/services/i18n.service';
+import { InstalledMonitorControl } from './installed-monitor-control';
 import { LocalMonitorPilotControl } from './local-pilot-control';
 import { ModuleCatalogService } from '../../nextdesign/services/module-catalog.service';
 
@@ -24,13 +25,24 @@ const pilotCopy = {
   ar: {title:'وحدة الاختبار المحلية A', note:'يتحكم في هدف الاختبار المعزول فقط، ولا يغيّر أي خدمة NextLife.', disabled:'التحكم غير متاح أو غير مصرح به.', heading:'حالة الاختبار المؤكدة'}
 };
 
+const installedCopy = {
+  en:{notice:'Controls are available only for explicitly approved installed modules.', pending:'Checking with NextMonitor…', review:'Confirm this action for', apply:'Confirm action', cancel:'Cancel', working:'Applying the approved action…', success:'Requested state verified.', unavailable:'Service status or permission could not be verified. No automatic retry.', check:'Check service status'},
+  tr:{notice:'İşlemler yalnızca onaylı ve kurulu modüllerde kullanılabilir.', pending:'NextMonitor doğruluyor…', review:'İşlemi şu modül için onaylayın:', apply:'İşlemi onayla', cancel:'Vazgeç', working:'Onaylanan işlem uygulanıyor…', success:'İstenen durum doğrulandı.', unavailable:'Servis durumu veya yetki doğrulanamadı. Otomatik olarak tekrar denenmez.', check:'Servis durumunu kontrol et'},
+  de:{notice:'Steuerung nur für ausdrücklich freigegebene installierte Module.', pending:'NextMonitor prüft…', review:'Aktion bestätigen für', apply:'Aktion bestätigen', cancel:'Abbrechen', working:'Genehmigte Aktion wird ausgeführt…', success:'Gewünschter Zustand bestätigt.', unavailable:'Status oder Berechtigung nicht bestätigt. Kein automatischer Neuversuch.', check:'Dienststatus prüfen'},
+  ar:{notice:'تتوفر الإجراءات للوحدات المثبتة والمعتمدة فقط.', pending:'يتحقق NextMonitor…', review:'أكد الإجراء للوحدة', apply:'تأكيد الإجراء', cancel:'إلغاء', working:'ينفذ الإجراء المؤكد…', success:'تم التحقق من الحالة المطلوبة.', unavailable:'لم يُتحقق من الحالة أو الصلاحية. لا توجد إعادة محاولة تلقائية.', check:'تحقق من حالة الخدمة'},
+  ku:{notice:'Kontrol tenê ji bo modulên sazkirî yên pejirandî heye.',pending:'NextMonitor kontrol dike…',review:'Kiryarê erê bike ji bo',apply:'Kiryarê erê bike',cancel:'Betal bike',working:'Kiryar tê bicihanîn…',success:'Rewşa xwestî hate piştrastkirin.',unavailable:'Rewş an destûr nehate piştrastkirin. Dubarekirina xweber tune ye.',check:'Rewşa xizmetê kontrol bike'},
+  es:{notice:'Solo se pueden controlar módulos instalados con autorización explícita.',pending:'Consultando NextMonitor…',review:'Confirma la acción para',apply:'Confirmar acción',cancel:'Cancelar',working:'Ejecutando la acción aprobada…',success:'Estado solicitado verificado.',unavailable:'No se verificó el estado o permiso. No habrá reintento automático.',check:'Comprobar estado del servicio'},
+  'zh-CN':{notice:'仅允许控制明确获批的已安装模块。',pending:'正在通过 NextMonitor 检查…',review:'请确认此操作，模块：',apply:'确认操作',cancel:'取消',working:'正在执行已确认的操作…',success:'已验证目标状态。',unavailable:'无法验证状态或权限。不自动重试。',check:'检查服务状态'},
+  ja:{notice:'明示的に承認済みのインストール済みモジュールのみ操作できます。',pending:'NextMonitor で確認中…',review:'操作対象を確認してください：',apply:'操作を確認',cancel:'キャンセル',working:'承認済み操作を実行中…',success:'要求された状態を確認しました。',unavailable:'状態または権限を確認できませんでした。自動再試行は行いません。',check:'サービスの状態を確認'}
+} as const;
+
 interface RegistrySnapshot { modules: { id: string }[]; checkedAt?: string | null }
 
 @Component({
   selector:'nd-monitor-page',
   standalone:true,
   imports:[DatePipe,RouterLink,AiWorkspaceComponent],
-  providers:[LocalMonitorPilotControl],
+  providers:[LocalMonitorPilotControl,InstalledMonitorControl],
   templateUrl:'./monitor.page.html',
   styleUrl:'./monitor.page.scss'
 })
@@ -46,6 +58,8 @@ export class NextMonitorPage {
   readonly aiView = signal<'Dashboard' | 'Usage'>('Dashboard');
   readonly canViewLogs = computed(() => this.auth.hasPermission('nextlog.view'));
   readonly pilot = inject(LocalMonitorPilotControl);
+  readonly installed = inject(InstalledMonitorControl);
+  readonly installedLabels = computed(() => installedCopy[this.i18n.lang() as keyof typeof installedCopy] ?? installedCopy.en);
   readonly pilotLabels = computed(() => pilotCopy[this.i18n.lang()] ?? pilotCopy.en);
   readonly loading = signal(false);
   readonly error = signal(false);
@@ -62,7 +76,9 @@ export class NextMonitorPage {
   constructor() { this.refresh(); }
   toggleDetails(id: string): void {
     this.aiView.set('Dashboard');
-    this.expanded.update(open => open === id ? null : id);
+    const open = this.expanded() === id ? null : id;
+    this.expanded.set(open);
+    this.installed.select(open && this.rows().some(row => row.id === open) ? open : null);
   }
   refresh(): void {
     this.pilot.refresh();

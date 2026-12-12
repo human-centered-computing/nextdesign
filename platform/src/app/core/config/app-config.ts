@@ -18,6 +18,7 @@ export interface NextLifeAppConfig {
     localUser: boolean;
     globalSearch: boolean;
     nextRoleMock: boolean;
+    nextMonitorInstalledLifecycle?: boolean;
   };
 }
 
