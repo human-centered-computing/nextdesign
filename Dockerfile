@@ -10,7 +10,11 @@ COPY branding ./branding
 ARG NEXTDESIGN_BRANDING=default
 RUN case "$NEXTDESIGN_BRANDING" in \
       default) ;; \
-      harran) cp -R branding/harran/assets/. public/assets/ ;; \
+      harran|sanliurfa|hochschule-rheinmain|siverek|hacettepe) \
+        cp "branding/$NEXTDESIGN_BRANDING/profile.json" public/assets/institution-branding.json; \
+        if [ -d "branding/$NEXTDESIGN_BRANDING/assets" ]; then \
+          cp -R "branding/$NEXTDESIGN_BRANDING/assets/." public/assets/; \
+        fi ;; \
       *) echo "Unsupported NextDesign branding profile" >&2; exit 1 ;; \
     esac
 COPY src ./src
