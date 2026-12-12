@@ -81,7 +81,7 @@ jobs:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: echo "image=ghcr.io/human-centered-computing/nextdesign-frontend@$DIGEST" >> "$GITHUB_OUTPUT"
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.institution == 'none') && vars.NEXTDESIGN_AUTO_DEPLOY == 'true'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.institution == 'none') && vars.NEXTDESIGN_AUTO_DEPLOY == 'true' && !contains(github.event.head_commit.message, '[no-deploy]')
     needs: publish
     environment: harran-frontend
     runs-on: [self-hosted, nextlife-harran]
