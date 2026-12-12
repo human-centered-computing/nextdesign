@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LandingPageComponent } from './landing-page.component';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { groupVerifiedInstitutions, VerifiedInstitution } from '../../../features/landing/verified-institutions';
 
 describe('LandingPageComponent', () => {
   const auth = { initialize: vi.fn(), login: vi.fn() };
@@ -39,6 +40,29 @@ describe('LandingPageComponent', () => {
     const ids = Array.from(page.querySelectorAll('[id]'), (element) => element.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(auth.initialize).not.toHaveBeenCalled();
+  });
+
+  it('shows an honest empty institution list rather than displaying setup profiles as adopters', () => {
+    const fixture = TestBed.createComponent(LandingPageComponent);
+    fixture.detectChanges();
+    const section: HTMLElement = fixture.nativeElement.querySelector('#institutions');
+    expect(section.querySelector('h2')?.textContent).toContain('NextLife kullanan kurumlar');
+    expect(section.textContent).toContain('Henüz listelenecek doğrulanmış bir kurum kurulumu yok.');
+    expect(section.querySelectorAll('article')).toHaveLength(0);
+    TestBed.inject(I18nService).setLanguage('en');
+    fixture.detectChanges();
+    expect(section.textContent).toContain('There are no verified institutional deployments to list yet.');
+  });
+
+  it('groups future reviewed entries under localized country headings', () => {
+    const fixture = (countryCode: string, name: string): VerifiedInstitution => ({
+      countryCode, name, publicEvidenceUrl: 'https://example.invalid/verification', verifiedOn: '2026-12-12'
+    });
+    const groups = groupVerifiedInstitutions([
+      fixture('TR', 'Örnek Üniversite'), fixture('DE', 'Campus B'), fixture('DE', 'Campus A')
+    ], 'tr-TR');
+    expect(groups.map(group => group.country)).toEqual(['Almanya', 'Türkiye']);
+    expect(groups[0].institutions.map(institution => institution.name)).toEqual(['Campus A', 'Campus B']);
   });
 
   it('filters and searches the module catalog without altering the underlying modules', () => {
