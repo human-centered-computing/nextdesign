@@ -6,6 +6,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { LanguageSwitcherComponent } from '../../shared/ui/language-switcher/language-switcher.component';
 import { PlatformOverviewComponent } from './platform-overview.component';
 import { FRAMEWORK_URL, LANDING_COPY, MODULES } from './landing-copy';
+import { groupVerifiedInstitutions, INSTITUTION_COPY, VERIFIED_INSTITUTIONS } from './verified-institutions';
 
 type ModuleFilter = 'all' | 'identity' | 'participation' | 'work' | 'platform';
 
@@ -34,6 +35,7 @@ const MODULE_GROUPS: Record<Exclude<ModuleFilter, 'all'>, readonly string[]> = {
           @for (section of sections; track section; let i = $index) {
             <a [href]="'#' + section" (click)="closeMobileMenu()">{{ copy().nav[i] }}</a>
           }
+          <a href="#institutions" (click)="closeMobileMenu()">{{ institutionCopy().nav }}</a>
           <nl-language-switcher />
           <a class="nav-login" routerLink="/home" (click)="closeMobileMenu()">{{ 'landing.applications' | translate }}</a>
         </nav>
@@ -167,6 +169,27 @@ const MODULE_GROUPS: Record<Exclude<ModuleFilter, 'all'>, readonly string[]> = {
           <p class="repository-access">{{ copy().access }}</p>
         </section>
 
+        <section id="institutions" class="framework-wrap framework-section institutions-section" aria-labelledby="institutions-title">
+          <h2 id="institutions-title">{{ institutionCopy().title }}</h2>
+          <p class="section-lead">{{ institutionCopy().description }}</p>
+          @if (institutionGroups().length === 0) {
+            <p class="catalog-empty">{{ institutionCopy().empty }}</p>
+          } @else {
+            <div class="institution-grid">
+              @for (group of institutionGroups(); track group.countryCode) {
+                <article class="institution-country">
+                  <h3>{{ group.country }}</h3>
+                  <ul>
+                    @for (institution of group.institutions; track institution.name) {
+                      <li>{{ institution.name }}</li>
+                    }
+                  </ul>
+                </article>
+              }
+            </div>
+          }
+        </section>
+
         <nl-platform-overview />
 
         <section class="framework-cta" aria-labelledby="cta-title"><div class="framework-wrap">
@@ -192,6 +215,8 @@ export class LandingPageComponent {
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
   readonly copy = computed(() => LANDING_COPY[this.i18n.language()]);
+  readonly institutionCopy = computed(() => INSTITUTION_COPY[this.i18n.language()]);
+  readonly institutionGroups = computed(() => groupVerifiedInstitutions(VERIFIED_INSTITUTIONS, this.i18n.locale()));
   readonly modules = MODULES;
   readonly categoryFilters: ModuleFilter[] = ['all', 'identity', 'participation', 'work', 'platform'];
   readonly audienceTargets = ['#impact', '#service-details', '#developer'];
