@@ -1,6 +1,7 @@
 import type { Routes } from '@angular/router';
 import { authGuard } from '@platform/core/auth/auth.guard';
 import { permissionChildGuard } from '@platform/core/auth/permission.guard';
+import { LOCAL_TEST_SUPPORT } from './local-test-support';
 
 /** This is an explicit opt-in. Existing institution profiles have their unchanged route tree. */
 export function usesLocalDefaultRoutes(runtime: unknown): boolean {
@@ -22,3 +23,18 @@ export const localDefaultRoutes: Routes = [
   },
   { path: '**', redirectTo: '' }
 ];
+
+/** Dedicated fixture: Default routes are not mutated and still contain only NextID. */
+export const localTestSupportRoutes: Routes = localDefaultRoutes.map(route => {
+  if (route.children) return {
+    ...route,
+    providers: [{ provide: LOCAL_TEST_SUPPORT, useValue: true }],
+    children: [
+      ...route.children,
+      { path: 'nextsupport', data: { permission: 'nextsupport.view' },
+        loadComponent: () => import('./local-test-support.page').then(m => m.LocalTestSupportPage) }
+    ]
+  };
+  if (route.path === '') return { ...route, providers: [{ provide: LOCAL_TEST_SUPPORT, useValue: true }] };
+  return route;
+});
