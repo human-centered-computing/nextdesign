@@ -25,6 +25,11 @@ jobs:
       - run: node --check public/assets/nextdesign/native-theme.js
       - run: docker build --build-arg NEXTDESIGN_REVISION=${{ github.sha }} -t nextdesign:verify .
       - run: bash scripts/smoke-image.sh nextdesign:verify
+      - name: Verify the Harran branding build
+        run: |
+          docker build --build-arg NEXTDESIGN_BRANDING=harran -t nextdesign:verify-harran .
+          test "$(docker image inspect -f '{{ index .Config.Labels "org.nextdesign.branding" }}' nextdesign:verify-harran)" = harran
+          docker run --rm --network none --entrypoint sh nextdesign:verify-harran -ec 'test -s /usr/share/nginx/html/assets/videos/nextlife-intro-poster.png && test -s /usr/share/nginx/html/assets/logos/logo.svg'
       - uses: actions/upload-artifact@v4
         with:
           name: nextdesign-frontend
