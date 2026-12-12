@@ -4,6 +4,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      institution:
+        description: Publish a branding variant without deploying it
+        type: choice
+        options: [none, harran, sanliurfa, hochschule-rheinmain, siverek, hacettepe]
+        default: none
 permissions:
   contents: read
 concurrency:
@@ -25,12 +31,27 @@ jobs:
       - run: node --check public/assets/nextdesign/native-theme.js
       - run: docker build --build-arg NEXTDESIGN_REVISION=${{ github.sha }} -t nextdesign:verify .
       - run: bash scripts/smoke-image.sh nextdesign:verify
+      - name: Validate institution profile metadata
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for folder in ('harran', 'sanliurfa', 'hochschule-rheinmain', 'siverek', 'hacettepe'):
+              profile = json.loads((Path('branding') / folder / 'profile.json').read_text())
+              assert set(profile) == {'schemaVersion', 'id', 'name', 'domain', 'usesSharedAssets'}
+              assert profile['id'] == folder and profile['name'] and '.' in profile['domain']
+          PY
+      - name: Verify the Harran branding build
+        run: |
+          docker build --build-arg NEXTDESIGN_BRANDING=harran -t nextdesign:verify-harran .
+          test "$(docker image inspect -f '{{ index .Config.Labels "org.nextdesign.branding" }}' nextdesign:verify-harran)" = harran
+          docker run --rm --network none --entrypoint sh nextdesign:verify-harran -ec 'test -s /usr/share/nginx/html/assets/videos/nextlife-intro-poster.png && test -s /usr/share/nginx/html/assets/logos/logo.svg'
       - uses: actions/upload-artifact@v4
         with:
           name: nextdesign-frontend
           path: dist/nextdesign/browser
   publish:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.institution == 'none')
     needs: verify
     runs-on: ubuntu-latest
     permissions:
@@ -60,7 +81,7 @@ jobs:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: echo "image=ghcr.io/human-centered-computing/nextdesign-frontend@$DIGEST" >> "$GITHUB_OUTPUT"
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.NEXTDESIGN_AUTO_DEPLOY == 'true'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.institution == 'none') && vars.NEXTDESIGN_AUTO_DEPLOY == 'true' && !contains(github.event.head_commit.message, '[no-deploy]')
     needs: publish
     environment: harran-frontend
     runs-on: [self-hosted, nextlife-harran]
@@ -79,3 +100,34 @@ jobs:
           python3 "$NEXTCONFIG_ROOT/scripts/release-frontend.py" --image "$FRONTEND_IMAGE" --revision "$FRONTEND_REVISION"
           python3 "$NEXTCONFIG_ROOT/scripts/apply-nextcode-design.py"
 
+  publish-institution:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.institution != 'none'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        id: build
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ghcr.io/human-centered-computing/nextdesign-frontend:${{ inputs.institution }}-sha-${{ github.sha }}
+          build-args: |
+            NEXTDESIGN_REVISION=${{ github.sha }}
+            NEXTDESIGN_BRANDING=${{ inputs.institution }}
+      - name: Record the immutable image reference
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          printf 'Institution frontend: ghcr.io/human-centered-computing/nextdesign-frontend@%s\n' "$DIGEST" >> "$GITHUB_STEP_SUMMARY"

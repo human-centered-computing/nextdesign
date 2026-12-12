@@ -6,6 +6,17 @@ RUN npm ci
 COPY angular.json tsconfig*.json ./
 COPY packages ./packages
 COPY public ./public
+COPY branding ./branding
+ARG NEXTDESIGN_BRANDING=default
+RUN case "$NEXTDESIGN_BRANDING" in \
+      default) ;; \
+      harran|sanliurfa|hochschule-rheinmain|siverek|hacettepe) \
+        cp "branding/$NEXTDESIGN_BRANDING/profile.json" public/assets/institution-branding.json; \
+        if [ -d "branding/$NEXTDESIGN_BRANDING/assets" ]; then \
+          cp -R "branding/$NEXTDESIGN_BRANDING/assets/." public/assets/; \
+        fi ;; \
+      *) echo "Unsupported NextDesign branding profile" >&2; exit 1 ;; \
+    esac
 COPY src ./src
 COPY platform ./platform
 COPY scripts ./scripts
@@ -22,6 +33,8 @@ COPY --from=build /app/dist/nextdesign/browser /usr/share/nginx/html
 COPY native /opt/nextdesign/native
 COPY --from=build /app/public/assets/nextdesign /opt/nextdesign/theme
 ARG NEXTDESIGN_REVISION=local
+ARG NEXTDESIGN_BRANDING=default
+LABEL org.nextdesign.branding=$NEXTDESIGN_BRANDING
 LABEL org.opencontainers.image.revision=$NEXTDESIGN_REVISION
 EXPOSE 80
 HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 CMD wget -qO- http://127.0.0.1/health >/dev/null || exit 1

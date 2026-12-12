@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "hochschule-rheinmain",
+  "name": "Hochschule RheinMain",
+  "domain": "hs-rm.de",
+  "usesSharedAssets": true
+}
