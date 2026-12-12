@@ -4,7 +4,8 @@ import { ShellComponent } from './nextdesign/layout/shell.component';
 import { authGuard } from '@platform/core/auth/auth.guard';
 import { permissionChildGuard } from '@platform/core/auth/permission.guard';
 import { moduleRoutes } from '@platform/app.routes';
-import { localDefaultRoutes, usesLocalDefaultRoutes } from './pages/local-default/local-default.routes';
+import { localDefaultRoutes, localTestSupportRoutes, usesLocalDefaultRoutes } from './pages/local-default/local-default.routes';
+import { requestsLocalTestSupport, usesLocalTestSupportRoutes } from './pages/local-default/local-test-support';
 
 const moduleId = (window as Window & { nextLifeConfig?: { moduleId?: string } }).nextLifeConfig?.moduleId;
 @Component({ standalone: true, changeDetection: ChangeDetectionStrategy.Eager,
@@ -53,5 +54,7 @@ const existingRoutes: Routes = [
 ];
 
 
-export const routes: Routes = usesLocalDefaultRoutes((window as Window & { nextLifeConfig?: unknown }).nextLifeConfig)
-  ? localDefaultRoutes : existingRoutes;
+const runtime = (window as Window & { nextLifeConfig?: unknown }).nextLifeConfig;
+export const routes: Routes = window.location.protocol === 'https:' && usesLocalTestSupportRoutes(runtime, window.location.hostname)
+  ? localTestSupportRoutes
+  : usesLocalDefaultRoutes(runtime) || requestsLocalTestSupport(runtime) ? localDefaultRoutes : existingRoutes;
