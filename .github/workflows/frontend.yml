@@ -1,9 +1,7 @@
-name: Central frontend
+name: NextLife Default candidate (no deploy)
 on:
   push:
-    branches: [main]
-  pull_request:
-  workflow_dispatch:
+    branches: [release/nextlife-default-pilot]
 permissions:
   contents: read
 concurrency:
@@ -30,7 +28,7 @@ jobs:
           name: nextdesign-frontend
           path: dist/nextdesign/browser
   publish:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/release/nextlife-default-pilot' && github.event_name == 'push'
     needs: verify
     runs-on: ubuntu-latest
     permissions:
@@ -53,29 +51,9 @@ jobs:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ghcr.io/human-centered-computing/nextdesign-frontend:sha-${{ github.sha }}
+          tags: ghcr.io/human-centered-computing/nextdesign-frontend:default-pilot-${{ github.sha }}
           build-args: NEXTDESIGN_REVISION=${{ github.sha }}
       - id: release
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: echo "image=ghcr.io/human-centered-computing/nextdesign-frontend@$DIGEST" >> "$GITHUB_OUTPUT"
-  deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.NEXTDESIGN_AUTO_DEPLOY == 'true'
-    needs: publish
-    environment: harran-frontend
-    runs-on: [self-hosted, nextlife-harran]
-    steps:
-      - uses: actions/checkout@v4
-      - name: Deploy the verified central image to running frontends
-        env:
-          NEXTCONFIG_ROOT: ${{ vars.NEXTCONFIG_ROOT }}
-          FRONTEND_IMAGE: ${{ needs.publish.outputs.image }}
-          FRONTEND_REVISION: ${{ github.sha }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GHCR_USER: ${{ github.actor }}
-        run: |
-          test -n "$NEXTCONFIG_ROOT"
-          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-          python3 "$NEXTCONFIG_ROOT/scripts/release-frontend.py" --image "$FRONTEND_IMAGE" --revision "$FRONTEND_REVISION"
-          python3 "$NEXTCONFIG_ROOT/scripts/apply-nextcode-design.py"
-
