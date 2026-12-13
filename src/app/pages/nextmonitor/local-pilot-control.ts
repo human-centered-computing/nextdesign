@@ -1,6 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SKIP_GLOBAL_ERROR_TOAST } from '@platform/core/http/api-error.interceptor';
 import { timeout } from 'rxjs';
 
 const API = '/api/nextmonitor/pilot';
@@ -20,6 +21,7 @@ function parsePilotState(value: unknown): State | null {
 export class LocalMonitorPilotControl {
   private readonly http = inject(HttpClient);
   private readonly destroy = inject(DestroyRef);
+  private quiet() { return {context: new HttpContext().set(SKIP_GLOBAL_ERROR_TOAST, true)}; }
   readonly state = signal<State | null>(null);
   readonly working = signal(false);
   readonly failed = signal(false);
@@ -28,7 +30,7 @@ export class LocalMonitorPilotControl {
     if (this.working()) return;
     this.working.set(true);
     this.failed.set(false);
-    this.http.get<unknown>(API).pipe(timeout(6500), takeUntilDestroyed(this.destroy)).subscribe({
+    this.http.get<unknown>(API, this.quiet()).pipe(timeout(6500), takeUntilDestroyed(this.destroy)).subscribe({
       next: data => {
         this.state.set(parsePilotState(data));
         this.working.set(false);
@@ -42,7 +44,7 @@ export class LocalMonitorPilotControl {
     if (this.working() || !before || (action === 'start' ? before !== 'stopped' : before !== 'active')) return;
     this.working.set(true);
     this.failed.set(false);
-    this.http.post<unknown>(API, {action}).pipe(timeout(20000), takeUntilDestroyed(this.destroy)).subscribe({
+    this.http.post<unknown>(API, {action}, this.quiet()).pipe(timeout(20000), takeUntilDestroyed(this.destroy)).subscribe({
       next: data => {
         const after = parsePilotState(data);
         if (after !== (action === 'start' ? 'active' : 'stopped')) {this.unverified(); return;}

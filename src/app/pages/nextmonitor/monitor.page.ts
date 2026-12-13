@@ -1,7 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SKIP_GLOBAL_ERROR_TOAST } from '@platform/core/http/api-error.interceptor';
 import { RouterLink } from '@angular/router';
 import { AiWorkspaceComponent } from '@platform/features/nextai/ai-workspace.component';
 import { timeout } from 'rxjs';
@@ -24,7 +25,29 @@ const pilotCopy = {
   ar: {title:'وحدة الاختبار المحلية A', note:'يتحكم في هدف الاختبار المعزول فقط، ولا يغيّر أي خدمة NextLife.', disabled:'التحكم غير متاح أو غير مصرح به.', heading:'حالة الاختبار المؤكدة'}
 };
 
-interface RegistrySnapshot { modules: { id: string }[]; checkedAt?: string | null }
+const overview: Record<string, {visible:string; all:string; diagnostics:string; verify:string}> = {
+  en: {visible:'Visible modules', all:'All', diagnostics:'Test tools', verify:'Check test access'},
+  tr: {visible:'Görüntüleyebildiğin modüller', all:'Tümü', diagnostics:'Test araçları', verify:'Test erişimini kontrol et'},
+  de: {visible:'Sichtbare Module', all:'Alle', diagnostics:'Testwerkzeuge', verify:'Testzugriff prüfen'},
+  ar: {visible:'الوحدات المتاحة لك', all:'الكل', diagnostics:'أدوات الاختبار', verify:'تحقق من الوصول للاختبار'},
+  es: {visible:'Módulos visibles', all:'Todos', diagnostics:'Herramientas de prueba', verify:'Comprobar acceso de prueba'},
+  ku: {visible:'Modulên xuya', all:'Hemû', diagnostics:'Amûrên ceribandinê', verify:'Destûra ceribandinê kontrol bike'},
+  'zh-cn': {visible:'可见模块', all:'全部', diagnostics:'测试工具', verify:'检查测试权限'},
+  ja: {visible:'表示できるモジュール', all:'すべて', diagnostics:'テストツール', verify:'テスト権限を確認'}
+};
+type Scope = 'all' | 'available' | 'unknown';
+
+function readRegistry(value: unknown): {ids: string[]; checkedAt: string | null} | null {
+  if (!value || typeof value !== 'object') return null;
+  const {modules, checkedAt} = value as {modules?: unknown; checkedAt?: unknown};
+  if (!Array.isArray(modules)) return null;
+  const ids: string[] = [];
+  for (const item of modules) {
+    if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(item.id)) return null;
+    ids.push(item.id);
+  }
+  return {ids, checkedAt: typeof checkedAt === 'string' && Number.isFinite(Date.parse(checkedAt)) ? checkedAt : null};
+}
 
 @Component({
   selector:'nd-monitor-page',
@@ -42,6 +65,9 @@ export class NextMonitorPage {
   private readonly destroy = inject(DestroyRef);
   readonly labels = computed(() => copy[this.i18n.legacyLanguage()] ?? copy.en);
   readonly query = signal('');
+  readonly scope = signal<Scope>('all');
+  readonly scopes: readonly Scope[] = ['all', 'available', 'unknown'];
+  readonly overview = computed(() => overview[this.i18n.lang().toLowerCase()] ?? overview['en']);
   readonly expanded = signal<string | null>(null);
   readonly aiView = signal<'Dashboard' | 'Usage'>('Dashboard');
   readonly canViewLogs = computed(() => this.auth.hasPermission('nextlog.view'));
@@ -52,12 +78,20 @@ export class NextMonitorPage {
   readonly checkedAt = signal<string | null>(null);
   readonly observed = signal<ReadonlySet<string>>(new Set());
   readonly canViewStorage = computed(() => this.auth.hasPermission('nextstorage.view'));
+  readonly authorizedRows = computed(() => this.catalog.modules()
+    .filter(m => this.auth.hasPermission(m.permission))
+    .map(m => ({...m, available: this.observed().has(m.id)})));
+  readonly counts = computed(() => {
+    const total = this.authorizedRows().length;
+    const available = this.authorizedRows().filter(row => row.available).length;
+    return {total, available, unknown: total - available};
+  });
   readonly rows = computed(() => {
     const query = this.query().trim().toLocaleLowerCase();
-    const modules = this.catalog.modules().filter(m => this.auth.hasPermission(m.permission));
-    return modules
-      .filter(m => !query || (m.name + ' ' + m.id).toLocaleLowerCase().includes(query))
-      .map(m => ({...m, available: this.observed().has(m.id)}));
+    const scope = this.scope();
+    return this.authorizedRows().filter(m =>
+      (scope === 'all' || m.available === (scope === 'available')) &&
+      (!query || (m.name + ' ' + m.id).toLocaleLowerCase().includes(query)));
   });
   constructor() { this.refresh(); }
   toggleDetails(id: string): void {
@@ -65,15 +99,15 @@ export class NextMonitorPage {
     this.expanded.update(open => open === id ? null : id);
   }
   refresh(): void {
-    this.pilot.refresh();
     if (this.loading()) return;
     this.loading.set(true);
     this.error.set(false);
-    this.http.get<RegistrySnapshot>('/api/modules').pipe(timeout(10000), takeUntilDestroyed(this.destroy)).subscribe({
+    this.http.get<unknown>('/api/modules', {context: new HttpContext().set(SKIP_GLOBAL_ERROR_TOAST, true)}).pipe(timeout(10000), takeUntilDestroyed(this.destroy)).subscribe({
       next: data => {
-        if (!Array.isArray(data.modules)) { this.fail(); return; }
-        this.observed.set(new Set(data.modules.map(m => m.id)));
-        this.checkedAt.set(data.checkedAt && Number.isFinite(Date.parse(data.checkedAt)) ? data.checkedAt : null);
+        const report = readRegistry(data);
+        if (!report) { this.fail(); return; }
+        this.observed.set(new Set(report.ids));
+        this.checkedAt.set(report.checkedAt);
         this.loading.set(false);
       },
       error: () => this.fail()

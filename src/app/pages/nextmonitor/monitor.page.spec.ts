@@ -26,45 +26,64 @@ describe('NextMonitor operations cards', () => {
   });
   afterEach(() => http.verify());
 
-  it('separates health details from controls and never guesses catalog absence is stopped or not installed', () => {
+  it('starts with permission-filtered health and makes no pilot call on page load', () => {
     const fixture = TestBed.createComponent(NextMonitorPage);
-    http.expectOne(control).flush(evidence('active'));
-    http.expectOne('/api/modules').flush({modules:[{id:'seen'}]});
+    http.expectNone(control);
+    http.expectOne('/api/modules').flush({modules:[{id:'seen'},{id:'private'}]});
     fixture.detectChanges();
-    const [pilot, seen, missing] = fixture.nativeElement.querySelectorAll('li');
-    expect(fixture.nativeElement.querySelectorAll('li').length).toBe(3);
-    expect(seen.dataset.state).toBe('running');
+    const [seen, missing] = fixture.nativeElement.querySelectorAll('li');
+    expect(fixture.nativeElement.querySelectorAll('li').length).toBe(2);
+    expect(seen.dataset.state).toBe('available');
     expect(missing.dataset.state).toBe('unknown');
     expect(missing.textContent).toContain('Doğrulanamadı');
     const accordion = missing.querySelector('.module-summary');
-    expect(accordion.type).toBe('button');
     accordion.click();
     fixture.detectChanges();
     expect(accordion.getAttribute('aria-expanded')).toBe('true');
     expect(missing.querySelector('#monitor-details-missing').hidden).toBe(false);
     expect(missing.textContent).toContain('Unknown detail');
-    expect(pilot.dataset.state).toBe('running');
+    expect(fixture.componentInstance.counts()).toEqual({total:2,available:1,unknown:1});
+    fixture.componentInstance.scope.set('unknown');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('li').length).toBe(1);
+    expect(fixture.nativeElement.querySelector('li').textContent).toContain('Missing');
     http.expectNone(control);
   });
 
-  it('keeps confirmed control separate and renders stopped only after server response', () => {
+  it('fails closed on malformed registry contents without keeping stale health', () => {
     const fixture = TestBed.createComponent(NextMonitorPage);
-    http.expectOne(control).flush(evidence('active'));
+    http.expectOne('/api/modules').flush({modules:[{id:'seen'}]});
+    fixture.componentInstance.refresh();
+    http.expectOne('/api/modules').flush({modules:[null]});
+    fixture.detectChanges();
+    expect(fixture.componentInstance.error()).toBe(true);
+    expect(fixture.componentInstance.counts().available).toBe(0);
+    expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain('doğrulanamadı');
+  });
+
+  it('keeps confirmed test controls out of the health list and requires an explicit check', () => {
+    const fixture = TestBed.createComponent(NextMonitorPage);
     http.expectOne('/api/modules').flush({modules:[]});
     fixture.detectChanges();
-    const pilot = fixture.nativeElement.querySelector('li');
-    const action = pilot.querySelector('.card-actions button');
+    const diagnostics = fixture.nativeElement.querySelector('.diagnostics');
+    expect(diagnostics.open).toBe(false);
+    const check = diagnostics.querySelector('button');
+    check.click();
+    http.expectOne({url:control,method:'GET'}).flush({runtime:'disabled',permitted:false});
+    fixture.detectChanges();
+    expect(diagnostics.querySelectorAll('button').length).toBe(1);
+    check.click();
+    http.expectOne({url:control,method:'GET'}).flush(evidence('active'));
+    fixture.detectChanges();
+    const action = diagnostics.querySelectorAll('button')[1];
     expect(action.textContent).toContain('Durdur');
     action.click();
     fixture.detectChanges();
     expect(action.getAttribute('aria-disabled')).toBe('true');
-    expect(pilot.dataset.state).toBe('running');
     const stop = http.expectOne({url:control, method:'POST'});
     expect(stop.request.body).toEqual({action:'stop'});
     stop.flush(evidence('stopped'));
     fixture.detectChanges();
-    expect(pilot.dataset.state).toBe('stopped');
-    expect(pilot.querySelector('.card-actions button')).toBe(action);
-    expect(action.textContent).toContain('Başlat');
+    expect(diagnostics.querySelectorAll('button')[1].textContent).toContain('Başlat');
   });
 });
