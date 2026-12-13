@@ -83,14 +83,14 @@ import { LayoutStateService } from '../../core/layout/layout-state.service';
 export class RightPanelComponent {
   readonly config=inject(APP_CONFIG);
   private readonly router=inject(Router);
-  reportText(){return SUPPORT_HANDOFF_TEXT[this.i18n.language()];}
+  reportText(){return SUPPORT_HANDOFF_TEXT[this.i18n.legacyLanguage()];}
   reportQuery(){return {module:supportModuleId(this.router.url,this.config.moduleId),help:'new'};}
   reportUrl(){const url=new URL('/nextsupport',this.config.portalHomeUrl||window.location.origin);for(const [key,value] of Object.entries(this.reportQuery()))url.searchParams.set(key,value);return url.href;}
 
   readonly demo = inject(APP_CONFIG).features.localUser;
   readonly i18n = inject(I18nService);
-  statusMessage(){return {en:'Notifications are not connected. Open NextLog for live system events.',tr:'Bildirim akışı bağlı değil. Canlı sistem kayıtları için NextLog’u açın.',de:'Benachrichtigungen sind nicht verbunden. Aktuelle Systemereignisse finden Sie in NextLog.',ar:'الإشعارات غير متصلة. افتح NextLog لعرض أحداث النظام الفعلية.'}[this.i18n.language()];}
-  taskMessage(){return {en:'The task feed is not connected.',tr:'Görev akışı bağlı değil.',de:'Der Aufgabenfeed ist nicht verbunden.',ar:'موجز المهام غير متصل.'}[this.i18n.language()];}
+  statusMessage(){return {en:'Notifications are not connected. Open NextLog for live system events.',tr:'Bildirim akışı bağlı değil. Canlı sistem kayıtları için NextLog’u açın.',de:'Benachrichtigungen sind nicht verbunden. Aktuelle Systemereignisse finden Sie in NextLog.',ar:'الإشعارات غير متصلة. افتح NextLog لعرض أحداث النظام الفعلية.'}[this.i18n.legacyLanguage()];}
+  taskMessage(){return {en:'The task feed is not connected.',tr:'Görev akışı bağlı değil.',de:'Der Aufgabenfeed ist nicht verbunden.',ar:'موجز المهام غير متصل.'}[this.i18n.legacyLanguage()];}
 
   readonly layout = inject(LayoutStateService);
   readonly nextMessageUrl = inject(APP_CONFIG).links?.['nextmessage'] ?? '';

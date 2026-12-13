@@ -6,7 +6,16 @@ import { VOICE_TRANSLATIONS } from './nextvoice.translations';
 import { DOCUMENT } from '@angular/common';
 import { Injectable, computed, inject, signal } from '@angular/core';
 
-export type AppLanguage = 'tr' | 'en' | 'de' | 'ar';
+export type AppLanguage = 'tr' | 'en' | 'de' | 'ar' | 'ku' | 'es' | 'zh-CN' | 'ja';
+export function normalizeAppLanguage(locale: string): AppLanguage | undefined {
+  const tag = locale.toLowerCase().replaceAll('_', '-');
+  if (tag === 'zh' || tag === 'zh-cn' || tag === 'zh-hans' || tag === 'zh-hans-cn') return 'zh-CN';
+  const primary = tag.split('-')[0];
+  if (primary === 'kmr') return 'ku';
+  return primary === 'tr' || primary === 'en' || primary === 'de' || primary === 'ar' ||
+    primary === 'ku' || primary === 'es' || primary === 'ja' ? primary : undefined;
+}
+
 export type TranslationDictionary = Record<string, string>;
 
 export interface LanguageOption {
@@ -24,21 +33,32 @@ export class I18nService {
     tr: { ...TR_TRANSLATIONS, ...VOICE_TRANSLATIONS.tr, ...ORG_TRANSLATIONS.tr, ...LIFECYCLE_TRANSLATIONS.tr, ...VOICE_COMPLETION_TRANSLATIONS.tr, ...NEXTAI_TRANSLATIONS.tr },
     en: { ...EN_TRANSLATIONS, ...VOICE_TRANSLATIONS.en, ...ORG_TRANSLATIONS.en, ...LIFECYCLE_TRANSLATIONS.en, ...VOICE_COMPLETION_TRANSLATIONS.en, ...NEXTAI_TRANSLATIONS.en },
     de: { ...EN_TRANSLATIONS, ...VOICE_TRANSLATIONS.de, ...ORG_TRANSLATIONS.de, ...LIFECYCLE_TRANSLATIONS.de, ...VOICE_COMPLETION_TRANSLATIONS.de, ...NEXTAI_TRANSLATIONS.de },
-    ar: { ...AR_TRANSLATIONS, ...VOICE_TRANSLATIONS.ar, ...ORG_TRANSLATIONS.ar, ...LIFECYCLE_TRANSLATIONS.ar, ...VOICE_COMPLETION_TRANSLATIONS.ar, ...NEXTAI_TRANSLATIONS.ar }
-  });
-  private readonly languageState = signal<AppLanguage>(this.resolveInitialLanguage());
-
-  readonly language = this.languageState.asReadonly();
-  readonly locale = computed(() => {
-    const locales: Record<AppLanguage, string> = { tr: 'tr-TR', en: 'en-US', de: 'de-DE', ar: 'ar-SA' };
-    return locales[this.languageState()];
+    ar: { ...AR_TRANSLATIONS, ...VOICE_TRANSLATIONS.ar, ...ORG_TRANSLATIONS.ar, ...LIFECYCLE_TRANSLATIONS.ar, ...VOICE_COMPLETION_TRANSLATIONS.ar, ...NEXTAI_TRANSLATIONS.ar },
+    ku: {}, es: {}, 'zh-CN': {}, ja: {}
   });
   readonly languages: LanguageOption[] = [
     { code: 'tr', label: 'Türkçe', shortLabel: 'TR' },
     { code: 'en', label: 'English', shortLabel: 'EN' },
     { code: 'de', label: 'Deutsch', shortLabel: 'DE' },
-    { code: 'ar', label: 'العربية', shortLabel: 'AR' }
+    { code: 'ar', label: 'العربية', shortLabel: 'AR' },
+    { code: 'ku', label: 'Kurmancî', shortLabel: 'KU' },
+    { code: 'es', label: 'Español', shortLabel: 'ES' },
+    { code: 'zh-CN', label: '简体中文', shortLabel: 'ZH' },
+    { code: 'ja', label: '日本語', shortLabel: 'JA' }
   ];
+
+  private readonly languageState = signal<AppLanguage>(this.resolveInitialLanguage());
+
+  readonly language = this.languageState.asReadonly();
+  readonly legacyLanguage = computed(() => {
+    const current = this.language();
+    return current === 'tr' || current === 'en' || current === 'de' || current === 'ar' ? current : 'en';
+  });
+  readonly locale = computed(() => {
+    const locales: Record<AppLanguage, string> = { tr: 'tr-TR', en: 'en-US', de: 'de-DE', ar: 'ar-SA', ku: 'ku', es: 'es-ES', 'zh-CN': 'zh-CN', ja: 'ja-JP' };
+    return locales[this.languageState()];
+  });
+
 
   constructor() {
     this.applyDocumentLanguage(this.languageState());
@@ -73,11 +93,7 @@ export class I18nService {
 
   private resolveInitialLanguage(): AppLanguage {
     const savedLanguage = localStorage.getItem(STORAGE_KEY);
-    if (savedLanguage === 'tr' || savedLanguage === 'en' || savedLanguage === 'ar' || savedLanguage === 'de') {
-      return savedLanguage;
-    }
-
-    return 'tr';
+    return this.languages.find((option) => option.code === savedLanguage)?.code ?? 'tr';
   }
 
   private applyDocumentLanguage(language: AppLanguage): void {

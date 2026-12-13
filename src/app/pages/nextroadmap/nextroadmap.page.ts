@@ -51,10 +51,10 @@ export class NextRoadmapPageComponent {
   }
   readonly catalog = inject(ModuleCatalogService);
   readonly i18n = inject(I18nService);
-  readonly copy = computed(() => COPY[this.i18n.lang()]);
+  readonly copy = computed(() => COPY[this.i18n.legacyLanguage()]);
   readonly groups = computed(() => groupRoadmap(this.catalog.modules()).map(group => ({
     ...group,
-    modules: group.modules.map(module => ({ ...module, links: roadmapLinks(module.id, this.i18n.lang()), profile: moduleProfile(module.id) }))
+    modules: group.modules.map(module => ({ ...module, links: roadmapLinks(module.id, this.i18n.legacyLanguage()), profile: moduleProfile(module.id) }))
   })));
 }
 

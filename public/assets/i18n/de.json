@@ -1,4 +1,5 @@
 {
+  "topbar.languageAccountSaveFailed": "Die Sprache wurde in diesem Browser geändert, aber nicht im Konto gespeichert.",
   "app.portalName": "NextLife",
   "app.institution": "Universität Harran",
   "app.institutionDomain": "harran.edu.tr",
@@ -68,7 +69,7 @@
   "home.kpi.prepared": "Geplant / Vorbereitet",
   "home.kpi.preparedSub": "NextRoadmap-Katalog",
   "home.kpi.languages": "Unterstützte Sprachen",
-  "home.kpi.languagesSub": "TR · EN · DE · AR (RTL)",
+  "home.kpi.languagesSub": "TR · EN · DE · AR · KU · ES · ZH · JA",
   "home.kpi.a11y": "Barrierefreiheitsziel",
   "home.kpi.a11ySub": "Hell · Dunkel · Hoher Kontrast",
   "home.registryTitle": "Modul-Registry & Rollenbereich (/api/modules)",

@@ -2,6 +2,7 @@ import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@a
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ModuleCatalogService } from '../../nextdesign/services/module-catalog.service';
+import { I18nService } from '../../nextdesign/services/i18n.service';
 import { AuthSessionService } from '../../nextdesign/services/auth-session.service';
 import { NextLifePortalApiService } from '../../nextdesign/services/nextlife-portal-api.service';
 import { ThemeService } from '../../nextdesign/services/theme.service';
@@ -56,7 +57,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         </div>
         <div class="stat-cell">
           <span class="stat-label">{{ 'home.kpi.languages' | t }}</span>
-          <strong class="stat-value">4</strong>
+          <strong class="stat-value">{{ i18n.languages.length }}</strong>
           <span class="stat-sub">{{ 'home.kpi.languagesSub' | t }}</span>
         </div>
         <div class="stat-cell">
@@ -350,6 +351,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
 })
 export class HomePageComponent {
   readonly catalog = inject(ModuleCatalogService);
+  readonly i18n = inject(I18nService);
   readonly auth = inject(AuthSessionService);
   readonly portalApi = inject(NextLifePortalApiService);
   readonly theme = inject(ThemeService);

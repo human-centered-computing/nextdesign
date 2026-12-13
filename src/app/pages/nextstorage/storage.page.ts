@@ -13,7 +13,7 @@ export class StoragePageComponent {
   private readonly auth=inject(AuthService);
   private readonly route=inject(ActivatedRoute);
   readonly i18n=inject(I18nService);
-  readonly copy=computed(()=>STORAGE_COPY[this.i18n.lang()]);
+  readonly copy=computed(()=>STORAGE_COPY[this.i18n.legacyLanguage()]);
   readonly mode=(this.route.snapshot.data['mode'] as string | undefined)??this.route.snapshot.routeConfig?.path??'nextstorage';
   readonly items=signal<FileRow[]>([]);
   readonly resources=signal<Resource[]>([]);
