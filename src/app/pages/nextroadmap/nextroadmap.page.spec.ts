@@ -17,7 +17,7 @@ describe('NextRoadmap module details', () => {
     lang.set('tr');
     TestBed.configureTestingModule({ imports: [NextRoadmapPageComponent], providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
       { provide: ModuleCatalogService, useValue: { modules, loaded: signal(true) } },
-      { provide: I18nService, useValue: { lang, t: (key: string) => key } }
+      { provide: I18nService, useValue: { lang, legacyLanguage: lang, t: (key: string) => key } }
     ] });
   });
   afterEach(() => {

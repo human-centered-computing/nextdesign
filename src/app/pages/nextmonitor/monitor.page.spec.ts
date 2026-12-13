@@ -15,7 +15,7 @@ describe('NextMonitor operations cards', () => {
     TestBed.configureTestingModule({imports:[NextMonitorPage], providers:[
       provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
       {provide:AuthSessionService, useValue:{hasPermission:(permission:string) => permission === 'fixture.view'}},
-      {provide:I18nService, useValue:{lang:() => 'tr',dir:() => 'ltr'}},
+      {provide:I18nService, useValue:{lang:() => 'tr',legacyLanguage:() => 'tr',dir:() => 'ltr'}},
       {provide:ModuleCatalogService, useValue:{loaded:() => true, modules:() => [
         {id:'seen', name:'Seen', permission:'fixture.view', description:'Health detail', route:'/seen'},
         {id:'missing', name:'Missing', permission:'fixture.view', description:'Unknown detail', route:'/missing'},
