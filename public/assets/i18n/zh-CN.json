@@ -1,4 +1,5 @@
 {
+  "topbar.languageAccountSaveFailed": "已更改此浏览器的语言，但未能保存到你的账户。",
   "app.skipToContent": "跳转到主要内容",
   "nav.home": "NextLife",
   "nav.pinned": "已固定的模块",

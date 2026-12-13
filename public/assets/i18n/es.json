@@ -1,4 +1,5 @@
 {
+  "topbar.languageAccountSaveFailed": "El idioma cambió en este navegador, pero no se pudo guardar en tu cuenta.",
   "app.skipToContent": "Saltar al contenido principal",
   "nav.home": "NextLife",
   "nav.pinned": "Módulos fijados",

@@ -1,4 +1,5 @@
 {
+  "topbar.languageAccountSaveFailed": "Die Sprache wurde in diesem Browser geändert, aber nicht im Konto gespeichert.",
   "app.portalName": "NextLife",
   "app.institution": "Universität Harran",
   "app.institutionDomain": "harran.edu.tr",

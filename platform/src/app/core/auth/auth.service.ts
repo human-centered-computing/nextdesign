@@ -33,6 +33,7 @@ export class AuthService {
   private initialization: Promise<boolean> | null = null;
   private readonly userState = signal<NextLifeUser | null>(null);
 
+  private localeWriteVersion = 0;
   private readonly accountLocaleState = signal<string | null>(null);
   readonly accountLocale = this.accountLocaleState.asReadonly();
   readonly user = computed(() => this.userState());
@@ -80,13 +81,32 @@ export class AuthService {
 
   async refreshAccountLocale(): Promise<void> {
     if (!this.keycloak.authenticated) return;
+    const version = this.localeWriteVersion;
     try {
       await this.keycloak.updateToken(30);
       const info = await this.keycloak.loadUserInfo() as { locale?: unknown };
-      if (this.keycloak.authenticated && typeof info.locale === 'string') {
+      if (this.keycloak.authenticated && version === this.localeWriteVersion && typeof info.locale === 'string') {
         this.accountLocaleState.set(info.locale);
       }
     } catch { /* A profile refresh must not disrupt an active session. */ }
+  }
+
+  async saveAccountLocale(locale: string): Promise<void> {
+    const token = await this.getAccessToken();
+    if (!token) throw new Error('No authenticated session');
+    ++this.localeWriteVersion;
+    const url = this.config.auth.url.replace(/\/$/, '') +
+      '/realms/' + encodeURIComponent(this.config.auth.realm) + '/nextid-language';
+    const response = await fetch(url, {
+      method: 'PUT',
+      credentials: 'omit',
+      redirect: 'error',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ locale })
+    });
+    if (!response.ok) throw new Error('Language preference was not saved');
+    ++this.localeWriteVersion;
+    if (this.keycloak.authenticated) this.accountLocaleState.set(locale);
   }
 
   async requireAuthentication(returnUrl: string): Promise<boolean> {

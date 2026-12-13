@@ -241,6 +241,7 @@
           <span aria-hidden="true">🌐</span>
           <select
             class="nd-lang-select"
+            [disabled]="i18n.savingAccountLanguage()"
             [attr.aria-label]="'topbar.language' | t"
             [ngModel]="i18n.lang()"
             (ngModelChange)="i18n.setLang($event)"
@@ -250,6 +251,9 @@
             }
           </select>
         </label>
+        @if (i18n.accountLanguageSaveFailed()) {
+          <span role="status">{{ 'topbar.languageAccountSaveFailed' | t }}</span>
+        }
 
         <button
           type="button"

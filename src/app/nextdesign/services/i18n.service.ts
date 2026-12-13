@@ -34,6 +34,8 @@ export class I18nService {
   ];
 
   readonly lang = signal<NdLang>(this.readInitialLang());
+  readonly savingAccountLanguage = signal(false);
+  readonly accountLanguageSaveFailed = signal(false);
   readonly legacyLanguage = this.platform.legacyLanguage;
   readonly dir = computed<'ltr' | 'rtl'>(() => (this.lang() === 'ar' ? 'rtl' : 'ltr'));
 
@@ -75,7 +77,14 @@ export class I18nService {
   }
 
   setLang(code: NdLang): void {
-    if (this.languages.some((language) => language.code === code)) this.lang.set(code);
+    if (this.savingAccountLanguage() || !this.languages.some((language) => language.code === code)) return;
+    this.lang.set(code);
+    this.accountLanguageSaveFailed.set(false);
+    if (!this.auth.isAuthenticated()) return;
+    this.savingAccountLanguage.set(true);
+    void this.auth.saveAccountLocale(code)
+      .catch(() => this.accountLanguageSaveFailed.set(true))
+      .finally(() => this.savingAccountLanguage.set(false));
   }
 
   t(key: string): string {

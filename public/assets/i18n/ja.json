@@ -1,4 +1,5 @@
 {
+  "topbar.languageAccountSaveFailed": "このブラウザーの言語は変更されましたが、アカウントには保存できませんでした。",
   "app.skipToContent": "メインコンテンツへ移動",
   "nav.home": "NextLife",
   "nav.pinned": "固定したモジュール",
