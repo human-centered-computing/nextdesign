@@ -3,15 +3,20 @@ import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { ToastService } from '../notifications/toast.service';
 import { ApiProblem } from './api.models';
+import { I18nService } from '../i18n/i18n.service';
+import { moduleAvailabilityProblem } from './module-availability';
 
 export const SKIP_GLOBAL_ERROR_TOAST = new HttpContextToken<boolean>(() => false);
 
 export const apiErrorInterceptor: HttpInterceptorFn = (request, next) => {
   const toasts = inject(ToastService);
+  const i18n = inject(I18nService);
 
   return next(request).pipe(
     catchError((error: unknown) => {
-      const problem = toApiProblem(error);
+      const problem = error instanceof HttpErrorResponse
+        ? moduleAvailabilityProblem(error.status, request.url, i18n.language()) ?? toApiProblem(error)
+        : toApiProblem(error);
 
       if (!request.context.get(SKIP_GLOBAL_ERROR_TOAST)) {
         toasts.error(problem.title, problem.detail);
