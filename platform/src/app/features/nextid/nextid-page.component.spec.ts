@@ -6,16 +6,24 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { NextIdPageComponent } from './nextid-page.component';
 describe('NextID canonical workspace',()=>{
  afterEach(()=>{TestBed.resetTestingModule();localStorage.clear();document.documentElement.dir='ltr';});
- function create(admin=false){
-  TestBed.configureTestingModule({imports:[NextIdPageComponent],providers:[{provide:AuthService,useValue:{user:()=>({username:'synthetic',displayName:'Synthetic user',email:'test@example.invalid'}),hasPermission:()=>admin}},{provide:APP_CONFIG,useValue:{auth:{url:'https://identity.example.invalid',realm:'institution'},serviceLinks:{nextidAdmin:'https://identity.example.invalid/admin/master/console/'}}}]});
+ function create(admin=false,realm='institution',identityOrigin='https://identity.example.invalid'){
+  TestBed.configureTestingModule({imports:[NextIdPageComponent],providers:[{provide:AuthService,useValue:{user:()=>({username:'synthetic',displayName:'Synthetic user',email:'test@example.invalid'}),hasPermission:()=>admin}},{provide:APP_CONFIG,useValue:{auth:{url:identityOrigin,realm},serviceLinks:{nextidAdmin:'https://identity.example.invalid/admin/master/console/'}}}]});
   const fixture=TestBed.createComponent(NextIdPageComponent);fixture.detectChanges();return fixture;
  }
  it('retains the module page and offers account security without an automatic redirect',()=>{
   const fixture=create();expect(fixture.nativeElement.textContent).toContain('Synthetic user');
   const links=fixture.nativeElement.querySelectorAll('a');expect(links.length).toBe(1);expect(links[0].href).toBe('https://identity.example.invalid/realms/institution/account/');expect(links[0].rel).toContain('noopener');
  });
- it('shows the configured advanced console only for administrators',()=>{
-  const fixture=create(true);expect(fixture.nativeElement.querySelectorAll('a').length).toBe(2);
+ it.each([
+  ['institution','https://identity.example.invalid'],
+  ['another-institution','https://login.example.invalid/'],
+ ])('derives both links from the same configured institution, ignoring an old admin override (%s)',(realm,origin)=>{
+  const root=origin.replace(/\/$/,'');
+  const fixture=create(true,realm,origin);
+  const links=fixture.nativeElement.querySelectorAll('a');
+  expect(links.length).toBe(2);
+  expect(links[0].href).toBe(root+'/realms/'+realm+'/account/');
+  expect(links[1].href).toBe(root+'/admin/'+realm+'/console/');
  });
  it('localizes the identity workspace in four languages',()=>{
   const fixture=create();for(const language of ['en','tr','de','ar'] as const){TestBed.inject(I18nService).setLanguage(language);fixture.detectChanges();expect(fixture.nativeElement.querySelector('h1').textContent.length).toBeGreaterThan(3);}
