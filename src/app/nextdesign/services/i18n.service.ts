@@ -1,9 +1,10 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { I18nService as PlatformI18nService } from '@platform/core/i18n/i18n.service';
+import { AuthService } from '@platform/core/auth/auth.service';
+import { I18nService as PlatformI18nService, normalizeAppLanguage } from '@platform/core/i18n/i18n.service';
 
-export type NdLang = 'tr' | 'en' | 'de' | 'ar';
+export type NdLang = ReturnType<PlatformI18nService['language']>;
 
 export interface LanguageOption {
   code: NdLang;
@@ -18,15 +19,22 @@ const LANG_STORAGE_KEY = 'nd_lang_v1';
 export class I18nService {
   private readonly http = inject(HttpClient);
   private readonly platform = inject(PlatformI18nService);
+  private readonly auth = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly languages: LanguageOption[] = [
     { code: 'tr', shortLabel: 'TR', nativeName: 'Türkçe', dir: 'ltr' },
     { code: 'en', shortLabel: 'EN', nativeName: 'English', dir: 'ltr' },
     { code: 'de', shortLabel: 'DE', nativeName: 'Deutsch', dir: 'ltr' },
-    { code: 'ar', shortLabel: 'AR', nativeName: 'العربية', dir: 'rtl' }
+    { code: 'ar', shortLabel: 'AR', nativeName: 'العربية', dir: 'rtl' },
+    { code: 'ku', shortLabel: 'KU', nativeName: 'Kurmancî', dir: 'ltr' },
+    { code: 'es', shortLabel: 'ES', nativeName: 'Español', dir: 'ltr' },
+    { code: 'zh-CN', shortLabel: 'ZH', nativeName: '简体中文', dir: 'ltr' },
+    { code: 'ja', shortLabel: 'JA', nativeName: '日本語', dir: 'ltr' }
   ];
 
   readonly lang = signal<NdLang>(this.readInitialLang());
+  readonly legacyLanguage = this.platform.legacyLanguage;
   readonly dir = computed<'ltr' | 'rtl'>(() => (this.lang() === 'ar' ? 'rtl' : 'ltr'));
 
   private readonly fallbackDict = signal<Record<string, string>>({});
@@ -35,6 +43,17 @@ export class I18nService {
 
   constructor() {
     void this.loadFallbackEnglish();
+
+    effect(() => {
+      const saved = this.auth.accountLocale();
+      const language = saved ? normalizeAppLanguage(saved) : undefined;
+      if (language) this.lang.set(language);
+    });
+    if (typeof window !== 'undefined') {
+      const refresh = () => void this.auth.refreshAccountLocale();
+      window.addEventListener('focus', refresh);
+      this.destroyRef.onDestroy(() => window.removeEventListener('focus', refresh));
+    }
 
     effect(() => {
       const current = this.lang();
@@ -56,7 +75,7 @@ export class I18nService {
   }
 
   setLang(code: NdLang): void {
-    this.lang.set(code);
+    if (this.languages.some((language) => language.code === code)) this.lang.set(code);
   }
 
   t(key: string): string {
@@ -89,20 +108,20 @@ export class I18nService {
         this.http.get<Record<string, string>>(`assets/i18n/${code}.json?v=shared-footer-v2`)
       );
       this.cache.set(code, dict);
+      if (code === 'ku' || code === 'es' || code === 'zh-CN' || code === 'ja') this.platform.register(code, dict);
       if (this.lang() === code) {
         this.activeDict.set(dict);
       }
     } catch {
-      this.activeDict.set(this.fallbackDict());
+      if (this.lang() === code) this.activeDict.set(this.fallbackDict());
     }
   }
 
   private readInitialLang(): NdLang {
     if (typeof localStorage === 'undefined') return this.platform.language();
     const stored = localStorage.getItem(LANG_STORAGE_KEY);
-    if (stored === 'tr' || stored === 'en' || stored === 'de' || stored === 'ar') {
-      return stored;
-    }
+    const option = this.languages.find((language) => language.code === stored);
+    if (option) return option.code;
     return this.platform.language();
   }
 }

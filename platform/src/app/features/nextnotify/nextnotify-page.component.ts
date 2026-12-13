@@ -45,7 +45,7 @@ export class NextNotifyPageComponent {
   readonly items=signal<Notice[]>([]);readonly selected=signal<Notice|null>(null);readonly total=signal(0);readonly loading=signal(false);readonly error=signal(false);readonly message=signal('');readonly saving=signal(false);
   tab='history';page=0;search='';status='';source='';priority='';from='';to='';prefs:NotifyPreferences|null=null;private request=0;
   constructor(){effect(()=>{this.notify.revision();untracked(()=>void this.load());});}
-  t(){return NOTIFY_TEXT[this.i18n.language()];}
+  t(){return NOTIFY_TEXT[this.i18n.legacyLanguage()];}
   async load(){const request=++this.request;this.loading.set(true);this.error.set(false);
     try{const r=await this.notify.inbox({page:this.page,size:30,search:this.search,status:this.status,source:this.source,priority:this.priority,from:this.from||undefined,to:this.to?this.to+'T23:59:59.999Z':undefined});if(request!==this.request)return;
       this.items.set(r.items);this.total.set(r.total);const id=this.selected()?.id;this.selected.set(r.items.find(n=>n.id===id)??null);

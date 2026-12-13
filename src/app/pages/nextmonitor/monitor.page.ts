@@ -40,13 +40,13 @@ export class NextMonitorPage {
   private readonly auth = inject(AuthSessionService);
   private readonly http = inject(HttpClient);
   private readonly destroy = inject(DestroyRef);
-  readonly labels = computed(() => copy[this.i18n.lang()] ?? copy.en);
+  readonly labels = computed(() => copy[this.i18n.legacyLanguage()] ?? copy.en);
   readonly query = signal('');
   readonly expanded = signal<string | null>(null);
   readonly aiView = signal<'Dashboard' | 'Usage'>('Dashboard');
   readonly canViewLogs = computed(() => this.auth.hasPermission('nextlog.view'));
   readonly pilot = inject(LocalMonitorPilotControl);
-  readonly pilotLabels = computed(() => pilotCopy[this.i18n.lang()] ?? pilotCopy.en);
+  readonly pilotLabels = computed(() => pilotCopy[this.i18n.legacyLanguage()] ?? pilotCopy.en);
   readonly loading = signal(false);
   readonly error = signal(false);
   readonly checkedAt = signal<string | null>(null);

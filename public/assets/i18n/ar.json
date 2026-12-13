@@ -68,7 +68,7 @@
   "home.kpi.prepared": "الوحدات المخططة",
   "home.kpi.preparedSub": "دليل NextRoadmap الرسمي",
   "home.kpi.languages": "اللغات المدعومة",
-  "home.kpi.languagesSub": "TR · EN · DE · AR (RTL)",
+  "home.kpi.languagesSub": "TR · EN · DE · AR · KU · ES · ZH · JA",
   "home.kpi.a11y": "معيار إتاحة الوصول",
   "home.kpi.a11ySub": "فاتح · داكن · تباين عالٍ",
   "home.registryTitle": "سجل الوحدات ونطاق الصلاحيات (/api/modules)",

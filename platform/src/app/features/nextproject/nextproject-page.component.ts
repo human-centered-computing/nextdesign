@@ -7,7 +7,7 @@ import { NextProjectService,Project } from './nextproject.service';
 styles:[`.page{padding:1.5rem}.grid{display:grid;grid-template-columns:1fr 1.4fr;gap:1rem}button,input{padding:.65rem;margin:.3rem;border:1px solid #ccd7e4;border-radius:6px}article p{white-space:pre-wrap}@media(max-width:800px){.grid{grid-template-columns:1fr}}`]})
 export class NextProjectPageComponent {
  private readonly api=inject(NextProjectService);readonly i18n=inject(I18nService);readonly projects=signal<Project[]>([]);readonly selected=signal<Project|null>(null);readonly error=signal(false);query='';page=0;private sequence=0;
- contributionLabel(){const language=this.i18n.language();return {en:'Project contributions',tr:'Proje katkıları',de:'Projektbeiträge',ar:'مساهمات المشروع'}[language] ?? 'Project contributions';}
+ contributionLabel(){const language=this.i18n.legacyLanguage();return {en:'Project contributions',tr:'Proje katkıları',de:'Projektbeiträge',ar:'مساهمات المشروع'}[language] ?? 'Project contributions';}
  constructor(){this.load();}t(key:string){return this.i18n.translate('project.'+key);}
  load(page=0){if(page<0)return;this.page=page;this.error.set(false);this.api.list(this.query.trim(),page).subscribe({next:r=>this.projects.set(r),error:()=>{this.projects.set([]);this.error.set(true);}});}
  select(id:string){const seq=++this.sequence;this.selected.set(null);this.api.detail(id).subscribe({next:r=>{if(seq===this.sequence)this.selected.set(r);},error:()=>this.error.set(true)});}

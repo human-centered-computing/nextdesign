@@ -67,7 +67,7 @@ export const MODULES = [
   'NextTask', 'NextView', 'NextVoice', 'NextVote'
 ] as const;
 
-const BASE_LANDING_COPY: Record<Exclude<AppLanguage, 'de'>, LandingCopy> = {
+const BASE_LANDING_COPY: Record<'tr' | 'en' | 'ar', LandingCopy> = {
   tr: {
     nav: ['Vizyon', 'Çalışma alanları', 'Etki modeli', 'Ekosistem'],
     eyebrow: 'İNSAN MERKEZLİ DİJİTAL DÖNÜŞÜM',
@@ -269,7 +269,7 @@ const BASE_LANDING_COPY: Record<Exclude<AppLanguage, 'de'>, LandingCopy> = {
 };
 
 // Untranslated German long-form content retains canonical English fallback.
-export const LANDING_COPY: Record<AppLanguage, LandingCopy> = { ...BASE_LANDING_COPY, de: {
+export const LANDING_COPY: Record<AppLanguage, LandingCopy> = { ...BASE_LANDING_COPY, ku: BASE_LANDING_COPY.en, es: BASE_LANDING_COPY.en, 'zh-CN': BASE_LANDING_COPY.en, ja: BASE_LANDING_COPY.en, de: {
   ...BASE_LANDING_COPY.en,
   workspacesTitle: 'Von Ideen zur gemeinsamen Umsetzung.',
   workspacesLead: 'Wir diskutieren Unsicherheiten in unterschiedlichen Bereichen, entwerfen und prüfen mögliche Lösungen und setzen sie in evidenzbasierten Projekten um. Unser gemeinsames Ziel ist eine menschenzentrierte Transformation.',

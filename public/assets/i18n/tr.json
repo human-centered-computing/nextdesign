@@ -68,7 +68,7 @@
   "home.kpi.prepared": "Planlanan / Hazırlanan",
   "home.kpi.preparedSub": "NextRoadmap kanonik katalog",
   "home.kpi.languages": "Desteklenen Diller",
-  "home.kpi.languagesSub": "TR · EN · DE · AR (RTL)",
+  "home.kpi.languagesSub": "TR · EN · DE · AR · KU · ES · ZH · JA",
   "home.kpi.a11y": "Erişilebilirlik Hedefi",
   "home.kpi.a11ySub": "Açık · Koyu · Yüksek Kontrast",
   "home.registryTitle": "Modül Kayıt Defteri ve Yetki Kapsamı (/api/modules)",

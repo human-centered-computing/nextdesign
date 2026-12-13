@@ -179,7 +179,7 @@ export class PlatformOverviewComponent {
     de: 'Die folgenden Beschreibungen erläutern den Funktionsumfang und die Architektur von NextLife. Verfügbare Anwendungen, Integrationen und Sicherheitsfunktionen hängen von der Installation und Ihren Zugriffsrechten ab.',
     en: 'The descriptions below explain NextLife’s service and architectural scope. Applications, integrations and security features enabled at your institution depend on your deployment and access permissions.',
     ar: 'توضح الأوصاف التالية نطاق خدمات NextLife وبنيتها. تعتمد التطبيقات والتكاملات وميزات الأمان المفعلة في مؤسستك على الإعداد وصلاحيات الوصول.'
-  })[this.i18n.language()]);
+  })[this.i18n.legacyLanguage()]);
 
   readonly values = computed<PlatformValue[]>(() => {
     this.i18n.language();
@@ -192,7 +192,7 @@ export class PlatformOverviewComponent {
   });
 
   readonly serviceGroups = computed(() => {
-    const language = this.i18n.language();
+    const language = this.i18n.legacyLanguage();
     return PLATFORM_SERVICE_CATALOG.map(group => ({
       id: group.id,
       title: group.labels[language],

@@ -17,6 +17,7 @@ type NextLifeToken = KeycloakTokenParsed & {
   name?: string;
   email?: string;
   groups?: string[];
+  locale?: string;
 };
 
 const RETURN_URL_KEY = 'nextlife.auth.return-url';
@@ -32,6 +33,8 @@ export class AuthService {
   private initialization: Promise<boolean> | null = null;
   private readonly userState = signal<NextLifeUser | null>(null);
 
+  private readonly accountLocaleState = signal<string | null>(null);
+  readonly accountLocale = this.accountLocaleState.asReadonly();
   readonly user = computed(() => this.userState());
   readonly isAuthenticated = computed(() => this.userState() !== null && Boolean(this.keycloak.authenticated));
 
@@ -39,7 +42,10 @@ export class AuthService {
     this.keycloak.onTokenExpired = () => {
       void this.refreshToken().catch(() => this.login());
     };
-    this.keycloak.onAuthLogout = () => this.userState.set(null);
+    this.keycloak.onAuthLogout = () => {
+      this.userState.set(null);
+      this.accountLocaleState.set(null);
+    };
   }
 
   initialize(): Promise<boolean> {
@@ -55,6 +61,11 @@ export class AuthService {
         })
         .then((authenticated) => {
           this.syncUser();
+          if (authenticated) {
+            const token = this.keycloak.tokenParsed as NextLifeToken | undefined;
+            this.accountLocaleState.set(typeof token?.locale === 'string' ? token.locale : null);
+            void this.refreshAccountLocale();
+          }
           return authenticated;
         })
         .catch((error: unknown) => {
@@ -65,6 +76,17 @@ export class AuthService {
     }
 
     return this.initialization;
+  }
+
+  async refreshAccountLocale(): Promise<void> {
+    if (!this.keycloak.authenticated) return;
+    try {
+      await this.keycloak.updateToken(30);
+      const info = await this.keycloak.loadUserInfo() as { locale?: unknown };
+      if (this.keycloak.authenticated && typeof info.locale === 'string') {
+        this.accountLocaleState.set(info.locale);
+      }
+    } catch { /* A profile refresh must not disrupt an active session. */ }
   }
 
   async requireAuthentication(returnUrl: string): Promise<boolean> {
@@ -111,6 +133,7 @@ export class AuthService {
 
   async logout(): Promise<void> {
     this.userState.set(null);
+    this.accountLocaleState.set(null);
     await this.keycloak.logout({ redirectUri: `${window.location.origin}/` });
   }
 

@@ -17,4 +17,4 @@ import { NOTIFY_TEXT } from './notify-text';
     }
     <a [href]="notify.centerUrl()">{{t().viewAll}} →</a>
   </section>`,styles:[`section{padding:16px;color:var(--nl-text)}ul{list-style:none;padding:0;display:grid;gap:12px}li{padding:12px;border:1px solid var(--nl-border);border-radius:8px;display:grid;gap:6px}a{color:var(--nl-primary);font-weight:700}p{margin:0}small,time{color:var(--nl-muted)}button:focus-visible,a:focus-visible{outline:2px solid var(--nl-primary);outline-offset:3px}`]})
-export class NotificationDrawerComponent {readonly notify=inject(NextNotifyService);readonly i18n=inject(I18nService);t(){return NOTIFY_TEXT[this.i18n.language()];}}
+export class NotificationDrawerComponent {readonly notify=inject(NextNotifyService);readonly i18n=inject(I18nService);t(){return NOTIFY_TEXT[this.i18n.legacyLanguage()];}}
