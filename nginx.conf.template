@@ -21,7 +21,18 @@ server {
  location /api/nextresult/ { set $upstream http://hcc-nextresult-api:8105; proxy_pass $upstream; }
  location /api/nextai/ { set $upstream http://hcc-nextai-api:8107; proxy_pass $upstream; }
  location /api/nextorg/ { set $upstream ${NEXTORG_API_URL}; proxy_pass $upstream; }
- location /api/nextvoice/ { set $upstream ${NEXTVOICE_API_URL}; proxy_pass $upstream; }
+ location /api/nextvoice/ {
+  set $upstream ${NEXTVOICE_API_URL};
+  proxy_pass $upstream;
+  proxy_intercept_errors on;
+  error_page 502 504 = @nextvoice_unavailable;
+ }
+ location @nextvoice_unavailable {
+  default_type application/json;
+  add_header Cache-Control no-store always;
+  add_header X-Content-Type-Options nosniff always;
+  return 503 '{"error":"nextvoice_unavailable"}';
+ }
  location /api/nextrole/ { set $upstream ${NEXTROLE_API_URL}; proxy_pass $upstream; }
  location /api/nextnotify/ { set $upstream ${NEXTNOTIFY_API_URL}; proxy_pass $upstream; }
  location /api/nextsupport/ { set $upstream ${NEXTSUPPORT_API_URL}; proxy_read_timeout 70s; proxy_pass $upstream; }
