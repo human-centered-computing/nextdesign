@@ -49,7 +49,7 @@ const MODULE_GROUPS: Record<Exclude<ModuleFilter, 'all'>, readonly string[]> = {
         <section class="framework-hero" aria-labelledby="hero-title">
           <div class="framework-wrap hero-layout">
             <div class="hero-copy">
-              <p class="framework-eyebrow"><span class="live-dot"></span>{{ copy().eyebrow }}</p>
+              <p class="framework-eyebrow"><span class="live-dot" aria-hidden="true"></span>NextLife</p>
               <h1 id="hero-title">{{ heroStatement().title }}</h1>
               <p class="framework-tagline">{{ heroStatement().tagline }}</p>
               <p class="framework-lead">{{ copy().lead }}</p>
