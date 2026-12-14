@@ -51,4 +51,30 @@ describe('NextProject optional development draft', () => {
     expect(requests[0].key).toBe(requests[1].key);
     expect(form.error()).toBe(false);
   });
+
+  it('submits social and writing candidates without a module or repository',()=>{
+    capability={...supported,projectKindsVersion:1,supportedProjectKinds:['SOCIAL','WRITING','SOFTWARE']};
+    const form=TestBed.createComponent(ProjectDevelopmentDraftComponent).componentInstance;
+    for(const kind of ['SOCIAL','WRITING'] as const){
+      fill(form);form.chooseKind(kind);
+      expect(form.canChooseDevelopment()).toBe(false);expect(form.path).toBe('');
+      form.save();
+      expect(requests.at(-1)?.body).toMatchObject({kind});
+      expect(requests.at(-1)?.body).not.toHaveProperty('development');
+      expect(requests.at(-1)?.body).not.toHaveProperty('feedbackId');
+    }
+    expect(requests.length).toBe(2);
+  });
+  it('keeps the old request shape when the server does not advertise project kinds',()=>{
+    const form=TestBed.createComponent(ProjectDevelopmentDraftComponent).componentInstance;
+    fill(form);form.chooseKind('SOCIAL');form.save();
+    expect(form.supportsKinds()).toBe(false);
+    expect(requests[0].body).not.toHaveProperty('kind');
+  });
+  it('does not send a manually forced software route for a writing candidate',()=>{
+    capability={...supported,projectKindsVersion:1,supportedProjectKinds:['SOCIAL','WRITING','SOFTWARE']};
+    const form=TestBed.createComponent(ProjectDevelopmentDraftComponent).componentInstance;
+    fill(form);form.chooseKind('WRITING');form.path='NEXTDEVELOPER';form.moduleName='NextExample';form.save();
+    expect(requests.length).toBe(0);
+  });
 });

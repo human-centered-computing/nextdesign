@@ -3,8 +3,9 @@ import { HttpContext } from '@angular/common/http';
 import { ApiClient } from '../../core/http/api-client.service';
 import { SKIP_GLOBAL_ERROR_TOAST } from '../../core/http/api-error.interceptor';
 export interface DevelopmentSelection {path:'NEXTDEVELOPER';moduleName:string}
-export interface ProjectDraft {title:string;problem:string;baseline:string;expectedBenefit:string;feedbackId?:string;reason:string;development?:DevelopmentSelection}
-export interface Project{development?:DevelopmentSelection;id:string;title:string;status:string;problem?:string;baseline?:string;expected_benefit?:string;}
+export type ProjectKind="SOFTWARE"|"SOCIAL"|"WRITING";
+export interface ProjectDraft {kind?:ProjectKind;title:string;problem:string;baseline:string;expectedBenefit:string;feedbackId?:string;reason:string;development?:DevelopmentSelection}
+export interface Project{kind?:ProjectKind;development?:DevelopmentSelection;id:string;title:string;status:string;problem?:string;baseline?:string;expected_benefit?:string;}
 @Injectable({providedIn:'root'}) export class NextProjectService {
  private readonly api=inject(ApiClient);private options(key?:string){return {context:new HttpContext().set(SKIP_GLOBAL_ERROR_TOAST,true),headers:key?{'Idempotency-Key':key}:undefined};}
  list(query='',page=0){return this.api.get<Project[]>('nextproject/projects',{...this.options(),params:{query,page}});}

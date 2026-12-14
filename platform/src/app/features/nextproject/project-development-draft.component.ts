@@ -3,8 +3,19 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { finalize, timeout } from 'rxjs';
 import { I18nService } from '../../core/i18n/i18n.service';
-import { NextProjectService, ProjectDraft } from './nextproject.service';
+import { NextProjectService, ProjectDraft, ProjectKind } from './nextproject.service';
 
+const kinds:readonly ProjectKind[]=['SOCIAL','WRITING','SOFTWARE'];
+const kindCopy={
+  en:['Project type','Software','Social','Writing or editorial'],
+  tr:['Proje türü','Yazılım','Sosyal','Yazınsal veya editoryal'],
+  de:['Projekttyp','Software','Sozial','Schreib- oder Redaktionsprojekt'],
+  ar:['نوع المشروع','برمجيات','اجتماعي','كتابي أو تحريري'],
+  es:['Tipo de proyecto','Software','Social','Escritura o edición'],
+  ku:['Cureyê projeyê','Nermalav','Civakî','Nivîsandin an edîtorî'],
+  'zh-CN':['项目类型','软件','社会','写作或编辑'],
+  ja:['プロジェクトの種類','ソフトウェア','社会','執筆・編集']
+};
 const namePattern = /^Next[A-Za-z0-9]{1,72}$/;
 const copy = {
   en: {route:'Development path',moduleName:'Module name',none:'Not selected',note:'This saves a draft. It does not start development or approve publication.',unavailable:'Draft creation is not ready in this installation.'},
@@ -39,6 +50,17 @@ function supportsDraft(value: unknown): boolean {
             <label>{{ t('baseline') }} <textarea name="baseline" [(ngModel)]="baseline" maxlength="2000" required></textarea></label>
             <label>{{ t('benefit') }} <textarea name="benefit" [(ngModel)]="benefit" maxlength="2000" required></textarea></label>
             <label>{{ t('reason') }} <textarea name="reason" [(ngModel)]="reason" minlength="10" maxlength="2000" required></textarea></label>
+            @if (supportsKinds()) {
+              <label>{{ kindWords()[0] }}
+                <select name="kind" [ngModel]="kind" (ngModelChange)="chooseKind($event)">
+                  <option value="">{{ words().none }}</option>
+                  <option value="SOCIAL">{{ kindWords()[2] }}</option>
+                  <option value="WRITING">{{ kindWords()[3] }}</option>
+                  <option value="SOFTWARE">{{ kindWords()[1] }}</option>
+                </select>
+              </label>
+            }
+            @if (canChooseDevelopment()) {
             <label>{{ words().route }}
               <select name="path" [(ngModel)]="path">
                 <option value="">{{ words().none }}</option><option value="NEXTDEVELOPER">NextDeveloper</option>
@@ -47,6 +69,7 @@ function supportsDraft(value: unknown): boolean {
             @if (path === 'NEXTDEVELOPER') {
               <label>{{ words().moduleName }} <input name="moduleName" [(ngModel)]="moduleName"
                 placeholder="NextExample" maxlength="76" pattern="Next[A-Za-z0-9]{1,72}" required></label>
+            }
             }
             <button type="submit" [disabled]="!draft.valid || pending()">{{ t('create') }}</button>
           </fieldset>
@@ -74,6 +97,15 @@ export class ProjectDevelopmentDraftComponent {
   readonly pending=signal(false);
   readonly error=signal(false);
   readonly words=computed(()=>copy[this.i18n.language()] ?? copy.en);
+  readonly supportsKinds=signal(false);
+  readonly kindWords=computed(()=>kindCopy[this.i18n.language()] ?? kindCopy.en);
+  kind:ProjectKind|''='';
+  canChooseDevelopment(){return !this.kind||this.kind==='SOFTWARE';}
+  chooseKind(kind:ProjectKind|''){
+    if(!this.supportsKinds()|| (kind!==''&&!kinds.includes(kind)))return;
+    this.kind=kind;
+    if(!this.canChooseDevelopment()){this.path='';this.moduleName='';}
+  }
   private requestKey='';
   private submitted='';
   title='';problem='';baseline='';benefit='';reason='';moduleName='';
@@ -81,7 +113,12 @@ export class ProjectDevelopmentDraftComponent {
 
   constructor(){
     this.api.capabilities().pipe(timeout(5000),takeUntilDestroyed(this.destroy)).subscribe({
-      next:value=>this.capability.set(supportsDraft(value)?'ready':'unavailable'),
+      next:value=>{
+        const versions=value as {projectKindsVersion?:unknown;supportedProjectKinds?:unknown}|null;
+        const supported=versions?.supportedProjectKinds;
+        this.supportsKinds.set(versions?.projectKindsVersion===1&&Array.isArray(supported)&&kinds.every(kind=>supported.includes(kind)));
+        this.capability.set(supportsDraft(value)?'ready':'unavailable');
+      },
       error:()=>this.capability.set('unavailable')
     });
   }
@@ -93,7 +130,12 @@ export class ProjectDevelopmentDraftComponent {
     if(!body.title||body.title.length>160||body.problem.length<10||body.problem.length>5000||
       !body.baseline||body.baseline.length>2000||!body.expectedBenefit||body.expectedBenefit.length>2000||
       body.reason.length<10||body.reason.length>2000)return;
+    if(this.kind){
+      if(!this.supportsKinds()||!kinds.includes(this.kind))return;
+      body.kind=this.kind;
+    }
     if(this.path==='NEXTDEVELOPER'){
+      if(!this.canChooseDevelopment())return;
       if(!namePattern.test(this.moduleName.trim()))return;
       body.development={path:this.path,moduleName:this.moduleName.trim()};
     }else if(this.path!=='')return;
@@ -102,11 +144,11 @@ export class ProjectDevelopmentDraftComponent {
     this.pending.set(true);this.error.set(false);
     this.api.create(body,this.requestKey).pipe(takeUntilDestroyed(this.destroy),finalize(()=>this.pending.set(false))).subscribe({
       next:project=>{
-        if(!project?.id || (body.development &&
+        if(!project?.id || (body.kind&&project.kind!==body.kind) || (body.development &&
           (project.development?.path!==body.development.path||project.development?.moduleName!==body.development.moduleName))){
           this.error.set(true);return;
         }
-        this.title='';this.problem='';this.baseline='';this.benefit='';this.reason='';this.moduleName='';this.path='';
+        this.title='';this.problem='';this.baseline='';this.benefit='';this.reason='';this.moduleName='';this.path='';this.kind='';
         this.requestKey='';this.submitted='';this.created.emit(project.id);
       },
       error:()=>this.error.set(true)
