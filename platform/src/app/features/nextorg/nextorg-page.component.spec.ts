@@ -45,6 +45,28 @@ describe('NextOrg institution management',()=>{
   expect(api.saveUnit).toHaveBeenCalledWith(institution.id,expect.objectContaining({name:'New unit',parentId:parent.id}),undefined);
   const payload=api.saveUnit.mock.calls[0][1];expect(payload.active).toBeUndefined();expect(payload.institutionId).toBeUndefined();
  });
+ it('prevents a parent from moving under any of its descendants',async()=>{
+  const grandchild={...child,id:'grandchild',parentId:child.id};
+  const other={...parent,id:'other'};
+  permissions.add('nextorg.update');
+  const page=fixture.componentInstance;
+  page.units.set([parent,child,grandchild,other]);
+  page.choose(parent);page.open('unit',true);
+  expect(page.parentChoices().map(unit=>unit.id)).toEqual([other.id]);
+  page.draft.parentId=grandchild.id;await page.save();
+  expect(api.saveUnit).not.toHaveBeenCalled();
+  expect(page.error()).not.toBe('org.invalidParent');
+  expect(page.error()).toBeTruthy();
+  expect(page.editor).toBe('unit');
+  page.draft.parentId=other.id;await page.save();
+  expect(api.saveUnit).toHaveBeenCalledWith(institution.id,expect.objectContaining({parentId:other.id}),parent);
+ });
+ it('keeps a selected unit available as the parent of a new child',()=>{
+  permissions.add('nextorg.create');
+  const page=fixture.componentInstance;page.choose(parent);page.open('unit');
+  expect(page.parentChoices().map(unit=>unit.id)).toContain(parent.id);
+  expect(page.draft.parentId).toBe(parent.id);
+ });
  it('keeps the edit draft after a stale-version conflict',async()=>{
   permissions.add('nextorg.update');api.saveUnit.mockReturnValue(throwError(()=>new HttpErrorResponse({status:409})));const page=fixture.componentInstance;page.choose(child);page.open('unit',true);page.draft.name='My pending edit';await page.save();fixture.detectChanges();
   expect(page.draft.name).toBe('My pending edit');expect(page.editor).toBe('unit');expect(page.error()).toBeTruthy();expect(api.saveUnit.mock.calls[0][2].version).toBe(child.version);

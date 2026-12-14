@@ -17,7 +17,26 @@ export class NextOrgPageComponent {
  toggleBranch(id:string){this.collapsed.update(current=>{const next=new Set(current);if(next.has(id))next.delete(id);else next.add(id);return next;});}
  query='';showInactive=true;editor:'institution'|'unit'|null=null;editing=false;confirming:'institution'|'unit'|null=null;confirmation='';
  draft={name:'',key:'',domain:'',website:'',parentId:'',category:'ACADEMIC',kind:'UNIT',selectable:true,sourceUrl:''};
- parentChoices(){return this.units().filter(u=>!this.editing||u.id!==this.selected()?.id);}
+ parentChoices(){
+  const units=this.units();
+  const selectedId=this.editor==='unit'&&this.editing?this.selected()?.id:undefined;
+  if(!selectedId)return units;
+  const children=new Map<string,string[]>();
+  for(const unit of units){
+   if(unit.parentId===null)continue;
+   const siblings=children.get(unit.parentId)??[];
+   siblings.push(unit.id);children.set(unit.parentId,siblings);
+  }
+  const excluded=new Set<string>();
+  const pending=[selectedId];
+  while(pending.length){
+   const id=pending.pop()!;
+   if(excluded.has(id))continue;
+   excluded.add(id);
+   for(const child of children.get(id)??[])pending.push(child);
+  }
+  return units.filter(unit=>!excluded.has(unit.id));
+ }
  readonly ready=this.load();
  t(key:string){return this.i18n.translate('org.'+key);}
  can(operation:string){return this.auth.hasPermission('nextorg.'+operation);}
@@ -46,6 +65,9 @@ export class NextOrgPageComponent {
  async save(){
   if(!this.editor||this.busy()||!this.can(this.editing?'update':'create'))return;
   const mode=this.editor,editing=this.editing,owner=this.institution(),unit=this.selected();
+  if(mode==='unit'&&this.draft.parentId&&!this.parentChoices().some(parent=>parent.id===this.draft.parentId)){
+   this.error.set(this.t('invalidParent'));return;
+  }
   this.busy.set(true);this.error.set('');
   try {
    if(mode==='institution') {const record=await firstValueFrom(this.api.saveInstitution(editing&&owner?owner.id:crypto.randomUUID(),{name:this.draft.name.trim(),key:this.draft.key.trim(),domain:this.draft.domain.trim(),website:this.draft.website.trim()||null},editing?owner?.version:undefined));this.institution.set(record);}
