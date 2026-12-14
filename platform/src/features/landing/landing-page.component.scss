@@ -155,3 +155,10 @@
   .impact-section .section-lead { color: #cee2d5; }
   @media (max-width: 820px) { .landing-nav { background: #17342a; border-color: #456658; } }
 }
+
+.framework-page .framework-tagline {
+  max-inline-size: 40ch; margin: 20px 0 0; color: #2a6b54;
+  font-size: clamp(17px, 2.1vw, 24px); font-weight: 650; line-height: 1.4;
+}
+.framework-page[data-landing-mode="dark"] .framework-tagline { color: #92e1bf; }
+.framework-hero .framework-lead { margin-block-start: 14px; }

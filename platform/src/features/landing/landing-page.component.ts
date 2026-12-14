@@ -50,7 +50,8 @@ const MODULE_GROUPS: Record<Exclude<ModuleFilter, 'all'>, readonly string[]> = {
           <div class="framework-wrap hero-layout">
             <div class="hero-copy">
               <p class="framework-eyebrow"><span class="live-dot"></span>{{ copy().eyebrow }}</p>
-              <h1 id="hero-title">{{ copy().title }}<br /><em>{{ copy().accent }}</em></h1>
+              <h1 id="hero-title">{{ heroStatement().title }}</h1>
+              <p class="framework-tagline">{{ heroStatement().tagline }}</p>
               <p class="framework-lead">{{ copy().lead }}</p>
               <div class="framework-actions">
                 <button type="button" class="framework-button primary" (click)="login()">{{ 'landing.login' | translate }} <span aria-hidden="true">→</span></button>
@@ -231,6 +232,16 @@ export class LandingPageComponent {
   private readLandingMode(): 'light' | 'dark' {
     try { return localStorage.getItem('nextlife.publicLandingMode') === 'dark' ? 'dark' : 'light'; } catch { return 'light'; }
   }
+  readonly heroStatement = computed(() => ({
+    tr: { title: 'Yapay zekâ çağında insan merkezli dönüşüm', tagline: 'İnsan ve yapay zekâ ortaklığında insan için dönüşüm' },
+    en: { title: 'Human-centered transformation in the age of AI', tagline: 'Transformation for people, through human–AI partnership' },
+    de: { title: 'Menschenzentrierte Transformation im Zeitalter der KI', tagline: 'Transformation für Menschen durch die Zusammenarbeit von Mensch und KI' },
+    ar: { title: 'تحوّل متمحور حول الإنسان في عصر الذكاء الاصطناعي', tagline: 'تحوّل من أجل الإنسان بالشراكة بين البشر والذكاء الاصطناعي' },
+    ku: { title: 'Veguhertina mirov-navendî di serdema hişa çêkirî de', tagline: 'Ji bo mirovan, bi hevkariya mirov û hişa çêkirî' },
+    es: { title: 'Transformación centrada en las personas en la era de la IA', tagline: 'Transformación para las personas mediante la colaboración entre humanos e IA' },
+    'zh-CN': { title: '人工智能时代以人为中心的转型', tagline: '人与人工智能携手，推动以人为本的转型' },
+    ja: { title: 'AI時代の人間中心の変革', tagline: '人とAIの協働で、人のための変革を' },
+  })[this.i18n.language()]);
   readonly copy = computed(() => LANDING_COPY[this.i18n.language()]);
   readonly institutionCopy = computed(() => INSTITUTION_COPY[this.i18n.language()]);
   readonly institutionGroups = computed(() => groupVerifiedInstitutions(VERIFIED_INSTITUTIONS, this.i18n.locale()));
