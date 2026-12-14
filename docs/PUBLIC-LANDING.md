@@ -9,3 +9,10 @@ selects a translation, not an institutional variant.
 The Applications link leads to the local `/home` workspace, where institutional
 and personal NextDesign preferences apply. This boundary does not redefine other
 public routes or module pages.
+
+The public page presents human-centered digital transformation, the NextLife
+module catalog, work and results, and links to their supporting references. The
+central team maintains these centrally rather than making per-institution copies.
+On first visit, use the first supported browser language, or English if none is
+supported. A language explicitly selected in the picker takes precedence on
+subsequent visits. Language detection never relies on geographic location.
