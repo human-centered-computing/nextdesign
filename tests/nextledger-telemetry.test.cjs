@@ -30,7 +30,7 @@ function load(fetch) {
   const sessionStorage = { getItem: () => null };
   const context = vm.createContext({ document, window, sessionStorage, localStorage: sessionStorage, fetch });
   vm.runInContext(source.replace(/\nbootstrap\(\);\s*$/, ''), context);
-  return { ...vm.runInContext('({decodeNetwork, refreshNetwork, state})', context), get: document.getElementById };
+  return { ...vm.runInContext('({decodeNetwork, refreshNetwork, pollNetwork, state})', context), get: document.getElementById };
 }
 test('accepts all four real peer slots and zero known receipts', () => {
   const { decodeNetwork } = load();
@@ -72,4 +72,28 @@ test('a slow preceding response cannot overwrite a newer status', async () => {
   release(response(model()));
   await pending;
   assert.equal(ui.state.network.ledger.receipt_count, 2);
+});
+
+test('poll timer waits for slow in-flight success or failure without starving updates', async () => {
+  let resolve, calls = 0;
+  const ui = load(async () => {
+    calls += 1;
+    return new Promise((done) => { resolve = done; });
+  });
+  const slow = ui.pollNetwork();
+  for (let i = 0; i < 8; i++) assert.equal(ui.pollNetwork(), undefined);
+  assert.equal(calls, 1);
+  resolve(response(model()));
+  await slow;
+  assert.equal(ui.state.network.ledger.receipt_count, 0);
+  const failure = ui.pollNetwork();
+  assert.equal(ui.pollNetwork(), undefined);
+  assert.equal(calls, 2);
+  resolve(response(null, 'text/html', false));
+  await failure;
+  assert.equal(ui.state.network, null);
+  const recovered = ui.pollNetwork();
+  resolve(response(model()));
+  await recovered;
+  assert.equal(ui.state.network.ledger.receipt_count, 0);
 });

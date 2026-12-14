@@ -581,8 +581,10 @@ function renderNetwork() {
 }
 
 let networkRefresh = 0;
+let networkInFlight = false;
 async function refreshNetwork() {
   const request = ++networkRefresh;
+  networkInFlight = true;
   try {
     const res = await fetch(`${BASE_PATH}/api/v1/network`, { cache: 'no-store' });
     const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
@@ -606,7 +608,13 @@ async function refreshNetwork() {
       pill.className = 'nct-pill pending';
     }
     showToast(t('errorNet'), true);
+  } finally {
+    if (request === networkRefresh) networkInFlight = false;
   }
+}
+
+function pollNetwork() {
+  if (!networkInFlight) return refreshNetwork();
 }
 
 function switchTab(tab) {
@@ -677,7 +685,7 @@ async function bootstrap() {
 
   renderAuthControls();
   await Promise.all([loadNextLifeModules(), refreshNetwork()]);
-  setInterval(refreshNetwork, 5000);
+  setInterval(pollNetwork, 5000);
 }
 
 bootstrap();
