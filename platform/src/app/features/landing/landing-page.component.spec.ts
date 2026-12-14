@@ -18,13 +18,15 @@ describe('LandingPageComponent', () => {
       imports: [LandingPageComponent],
       providers: [provideRouter([]), { provide: AuthService, useValue: auth }]
     }).compileComponents();
+    // With no saved preference the app follows the browser, which varies in CI.
+    TestBed.inject(I18nService).setLanguage('tr');
   });
 
   it('explains the framework status without requiring authentication', () => {
     const fixture = TestBed.createComponent(LandingPageComponent);
     fixture.detectChanges();
     const page: HTMLElement = fixture.nativeElement;
-    expect(page.querySelector('h1')?.textContent).toContain('merkezinde insan.');
+    expect(page.querySelector('h1')?.textContent).toBe('Yapay zekâ çağında insan merkezli dönüşüm');
     expect(page.textContent).toContain('Tasarım ve belgelendirme aşamasında');
     expect(page.textContent).toContain('insan onayı gerektirir');
     expect(page.textContent).toContain('Kurucu fikir ve tasarım yönü:');
@@ -96,13 +98,13 @@ describe('LandingPageComponent', () => {
 
     i18n.setLanguage('en');
     fixture.detectChanges();
-    expect(page.querySelector('h1')?.textContent).toContain('People at its heart.');
+    expect(page.querySelector('h1')?.textContent).toBe('Human-centered transformation in the age of AI');
     expect(page.querySelector('#platform-overview-title')?.textContent).toContain("Your institution's digital life platform.");
     expect(page.querySelector('.module-grid a')?.getAttribute('href')).toMatch(/README.md$/);
 
     i18n.setLanguage('ar');
     fixture.detectChanges();
-    expect(page.querySelector('h1')?.textContent).toContain('الإنسان في قلبها.');
+    expect(page.querySelector('h1')?.textContent).toBe('تحوّل متمحور حول الإنسان في عصر الذكاء الاصطناعي');
     expect(document.documentElement.dir).toBe('rtl');
     i18n.setLanguage('tr');
   });
