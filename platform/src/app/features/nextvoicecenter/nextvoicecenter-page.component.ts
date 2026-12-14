@@ -3,6 +3,7 @@ import { VoiceProjectsComponent } from '../nextproject/voice-projects.component'
 import { RepresentativeManagerComponent } from '../nextvoiceresponse/representative-manager.component';
 import { unitMatches,routingPath } from '../nextvoice/unit-search';
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -19,7 +20,11 @@ export class NextVoiceCenterPageComponent {
  status='RECEIVED';message='';unitMessage='';unitId='';unitQuery='';createMode=false;personQuery='';beneficiaryId='';draft={kind:'PROBLEM' as FeedbackKind,title:'',description:'',unitId:''};
  readonly kinds:FeedbackKind[]=['PROBLEM','SUGGESTION','REQUEST','COMPLAINT','OBJECTION','APPRECIATION','THANKS','OTHER'];
  private selection=0;private actionFingerprint='';private actionKey='';private createFingerprint='';private createKey='';
- constructor(){this.load();this.loadUnits();}
+ constructor(){
+  const id=inject(ActivatedRoute,{optional:true})?.snapshot.queryParamMap.get('feedback');
+  this.load();this.loadUnits();
+  if(id&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))this.select(id);
+ }
  t(key:string){return this.i18n.translate('center.'+key);}v(key:string){return this.i18n.translate('voice.'+key);}can(action:string){return this.auth.hasPermission('nextvoice.center.'+action);}
  caseStatus(record:FeedbackSummary){const state=(record as FeedbackDetail).closure?.state??record.closureState;return this.v(state==='REQUESTED'?'status.WAITING_CONFIRMATION':state==='CONFIRMED'?'status.CLOSED':'status.'+record.status);}
  load(page=0){if(this.loading())return;this.loading.set(true);this.error.set('');this.api.list(this.status,page).pipe(finalize(()=>this.loading.set(false))).subscribe({next:result=>{this.records.set(result.items);this.page.set(result.page);this.hasNext.set(result.hasNext);},error:error=>this.fail(error)});}
