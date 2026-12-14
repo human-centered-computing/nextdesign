@@ -2,3 +2,24 @@
 :host {
   display: block;
 }
+/* NextDesign: decorative AI sparkle; the translated link text remains its accessible name. */
+.nd-footer__link[data-nextsupport-online="true"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.nd-footer__link[data-nextsupport-online="true"]::before {
+  content: "";
+  display: inline-block;
+  flex: 0 0 1rem;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background-color: currentColor;
+  forced-color-adjust: none;
+  --nd-footer-ai-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M10 3 12 9 18 11 12 13 10 19 8 13 2 11 8 9Z M19 14v7m-3.5-3.5h7M19 3v4m-2-2h4'/%3E%3C/svg%3E");
+  -webkit-mask: var(--nd-footer-ai-icon) center / contain no-repeat;
+  mask: var(--nd-footer-ai-icon) center / contain no-repeat;
+}
+@media (forced-colors: active) {
+  .nd-footer__link[data-nextsupport-online="true"]::before { background-color: LinkText; }
+}

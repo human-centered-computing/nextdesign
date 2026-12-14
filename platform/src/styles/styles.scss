@@ -57,33 +57,34 @@ button {
   cursor: pointer;
 }
 
+/* The same compact, labelled, native control as the NextDesign application header. */
 .language-switcher {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--nl-border);
-  border-radius: 11px;
-  background: var(--nl-surface);
-}
-
-.language-switcher button {
-  min-width: 30px;
-  height: 28px;
-  padding: 0 7px;
-  border: 0;
+  gap: 0.4rem;
+  min-inline-size: 0;
+  padding-inline: 0.6rem 0.25rem;
+  border: 1px solid var(--nd-border, #c5d3ca);
   border-radius: 8px;
-  background: transparent;
-  color: var(--nl-muted);
-  font-size: 11px;
-  font-weight: 800;
+  background: var(--nd-surface, #fff);
+  color: var(--nd-text, #183d3b);
 }
-
-.language-switcher button:hover,
-.language-switcher button.active {
-  background: var(--nl-primary);
-  color: #fff;
+.language-switcher select {
+  min-block-size: 40px;
+  max-inline-size: 100%;
+  padding-inline: 0.25rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--nd-surface, #fff);
+  color: var(--nd-text, #183d3b);
+  font: inherit;
+  cursor: pointer;
 }
+.language-switcher select:focus-visible {
+  outline: 2px solid var(--nd-accent, #176b62);
+  outline-offset: -2px;
+}
+:root[data-nd-mode="dark"] .language-switcher select { color-scheme: dark; }
 
 html[dir='rtl'] body {
   text-align: right;

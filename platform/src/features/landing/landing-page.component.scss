@@ -1,6 +1,10 @@
 /* NextLife public entry: readable hierarchy and discovery, separate from authenticated workflows. */
 :host { display:block; }
-.framework-page { --landing-focus:#b16b20; color:#183d3b; background:#fbfcf8; }
+.framework-page {
+  /* The public landing uses a central palette, never a Home or institution theme. */
+  color-scheme: light;
+  --nd-text: #183d3b; --nd-surface: #fff; --nd-border: #c5d3ca; --nd-accent: #176b62;
+  --landing-focus:#b16b20; color:#183d3b; background:#fbfcf8; }
 .framework-page *, .framework-page *::before, .framework-page *::after { box-sizing:border-box; }
 .framework-wrap { width:min(1200px, calc(100% - 80px)); margin-inline:auto; }
 .framework-page a { text-decoration:none; }
@@ -96,3 +100,58 @@
 .institution-country h3 { margin:0 0 12px; }
 .institution-country ul { margin:0; padding-inline-start:20px; }
 .institution-country li { margin-block:8px; overflow-wrap:anywhere; }
+
+/* Local landing overrides keep text and its background together in both modes. */
+.framework-page :is(.catalog-count, .repository-access, .framework-footer small, .audience-index, .workspace-index) {
+  color: #4f6958;
+}
+/* A light institutional accent separates navigation without competing with the hero. */
+.landing-header::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 2px;
+  background: linear-gradient(90deg, #2c7960, transparent 68%);
+  pointer-events: none;
+}
+
+.landing-theme-toggle {
+  display: grid; place-items: center; flex: 0 0 auto; inline-size: 42px; block-size: 42px;
+  border: 1px solid var(--nd-border); border-radius: 8px; color: var(--nd-text);
+  background: var(--nd-surface); font-size: 19px; line-height: 1;
+}
+.landing-theme-toggle:hover { border-color: #2c7960; }
+.framework-page[data-landing-mode="dark"] {
+  color-scheme: dark; --nd-text: #e4f1e8; --nd-surface: #18382d; --nd-border: #527767;
+  --nd-accent: #92e1bf; --landing-focus: #f3ca83; background: #10251f; color: #e4f1e8;
+  .framework-hero { background: radial-gradient(ellipse at 5% 55%, #204338, transparent 60%), #10251f; }
+  h2, .framework-hero h1, .landing-header { color: #eaf5ee; }
+  .landing-nav a:not(.nav-login), .framework-lead, .framework-principles,
+  .audience-intro > p:last-child, .audience-card p, .vision-copy p, .section-lead,
+  .workspace-card p, .research-note p, .core-panel p, .framework-cta p:not(.framework-eyebrow),
+  .framework-footer p, .catalog-count, .repository-access, .framework-footer small,
+  .audience-index, .workspace-index, .framework-facts span { color: #b9d2c2; }
+  .framework-hero h1 em, .framework-eyebrow, .framework-facts strong,
+  .framework-principles li::before, .workspace-card a, .core-mark, .core-panel > a,
+  .framework-footer a, .framework-video summary, .module-search label, .landing-nav a:not(.nav-login):hover,
+  .audience-arrow { color: #92e1bf; }
+  .landing-header, .framework-facts, .framework-facts > div + div, .vision-layout, .framework-video {
+    border-color: #456658;
+  }
+  .landing-nav .nav-login, .framework-button.primary, .catalog-filters button.active {
+    color: #102b20; background: #9ce0bd; border-color: #9ce0bd;
+  }
+  .landing-nav .nav-login:hover, .framework-button.primary:hover { background: #b7ebd0; }
+  .framework-button.ghost, .framework-button.outline, .module-search input,
+  .catalog-filters button:not(.active), .module-grid a, .catalog-empty, .core-panel,
+  .framework-cta, .mobile-nav-toggle { background: #18382d; border-color: #527767; color: #e4f1e8; }
+  .framework-button.ghost:hover, .framework-button.outline:hover, .module-grid a:hover,
+  .catalog-filters button:not(.active):hover { background: #245142; color: #fff; }
+  .mobile-nav-toggle span { background: #eaf5ee; }
+  .module-search input::placeholder { color: #adc9b9; opacity: 1; }
+  .module-grid a > span:last-child { color: #92e1bf; }
+  .catalog-status { background: #382d1e; border-color: #c8a56c; }
+  .catalog-status strong, .catalog-status p { color: #f4d7a7; }
+  .audience-card, .audience-card:nth-child(2), .audience-card:nth-child(3), .workspace-card {
+    color: #e4f1e8; background: #17342a; border-color: #456658;
+  }
+  .impact-section .section-lead { color: #cee2d5; }
+  @media (max-width: 820px) { .landing-nav { background: #17342a; border-color: #456658; } }
+}

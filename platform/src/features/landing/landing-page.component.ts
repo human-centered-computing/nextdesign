@@ -22,7 +22,7 @@ const MODULE_GROUPS: Record<Exclude<ModuleFilter, 'all'>, readonly string[]> = {
   standalone: true,
   imports: [RouterLink, TranslatePipe, LanguageSwitcherComponent, PlatformOverviewComponent],
   template: `
-    <div class="landing-page framework-page">
+    <div class="landing-page framework-page" [attr.data-landing-mode]="landingMode()">
       <header class="landing-header">
         <a class="landing-brand landing-header-logo" routerLink="/" [attr.aria-label]="'landing.homeAria' | translate">
           <img src="assets/logos/logo.svg" alt="NextLife" />
@@ -37,6 +37,10 @@ const MODULE_GROUPS: Record<Exclude<ModuleFilter, 'all'>, readonly string[]> = {
           }
           <a href="#institutions" (click)="closeMobileMenu()">{{ institutionCopy().nav }}</a>
           <nl-language-switcher />
+          <button type="button" class="landing-theme-toggle" (click)="toggleLandingMode()"
+            [attr.aria-label]="themeToggleLabel()" [attr.title]="themeToggleLabel()" [attr.aria-pressed]="landingMode() === 'dark'">
+            <span aria-hidden="true">{{ landingMode() === 'dark' ? '☀' : '☾' }}</span>
+          </button>
           <a class="nav-login" routerLink="/home" (click)="closeMobileMenu()">{{ 'landing.applications' | translate }}</a>
         </nav>
       </header>
@@ -214,6 +218,19 @@ export class LandingPageComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
+  readonly landingMode = signal<'light' | 'dark'>(this.readLandingMode());
+  readonly themeToggleLabel = computed(() => ({
+    tr: 'Koyu tema', en: 'Dark theme', de: 'Dunkles Design', ar: 'المظهر الداكن',
+    ku: 'Mijara tarî', es: 'Tema oscuro', 'zh-CN': '深色主题', ja: 'ダークテーマ'
+  })[this.i18n.language()]);
+  toggleLandingMode(): void {
+    const next = this.landingMode() === 'dark' ? 'light' : 'dark';
+    this.landingMode.set(next);
+    try { localStorage.setItem('nextlife.publicLandingMode', next); } catch { /* preference remains available for this view */ }
+  }
+  private readLandingMode(): 'light' | 'dark' {
+    try { return localStorage.getItem('nextlife.publicLandingMode') === 'dark' ? 'dark' : 'light'; } catch { return 'light'; }
+  }
   readonly copy = computed(() => LANDING_COPY[this.i18n.language()]);
   readonly institutionCopy = computed(() => INSTITUTION_COPY[this.i18n.language()]);
   readonly institutionGroups = computed(() => groupVerifiedInstitutions(VERIFIED_INSTITUTIONS, this.i18n.locale()));
