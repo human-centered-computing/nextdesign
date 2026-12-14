@@ -436,6 +436,24 @@ function renderSidebarModules() {
    NextLedger Live Data Rendering
    ========================================================================== */
 
+function decodeNetwork(value) {
+  const count = (n) => Number.isSafeInteger(n) && n >= 0;
+  if (!value || value.mode !== 'LOCAL_SYNTHETIC_PILOT' ||
+      value.independent_institutions !== false || value.proof_verified !== false ||
+      typeof value.chain_id !== 'string' || !value.chain_id || value.chain_id.length > 128 ||
+      !Array.isArray(value.nodes) || value.nodes.length !== 4 || value.required_votes !== 3 ||
+      !value.nodes.every((node) => node && count(node.index) && node.index < 4 &&
+        typeof node.available === 'boolean') ||
+      new Set(value.nodes.map((node) => node.index)).size !== 4) {
+    throw new Error('Invalid local NextLedger telemetry');
+  }
+  const ledger = value.ledger;
+  const summaryAvailable = ledger && Array.isArray(ledger.applications) &&
+    ledger.applications.every((app) => app && count(app.id) && app.id > 0 && typeof app.name === 'string') &&
+    count(ledger.receipt_count);
+  return { ...value, ledger: summaryAvailable ? ledger : null };
+}
+
 function renderNetwork() {
   const data = state.network;
   if (!data) return;
@@ -445,7 +463,7 @@ function renderNetwork() {
   const totalNodes = nodes.length || 4;
   const requiredVotes = data.required_votes ?? 3;
   const apps = Array.isArray(data.ledger?.applications) ? data.ledger.applications : [];
-  const receiptCount = data.ledger?.receipt_count ?? 0;
+  const receiptCount = data.ledger?.receipt_count ?? '—';
   const maxHeight = nodes.reduce((acc, n) => {
     const h = Number(n.status?.sync_info?.latest_block_height || 0);
     return h > acc ? h : acc;
@@ -457,7 +475,7 @@ function renderNetwork() {
       <article class="metric-card"><span>Zincir Kimliği</span><strong style="font-size:0.95rem;word-break:break-all;">${escapeHtml(data.chain_id || '—')}</strong></article>
       <article class="metric-card"><span>Erişilen Düğümler</span><strong>${onlineCount} / ${totalNodes}</strong></article>
       <article class="metric-card"><span>Gerekli Oy (Quorum)</span><strong>${requiredVotes} / ${totalNodes}</strong></article>
-      <article class="metric-card"><span>Kayıtlı Uygulamalar</span><strong>${apps.length}</strong></article>
+      <article class="metric-card"><span>Kayıtlı Uygulamalar</span><strong>${data.ledger ? apps.length : '—'}</strong></article>
       <article class="metric-card"><span>Zincire İşlenen İşlem</span><strong>${receiptCount}</strong></article>
       <article class="metric-card"><span>Son Blok Yüksekliği</span><strong>${maxHeight || '—'}</strong></article>
     `;
@@ -465,9 +483,8 @@ function renderNetwork() {
 
   const quorumPill = document.getElementById('quorum-pill');
   if (quorumPill) {
-    const healthyQuorum = onlineCount >= requiredVotes;
-    quorumPill.className = `nct-pill ${healthyQuorum ? 'approved' : 'danger'}`;
-    quorumPill.textContent = `${healthyQuorum ? '✓' : '⚠'} ${onlineCount}/${totalNodes} Aktif · ${requiredVotes}/${totalNodes} Quorum`;
+    quorumPill.className = 'nct-pill pending';
+    quorumPill.textContent = `${onlineCount}/${totalNodes} · ${requiredVotes}/${totalNodes} Quorum`;
   }
 
   const updatedEl = document.getElementById('updated-time');
@@ -513,7 +530,7 @@ function renderNetwork() {
             <td><code>${escapeHtml(data.chain_id)}</code></td>
           </tr>
         `).join('')
-      : '<tr><td colspan="4" class="muted">Henüz kayıtlı uygulama yok.</td></tr>';
+      : `<tr><td colspan="4" class="muted">${data.ledger ? 'Henüz kayıtlı uygulama yok.' : '—'}</td></tr>`;
 
     appsEl.innerHTML = `
       <table class="nl-table">
@@ -563,14 +580,31 @@ function renderNetwork() {
   }
 }
 
+let networkRefresh = 0;
 async function refreshNetwork() {
+  const request = ++networkRefresh;
   try {
     const res = await fetch(`${BASE_PATH}/api/v1/network`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    state.network = await res.json();
+    const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!res.ok || type !== 'application/json') throw new Error('Unavailable telemetry');
+    const next = decodeNetwork(await res.json());
+    if (request !== networkRefresh) return;
+    state.network = next;
     hideToast();
     renderNetwork();
   } catch {
+    if (request !== networkRefresh) return;
+    state.network = null;
+    for (const id of ['summary-strip', 'validators-grid', 'apps-content', 'governance-grid']) {
+      document.getElementById(id)?.replaceChildren();
+    }
+    const updated = document.getElementById('updated-time');
+    if (updated) updated.textContent = '—';
+    const pill = document.getElementById('quorum-pill');
+    if (pill) {
+      pill.textContent = '—';
+      pill.className = 'nct-pill pending';
+    }
     showToast(t('errorNet'), true);
   }
 }
