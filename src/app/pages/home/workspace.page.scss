@@ -219,3 +219,8 @@
   .workspace-home .workspace-arrival { grid-template-columns:minmax(0,1fr); min-height:0; gap:.65rem; }
   .workspace-entry-art svg { max-inline-size:12rem; max-block-size:5rem; }
 }
+
+.workspace-home .workspace-arrival .home-hero__title.workspace-day-line {
+  max-inline-size:33ch; width:auto; padding:0; margin-block:.3rem 0; border:0; background:none;
+  font-size:clamp(1.35rem,2.9cqi,2.4rem); line-height:1.24; text-wrap:pretty;
+}

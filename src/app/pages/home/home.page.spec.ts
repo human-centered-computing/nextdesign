@@ -169,7 +169,10 @@ describe('personal NextLife home', () => {
     voiceList.mockReturnValueOnce(of({items:[{id:recordId,title:'Danışma',trackingNumber:'NV-01',status:'RESOLVED',closureState:'REQUESTED'}]}));
     const fixture=TestBed.createComponent(HomePageComponent); fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
     const page=fixture.componentInstance;
-    expect(page.dailyStatus()).toEqual({tone:'danger',text:'Son kontrolde erişilemeyenler: NextOrg.'});
+    expect(page.dailyStatus()).toEqual({tone:'danger',text:'Şu anda NextOrg modüllerine erişilemiyor.'});
+    const root:HTMLElement=fixture.nativeElement;
+    expect(root.querySelector('#workspace-entry-title')?.textContent?.trim()).toBe('Şu anda NextOrg modüllerine erişilemiyor.');
+    expect(root.querySelector('.workspace-day-check')).toBeNull();
     healthSnapshot.set({ids:new Set(['nextlog','nextorg']),checkedAt:'2026-12-15T00:00:00Z'});
     expect(page.dailyStatus()).toEqual({tone:'warning',text:'Yoğun bir gün: 6 bildirim işlemini bekliyor.'});
     page.operations.reload(); fixture.detectChanges(); await fixture.whenStable();

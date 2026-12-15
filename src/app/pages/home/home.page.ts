@@ -45,13 +45,8 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
     <section class="nd-card home-hero workspace-arrival" [attr.data-entry-tone]="dailyStatus().tone" aria-labelledby="workspace-entry-title">
       <div class="home-hero__body">
         <p class="workspace-kicker">NextLife <span aria-hidden="true">/</span> {{ todayDate() }}</p>
-        <h1 class="home-hero__title" id="workspace-entry-title">{{ todayCopy()[0] }}</h1>
-        <p class="home-hero__desc workspace-day-line" aria-live="polite" [attr.data-tone]="dailyStatus().tone">
-          {{ dailyStatus().text }}
-        </p>
-        @if (checkedAt()) {
-          <p class="workspace-day-check">{{ todayCopy()[4] }} {{ checkedAt() }}</p>
-        }
+        <h1 class="home-hero__title workspace-day-line" id="workspace-entry-title"
+          aria-live="polite" aria-atomic="true" [attr.data-tone]="dailyStatus().tone">{{ dailyStatus().text }}</h1>
         <div class="home-hero__actions">
           <a class="nd-btn nd-btn--primary" href="/home#workspace-tools" (click)="activeTab.set('modules')">
             {{ workspaceCopy()[2] }}
@@ -489,7 +484,10 @@ export class HomePageComponent {
     }
     const sources = [...sourceNames].slice(0,2).join(', ');
     const actionLine = (index:0|2) => (sources ? sources + ' · ' : '') + lines[index].replace('{n}',format(count));
-    if (offline.length) return {tone:'danger',text:this.todayCopy()[2]+' '+offline.join(', ')+'.'};
+    if (offline.length) {
+      const modules = new Intl.ListFormat(this.i18n.lang(), {style:'long',type:'conjunction'}).format(offline);
+      return {tone:'danger',text:this.consoleCopy()[8].replace('{modules}',modules)};
+    }
     if (count >= 5) return {tone:'warning',text:actionLine(0)};
     if (awaiting) return {tone:'warning',text:'NextVoice · '+lines[1].replace('{n}',format(awaiting))};
     if (count) return {tone:'info',text:actionLine(2)};
