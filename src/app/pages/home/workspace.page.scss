@@ -273,3 +273,50 @@
   min-height:46px; flex:1; width:100%; border-radius:12px;
   background:color-mix(in srgb,var(--nd-surface) 86%,var(--nd-primary-soft));
 }
+
+/* A desktop worktable, not enlarged handset cards. Decoration never carries state. */
+.workspace-home .workspace-arrival {
+  position:relative; isolation:isolate; overflow:hidden; border-radius:6px 22px 6px 6px;
+  padding:clamp(1.1rem,3.45cqi,3.65rem);
+  background:linear-gradient(107deg,var(--nd-surface) 45%,color-mix(in srgb,var(--nd-primary) 15%,var(--nd-surface)));
+}
+.workspace-home .workspace-arrival::before {
+  content:""; position:absolute; pointer-events:none; z-index:-1; inset:-55% -10% -54% 64%;
+  border-radius:50%; transform:rotate(-27deg);
+  background:repeating-radial-gradient(ellipse at 62% 43%,transparent 0 13px,color-mix(in srgb,var(--nd-primary) 15%,transparent) 14px 15px,transparent 16px 24px);
+  mask-image:linear-gradient(90deg,transparent,#000 40%);
+}
+.workspace-home .workspace-arrival .workspace-day-line {
+  font-size:clamp(1.35rem,3.15cqi,2.85rem); max-inline-size:33ch; line-height:1.16;
+}
+.workspace-home .workspace-arrival .home-hero__actions { margin-block-start:1.2rem; }
+.workspace-personal .workspace-section {
+  border-radius:4px; border-inline:0; border-block-start:2px solid var(--nd-border-strong);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--nd-primary) 6%,var(--nd-surface)),var(--nd-surface) 82%);
+}
+.workspace-personal .section-index { color:var(--nd-muted); font-family:var(--nd-font-mono); }
+.workspace-home #workspace-tools { border-radius:4px; border-block-start:2px solid var(--nd-border-strong); }
+.workspace-home .workspace-topline { border-block-end-width:2px; }
+@container (min-width:780px) {
+  .workspace-personal { gap:clamp(1.1rem,2.7cqi,2.75rem); }
+  :host-context([data-nd-workspace-layout="atelier"]) .workspace-side.workspace-personal {
+    grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
+  }
+  :host-context([data-nd-workspace-layout="reading"]) .workspace-personal :is(.workspace-operations,.workspace-following) {
+    inline-size:100%; max-inline-size:62rem; justify-self:center;
+  }
+  :host-context([data-nd-workspace-layout="control"]) .workspace-side.workspace-personal { gap:.75rem; }
+  :host-context([data-nd-workspace-layout="control"]) .workspace-personal .workspace-section {
+    padding:1rem; border-inline-start:3px solid var(--nd-border-strong);
+  }
+  :host-context([data-nd-workspace-layout="forum"]) .workspace-side.workspace-personal {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  }
+  :host-context([data-nd-workspace-layout="forum"]) .workspace-personal .section-head--between { justify-content:center; }
+}
+@container (max-width:640px) {
+  .workspace-home .workspace-arrival::before { inset-inline-start:75%; opacity:.45; }
+}
+@media (forced-colors:active) {
+  .workspace-home .workspace-arrival::before { display:none; }
+}
