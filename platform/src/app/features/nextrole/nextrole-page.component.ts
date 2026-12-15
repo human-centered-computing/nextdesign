@@ -44,47 +44,61 @@ type Tab = 'users' | 'groups' | 'assign' | 'audit';
         </section>
       }
 
-      <nav class="tabs">
-        <button type="button" [class.active]="tab() === 'users'" (click)="selectTab('users')">Kullanıcı Yetki Haritası</button>
-        <button type="button" [class.active]="tab() === 'groups'" (click)="selectTab('groups')">Grup Yetki Haritası</button>
-        <button type="button" [class.active]="tab() === 'assign'" (click)="selectTab('assign')">Yetki Ver / Kaldır</button>
-        <button type="button" [class.active]="tab() === 'audit'" (click)="selectTab('audit')">Audit</button>
+      <nav class="tabs" aria-label="Yetki yönetimi bölümleri">
+        <button type="button" [attr.aria-pressed]="tab() === 'users'" (click)="selectTab('users')">
+          @if (tab() === 'users') { <span class="selection-marker" aria-hidden="true">✓</span> }
+          Kullanıcı Yetki Haritası</button>
+        <button type="button" [attr.aria-pressed]="tab() === 'groups'" (click)="selectTab('groups')">
+          @if (tab() === 'groups') { <span class="selection-marker" aria-hidden="true">✓</span> }
+          Grup Yetki Haritası</button>
+        <button type="button" [attr.aria-pressed]="tab() === 'assign'" (click)="selectTab('assign')">
+          @if (tab() === 'assign') { <span class="selection-marker" aria-hidden="true">✓</span> }
+          Yetki Ver / Kaldır</button>
+        <button type="button" [attr.aria-pressed]="tab() === 'audit'" (click)="selectTab('audit')">
+          @if (tab() === 'audit') { <span class="selection-marker" aria-hidden="true">✓</span> }
+          Audit</button>
       </nav>
 
       @if (notice()) {
-        <button class="notice" type="button" (click)="notice.set('')">{{ notice() }}</button>
+        <div class="notice"><span role="status">{{ notice() }}</span><button type="button" aria-label="Bildirimi kapat" (click)="notice.set('')">×</button></div>
       }
 
       @if (tab() === 'users') {
         <section class="workspace three">
           <aside class="panel">
             <h2>Kullanıcı Ara</h2>
-            <div class="search-row"><input [(ngModel)]="userQuery" placeholder="Kullanıcı adı, ad soyad veya e-posta"><button type="button" (click)="searchUsers()">Ara</button></div>
+            <div class="search-row"><input [(ngModel)]="userQuery" aria-label="Kullanıcı ara" (keydown.enter)="searchUsers()" placeholder="Kullanıcı adı, ad soyad veya e-posta"><button type="button" (click)="searchUsers()">Ara</button></div>
             <div class="list">
               @for (user of users(); track user.id) {
-                <button type="button" [class.active]="selectedUser()?.id === user.id" (click)="selectUser(user)"><b>{{ user.displayName }}</b><span>{{ user.username }} · {{ user.department }}</span></button>
+                <button type="button" [attr.aria-pressed]="selectedUser()?.id === user.id" (click)="selectUser(user)">@if (selectedUser()?.id === user.id) { <small class="selection-marker" aria-hidden="true">✓ Seçili</small> }<b>{{ user.displayName }}</b><span>{{ user.username }} · {{ user.department }}</span></button>
               }
             </div>
           </aside>
 
           @if (userMap(); as map) {
-            <main class="map">
+            <div class="map">
               <article class="profile"><div>{{ initials(map.targetLabel) }}</div><span><small>Kullanıcı</small><h2>{{ map.targetLabel }}</h2><p>{{ map.targetSubtitle }}</p></span></article>
               <section class="panel"><h2>Uygulama Erişimleri</h2><div class="apps">
                 @for (app of map.applications; track app.code) {
-                  <button type="button" class="app" [class.off]="app.status === 'NO_ACCESS'" [class.selected]="selectedApplication()?.code === app.code" (click)="selectedApplication.set(app)"><i>{{ app.icon }}</i><b>{{ app.name }}</b><small>{{ app.accessLabel }}</small></button>
+                  <button type="button" class="app" [attr.data-access]="app.status" [attr.aria-pressed]="selectedApplication()?.code === app.code" (click)="selectedApplication.set(app)">
+                    <i aria-hidden="true">{{ app.icon }}</i>
+                    @if (selectedApplication()?.code === app.code) { <span class="selection-marker app-selected" aria-hidden="true">✓ Seçili</span> }
+                    <b>{{ app.name }}</b>
+                    <span class="access-tag"><span aria-hidden="true">{{ accessState(app.status).icon }}</span> {{ accessState(app.status).label }}</span>
+                    @if (app.accessLabel !== accessState(app.status).label) { <small>{{ app.accessLabel }}</small> }
+                  </button>
                 }
               </div></section>
               <section class="roles">
                 <article class="panel"><h2>Doğrudan Roller</h2>@for (role of map.directRoles; track role.id) {<div class="role direct"><b>{{ role.roleCode }}</b><span>{{ role.roleName }}</span><small>{{ role.sourceLabel }}</small></div>} @empty {<p class="empty">Doğrudan rol yok.</p>}</article>
                 <article class="panel"><h2>Grup Üzerinden Gelenler</h2>@for (role of map.inheritedRoles; track role.id) {<div class="role group"><b>{{ role.roleCode }}</b><span>{{ role.roleName }}</span><small>{{ role.sourceLabel }}</small></div>} @empty {<p class="empty">Grup kaynaklı rol yok.</p>}</article>
               </section>
-            </main>
+            </div>
 
             <aside class="panel detail">
               <h2>Yetki Kaynağı</h2>
               @if (selectedApplication(); as app) {
-                <h3>{{ app.name }}</h3><p>{{ app.accessLabel }}</p>
+                <h3>{{ app.name }}</h3><p><strong>{{ accessState(app.status).label }}</strong> · {{ app.accessLabel }}</p>
                 @for (permission of app.permissions; track permission.code) {<div [class]="'source '+permission.source.toLowerCase()"><b>{{ permission.code }}</b><span>{{ permission.sourceLabel }}</span><small>{{ sourceLabel(permission.source) }} · {{ permission.riskLevel }}</small></div>}
                 @for (role of app.roles; track role.id) {<div [class]="'source '+role.source.toLowerCase()" [class.risky]="isRisky(role)"><b>{{ role.roleCode }}</b><span>{{ role.sourceLabel }}</span><small>{{ sourceLabel(role.source) }} · {{ role.riskLevel }}</small></div>}
                 @if (!app.permissions.length && !app.roles.length) {<p class="empty">Bu uygulama için erişim yok.</p>}
@@ -99,10 +113,16 @@ type Tab = 'users' | 'groups' | 'assign' | 'audit';
 
       @if (tab() === 'groups') {
         <section class="workspace two">
-          <aside class="panel"><h2>Grup Ağacı</h2><div class="list">@for (group of groups(); track group.id) {<button type="button" [class.active]="selectedGroup()?.id === group.id" (click)="selectGroup(group)"><b>{{ group.path }}</b><span>{{ group.memberCount }} üye · {{ group.description }}</span></button>}</div></aside>
-          @if (groupMap(); as map) {<main class="map"><article class="profile group-profile"><div>GR</div><span><small>Grup</small><h2>{{ map.targetLabel }}</h2><p>{{ map.targetSubtitle }}</p></span></article><section class="panel"><h2>Bu Grubun Verdiği Erişimler</h2><div class="apps">@for (app of map.applications; track app.code) {<button type="button" class="app" [class.off]="app.status === 'NO_ACCESS'" [class.selected]="selectedApplication()?.code === app.code" (click)="selectedApplication.set(app)"><i>{{ app.icon }}</i><b>{{ app.name }}</b><small>{{ app.accessLabel }}</small></button>}</div></section>
+          <aside class="panel"><h2>Grup Ağacı</h2><div class="list">@for (group of groups(); track group.id) {<button type="button" [attr.aria-pressed]="selectedGroup()?.id === group.id" (click)="selectGroup(group)">@if (selectedGroup()?.id === group.id) { <small class="selection-marker" aria-hidden="true">✓ Seçili</small> }<b>{{ group.path }}</b><span>{{ group.memberCount }} üye · {{ group.description }}</span></button>}</div></aside>
+          @if (groupMap(); as map) {<div class="map"><article class="profile group-profile"><div>GR</div><span><small>Grup</small><h2>{{ map.targetLabel }}</h2><p>{{ map.targetSubtitle }}</p></span></article><section class="panel"><h2>Bu Grubun Verdiği Erişimler</h2><div class="apps">@for (app of map.applications; track app.code) {<button type="button" class="app" [attr.data-access]="app.status" [attr.aria-pressed]="selectedApplication()?.code === app.code" (click)="selectedApplication.set(app)">
+                    <i aria-hidden="true">{{ app.icon }}</i>
+                    @if (selectedApplication()?.code === app.code) { <span class="selection-marker app-selected" aria-hidden="true">✓ Seçili</span> }
+                    <b>{{ app.name }}</b>
+                    <span class="access-tag"><span aria-hidden="true">{{ accessState(app.status).icon }}</span> {{ accessState(app.status).label }}</span>
+                    @if (app.accessLabel !== accessState(app.status).label) { <small>{{ app.accessLabel }}</small> }
+                  </button>}</div></section>
             @if (selectedApplication(); as app) {<section class="panel"><h2>{{ app.name }} Yetki Kaynakları</h2><div class="source-grid">@for (role of app.roles; track role.id) {<div [class]="'source '+role.source.toLowerCase()" [class.risky]="isRisky(role)"><b>{{ role.roleCode }}</b><span>{{ role.sourceLabel }}</span><small>{{ sourceLabel(role.source) }} · {{ role.riskLevel }}</small></div>} @empty {<p class="empty">Bu uygulama için gruptan gelen yetki yok.</p>}</div></section>}
-            <section class="roles"><article class="panel"><h2>Grup Rolleri</h2>@for (role of map.directRoles; track role.id) {<div class="role group" [class.risky-role]="isRisky(role)"><b>{{ role.roleCode }}</b><span>{{ role.roleName }}</span><small>{{ role.description }} · {{ role.riskLevel }}</small></div>} @empty {<p class="empty">Bu gruba bağlı rol yok.</p>}</article><article class="panel warning-box"><h2>Etki Alanı</h2><p>Bu gruba verilen her yetki, gruptaki tüm kullanıcılara yansır. Kritik roller için onay akışı zorunlu olmalıdır.</p></article></section></main>}
+            <section class="roles"><article class="panel"><h2>Grup Rolleri</h2>@for (role of map.directRoles; track role.id) {<div class="role group" [class.risky-role]="isRisky(role)"><b>{{ role.roleCode }}</b><span>{{ role.roleName }}</span><small>{{ role.description }} · {{ role.riskLevel }}</small></div>} @empty {<p class="empty">Bu gruba bağlı rol yok.</p>}</article><article class="panel warning-box"><h2>Etki Alanı</h2><p>Bu gruba verilen her yetki, gruptaki tüm kullanıcılara yansır. Kritik roller için onay akışı zorunlu olmalıdır.</p></article></section></div>}
         </section>
       }
 
@@ -125,15 +145,22 @@ type Tab = 'users' | 'groups' | 'assign' | 'audit';
         </section>
       }
 
-      @if (tab() === 'audit') {<section class="panel"><h2>Yetki Geçmişi</h2><div class="audit">@for (event of auditEvents(); track event.id) {<article><b>{{ event.action }}</b><span>{{ event.description }}</span><small>{{ event.actorUsername }} → {{ event.targetLabel }} · {{ event.createdAt | date:'dd.MM.yyyy HH:mm' }}</small><em>{{ event.reason }}</em></article>}</div></section>}
+      @if (tab() === 'audit') {<section class="panel"><h2>Yetki Geçmişi</h2><div class="audit">@for (event of auditEvents(); track event.id) {<article><b>{{ event.action }}</b><span>{{ event.description }}</span><small>{{ event.actorUsername }} → {{ event.targetLabel }} · {{ event.createdAt | date:'dd.MM.yyyy HH:mm' }}</small><em>{{ event.reason }}</em></article>} @empty {<p class="empty">Henüz yetki işlemi kaydı yok.</p>}</div></section>}
     </section>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  styles: [`
-    .nextrole-page{display:grid;gap:20px;padding:28px;max-width:1680px;margin:auto}.hero{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:30px;border-radius:24px;color:#fff;background:linear-gradient(120deg,#10233f,#0b8f94);box-shadow:var(--nl-shadow)}.hero p{margin:0 0 8px;font-size:11px;font-weight:900;letter-spacing:.16em;color:#9af0e8}.hero h1{margin:0;font-size:36px}.hero span{display:block;margin-top:8px;color:#ddfffb}.hero button,.search-row button,.primary{border:0;border-radius:12px;padding:12px 18px;background:#fff;color:#087f86;font-weight:900}.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.metrics article,.panel,.profile{border:1px solid var(--nl-border);border-radius:20px;background:var(--nl-surface);box-shadow:var(--nl-shadow)}.metrics article{padding:18px}.metrics small,.profile small,.preview small{display:block;color:var(--nl-muted);font-size:12px}.metrics b{display:block;margin-top:6px;font-size:30px}.danger b,.risk b{color:#dc2626}.warning b{color:#d97706}.tabs{display:flex;gap:6px;padding:5px;border:1px solid var(--nl-border);border-radius:14px;background:var(--nl-surface);overflow:auto}.tabs button{border:0;border-radius:10px;padding:11px 16px;background:transparent;color:var(--nl-muted);font-weight:800;white-space:nowrap}.tabs button.active{background:var(--nl-primary);color:#fff}.notice{text-align:left;border:1px solid #bfdbfe;border-left:5px solid #2563eb;border-radius:14px;background:#eff6ff;color:#1e40af;padding:14px 16px;font-weight:800}.workspace{display:grid;gap:18px;align-items:start}.three{grid-template-columns:320px minmax(0,1fr) 360px}.two{grid-template-columns:360px minmax(0,1fr)}.panel{padding:20px}.panel h2{margin:0 0 14px;font-size:18px}.search-row{display:flex;gap:8px}input,select,textarea{width:100%;box-sizing:border-box;border:1px solid var(--nl-border);border-radius:12px;padding:12px;background:#fff;color:var(--nl-text);font:inherit}.list{display:grid;gap:8px;margin-top:14px}.list button{text-align:left;border:1px solid var(--nl-border);border-radius:14px;padding:13px;background:#fff;color:var(--nl-text)}.list button.active{border-color:var(--nl-primary);box-shadow:0 0 0 3px rgba(11,143,148,.12)}.list b,.list span{display:block}.list span,.role span,.source span,.risk span,.preview span,.audit span{margin-top:4px;color:var(--nl-muted);font-size:12px}.map{display:grid;gap:18px}.profile{display:flex;gap:16px;align-items:center;padding:20px}.profile>div{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:#e0f7f5;color:#087f86;font-weight:900}.group-profile>div{background:#ede9fe;color:#6d28d9}.profile h2{margin:2px 0;font-size:24px}.profile p{margin:0;color:var(--nl-muted)}.apps,.source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.app{display:grid;gap:8px;min-height:120px;text-align:left;border:1px solid var(--nl-border);border-radius:18px;padding:16px;background:#fff;color:var(--nl-text)}.app.selected{border-color:var(--nl-primary);box-shadow:0 0 0 3px rgba(11,143,148,.13)}.app i{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#e0f2fe;color:#0369a1;font-style:normal;font-weight:900}.app.off{opacity:.55;background:#f8fafc}.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.role,.source,.risk,.preview,.audit article{display:grid;gap:4px;border:1px solid var(--nl-border);border-radius:14px;padding:13px;background:#fff}.role{margin-top:9px}.role.direct,.source.direct{border-left:5px solid #7c3aed}.role.group,.source.group{border-left:5px solid #2563eb}.source.client{border-left:5px solid #0891b2}.source.system{border-left:5px solid #475569}.source.risky,.risk,.preview.danger,.risky-role{border-left:5px solid #dc2626;background:#fff7f7}.legend{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}.legend span{padding:5px 8px;border-radius:99px;background:var(--nl-soft);font-size:10px;font-weight:900}.direct-key{color:#7c3aed}.group-key{color:#2563eb}.client-key{color:#0891b2}.system-key{color:#475569}.risk-key{color:#dc2626}.detail{position:sticky;top:18px}.empty{color:var(--nl-muted)}.warning-box,.group-impact{background:#fff7ed;border:1px solid #fed7aa}.form{display:grid;gap:13px}.form label{display:grid;gap:6px;font-weight:800}.required{color:#dc2626;font-size:11px}.group-impact{display:grid;gap:4px;border-radius:13px;padding:13px;color:#9a3412}.group-impact span{font-size:12px}.primary{background:var(--nl-primary);color:#fff}.primary:disabled{cursor:not-allowed;opacity:.5}.revoke-title{margin-top:22px!important}.revoke-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:11px;border:1px solid var(--nl-border);border-radius:12px}.revoke-row span{display:grid;gap:3px}.revoke-row small{color:var(--nl-muted)}.revoke-row button{border:1px solid #fecaca;border-radius:9px;padding:7px 10px;background:#fff1f2;color:#b91c1c;font-weight:800}.audit{display:grid;gap:10px}.audit em{font-size:12px;color:#475569}@media (max-width:1200px){.three,.two{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.detail{position:static}}@media (max-width:720px){.nextrole-page{padding:16px}.hero{align-items:flex-start;flex-direction:column}.metrics,.roles{grid-template-columns:1fr}}
-  `]
+  styleUrl: './nextrole-page.component.scss'
 })
 export class NextRolePageComponent implements OnInit {
+  accessState(status: NextRoleApplicationAccess['status']): {icon: string; label: string} {
+    switch(status) {
+      case 'ACTIVE': return {icon:'✓',label:'Aktif · Erişim var'};
+      case 'NO_ACCESS': return {icon:'—',label:'Pasif · Erişim yok'};
+      case 'LIMITED': return {icon:'◐',label:'Sınırlı erişim'};
+      default: return {icon:'?',label:'Erişim doğrulanamadı'};
+    }
+  }
+
   private readonly nextrole = inject(NextRoleService);
 
   readonly tab = signal<Tab>('users');
