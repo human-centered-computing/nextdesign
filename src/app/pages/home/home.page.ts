@@ -14,7 +14,7 @@ import { I18nService as PlatformI18nService } from '@platform/core/i18n/i18n.ser
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
 import { StatusBadgeComponent } from '../../nextdesign/components/status-badge.component';
 
-import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY } from './workspace.copy';
+import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY } from './workspace.copy';
 
 type CatalogFilter = 'active' | 'planned' | 'all';
 type HomeWorkspaceTab = 'modules' | 'health' | 'services';
@@ -319,10 +319,10 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
               @if (status === 'online') {
                 <small class="nd-badge nd-badge--success health-online-label">{{ 'home.online' | t }}</small>
               } @else {
-                @if (status === 'unknown') {
-                  <small>{{ unknownHealth() }}</small>
+                @if (status === 'offline') {
+                  <small class="nd-badge nd-badge--danger health-offline-label">{{ offlineHealth() }}</small>
                 } @else {
-                  <span class="workspace-visually-hidden">{{ workspaceCopy()[5] }}</span>
+                  <span class="workspace-visually-hidden">{{ unknownHealth() }}</span>
                 }
               }
             </ng-template>
@@ -412,6 +412,7 @@ export class HomePageComponent {
   }
 
   readonly authorizedOnlineCount = computed(() => this.catalog.authorizedHealthModules().filter(module => this.healthStatus(module) === 'online').length);
+  readonly offlineHealth = computed(() => WORKSPACE_HEALTH_OFFLINE[this.i18n.lang()]);
   readonly unknownHealth = computed(() => WORKSPACE_HEALTH_UNKNOWN[this.i18n.lang()]);
   readonly checkedAt = computed(() => {
     const snapshot = this.portalApi.healthSnapshot();

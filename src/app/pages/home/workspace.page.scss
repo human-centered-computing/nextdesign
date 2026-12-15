@@ -76,3 +76,5 @@
   border-color: var(--nd-border-strong, #acb2ba);
   color: var(--nd-text-secondary, #3d464e);
 }
+
+.workspace-home .health-offline-label { width:max-content; max-width:100%; background:var(--nd-danger-bg,#fce8ed); color:var(--nd-danger,#a52445); border:1px solid var(--nd-danger-border,#e8adbd); font-weight:700; }

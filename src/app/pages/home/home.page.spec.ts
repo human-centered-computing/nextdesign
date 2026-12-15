@@ -80,6 +80,7 @@ describe('personal NextLife home', () => {
     expect(root.querySelector('a.health-tile .health-online-label.nd-badge--success')?.textContent).toContain('home.online');
     expect(root.querySelector('.health-tile--offline')?.textContent).toContain('NextOrg');
     expect(root.querySelector('.health-tile--offline a')).toBeNull();
+    expect(root.querySelector('.health-offline-label.nd-badge--danger')?.textContent).toContain('Çevrimdışı');
     expect(root.querySelector('.health-grid')?.textContent).not.toContain('home.offline');
     expect(root.querySelector('.health-grid button')).toBeNull();
     expect(root.querySelectorAll('.health-tile--offline')).toHaveLength(1);
@@ -91,6 +92,7 @@ describe('personal NextLife home', () => {
     expect(root.querySelector('a.health-tile')).toBeNull();
     expect(root.querySelectorAll('.health-tile--offline')).toHaveLength(0);
     expect(root.querySelectorAll('.health-tile--unknown')).toHaveLength(2);
+    expect(root.querySelector('.health-tile--unknown small')).toBeNull();
     fixture.componentInstance.openHealth();
     expect(refresh).toHaveBeenCalledTimes(1);
   });

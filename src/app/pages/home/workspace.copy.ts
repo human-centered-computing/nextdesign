@@ -39,3 +39,8 @@ export const WORKSPACE_FOLLOW_COPY: Record<keyof typeof HOME_WORKSPACE_COPY, Ope
   ja: ['フォロー中','自分のフィードバック','利用できる追跡元がありません。','追跡中の記録を読み込めませんでした。','フィードバックを読み込んでいます…','追跡できるフィードバックはまだありません。'],
   'zh-CN': ['跟进中','我的反馈','没有可用的跟进来源。','无法加载跟进记录。','正在加载你的反馈…','尚无可跟进的反馈。'],
 };
+
+export const WORKSPACE_HEALTH_OFFLINE: Record<keyof typeof HOME_WORKSPACE_COPY, string> = {
+  tr: 'Çevrimdışı', en: 'Offline', de: 'Offline', ar: 'غير متصل',
+  ku: 'Negirêdayî', es: 'Sin conexión', ja: 'オフライン', 'zh-CN': '离线',
+};
