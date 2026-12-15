@@ -85,8 +85,8 @@
 .workspace-side .workspace-section { padding:16px; border-radius:18px; }
 .workspace-side .workspace-section h2 { font-size:1.06rem; }
 .workspace-tools-title { display:grid; grid-template-columns:minmax(0,1fr); }
-.workspace-tools-title .workspace-search { justify-self:center; width:min(100%,32rem); }
-.workspace-tools-title .workspace-search input { flex:1; width:100%; }
+
+
 .module-category { width:fit-content; white-space:normal; color:var(--nd-text); }
 .workspace-message-entry { display:inline-flex; }
 .workspace-message-entry > button { box-shadow:0 3px 14px #0002; }
@@ -200,11 +200,11 @@
 .workspace-topline__actions .nd-btn { min-height:36px; }
 .workspace-home .workspace-arrival { min-height:0; padding:clamp(18px,2.5cqi,32px); gap:1rem; grid-template-columns:minmax(0,1fr); }
 .workspace-home .workspace-arrival .home-hero__title.workspace-day-line { font-size:clamp(1.15rem,2.1cqi,1.8rem); max-inline-size:82ch; color:var(--nd-text); }
-.workspace-tools-title .workspace-search { width:min(100%,41rem); }
-.workspace-tools-title .workspace-search input { min-height:48px; }
+
+
 .workspace-side .section-head { flex-wrap:wrap; align-items:center; }
-.workspace-side .workspace-search { flex:1 0 100%; min-width:0; }
-.workspace-side .workspace-search input { width:100%; }
+
+
 .workspace-home .workspace-tile-head .mod-identity { flex:1 1 auto; }
 .workspace-home .workspace-tile-head .pin-btn { flex:0 0 auto; }
 @container (max-width:640px) {
@@ -226,7 +226,7 @@
 @container (min-width:780px) {
   .workspace-personal { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .workspace-personal :is(.workspace-operations,.workspace-following) { min-block-size:9rem; }
-  .workspace-side.workspace-personal .workspace-search { flex:0 1 min(100%,14rem); }
+
   :host-context([data-nd-workspace-layout="reading"]) .workspace-personal,
   :host-context([data-nd-workspace-layout="forum"]) .workspace-side.workspace-personal { grid-template-columns:minmax(0,1fr); }
 }
@@ -263,6 +263,13 @@
   background:none; border:0; border-radius:0; border-inline-end:1px solid var(--nd-border-strong);
 }
 .workspace-home #workspace-tools { border-radius:17px; }
-.workspace-tools-title .workspace-search input {
-  background:color-mix(in srgb,var(--nd-surface) 86%,var(--nd-primary-soft)); border-radius:12px;
+/* The directory and personal sections use the same centered search surface. */
+.workspace-search-row {
+  flex:0 0 100%; order:2; min-width:0; width:100%;
+  display:grid; justify-items:center;
+}
+.workspace-search-row .workspace-search { width:min(100%,36rem); min-width:0; }
+.workspace-search-row .workspace-search input {
+  min-height:46px; flex:1; width:100%; border-radius:12px;
+  background:color-mix(in srgb,var(--nd-surface) 86%,var(--nd-primary-soft));
 }

@@ -65,6 +65,10 @@ describe('personal NextLife home', () => {
     f.detectChanges(); await f.whenStable(); f.detectChanges();
     const root:HTMLElement=f.nativeElement;
     expect(root.querySelector('.workspace-op-list')?.textContent).toContain('Deneme yanıtı');
+    const searchRows=[...root.querySelectorAll('.workspace-search-row input')];
+    expect(searchRows.length).toBeGreaterThanOrEqual(3);
+    expect(searchRows.every(input=>input.classList.contains('workspace-search') || !!input.closest('.workspace-search'))).toBe(true);
+    expect(root.querySelector('.workspace-operations .workspace-search-row input')?.getAttribute('aria-label')).toContain('İşlem bekleyenler');
     expect(root.querySelector('.workspace-operations a')?.getAttribute('href')).toBe('/nextnotify?status=unread&priority=action');
     inbox.mockRejectedValueOnce(new Error('connection failed'));
     f.componentInstance.operations.reload(); f.detectChanges(); await f.whenStable(); f.detectChanges();

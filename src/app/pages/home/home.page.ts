@@ -381,11 +381,13 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
     </section>
     </div>
     <ng-template #workspaceSearch let-scope="scope" let-label="label">
-      <label class="workspace-search">
-        <span aria-hidden="true">⌕</span>
-        <input type="search" [attr.aria-label]="todayCopy()[5] + ': ' + label" [placeholder]="todayCopy()[5]"
-          [value]="searchFor(scope)" (input)="setSearch(scope, $any($event.target).value)">
-      </label>
+      <div class="workspace-search-row">
+        <label class="workspace-search">
+          <span aria-hidden="true">⌕</span>
+          <input type="search" [attr.aria-label]="todayCopy()[5] + ': ' + label" [placeholder]="todayCopy()[5]"
+            [value]="searchFor(scope)" (input)="setSearch(scope, $any($event.target).value)">
+        </label>
+      </div>
     </ng-template>
     </div>
   `,
