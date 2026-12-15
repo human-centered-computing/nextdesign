@@ -42,6 +42,7 @@ const MODULE_GROUPS: Record<Exclude<ModuleFilter, 'all'>, readonly string[]> = {
             <a [href]="'#' + item.anchor" (click)="closeMobileMenu()">{{ copy().nav[item.label] }}</a>
           }
           <a href="#institutions" (click)="closeMobileMenu()">{{ institutionCopy().nav }}</a>
+          <a href="https://human-centered-computing.github.io/NextSetup/" target="_blank" rel="noopener noreferrer" (click)="closeMobileMenu()">NextSetup</a>
           <nl-language-switcher />
           <button type="button" class="landing-theme-toggle" (click)="toggleLandingMode()"
             [attr.aria-label]="themeToggleLabel()" [attr.title]="themeToggleLabel()" [attr.aria-pressed]="landingMode() === 'dark'">

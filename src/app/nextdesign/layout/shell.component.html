@@ -84,7 +84,7 @@
 
     <nav class="nd-sidebar__nav" [attr.aria-label]="'nav.allModules' | t">
       <!-- Core Portal Links -->
-      @if (showCoreHome() || showCoreSupport() || showCoreDesign()) {
+      @if (showCoreHome() || showCoreSupport() || showCoreDesign() || showCoreSetup()) {
         <div class="nd-nav-group">
           @if (showCoreHome()) {
             <a
@@ -134,6 +134,14 @@
             >
               <span class="nd-nav-item__badge nd-nav-item__badge--accent" aria-hidden="true">ND</span>
               <span class="nd-nav-item__label">{{ 'nav.designStudio' | t }}</span>
+            </a>
+          }
+          @if (showCoreSetup()) {
+            <a href="https://human-centered-computing.github.io/NextSetup/" target="_blank" rel="noopener noreferrer" class="nd-nav-item"
+              matTooltip="NextSetup" aria-label="NextSetup" matTooltipPosition="after"
+              matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350">
+              <span class="nd-nav-item__badge" aria-hidden="true">NS</span>
+              <span class="nd-nav-item__label">NextSetup</span>
             </a>
           }
         </div>
