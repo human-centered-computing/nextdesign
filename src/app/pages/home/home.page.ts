@@ -68,24 +68,125 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
           }
         </div>
       </div>
-      <div class="workspace-entry-art" aria-hidden="true">
-        <svg viewBox="0 0 420 236" fill="none" focusable="false">
-          <g class="entry-field">
-            <path d="M22 185C74 122 128 201 200 143S312 73 402 110M22 199C78 136 134 213 203 156S309 87 402 125M22 213C86 151 140 225 209 170S315 104 402 141"/>
-            <ellipse cx="213" cy="119" rx="158" ry="63" transform="rotate(-17 213 119)"/>
-            <ellipse cx="213" cy="119" rx="144" ry="81" transform="rotate(17 213 119)"/>
-            <path d="M85 89L210 162L333 73M85 89L333 73"/>
-            <circle cx="85" cy="89" r="25"/><circle cx="210" cy="162" r="35"/><circle cx="333" cy="73" r="28"/>
-          </g>
-          <circle class="entry-node entry-node--deep" cx="85" cy="89" r="12"/>
-          <circle class="entry-node entry-node--human" cx="210" cy="162" r="15"/>
-          <path class="entry-node entry-node--light" d="M333 55l18 18-18 18-18-18z"/>
-          <path class="entry-cross" d="M210 153v18m-9-9h18M110 37h8m-4-4v8M305 180h8m-4-4v8"/>
-        </svg>
-      </div>
     </section>
 
     <div class="workspace-console">
+    <section class="workspace-side workspace-personal" [attr.aria-label]="consoleCopy()[5]">
+    <!-- Operational Summaries (Balanced 5-Column Row, Gated by NextID session) -->
+    @if (!auth.authenticated()) {
+      <section class="nd-card auth-gate-card" role="status">
+        <div>
+          <h2>{{ 'auth.signedOutTitle' | t }}</h2>
+          <p class="nd-muted" style="margin-top:6px">{{ 'auth.signedOutBody' | t }}</p>
+        </div>
+        <a routerLink="/nextid" class="nd-btn nd-btn--primary">
+          {{ 'auth.signIn' | t }} →
+        </a>
+      </section>
+    } @else {
+      @if (canReadOperations()) {
+        <section class="home-section workspace-section workspace-operations" aria-labelledby="workspace-operations-title">
+          <div class="section-head section-head--between">
+            <h2 id="workspace-operations-title"><span class="section-index" aria-hidden="true">01</span>{{ operationCopy()[0] }}</h2>
+            @if (operations.hasValue() && operations.value().total > 0) {
+              <ng-container *ngTemplateOutlet="workspaceSearch; context:{scope:'operations', label:operationCopy()[0]}" />
+              <a class="nd-btn nd-btn--soft nd-btn--sm" routerLink="/nextnotify" [queryParams]="operationFilters">{{ operationCopy()[5] }}</a>
+            }
+          </div>
+          @if (operations.error()) {
+            <div class="workspace-op-empty" role="status">{{ operationCopy()[3] }}
+              <button type="button" class="nd-btn nd-btn--ghost nd-btn--sm" (click)="operations.reload()">{{ operationCopy()[4] }}</button>
+            </div>
+          } @else if (operations.isLoading() || !operations.hasValue()) {
+            <p class="workspace-op-empty" role="status">{{ operationCopy()[2] }}</p>
+          } @else if (operations.value().total === 0) {
+            <p class="workspace-op-empty" role="status">{{ operationCopy()[1] }}</p>
+          } @else {
+            <ul class="workspace-op-list">
+              @for (notice of filteredOperations(); track notice.id) {
+                <li><span class="workspace-op-dot" aria-hidden="true"></span><strong>{{ notice.title }}</strong><small>{{ notice.source }}</small></li>
+              } @empty { <li>{{ workspaceCopy()[9] }}</li> }
+            </ul>
+          }
+        </section>
+      }
+    }
+
+    <section class="home-section workspace-section workspace-following" id="workspace-following" aria-labelledby="workspace-following-title">
+      <header class="section-head section-head--between">
+        <h2 id="workspace-following-title"><span class="section-index" aria-hidden="true">02</span>{{ followCopy()[0] }}</h2>
+        @if (canReadFollowing()) {
+          <ng-container *ngTemplateOutlet="workspaceSearch; context:{scope:'following', label:followCopy()[0]}" />
+          <a class="nd-btn nd-btn--soft nd-btn--sm" routerLink="/nextvoice" [queryParams]="{view:'mine'}">{{ followCopy()[1] }}</a>
+        }
+      </header>
+      @if (!canReadFollowing()) {
+        <p class="workspace-op-empty">{{ followCopy()[2] }}</p>
+      } @else if (following.error()) {
+        <div class="workspace-op-empty" role="status">{{ followCopy()[3] }}
+          <button type="button" class="nd-btn nd-btn--ghost nd-btn--sm" (click)="following.reload()">{{ operationCopy()[4] }}</button>
+        </div>
+      } @else if (following.isLoading() || !following.hasValue()) {
+        <p class="workspace-op-empty" role="status">{{ followCopy()[4] }}</p>
+      } @else if (!following.value().length) {
+        <p class="workspace-op-empty" role="status">{{ followCopy()[5] }}</p>
+      } @else {
+        <ul class="workspace-op-list follow-list">
+          @for (record of filteredFollowing(); track record.id) {
+            <li><a routerLink="/nextvoice" [queryParams]="{view:'mine', feedback:record.id}">
+              <span><strong>{{ record.title }}</strong><small>{{ record.trackingNumber }}</small></span>
+              <span class="nd-badge nd-badge--info">{{ followStatus(record) }}</span>
+            </a></li>
+          } @empty { <li>{{ workspaceCopy()[9] }}</li> }
+        </ul>
+      }
+    </section>
+
+    <!-- Pinned Quick Access (Clean 3-Column Strip) -->
+    <section class="home-section workspace-section workspace-pinned" id="workspace-pins">
+      <div class="section-head">
+        <h2><span class="section-index" aria-hidden="true">03</span>{{ 'home.pinnedTitle' | t }}</h2>
+        <span class="nd-badge nd-badge--primary">{{ catalog.pinnedModules().length }}</span>
+        @if (catalog.pinnedModules().length) {
+          <ng-container *ngTemplateOutlet="workspaceSearch; context:{scope:'pinned', label:('home.pinnedTitle' | t)}" />
+        }
+      </div>
+
+      @if (catalog.pinnedModules().length === 0) {
+        <div class="nd-card nd-muted">{{ 'home.pinnedEmpty' | t }}</div>
+      } @else {
+        <div class="pinned-grid">
+          @for (mod of filteredPinned(); track mod.id) {
+            <article class="nd-card nd-card--interactive mod-card workspace-module-card">
+              <div class="card-row workspace-tile-head">
+                <div class="mod-identity">
+                  <span class="module-avatar module-avatar--pinned" aria-hidden="true">{{ mod.icon }}</span>
+                  <div class="mod-meta">
+                    <h3>{{ mod.name }}</h3>
+
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="pin-btn pin-btn--active"
+                  (click)="catalog.togglePin(mod.id)"
+                  [attr.aria-label]="('home.unpin' | t) + ' ' + mod.name"
+                >
+                  ★
+                </button>
+              </div>
+              <span class="module-category">{{ category(mod) }}</span>
+              <p class="mod-desc">{{ mod.descKey | t }}</p>
+              <a [routerLink]="mod.route" class="nd-btn nd-btn--soft workspace-card-cta workspace-module-link" [attr.aria-label]="('home.openModule' | t) + ' ' + mod.name">
+                <span>{{ 'home.openModule' | t }}</span><span aria-hidden="true">→</span>
+              </a>
+            </article>
+          } @empty { <p class="nd-muted">{{ workspaceCopy()[9] }}</p> }
+        </div>
+      }
+    </section>
+
+    </section>
     <!-- Structured Workspace Panel: Modules · Service Health · Institutional Services -->
     <section class="nd-card workspace-panel workspace-section" id="workspace-tools">
       <header class="workspace-tools-title">
@@ -130,7 +231,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         </div>
 
         @if (activeTab() === 'modules' && !directorySearching()) {
-          <div class="filter-pills" role="group" aria-label="Module maturity filter">
+          <div class="filter-pills" role="group" [attr.aria-label]="consoleCopy()[0]">
             <button
               type="button"
               class="filter-pill"
@@ -273,122 +374,6 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         </div>
       }
     </section>
-    <aside class="workspace-side" [attr.aria-label]="consoleCopy()[5]" tabindex="0">
-    <!-- Operational Summaries (Balanced 5-Column Row, Gated by NextID session) -->
-    @if (!auth.authenticated()) {
-      <section class="nd-card auth-gate-card" role="status">
-        <div>
-          <h2>{{ 'auth.signedOutTitle' | t }}</h2>
-          <p class="nd-muted" style="margin-top:6px">{{ 'auth.signedOutBody' | t }}</p>
-        </div>
-        <a routerLink="/nextid" class="nd-btn nd-btn--primary">
-          {{ 'auth.signIn' | t }} →
-        </a>
-      </section>
-    } @else {
-      @if (canReadOperations()) {
-        <section class="home-section workspace-section workspace-operations" aria-labelledby="workspace-operations-title">
-          <div class="section-head section-head--between">
-            <h2 id="workspace-operations-title"><span class="section-index" aria-hidden="true">01</span>{{ operationCopy()[0] }}</h2>
-            @if (operations.hasValue() && operations.value().total > 0) {
-              <ng-container *ngTemplateOutlet="workspaceSearch; context:{scope:'operations', label:operationCopy()[0]}" />
-              <a class="nd-btn nd-btn--soft nd-btn--sm" routerLink="/nextnotify" [queryParams]="operationFilters">{{ operationCopy()[5] }}</a>
-            }
-          </div>
-          @if (operations.error()) {
-            <div class="workspace-op-empty" role="status">{{ operationCopy()[3] }}
-              <button type="button" class="nd-btn nd-btn--ghost nd-btn--sm" (click)="operations.reload()">{{ operationCopy()[4] }}</button>
-            </div>
-          } @else if (operations.isLoading() || !operations.hasValue()) {
-            <p class="workspace-op-empty" role="status">{{ operationCopy()[2] }}</p>
-          } @else if (operations.value().total === 0) {
-            <p class="workspace-op-empty" role="status">{{ operationCopy()[1] }}</p>
-          } @else {
-            <ul class="workspace-op-list">
-              @for (notice of filteredOperations(); track notice.id) {
-                <li><span class="workspace-op-dot" aria-hidden="true"></span><strong>{{ notice.title }}</strong><small>{{ notice.source }}</small></li>
-              } @empty { <li>{{ workspaceCopy()[9] }}</li> }
-            </ul>
-          }
-        </section>
-      }
-    }
-
-    <section class="home-section workspace-section workspace-following" id="workspace-following" aria-labelledby="workspace-following-title">
-      <header class="section-head section-head--between">
-        <h2 id="workspace-following-title"><span class="section-index" aria-hidden="true">02</span>{{ followCopy()[0] }}</h2>
-        @if (canReadFollowing()) {
-          <ng-container *ngTemplateOutlet="workspaceSearch; context:{scope:'following', label:followCopy()[0]}" />
-          <a class="nd-btn nd-btn--soft nd-btn--sm" routerLink="/nextvoice" [queryParams]="{view:'mine'}">{{ followCopy()[1] }}</a>
-        }
-      </header>
-      @if (!canReadFollowing()) {
-        <p class="workspace-op-empty">{{ followCopy()[2] }}</p>
-      } @else if (following.error()) {
-        <div class="workspace-op-empty" role="status">{{ followCopy()[3] }}
-          <button type="button" class="nd-btn nd-btn--ghost nd-btn--sm" (click)="following.reload()">{{ operationCopy()[4] }}</button>
-        </div>
-      } @else if (following.isLoading() || !following.hasValue()) {
-        <p class="workspace-op-empty" role="status">{{ followCopy()[4] }}</p>
-      } @else if (!following.value().length) {
-        <p class="workspace-op-empty" role="status">{{ followCopy()[5] }}</p>
-      } @else {
-        <ul class="workspace-op-list follow-list">
-          @for (record of filteredFollowing(); track record.id) {
-            <li><a routerLink="/nextvoice" [queryParams]="{view:'mine', feedback:record.id}">
-              <span><strong>{{ record.title }}</strong><small>{{ record.trackingNumber }}</small></span>
-              <span class="nd-badge nd-badge--info">{{ followStatus(record) }}</span>
-            </a></li>
-          } @empty { <li>{{ workspaceCopy()[9] }}</li> }
-        </ul>
-      }
-    </section>
-
-    <!-- Pinned Quick Access (Clean 3-Column Strip) -->
-    <section class="home-section workspace-section workspace-pinned" id="workspace-pins">
-      <div class="section-head">
-        <h2><span class="section-index" aria-hidden="true">03</span>{{ 'home.pinnedTitle' | t }}</h2>
-        <span class="nd-badge nd-badge--primary">{{ catalog.pinnedModules().length }}</span>
-        @if (catalog.pinnedModules().length) {
-          <ng-container *ngTemplateOutlet="workspaceSearch; context:{scope:'pinned', label:('home.pinnedTitle' | t)}" />
-        }
-      </div>
-
-      @if (catalog.pinnedModules().length === 0) {
-        <div class="nd-card nd-muted">{{ 'home.pinnedEmpty' | t }}</div>
-      } @else {
-        <div class="pinned-grid">
-          @for (mod of filteredPinned(); track mod.id) {
-            <article class="nd-card nd-card--interactive mod-card workspace-module-card">
-              <div class="card-row workspace-tile-head">
-                <div class="mod-identity">
-                  <span class="module-avatar module-avatar--pinned" aria-hidden="true">{{ mod.icon }}</span>
-                  <div class="mod-meta">
-                    <h3>{{ mod.name }}</h3>
-
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  class="pin-btn pin-btn--active"
-                  (click)="catalog.togglePin(mod.id)"
-                  [attr.aria-label]="('home.unpin' | t) + ' ' + mod.name"
-                >
-                  ★
-                </button>
-              </div>
-              <span class="module-category">{{ category(mod) }}</span>
-              <p class="mod-desc">{{ mod.descKey | t }}</p>
-              <a [routerLink]="mod.route" class="nd-btn nd-btn--soft workspace-card-cta workspace-module-link" [attr.aria-label]="('home.openModule' | t) + ' ' + mod.name">
-                <span>{{ 'home.openModule' | t }}</span><span aria-hidden="true">→</span>
-              </a>
-            </article>
-          } @empty { <p class="nd-muted">{{ workspaceCopy()[9] }}</p> }
-        </div>
-      }
-    </section>
-
-    </aside>
     </div>
     <ng-template #workspaceSearch let-scope="scope" let-label="label">
       <label class="workspace-search">

@@ -51,7 +51,7 @@ describe('personal NextLife home', () => {
     const root:HTMLElement=f.nativeElement;
     expect(root.querySelector('.workspace-operations')?.textContent).toContain('Okunmamış, işlem gerektiren bildirim yok.');
     expect(root.querySelector('.workspace-operations a')).toBeNull();
-    expect([...root.querySelectorAll('.workspace-section')].map(el=>el.id || 'operations')).toEqual(['workspace-tools','operations','workspace-following','workspace-pins']);
+    expect([...root.querySelectorAll('.workspace-section')].map(el=>el.id || 'operations')).toEqual(['operations','workspace-following','workspace-pins','workspace-tools']);
     identity.set({id:'devtest'}); f.detectChanges(); await f.whenStable();
     expect(inbox).toHaveBeenCalledTimes(1);
     expect(root.querySelector('.workspace-operations')?.textContent).not.toContain('PKCE');
@@ -173,6 +173,7 @@ describe('personal NextLife home', () => {
     const root:HTMLElement=fixture.nativeElement;
     expect(root.querySelector('#workspace-entry-title')?.textContent?.trim()).toBe('Şu anda NextOrg modüllerine erişilemiyor.');
     expect(root.querySelector('.workspace-day-check')).toBeNull();
+    expect(root.querySelector('.workspace-arrival svg')).toBeNull();
     healthSnapshot.set({ids:new Set(['nextlog','nextorg']),checkedAt:'2026-12-15T00:00:00Z'});
     expect(page.dailyStatus()).toEqual({tone:'warning',text:'Yoğun bir gün: 6 bildirim işlemini bekliyor.'});
     page.operations.reload(); fixture.detectChanges(); await fixture.whenStable();
