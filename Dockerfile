@@ -21,7 +21,7 @@ COPY src ./src
 COPY platform ./platform
 COPY scripts ./scripts
 ARG NEXTDESIGN_REVISION=local
-RUN npm run build && printf '{"provider":"nextdesign","revision":"%s"}\n' "$NEXTDESIGN_REVISION" > dist/nextdesign/browser/assets/frontend-version.json
+RUN npm run build && node -e 'const fs = require("node:fs"); const a = fs.readFileSync("public/assets/runtime-config.json"); const b = fs.readFileSync("dist/nextdesign/browser/assets/runtime-config.json"); JSON.parse(a.toString()); JSON.parse(b.toString()); if (!a.equals(b)) throw new Error("Runtime config in the build differs from source");'     && printf '{"provider":"nextdesign","revision":"%s"}\n' "$NEXTDESIGN_REVISION" > dist/nextdesign/browser/assets/frontend-version.json
 
 FROM nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3 AS runtime
 ENV NGINX_ENVSUBST_FILTER="^(NEXTROLE_API_URL|NEXTSUPPORT_API_URL|NEXTLOG_API_URL|NEXTVOICE_API_URL|NEXTORG_API_URL|NEXTNOTIFY_API_URL)$"
