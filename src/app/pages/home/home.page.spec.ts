@@ -1,65 +1,66 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HomePageComponent } from './home.page';
 import { HOME_WORKSPACE_COPY } from './workspace.copy';
 import { ModuleCatalogService } from '../../nextdesign/services/module-catalog.service';
 import { AuthSessionService } from '../../nextdesign/services/auth-session.service';
-import { NextLifePortalApiService, type OperationalSummaryCard } from '../../nextdesign/services/nextlife-portal-api.service';
+import { NextLifePortalApiService } from '../../nextdesign/services/nextlife-portal-api.service';
 import { I18nService, type NdLang } from '../../nextdesign/services/i18n.service';
-import { ThemeService } from '../../nextdesign/services/theme.service';
+import { AuthService } from '@platform/core/auth/auth.service';
+import { NextNotifyService, type Inbox } from '@platform/features/nextnotify/nextnotify.service';
 
 describe('personal NextLife home', () => {
   const lang = signal<NdLang>('tr');
   const allow = signal(new Set<string>());
   const modules = signal<{route:string}[]>([]);
   const registry = signal<'live-api'|'local-fallback'>('live-api');
-  const cards = signal<OperationalSummaryCard[]>([]);
-  const card = (id:string, source:OperationalSummaryCard['source']):OperationalSummaryCard => ({
-    id,name:id,route:'/'+id,source,icon:'T',endpoint:'/api/'+id,metricKey:'metric',subKey:'sub',
-    ...(source==='live-api'?{liveMetric:'0'}:{})
-  });
+  const inbox = vi.fn<() => Promise<Inbox>>();
+  const identity = signal<{id:string}|null>({id:'devtest'});
+  const revision = signal(0);
   beforeEach(() => {
     lang.set('tr');
     registry.set('live-api');
-    allow.set(new Set(['nextlog.view','nextrole.view','nextorg.view']));
+    allow.set(new Set(['nextlog.view','nextrole.view','nextorg.view','nextnotify.view']));
     modules.set([{route:'/nextlog'},{route:'/nextnotify'},{route:'/nextvoice'},{route:'/nextorg'}]);
-    cards.set([card('nextlog','local-fallback'),card('nextrole','live-api'),card('nextvoice','live-api'),card('nextorg','live-api')]);
+    identity.set({id:'devtest'}); revision.set(0); inbox.mockReset();
+    inbox.mockResolvedValue({items:[],total:0,page:0,size:3,unread:0});
     TestBed.configureTestingModule({ imports:[HomePageComponent], providers: [provideRouter([]),
       {provide:ModuleCatalogService,useValue:{navModules:modules,pinnedModules:()=>[],modules:()=>[],activeCount:()=>0,plannedCount:()=>0,configuredHealthModules:()=>[{id:'nextlog',name:'NextLog',route:'/nextlog'},{id:'nextorg',name:'NextOrg',route:'/nextorg'}],isModuleHealthy:(id:string)=>id==='nextlog',autoPoll:()=>false,lastCheckedAt:()=>'',serviceLinks:()=>[]}},
-      {provide:NextLifePortalApiService,useValue:{operationalCards:cards,syncing:()=>false,registrySource:registry}},
+      {provide:NextLifePortalApiService,useValue:{registrySource:registry}},
       {provide:AuthSessionService,useValue:{hasPermission:(p:string)=>allow().has(p),authenticated:()=>true,username:()=> 'Deneme'}},
       {provide:I18nService,useValue:{lang,t:(key:string)=>key}},
-      {provide:ThemeService,useValue:{remoteThemeEndpoint:()=>'',remoteThemeVersion:()=>1}},
+      {provide:AuthService,useValue:{user:identity}},
+      {provide:NextNotifyService,useValue:{inbox,revision}},
     ]});
   });
-  it('requires both an available route and permission for operational cards', () => {
-    const page = TestBed.runInInjectionContext(() => new HomePageComponent());
-    expect(page.visibleOperations().map(op=>op.id)).toEqual(['nextlog']);
-    expect(page.hasLiveOperations()).toBe(false);
-    expect(page.authorizedRoutes().has('/nextnotify')).toBe(true);
-    expect(page.authorizedRoutes().has('/nextorg')).toBe(true);
-    expect(page.visibleOperations().some(op=>op.id==='nextorg')).toBe(false);
-    modules.update(value=>[...value,{route:'/nextrole'}]);
-    expect(page.visibleOperations().map(op=>op.id)).toEqual(['nextlog','nextrole']);
-    expect(page.hasLiveOperations()).toBe(true);
+  it('loads only personal unread action notifications when authorized', async () => {
+    const f=TestBed.createComponent(HomePageComponent);
+    f.detectChanges(); await f.whenStable(); f.detectChanges();
+    expect(inbox).toHaveBeenCalledWith({status:'unread',priority:'action',size:3});
+    const root:HTMLElement=f.nativeElement;
+    expect(root.querySelector('.workspace-operations')?.textContent).toContain('Okunmamış, işlem gerektiren bildirim yok.');
+    expect(root.querySelector('.workspace-operations a')).toBeNull();
+    expect([...root.querySelectorAll('.workspace-section')].map(el=>el.id || 'operations')).toEqual(['operations','workspace-pins','workspace-tools']);
+    identity.set({id:'devtest'}); f.detectChanges(); await f.whenStable();
+    expect(inbox).toHaveBeenCalledTimes(1);
+    expect(root.querySelector('.workspace-operations')?.textContent).not.toContain('PKCE');
     allow.set(new Set());
-    expect(page.visibleOperations()).toEqual([]);
+    f.detectChanges();
+    expect(root.querySelector('.workspace-operations')).toBeNull();
   });
-  it('renders two honest entry actions and marks fallback without a made-up metric', () => {
-    const fixture=TestBed.createComponent(HomePageComponent);
-    fixture.detectChanges();
-    const root:HTMLElement=fixture.nativeElement;
-    expect(root.querySelector('h1')?.textContent).toBe(HOME_WORKSPACE_COPY.tr[0]);
-    expect(root.querySelector('a[href="/home#workspace-tools"]')).not.toBeNull();
-    expect(root.querySelector('.workspace-arrival a[href="/nextnotify"]')).not.toBeNull();
-    expect(root.querySelectorAll('.ops-card')).toHaveLength(1);
-    expect(root.querySelector('.ops-card')?.textContent).toContain(HOME_WORKSPACE_COPY.tr[5]);
-    expect(root.querySelector('.ops-metric')).toBeNull();
-    cards.set([card('nextlog','live-api')]);
-    fixture.detectChanges();
-    expect(root.querySelector('.ops-metric')?.textContent).toBe('0');
+  it('shows fetched actions and filters the inbox link; failed loads are not counted as zero', async () => {
+    inbox.mockResolvedValueOnce({items:[{id:'example',source:'NextVoice',target:'thread',title:'Deneme yanıtı',preview:'',category:'status',priority:'action',created_at:'2026-01-01',read_at:null,dismissed_at:null,href:null}],total:1,page:0,size:3,unread:1});
+    const f=TestBed.createComponent(HomePageComponent);
+    f.detectChanges(); await f.whenStable(); f.detectChanges();
+    const root:HTMLElement=f.nativeElement;
+    expect(root.querySelector('.workspace-op-list')?.textContent).toContain('Deneme yanıtı');
+    expect(root.querySelector('.workspace-operations a')?.getAttribute('href')).toBe('/nextnotify?status=unread&priority=action');
+    inbox.mockRejectedValueOnce(new Error('connection failed'));
+    f.componentInstance.operations.reload(); f.detectChanges(); await f.whenStable(); f.detectChanges();
+    expect(root.querySelector('.workspace-operations')?.textContent).toContain('İşlem bekleyen bildirimler alınamadı.');
+    expect(root.querySelector('.workspace-op-list')).toBeNull();
   });
   it('links the entire healthy tile without an Open button and marks other tiles without hidden-menu copy', () => {
     const fixture=TestBed.createComponent(HomePageComponent);

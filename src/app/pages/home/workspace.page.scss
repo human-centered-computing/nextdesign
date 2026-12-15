@@ -50,3 +50,9 @@
 
 .workspace-home .health-online-label { width:max-content; max-width:100%; background:var(--nd-success-bg,#e7f7f1); color:var(--nd-success,#08784d); border:1px solid var(--nd-success-border,#a6dbc5); font-weight:700; }
 .workspace-home .health-tile:not(.health-tile--offline) .health-dot { background:var(--nd-success,#08784d); }
+
+.workspace-op-empty { margin:12px 0 0; color:var(--nd-text-secondary); padding:12px 0 0; border-block-start:1px solid var(--nd-border); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.workspace-op-list { list-style:none; padding:0; margin:12px 0 0; display:grid; gap:7px; }
+.workspace-op-list li { min-width:0; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center; padding:12px; border:1px solid var(--nd-border); border-radius:12px; background:var(--nd-bg); overflow-wrap:anywhere; }
+.workspace-op-list small { color:var(--nd-text-secondary); }
+.workspace-op-dot { width:8px; height:8px; border-radius:50%; background:var(--nd-star-color,#bf7b15); }

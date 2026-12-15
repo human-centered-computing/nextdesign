@@ -11,3 +11,15 @@ export const HOME_WORKSPACE_COPY: Record<NdLang | 'ku' | 'es' | 'ja' | 'zh-CN', 
   ja: ['今日は何をしますか？', '受信箱を開く、固定したツールに戻る、利用可能なモジュールを探す。', 'ツールを探す', '通知を開く', '稼働状況', '最新の概要を確認できませんでした', 'このアカウントで確認済みの稼働概要はありません。', 'モジュール名で検索', 'この画面からサービスの起動や停止はできません。必要に応じて利用可能なモジュールを開いてください。', '一致するモジュールはありません。'],
   'zh-CN': ['今天想做什么？', '打开收件箱、返回已固定的工具，或探索向你开放的模块。', '探索我的工具', '打开我的通知', '运行状态', '实时摘要未经验证', '此账户没有已验证的运行摘要。', '按模块名称搜索', '此页面不会启动或停止服务。如有需要，请打开你有权访问的模块。', '没有匹配的模块。'],
 };
+
+type OperationCopy = readonly [string, string, string, string, string, string];
+export const WORKSPACE_OPERATION_COPY: Record<keyof typeof HOME_WORKSPACE_COPY, OperationCopy> = {
+  tr: ['İşlem bekleyenler', 'Okunmamış, işlem gerektiren bildirim yok.', 'Gelen kutusu kontrol ediliyor…', 'İşlem bekleyen bildirimler alınamadı.', 'Tekrar dene', 'Tümünü gör'],
+  en: ['Needs action', 'No unread notifications require action.', 'Checking your inbox…', 'Could not load action notifications.', 'Try again', 'View all'],
+  de: ['Handlungsbedarf', 'Keine ungelesenen Benachrichtigungen erfordern eine Aktion.', 'Posteingang wird geprüft…', 'Benachrichtigungen mit Handlungsbedarf konnten nicht geladen werden.', 'Erneut versuchen', 'Alle anzeigen'],
+  ar: ['يتطلب إجراءً', 'لا توجد إشعارات غير مقروءة تتطلب إجراءً.', 'جارٍ فحص صندوق الوارد…', 'تعذر تحميل الإشعارات التي تتطلب إجراءً.', 'أعد المحاولة', 'عرض الكل'],
+  ku: ['Çalakî pêwîst e', 'Agahdariya nexwendî ya ku çalakî dixwaze tune ye.', 'Qutiya peyaman tê kontrolkirin…', 'Agahdariyên ku çalakî dixwazin nehatin barkirin.', 'Dîsa biceribîne', 'Hemûyan bibîne'],
+  es: ['Requiere acción', 'No hay notificaciones sin leer que requieran acción.', 'Consultando tu bandeja…', 'No se pudieron cargar las notificaciones que requieren acción.', 'Volver a intentar', 'Ver todas'],
+  ja: ['対応が必要', '対応が必要な未読通知はありません。', '受信箱を確認しています…', '対応が必要な通知を読み込めませんでした。', '再試行', 'すべて表示'],
+  'zh-CN': ['待处理', '没有需要处理的未读通知。', '正在检查收件箱…', '无法加载需要处理的通知。', '重试', '查看全部'],
+};

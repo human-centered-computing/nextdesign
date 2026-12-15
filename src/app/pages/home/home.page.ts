@@ -1,16 +1,17 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, resource, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ModuleCatalogService } from '../../nextdesign/services/module-catalog.service';
 import { I18nService } from '../../nextdesign/services/i18n.service';
 import { AuthSessionService } from '../../nextdesign/services/auth-session.service';
 import { NextLifePortalApiService } from '../../nextdesign/services/nextlife-portal-api.service';
-import { ThemeService } from '../../nextdesign/services/theme.service';
+import { AuthService } from '@platform/core/auth/auth.service';
+import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.service';
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
 import { StatusBadgeComponent } from '../../nextdesign/components/status-badge.component';
 
-import { HOME_WORKSPACE_COPY } from './workspace.copy';
+import { HOME_WORKSPACE_COPY, WORKSPACE_OPERATION_COPY } from './workspace.copy';
 
 type CatalogFilter = 'active' | 'planned' | 'all';
 type HomeWorkspaceTab = 'modules' | 'health' | 'services';
@@ -52,10 +53,49 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
       </svg>
     </section>
 
+    <!-- Operational Summaries (Balanced 5-Column Row, Gated by NextID session) -->
+    @if (!auth.authenticated()) {
+      <section class="nd-card auth-gate-card" role="status">
+        <div>
+          <h2>{{ 'auth.signedOutTitle' | t }}</h2>
+          <p class="nd-muted" style="margin-top:6px">{{ 'auth.signedOutBody' | t }}</p>
+        </div>
+        <a routerLink="/nextid" class="nd-btn nd-btn--primary">
+          {{ 'auth.signIn' | t }} →
+        </a>
+      </section>
+    } @else {
+      @if (canReadOperations()) {
+        <section class="home-section workspace-section workspace-operations" aria-labelledby="workspace-operations-title">
+          <div class="section-head section-head--between">
+            <h2 id="workspace-operations-title"><span class="section-index" aria-hidden="true">01</span>{{ operationCopy()[0] }}</h2>
+            @if (operations.hasValue() && operations.value().total > 0) {
+              <a class="nd-btn nd-btn--soft nd-btn--sm" routerLink="/nextnotify" [queryParams]="operationFilters">{{ operationCopy()[5] }}</a>
+            }
+          </div>
+          @if (operations.error()) {
+            <div class="workspace-op-empty" role="status">{{ operationCopy()[3] }}
+              <button type="button" class="nd-btn nd-btn--ghost nd-btn--sm" (click)="operations.reload()">{{ operationCopy()[4] }}</button>
+            </div>
+          } @else if (operations.isLoading() || !operations.hasValue()) {
+            <p class="workspace-op-empty" role="status">{{ operationCopy()[2] }}</p>
+          } @else if (operations.value().total === 0) {
+            <p class="workspace-op-empty" role="status">{{ operationCopy()[1] }}</p>
+          } @else {
+            <ul class="workspace-op-list">
+              @for (notice of operations.value().items; track notice.id) {
+                <li><span class="workspace-op-dot" aria-hidden="true"></span><strong>{{ notice.title }}</strong><small>{{ notice.source }}</small></li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    }
+
     <!-- Pinned Quick Access (Clean 3-Column Strip) -->
     <section class="home-section workspace-section workspace-pinned" id="workspace-pins">
       <div class="section-head">
-        <h2><span class="section-index" aria-hidden="true">01</span>{{ 'home.pinnedTitle' | t }}</h2>
+        <h2><span class="section-index" aria-hidden="true">02</span>{{ 'home.pinnedTitle' | t }}</h2>
         <span class="nd-badge nd-badge--primary">{{ catalog.pinnedModules().length }}</span>
       </div>
 
@@ -94,82 +134,6 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         </div>
       }
     </section>
-
-    <!-- Operational Summaries (Balanced 5-Column Row, Gated by NextID session) -->
-    @if (!auth.authenticated()) {
-      <section class="nd-card auth-gate-card" role="status">
-        <div>
-          <h2>{{ 'auth.signedOutTitle' | t }}</h2>
-          <p class="nd-muted" style="margin-top:6px">{{ 'auth.signedOutBody' | t }}</p>
-        </div>
-        <a routerLink="/nextid" class="nd-btn nd-btn--primary">
-          {{ 'auth.signIn' | t }} →
-        </a>
-      </section>
-    } @else {
-      <section class="home-section workspace-section workspace-operations">
-        <div class="section-head section-head--between">
-          <div class="section-head__left">
-            <h2><span class="section-index" aria-hidden="true">02</span>{{ workspaceCopy()[4] }}</h2>
-            <span class="nd-badge nd-badge--success">NextID SSO · PKCE S256</span>
-            <a
-              routerLink="/nextdesign"
-              class="nd-badge nd-badge--primary"
-              [title]="theme.remoteThemeEndpoint()"
-            >
-              {{ 'home.themeProviderBadge' | t }} · v{{ theme.remoteThemeVersion() }}
-            </a>
-          </div>
-          <div class="section-head__right">
-            <span
-              class="nd-badge"
-              [class.nd-badge--success]="hasLiveOperations()"
-              [class.nd-badge--info]="!hasLiveOperations()"
-            >
-              {{ hasLiveOperations() ? ('home.source.live' | t) : workspaceCopy()[5] }}
-            </span>
-            <button
-              type="button"
-              class="nd-btn nd-btn--ghost nd-btn--sm"
-              (click)="portalApi.refreshAll()"
-              [disabled]="portalApi.syncing()"
-              [attr.aria-label]="'home.syncPortal' | t"
-              [title]="'home.syncPortal' | t"
-            >
-              ↻ {{ portalApi.syncing() ? '...' : ('home.syncPortal' | t) }}
-            </button>
-          </div>
-        </div>
-
-        <div class="ops-grid">
-          @for (op of visibleOperations(); track op.id) {
-            <a [routerLink]="op.route" class="nd-card nd-card--interactive ops-card" >
-              <div class="card-row">
-                <span class="module-avatar">{{ op.icon }}</span>
-                <span
-                  class="nd-badge"
-                  [class.nd-badge--success]="op.source === 'live-api'"
-                  [class.nd-badge--info]="op.source !== 'live-api'"
-                >
-                  <span class="nd-dot" aria-hidden="true"></span>
-                  {{ op.source === 'live-api' ? ('home.source.live' | t) : workspaceCopy()[5] }}
-                </span>
-              </div>
-              <div class="ops-card__copy">
-                <h3>{{ op.name }}</h3>
-                @if (op.source === 'live-api' && op.liveMetric !== undefined) {
-                  <strong class="ops-metric">{{ op.liveMetric }}</strong>
-                  <span class="ops-sub">{{ op.liveSub || (op.subKey | t) }}</span>
-                }
-                <span class="nd-btn nd-btn--ghost nd-btn--sm">{{ 'home.openModule' | t }} <span aria-hidden="true">↗</span></span>
-              </div>
-            </a>
-          } @empty {
-            <p class="nd-muted">{{ workspaceCopy()[6] }}</p>
-          }
-        </div>
-      </section>
-    }
 
     <!-- Structured Workspace Panel: Modules · Service Health · Institutional Services -->
     <section class="nd-card workspace-panel workspace-section" id="workspace-tools">
@@ -369,13 +333,25 @@ export class HomePageComponent {
   readonly i18n = inject(I18nService);
   readonly auth = inject(AuthSessionService);
   readonly portalApi = inject(NextLifePortalApiService);
-  readonly theme = inject(ThemeService);
-
+  private readonly identity = inject(AuthService);
+  private readonly notify = inject(NextNotifyService);
   readonly workspaceCopy = computed(() => HOME_WORKSPACE_COPY[this.i18n.lang()]);
+  readonly operationCopy = computed(() => WORKSPACE_OPERATION_COPY[this.i18n.lang()]);
   readonly authorizedRoutes = computed(() => new Set(this.catalog.navModules().map(module => module.route)));
-  readonly visibleOperations = computed(() => this.portalApi.operationalCards()
-    .filter(card => card.id !== 'nextorg' && this.authorizedRoutes().has(card.route) && this.auth.hasPermission(`${card.id}.view`)));
-  readonly hasLiveOperations = computed(() => this.visibleOperations().some(card => card.source === 'live-api'));
+  readonly canReadOperations = computed(() => Boolean(this.identity.user()?.id) &&
+    this.authorizedRoutes().has('/nextnotify') && this.auth.hasPermission('nextnotify.view'));
+  readonly operationFilters = { status: 'unread', priority: 'action' } as const;
+  readonly operations = resource({
+    params: () => this.canReadOperations() ? this.identity.user()?.id : undefined,
+    loader: async () => {
+      const inbox = await this.notify.inbox({ ...this.operationFilters, size: 3 });
+      if (!Number.isInteger(inbox.total) || inbox.total < 0 || !Array.isArray(inbox.items) ||
+          !inbox.items.every(item => item.priority === 'action' && !item.read_at && !item.dismissed_at)) {
+        throw new Error('Unverified operation list');
+      }
+      return { total: inbox.total, items: inbox.items };
+    }
+  });
 
   readonly activeTab = signal<HomeWorkspaceTab>('modules');
   readonly moduleQuery = signal('');

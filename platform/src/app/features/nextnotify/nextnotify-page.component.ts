@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -44,7 +45,10 @@ export class NextNotifyPageComponent {
   readonly notify=inject(NextNotifyService);readonly i18n=inject(I18nService);
   readonly items=signal<Notice[]>([]);readonly selected=signal<Notice|null>(null);readonly total=signal(0);readonly loading=signal(false);readonly error=signal(false);readonly message=signal('');readonly saving=signal(false);
   tab='history';page=0;search='';status='';source='';priority='';from='';to='';prefs:NotifyPreferences|null=null;private request=0;
-  constructor(){effect(()=>{this.notify.revision();untracked(()=>void this.load());});}
+  constructor(){
+    const query=inject(ActivatedRoute).snapshot.queryParamMap;
+    if(query.get('status')==='unread' && query.get('priority')==='action'){this.status='unread';this.priority='action';}
+    effect(()=>{this.notify.revision();untracked(()=>void this.load());});}
   t(){return NOTIFY_TEXT[this.i18n.legacyLanguage()];}
   async load(){const request=++this.request;this.loading.set(true);this.error.set(false);
     try{const r=await this.notify.inbox({page:this.page,size:30,search:this.search,status:this.status,source:this.source,priority:this.priority,from:this.from||undefined,to:this.to?this.to+'T23:59:59.999Z':undefined});if(request!==this.request)return;
