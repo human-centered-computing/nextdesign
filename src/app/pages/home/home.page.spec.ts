@@ -21,9 +21,9 @@ describe('personal NextLife home', () => {
   });
   beforeEach(() => {
     lang.set('tr');
-    allow.set(new Set(['nextlog.view','nextrole.view']));
-    modules.set([{route:'/nextlog'},{route:'/nextnotify'},{route:'/nextvoice'}]);
-    cards.set([card('nextlog','local-fallback'),card('nextrole','live-api'),card('nextvoice','live-api')]);
+    allow.set(new Set(['nextlog.view','nextrole.view','nextorg.view']));
+    modules.set([{route:'/nextlog'},{route:'/nextnotify'},{route:'/nextvoice'},{route:'/nextorg'}]);
+    cards.set([card('nextlog','local-fallback'),card('nextrole','live-api'),card('nextvoice','live-api'),card('nextorg','live-api')]);
     TestBed.configureTestingModule({ imports:[HomePageComponent], providers: [provideRouter([]),
       {provide:ModuleCatalogService,useValue:{navModules:modules,pinnedModules:()=>[],modules:()=>[],activeCount:()=>0,plannedCount:()=>0,configuredHealthModules:()=>[],serviceLinks:()=>[]}},
       {provide:NextLifePortalApiService,useValue:{operationalCards:cards,syncing:()=>false}},
@@ -37,6 +37,8 @@ describe('personal NextLife home', () => {
     expect(page.visibleOperations().map(op=>op.id)).toEqual(['nextlog']);
     expect(page.hasLiveOperations()).toBe(false);
     expect(page.authorizedRoutes().has('/nextnotify')).toBe(true);
+    expect(page.authorizedRoutes().has('/nextorg')).toBe(true);
+    expect(page.visibleOperations().some(op=>op.id==='nextorg')).toBe(false);
     modules.update(value=>[...value,{route:'/nextrole'}]);
     expect(page.visibleOperations().map(op=>op.id)).toEqual(['nextlog','nextrole']);
     expect(page.hasLiveOperations()).toBe(true);

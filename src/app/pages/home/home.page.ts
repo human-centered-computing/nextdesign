@@ -63,7 +63,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
       } @else {
         <div class="pinned-grid">
           @for (mod of catalog.pinnedModules(); track mod.id) {
-            <article class="nd-card nd-card--interactive mod-card">
+            <article class="nd-card nd-card--interactive mod-card workspace-module-card">
               <div class="card-row">
                 <div class="mod-identity">
                   <span class="module-avatar module-avatar--pinned">{{ mod.icon }}</span>
@@ -84,7 +84,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
               <p class="mod-desc">{{ mod.descKey | t }}</p>
               <div class="card-row">
                 <nd-status-badge [maturity]="mod.maturity" />
-                <a [routerLink]="mod.route" class="nd-btn nd-btn--soft nd-btn--sm">
+                <a [routerLink]="mod.route" class="nd-btn nd-btn--soft nd-btn--sm workspace-module-link" [attr.aria-label]="('home.openModule' | t) + ' ' + mod.name">
                   {{ 'home.openModule' | t }} →
                 </a>
               </div>
@@ -271,7 +271,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
       @if (activeTab() === 'modules') {
         <div class="card-grid">
           @for (mod of filteredModules(); track mod.id) {
-            <article class="nd-card nd-card--interactive mod-card">
+            <article class="nd-card nd-card--interactive mod-card workspace-module-card">
               <div class="card-row">
                 <div class="mod-identity">
                   <span
@@ -301,7 +301,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
               <div class="card-row">
                 <nd-status-badge [maturity]="mod.maturity" />
                 @if (authorizedRoutes().has(mod.route)) {
-                  <a [routerLink]="mod.route" class="nd-btn nd-btn--ghost nd-btn--sm">
+                  <a [routerLink]="mod.route" class="nd-btn nd-btn--ghost nd-btn--sm workspace-module-link" [attr.aria-label]="('home.openModule' | t) + ' ' + mod.name">
                     {{ 'home.openModule' | t }} →
                   </a>
                 }
@@ -362,7 +362,7 @@ export class HomePageComponent {
   readonly workspaceCopy = computed(() => HOME_WORKSPACE_COPY[this.i18n.lang()]);
   readonly authorizedRoutes = computed(() => new Set(this.catalog.navModules().map(module => module.route)));
   readonly visibleOperations = computed(() => this.portalApi.operationalCards()
-    .filter(card => this.authorizedRoutes().has(card.route) && this.auth.hasPermission(`${card.id}.view`)));
+    .filter(card => card.id !== 'nextorg' && this.authorizedRoutes().has(card.route) && this.auth.hasPermission(`${card.id}.view`)));
   readonly hasLiveOperations = computed(() => this.visibleOperations().some(card => card.source === 'live-api'));
 
   readonly activeTab = signal<HomeWorkspaceTab>('modules');
