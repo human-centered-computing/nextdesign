@@ -69,3 +69,10 @@
 .workspace-home .follow-list a { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--nd-text); text-decoration:none; padding:12px 14px; border-radius:inherit; min-height:44px; }
 .workspace-home .follow-list a:hover { background:var(--nd-surface-hover); }
 .workspace-home .follow-list small { display:block; margin-block-start:4px; }
+
+.workspace-home .health-tile--unknown {
+  filter: grayscale(1);
+  background: color-mix(in srgb, var(--nd-bg, #eef0f2) 88%, var(--nd-text-muted, #737a82) 12%);
+  border-color: var(--nd-border-strong, #acb2ba);
+  color: var(--nd-text-secondary, #3d464e);
+}
