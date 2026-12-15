@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { afterEach,describe,expect,it } from 'vitest';
+import { afterEach,describe,expect,it,vi } from 'vitest';
 import { NextRolePageComponent } from './nextrole-page.component';
 import { NextRoleService } from './nextrole.service';
-import { NextRoleRole } from './nextrole.models';
+import { NextRoleRole, NextRoleApplicationAccess, NextRolePermissionMap } from './nextrole.models';
 describe('NextRole module-scoped selection',()=>{
  afterEach(()=>TestBed.resetTestingModule());
  function page(){TestBed.configureTestingModule({providers:[{provide:NextRoleService,useValue:{}}]});return TestBed.runInInjectionContext(()=>new NextRolePageComponent());}
@@ -16,4 +16,36 @@ describe('NextRole module-scoped selection',()=>{
  it('resets a stale role when the selected module changes',()=>{
   const instance=page();instance.roles.set([role('nextorg.view','nextorg')]);instance.assignmentApplication='nextorg';instance.assignmentRoleCode='NEXTLIFE_ADMIN';instance.syncAssignmentRole();expect(instance.assignmentRoleCode).toBe('nextorg.view');
  });
+});
+
+describe('NextRole readable access states',()=>{
+  afterEach(()=>TestBed.resetTestingModule());
+  it('labels all three states without color, and discerns selection from access',()=>{
+    TestBed.configureTestingModule({imports:[NextRolePageComponent],providers:[{provide:NextRoleService,useValue:{}}]});
+    const fixture=TestBed.createComponent(NextRolePageComponent);
+    const page=fixture.componentInstance;
+    vi.spyOn(page,'refresh').mockImplementation(()=>{});
+    const apps:NextRoleApplicationAccess[]=['ACTIVE','NO_ACCESS','LIMITED'].map((status,index)=>({
+      code:String(index),name:'Test '+index,icon:'T',status:status as NextRoleApplicationAccess['status'],
+      accessLabel:'Sentetik',permissions:[],roles:[]
+    }));
+    const map:NextRolePermissionMap={targetId:'synthetic',targetType:'USER',targetLabel:'Test',targetSubtitle:'',
+      directRoles:[],inheritedRoles:[],applications:apps,effectivePermissions:[],risks:[],auditEvents:[]};
+    page.userMap.set(map);
+    page.selectedApplication.set(apps[0]);
+    fixture.detectChanges();
+    const root=fixture.nativeElement as HTMLElement;
+    const cards=[...root.querySelectorAll<HTMLButtonElement>('.app')];
+    expect(cards.map(card=>card.getAttribute('aria-pressed'))).toEqual(['true','false','false']);
+    expect(cards.map(card=>card.querySelector('.access-tag')?.textContent?.trim())).toEqual([
+      '✓ Aktif · Erişim var','— Pasif · Erişim yok','◐ Sınırlı erişim'
+    ]);
+    expect(cards[1].disabled).toBe(false);
+    cards[1].click();
+    fixture.detectChanges();
+    expect(cards[1].textContent).toContain('Seçili');
+    expect(cards[1].textContent).toContain('Pasif · Erişim yok');
+    expect(root.querySelector('.tabs button[aria-pressed="true"]')?.textContent).toContain('Kullanıcı Yetki Haritası');
+    expect(page.accessState('unavailable' as NextRoleApplicationAccess['status']).label).toBe('Erişim doğrulanamadı');
+  });
 });
