@@ -1,3 +1,4 @@
+import { ThemeService } from '../../nextdesign/services/theme.service';
 import { of } from 'rxjs';
 import { NextVoiceService } from '@platform/features/nextvoice/nextvoice.service';
 import { I18nService as PlatformI18nService } from '@platform/core/i18n/i18n.service';
@@ -16,6 +17,21 @@ import { NextNotifyService, type Inbox } from '@platform/features/nextnotify/nex
 
 describe('personal NextLife home', () => {
   const lang = signal<NdLang>('tr');
+  it('reflects layout preference on the real Home while keeping the directory below personal work', () => {
+    const f = TestBed.createComponent(HomePageComponent);
+    const theme = TestBed.inject(ThemeService);
+    f.detectChanges();
+    const page = f.nativeElement.querySelector('.workspace-home');
+    expect(page.querySelector('.workspace-kicker').textContent).toContain('Çalışma Alanım');
+    const work = page.querySelector('.nd-home-layout-work');
+    const directory = page.querySelector('#workspace-tools');
+    for (const id of ['atelier', 'reading', 'control', 'forum', 'horizon'] as const) {
+      theme.setWorkspaceLayout(id);
+      f.detectChanges();
+      expect(page.getAttribute('data-home-layout')).toBe(id);
+      expect(Boolean(work.compareDocumentPosition(directory) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    }
+  });
   const allow = signal(new Set<string>());
   const modules = signal<{route:string; id?:string; name?:string}[]>([]);
   const healthSnapshot=signal<{ids:Set<string>;checkedAt:string}|null>(null);
@@ -27,12 +43,14 @@ describe('personal NextLife home', () => {
   const inbox = vi.fn<() => Promise<Inbox>>();
   const identity = signal<{id:string}|null>({id:'devtest'});
   const revision = signal(0);
+  const unread = signal<number|null>(null);
+  const notifyFailed = signal(false);
   beforeEach(() => {
     lang.set('tr');
     healthSnapshot.set({ids:new Set(['nextlog']),checkedAt:'2026-12-15T00:00:00Z'}); refresh.mockClear(); pinned.set(false); togglePin.mockClear();
     allow.set(new Set(['nextlog.view','nextrole.view','nextorg.view','nextnotify.view']));
     modules.set([{route:'/nextlog'},{route:'/nextnotify'},{route:'/nextvoice',id:'nextvoice',name:'NextVoice'},{route:'/nextorg'}]);
-    identity.set({id:'devtest'}); revision.set(0); inbox.mockReset(); voiceList.mockReset();voiceList.mockReturnValue(of({items:[]}));
+    identity.set({id:'devtest'}); revision.set(0); unread.set(null); notifyFailed.set(false); inbox.mockReset(); voiceList.mockReset();voiceList.mockReturnValue(of({items:[]}));
     inbox.mockResolvedValue({items:[],total:0,page:0,size:3,unread:0});
     TestBed.configureTestingModule({ imports:[HomePageComponent], providers: [provideRouter([]),
       {provide:ModuleCatalogService,useValue:{navModules:modules,pinnedModules:()=>[],modules:()=>[{id:'nextlog',route:'/nextlog',name:'NextLog',maturity:'planned',descKey:'desc',sectionKey:'sec',sectionLabel:'Analiz ve Sistem'}],isPinned:()=>pinned(),togglePin,activeCount:()=>0,plannedCount:()=>0,authorizedHealthModules:()=>allHealth.filter(m=>allow().has(m.id+'.view')),isModuleHealthy:(id:string)=>id==='nextlog',autoPoll:()=>false,lastCheckedAt:()=>'',serviceLinks:()=>[{id:'nextdocs',label:'NextDocs',category:'Documents',url:'https://example.invalid/docs'},{id:'nextlog',label:'NextLog',category:'Audit',url:'https://example.invalid/log'}]}},
@@ -40,7 +58,7 @@ describe('personal NextLife home', () => {
       {provide:AuthSessionService,useValue:{hasPermission:(p:string)=>allow().has(p),authenticated:()=>true,username:()=> 'Deneme'}},
       {provide:I18nService,useValue:{lang,t:(key:string)=>key}},
       {provide:AuthService,useValue:{user:identity}},
-      {provide:NextNotifyService,useValue:{inbox,revision}},
+      {provide:NextNotifyService,useValue:{inbox,revision,unread,failed:notifyFailed}},
       {provide:NextVoiceService,useValue:{list:voiceList}},{provide:PlatformI18nService,useValue:{translate:(key:string)=>key}},
     ]});
   });
@@ -58,6 +76,19 @@ describe('personal NextLife home', () => {
     allow.set(new Set());
     f.detectChanges();
     expect(root.querySelector('.workspace-operations')).toBeNull();
+  });
+  it('updates the Home sentence from verified unread counts without exposing their content', async () => {
+    healthSnapshot.set({ids:new Set(['nextlog','nextorg']),checkedAt:'2026-12-15T00:00:00Z'});
+    const f=TestBed.createComponent(HomePageComponent);
+    f.detectChanges(); await f.whenStable();
+    unread.set(1); f.detectChanges();
+    expect(f.nativeElement.querySelector('#workspace-entry-title').textContent.trim()).toBe('Yeni bir bildirimin var.');
+    unread.set(3); f.detectChanges();
+    expect(f.componentInstance.dailyStatus().text).toBe('Okunmamış 3 bildirimin var.');
+    notifyFailed.set(true); f.detectChanges();
+    expect(f.componentInstance.dailyStatus().text).not.toContain('bildirimin');
+    notifyFailed.set(false); allow.set(new Set()); f.detectChanges();
+    expect(f.componentInstance.dailyStatus().text).not.toContain('bildirimin');
   });
   it('shows fetched actions and filters the inbox link; failed loads are not counted as zero', async () => {
     inbox.mockResolvedValueOnce({items:[{id:'example',source:'NextVoice',target:'thread',title:'Deneme yanıtı',preview:'',category:'status',priority:'action',created_at:'2026-01-01',read_at:null,dismissed_at:null,href:null}],total:1,page:0,size:3,unread:1});
@@ -154,18 +185,11 @@ describe('personal NextLife home', () => {
     expect(root.querySelectorAll('.service-card')).toHaveLength(0);
     expect(root.textContent).toContain(HOME_WORKSPACE_COPY.tr[9]);
   });
-  it('shows a fixed in-page messaging entry only for permitted users', () => {
+  it('does not duplicate the shared toolbar messaging entry', () => {
     const f=TestBed.createComponent(HomePageComponent);
+    allow.update(current=>new Set([...current,'nextmessage.view']));
     f.detectChanges();
-    const root:HTMLElement=f.nativeElement;
-    expect(root.querySelector('.workspace-message-entry')).toBeNull();
-    allow.update(current=>new Set([...current,'nextmessage.view'])); f.detectChanges();
-    const entry=root.querySelector('.workspace-message-entry')!;
-    expect(entry.querySelector('button')?.getAttribute('aria-controls')).toBe('workspace-messages');
-    expect(entry.querySelector('dialog')?.textContent).toContain('henüz bu çalışma alanına bağlı değil');
-    expect(entry.querySelector('a, textarea, input')).toBeNull();
-    allow.set(new Set()); f.detectChanges();
-    expect(root.querySelector('dialog')).toBeNull();
+    expect(f.nativeElement.querySelector('[aria-controls="workspace-messages"], .workspace-message-entry')).toBeNull();
   });
   it('moves between the directory tabs using the keyboard and labels the result pane', () => {
     const f=TestBed.createComponent(HomePageComponent);f.detectChanges();

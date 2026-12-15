@@ -1,3 +1,4 @@
+import { WORKSPACE_NAMES } from '../../pages/home/workspace.copy';
 import { HttpClient } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
@@ -88,13 +89,14 @@ export class I18nService {
   }
 
   t(key: string): string {
+    if (key === 'nav.home') return WORKSPACE_NAMES[this.lang()];
     return this.activeDict()[key] ?? this.fallbackDict()[key] ?? key;
   }
 
   private async loadFallbackEnglish(): Promise<void> {
     try {
       const en = await firstValueFrom(
-        this.http.get<Record<string, string>>('assets/i18n/en.json?v=shared-footer-v2')
+        this.http.get<Record<string, string>>('assets/i18n/en.json?v=human-centered-transformation-v1')
       );
       this.cache.set('en', en);
       this.fallbackDict.set(en);
@@ -114,7 +116,7 @@ export class I18nService {
     }
     try {
       const dict = await firstValueFrom(
-        this.http.get<Record<string, string>>(`assets/i18n/${code}.json?v=shared-footer-v2`)
+        this.http.get<Record<string, string>>(`assets/i18n/${code}.json?v=human-centered-transformation-v1`)
       );
       this.cache.set(code, dict);
       if (code === 'ku' || code === 'es' || code === 'zh-CN' || code === 'ja') this.platform.register(code, dict);

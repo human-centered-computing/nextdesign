@@ -79,3 +79,20 @@ export const WORKSPACE_CONSOLE_COPY: Record<keyof typeof HOME_WORKSPACE_COPY, Co
   ja: ['モジュール、サービス稼働状況、組織サービス','メッセージ','閉じる','社内メッセージはこのワークスペースにまだ接続されていません。','モジュール一覧から今日の作業を始めましょう。','個人ワークスペース','確認済みのサービスは稼働中です。次の作業のモジュールを開きましょう。','その他','現在、次のモジュールは利用できません：{modules}。','ワークスペースをデザイン'],
   'zh-CN': ['模块、服务健康状态和机构服务','消息','关闭','内部消息尚未连接到此工作区。','从模块目录开始今天的工作。','个人工作区','已核实的服务均在线。打开一个模块开始下一项工作。','其他','以下模块目前无法访问：{modules}。','设计工作区'],
 };
+
+export const WORKSPACE_LIVE_LINES = {
+  en: ['You have a new notification.', 'You have {n} unread notifications.', 'An approval is waiting for you.'],
+  tr: ['Yeni bir bildirimin var.', 'Okunmamış {n} bildirimin var.', 'Bir onay seni bekliyor.'],
+  de: ['Du hast eine neue Benachrichtigung.', 'Du hast {n} ungelesene Benachrichtigungen.', 'Eine Freigabe wartet auf dich.'],
+  ar: ['لديك إشعار جديد.', 'لديك إشعارات غير مقروءة: {n}.', 'هناك طلب موافقة بانتظارك.'],
+  ku: ['Agahdariyeke nû ji te re heye.', '{n} agahdariyên te nexwendî ne.', 'Pejirandinek li benda te ye.'],
+  es: ['Tienes una notificación nueva.', 'Tienes {n} notificaciones sin leer.', 'Hay una aprobación pendiente.'],
+  ja: ['新しい通知があります。', '未読の通知が{n}件あります。', '承認を待っている項目があります。'],
+  'zh-CN': ['你有一条新通知。', '你有 {n} 条未读通知。', '有一项申请等你审批。'],
+} as const;
+
+// Public name for the workspace. The existing /home address remains stable.
+export const WORKSPACE_NAMES = {
+  tr:'Çalışma Alanım', en:'My Workspace', de:'Mein Arbeitsbereich', ar:'مساحة عملي',
+  ku:'Qada Karê Min', es:'Mi espacio de trabajo', ja:'マイワークスペース', 'zh-CN':'我的工作区',
+} satisfies Record<NdLang, string>;

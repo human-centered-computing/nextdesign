@@ -1,3 +1,4 @@
+@use './workspace-layout' as shared;
 :host { display:block; container-type:inline-size; }
 .workspace-home { display:grid; gap:clamp(18px,3.2vw,36px); max-width:95rem; margin-inline:auto; color:var(--nd-text); }
 .workspace-arrival { position:relative; isolation:isolate; overflow:hidden; text-align:start; min-height:clamp(17rem,34vw,26rem); display:grid; align-items:center;
@@ -88,13 +89,6 @@
 
 
 .module-category { width:fit-content; white-space:normal; color:var(--nd-text); }
-.workspace-message-entry { display:inline-flex; }
-.workspace-message-entry > button { box-shadow:0 3px 14px #0002; }
-.workspace-message-dialog { position:fixed; inset:0 0 0 auto; margin:0; width:min(100vw,28rem); max-width:100vw; max-height:100dvh; height:100dvh; padding:clamp(20px,4vw,34px); background:var(--nd-surface); color:var(--nd-text); border:0; border-inline-start:1px solid var(--nd-border); box-shadow:0 0 40px #0003; }
-.workspace-message-dialog:dir(rtl) { inset:0 auto 0 0; }
-.workspace-message-dialog::backdrop { background:#10182a66; }
-.workspace-message-dialog header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.workspace-message-dialog p { margin-block:18px; }
 
 .workspace-home :is(.catalog-choice,.workspace-module-card) { display:flex; flex-direction:column; align-items:stretch; gap:10px; }
 .workspace-home .module-category { display:block; width:100%; padding:.42rem .7rem; border:1px solid var(--nd-border); border-radius:9px; background:var(--nd-bg-subtle); color:var(--nd-text-secondary); font-size:.82rem; font-weight:700; line-height:1.35; overflow-wrap:anywhere; text-align:start; }
@@ -104,20 +98,20 @@
 
 /* Next Design changes the workspace rhythm, not navigation or task priority. */
 :host-context([data-nd-workspace-layout="atelier"]) .workspace-home #workspace-tools .card-grid {
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:clamp(14px,2.4cqi,25px);
+  gap:clamp(14px,2.4cqi,25px);
 }
 :host-context([data-nd-workspace-layout="atelier"]) .workspace-home .catalog-choice {
   padding:clamp(16px,2.8cqi,26px);
 }
 :host-context([data-nd-workspace-layout="reading"]) .workspace-home #workspace-tools :is(.card-grid,.health-grid) {
-  grid-template-columns:minmax(0,1fr); max-width:40rem; margin-inline:auto;
+  max-width:40rem; margin-inline:auto;
 }
 :host-context([data-nd-workspace-layout="control"]) .workspace-home #workspace-tools .card-grid {
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,12.5rem),1fr)); gap:9px;
+  gap:9px;
 }
 :host-context([data-nd-workspace-layout="control"]) .workspace-home :is(.catalog-choice,.workspace-module-card) { padding:12px; gap:7px; }
 :host-context([data-nd-workspace-layout="forum"]) .workspace-home #workspace-tools .card-grid {
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr)); max-width:61rem; margin-inline:auto;
+  max-width:61rem; margin-inline:auto;
 }
 :host-context([data-nd-workspace-layout="forum"]) .workspace-home #workspace-tools .workspace-tools-title > h2 { justify-self:center; }
 :host-context([data-nd-workspace-layout="forum"]) .workspace-home .catalog-choice { border-radius:22px; }
@@ -213,7 +207,7 @@
 }
 
 /* Work in reach first; the full catalogue starts on its own row. */
-.workspace-personal { grid-template-columns:minmax(0,1fr); position:relative; gap:clamp(12px,2cqi,21px); align-items:start; }
+.workspace-personal { position:relative; gap:clamp(12px,2cqi,21px); align-items:start; }
 .workspace-personal .workspace-section {
   box-sizing:border-box; padding:clamp(16px,2.25cqi,30px); border-radius:21px;
   background:linear-gradient(155deg,var(--nd-surface) 70%,var(--nd-bg-subtle));
@@ -224,11 +218,9 @@
 .workspace-personal .workspace-op-list { max-block-size:17rem; overflow-y:auto; }
 .workspace-home #workspace-tools { width:100%; }
 @container (min-width:780px) {
-  .workspace-personal { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .workspace-personal :is(.workspace-operations,.workspace-following) { min-block-size:9rem; }
 
-  :host-context([data-nd-workspace-layout="reading"]) .workspace-personal,
-  :host-context([data-nd-workspace-layout="forum"]) .workspace-side.workspace-personal { grid-template-columns:minmax(0,1fr); }
+
 }
 
 .workspace-home { min-width:0; }
@@ -299,18 +291,12 @@
 .workspace-home .workspace-topline { border-block-end-width:2px; }
 @container (min-width:780px) {
   .workspace-personal { gap:clamp(1.1rem,2.7cqi,2.75rem); }
-  :host-context([data-nd-workspace-layout="atelier"]) .workspace-side.workspace-personal {
-    grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
-  }
   :host-context([data-nd-workspace-layout="reading"]) .workspace-personal :is(.workspace-operations,.workspace-following) {
     inline-size:100%; max-inline-size:62rem; justify-self:center;
   }
   :host-context([data-nd-workspace-layout="control"]) .workspace-side.workspace-personal { gap:.75rem; }
   :host-context([data-nd-workspace-layout="control"]) .workspace-personal .workspace-section {
     padding:1rem; border-inline-start:3px solid var(--nd-border-strong);
-  }
-  :host-context([data-nd-workspace-layout="forum"]) .workspace-side.workspace-personal {
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   }
   :host-context([data-nd-workspace-layout="forum"]) .workspace-personal .section-head--between { justify-content:center; }
 }
@@ -320,3 +306,5 @@
 @media (forced-colors:active) {
   .workspace-home .workspace-arrival::before { display:none; }
 }
+
+@include shared.workspace(780px, 16rem);

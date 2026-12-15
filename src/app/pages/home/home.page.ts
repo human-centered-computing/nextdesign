@@ -1,7 +1,10 @@
+import { ThemeService } from '../../nextdesign/services/theme.service';
+import { MESSAGE_PREVIEW, messagePreview } from '../../nextdesign/services/message-preview';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, resource, signal, ChangeDetectionStrategy } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ModuleCatalogService } from '../../nextdesign/services/module-catalog.service';
 import { I18nService } from '../../nextdesign/services/i18n.service';
@@ -13,7 +16,7 @@ import { NextVoiceService, type FeedbackSummary } from '@platform/features/nextv
 import { I18nService as PlatformI18nService } from '@platform/core/i18n/i18n.service';
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
 
-import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_DAILY_LINES, WORKSPACE_CONSOLE_COPY } from './workspace.copy';
+import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_DAILY_LINES, WORKSPACE_CONSOLE_COPY, WORKSPACE_NAMES, WORKSPACE_LIVE_LINES } from './workspace.copy';
 
 type CatalogFilter = 'active' | 'planned' | 'all';
 type SearchScope = 'operations' | 'following' | 'pinned' | 'directory';
@@ -25,37 +28,25 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
   imports: [RouterLink, FormsModule, TranslatePipe, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <div class="workspace-home">
+    <div class="workspace-home" [attr.data-home-layout]="design.workspaceLayout()">
     <div class="workspace-topline">
-      <p class="workspace-kicker">NextLife <span aria-hidden="true">/</span> {{ todayDate() }}</p>
+      <p class="workspace-kicker">{{ workspaceName() }} <span aria-hidden="true">/</span> {{ todayDate() }}</p>
       <div class="workspace-topline__actions">
         @if (authorizedRoutes().has('/nextdesign')) {
           <a routerLink="/nextdesign" class="nd-btn nd-btn--ghost">
             <span aria-hidden="true">◈</span> {{ consoleCopy()[9] }}
           </a>
         }
-    @if (canReadMessages()) {
-      <div class="workspace-message-entry">
-        <button #messageTrigger type="button" class="nd-btn nd-btn--soft" aria-haspopup="dialog" aria-controls="workspace-messages"
-          (click)="messagePanel.showModal()">
-          <span aria-hidden="true">✉</span> {{ consoleCopy()[1] }}
-        </button>
-        <dialog #messagePanel id="workspace-messages" class="workspace-message-dialog" aria-labelledby="workspace-messages-title"
-          (close)="messageTrigger.focus()">
-          <header>
-            <h2 id="workspace-messages-title">{{ consoleCopy()[1] }}</h2>
-            <button type="button" class="nd-btn nd-btn--soft" autofocus [attr.aria-label]="consoleCopy()[2]" (click)="messagePanel.close()">×</button>
-          </header>
-          <p role="status">{{ consoleCopy()[3] }}</p>
-        </dialog>
-      </div>
-    }
       </div>
     </div>
     <section class="nd-card home-hero workspace-arrival" [attr.data-entry-tone]="dailyStatus().tone" aria-labelledby="workspace-entry-title">
       <div class="home-hero__body">
         <h1 class="home-hero__title workspace-day-line" id="workspace-entry-title"
-          aria-live="polite" aria-atomic="true" [attr.data-tone]="dailyStatus().tone">{{ dailyStatus().text }}</h1>
+          aria-live="polite" aria-atomic="true" [attr.data-tone]="dailyStatus().tone">{{ dailyStatus().text }}
+          @if (sampleMessageMode()) {
+            <span class="nd-unwired-module" [attr.aria-label]="sampleMessageCopy()[2]" [title]="sampleMessageCopy()[2]">NextMessage</span>
+          }
+        </h1>
         <div class="home-hero__actions">
           <a class="nd-btn nd-btn--primary" href="/home#workspace-tools" (click)="activeTab.set('modules')">
             {{ workspaceCopy()[2] }}
@@ -71,7 +62,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
     </section>
 
     <div class="workspace-console">
-    <section class="workspace-side workspace-personal" [attr.aria-label]="consoleCopy()[5]">
+    <section class="workspace-side workspace-personal nd-home-layout-work" [attr.aria-label]="consoleCopy()[5]">
     <!-- Personal work, in task order -->
     @if (!auth.authenticated()) {
       <section class="nd-card auth-gate-card" role="status">
@@ -143,7 +134,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
     </section>
 
     <!-- Pinned Quick Access (Clean 3-Column Strip) -->
-    <section class="home-section workspace-section workspace-pinned" id="workspace-pins">
+    <section class="home-section workspace-section workspace-pinned nd-home-layout-pins" id="workspace-pins">
       <div class="section-head">
         <h2><span class="section-index" aria-hidden="true">03</span>{{ 'home.pinnedTitle' | t }}</h2>
         <span class="nd-badge nd-badge--primary">{{ catalog.pinnedModules().length }}</span>
@@ -284,7 +275,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
 
       <div id="workspace-directory-results" role="tabpanel" [attr.aria-labelledby]="'workspace-tab-' + activeTab()">
       @if (activeTab() === 'modules') {
-        <div class="card-grid">
+        <div class="card-grid nd-home-layout-cards">
           @for (mod of filteredModules(); track mod.id) {
             <article class="nd-card nd-card--interactive mod-card catalog-choice">
               <div class="card-row workspace-tile-head">
@@ -324,7 +315,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         </div>
       } @else if (activeTab() === 'health') {
         <p class="nd-muted panel-note">{{ workspaceCopy()[8] }}</p>
-        <div class="health-grid">
+        <div class="health-grid nd-home-layout-cards">
           @for (mod of filteredHealth(); track mod.id) {
             @let status = healthStatus(mod);
             <ng-template #healthContents>
@@ -357,7 +348,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         </div>
       } @else {
         <p class="nd-muted panel-note">{{ 'home.serviceLinksDesc' | t }}</p>
-        <div class="card-grid">
+        <div class="card-grid nd-home-layout-cards">
           @for (svc of filteredServices(); track svc.id) {
             <a
               [href]="svc.url"
@@ -394,6 +385,8 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
   styleUrl: './workspace.page.scss'
 })
 export class HomePageComponent {
+  readonly workspaceName = computed(() => WORKSPACE_NAMES[this.i18n.lang()]);
+  readonly design = inject(ThemeService);
   readonly catalog = inject(ModuleCatalogService);
   readonly i18n = inject(I18nService);
   readonly auth = inject(AuthSessionService);
@@ -402,7 +395,6 @@ export class HomePageComponent {
   private readonly notify = inject(NextNotifyService);
   readonly workspaceCopy = computed(() => HOME_WORKSPACE_COPY[this.i18n.lang()]);
   readonly consoleCopy = computed(() => WORKSPACE_CONSOLE_COPY[this.i18n.lang()]);
-  readonly canReadMessages = computed(() => this.auth.authenticated() && this.auth.hasPermission('nextmessage.view'));
   readonly operationCopy = computed(() => WORKSPACE_OPERATION_COPY[this.i18n.lang()]);
   readonly authorizedRoutes = computed(() => new Set(this.catalog.navModules().map(module => module.route)));
   readonly canReadOperations = computed(() => Boolean(this.identity.user()?.id) &&
@@ -468,7 +460,16 @@ export class HomePageComponent {
   readonly todayCopy = computed(() => WORKSPACE_TODAY_COPY[this.i18n.lang()]);
   readonly todayDate = computed(() => new Date(this.portalApi.healthSnapshot()?.checkedAt ?? Date.now())
     .toLocaleDateString(this.i18n.lang(),{day:'numeric',month:'long',weekday:'long'}));
+  private readonly routeParams = toSignal(inject(ActivatedRoute).queryParamMap);
+  readonly sampleMessageMode = computed(() => {
+    const mode = this.routeParams()?.get('messagePreview');
+    return mode && this.auth.authenticated() && this.auth.hasPermission('nextmessage.view')
+      ? messagePreview(new URLSearchParams({messagePreview:mode})) : null;
+  });
+  readonly sampleMessageCopy = computed(() => MESSAGE_PREVIEW[this.i18n.lang()] ?? MESSAGE_PREVIEW.en);
   readonly dailyStatus = computed(() => {
+    const sample = this.sampleMessageMode();
+    if (sample) return {tone:'info',text:this.sampleMessageCopy()[sample==='busy' ? 1 : 0]};
     const lines = WORKSPACE_DAILY_LINES[this.i18n.lang()];
     const inbox = this.canReadOperations() && this.operations.hasValue() ? this.operations.value() : undefined;
     const count = inbox?.total ?? 0;
@@ -489,9 +490,16 @@ export class HomePageComponent {
       const modules = new Intl.ListFormat(this.i18n.lang(), {style:'long',type:'conjunction'}).format(offline);
       return {tone:'danger',text:this.consoleCopy()[8].replace('{modules}',modules)};
     }
+    const live = WORKSPACE_LIVE_LINES[this.i18n.lang()];
+    const unread = this.canReadOperations() && !this.notify.failed() ? this.notify.unread() : null;
+    const approval = inbox?.items.some(item => item.source?.toLowerCase() === 'nextapproval' &&
+      this.authorizedRoutes().has('/nextapproval') && this.auth.hasPermission('nextapproval.view'));
+    if (approval) return {tone:'warning',text:live[2]};
     if (count >= 5) return {tone:'warning',text:actionLine(0)};
     if (awaiting) return {tone:'warning',text:'NextVoice · '+lines[1].replace('{n}',format(awaiting))};
     if (count) return {tone:'info',text:actionLine(2)};
+    if (unread === 1) return {tone:'info',text:live[0]};
+    if (unread && unread > 1) return {tone:'info',text:live[1].replace('{n}',format(unread))};
     if (assigned) return {tone:'info',text:'NextVoice · '+lines[4].replace('{n}',format(assigned))};
     if (follow.length) return {tone:'info',text:'NextVoice · '+lines[3].replace('{n}',format(follow.length))};
     if (!this.portalApi.healthSnapshot() || !this.knownHealthCount()) return {tone:'neutral',text:this.consoleCopy()[4]};
