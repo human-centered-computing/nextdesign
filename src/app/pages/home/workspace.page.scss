@@ -110,3 +110,31 @@
   .workspace-console { grid-template-columns:minmax(0,1fr) minmax(16rem,28%); }
   .workspace-side { position:sticky; inset-block-start:6rem; max-height:calc(100dvh - 7rem); overflow-y:auto; overscroll-behavior-y:contain; scrollbar-gutter:stable; padding-inline-end:.25rem; }
 }
+
+.workspace-home :is(.catalog-choice,.workspace-module-card) { display:flex; flex-direction:column; align-items:stretch; gap:10px; }
+.workspace-home .module-category { display:block; width:100%; padding:.42rem .7rem; border:1px solid var(--nd-border); border-radius:9px; background:var(--nd-bg-subtle); color:var(--nd-text-secondary); font-size:.82rem; font-weight:700; line-height:1.35; overflow-wrap:anywhere; text-align:start; }
+.workspace-home :is(.catalog-choice,.workspace-module-card) .mod-desc { margin-block:0 .25rem; }
+.workspace-home .workspace-card-cta { display:flex; width:100%; min-height:44px; justify-content:space-between; align-items:center; margin-block-start:auto; padding-inline:.8rem; border:1px solid var(--nd-border-strong); }
+.workspace-home .workspace-card-cta:dir(rtl) span[aria-hidden] { transform:scaleX(-1); }
+
+/* Next Design changes the workspace rhythm, not navigation or task priority. */
+:host-context([data-nd-workspace-layout="atelier"]) .workspace-home #workspace-tools .card-grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:clamp(14px,2.4cqi,25px);
+}
+:host-context([data-nd-workspace-layout="atelier"]) .workspace-home .catalog-choice {
+  padding:clamp(16px,2.8cqi,26px);
+}
+:host-context([data-nd-workspace-layout="reading"]) .workspace-home #workspace-tools :is(.card-grid,.health-grid) {
+  grid-template-columns:minmax(0,1fr); max-width:40rem; margin-inline:auto;
+}
+:host-context([data-nd-workspace-layout="reading"]) .workspace-home .home-horizon { display:none; }
+:host-context([data-nd-workspace-layout="control"]) .workspace-home #workspace-tools .card-grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,12.5rem),1fr)); gap:9px;
+}
+:host-context([data-nd-workspace-layout="control"]) .workspace-home :is(.catalog-choice,.workspace-module-card) { padding:12px; gap:7px; }
+:host-context([data-nd-workspace-layout="control"]) .workspace-home .home-horizon { display:none; }
+:host-context([data-nd-workspace-layout="forum"]) .workspace-home #workspace-tools .card-grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr)); max-width:61rem; margin-inline:auto;
+}
+:host-context([data-nd-workspace-layout="forum"]) .workspace-home #workspace-tools .workspace-tools-title > h2 { justify-self:center; }
+:host-context([data-nd-workspace-layout="forum"]) .workspace-home .catalog-choice { border-radius:22px; }

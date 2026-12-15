@@ -103,6 +103,11 @@ describe('personal NextLife home', () => {
     const button=root.querySelector<HTMLButtonElement>('.catalog-choice-hit')!;
     expect(button.getAttribute('aria-pressed')).toBe('false');
     expect(root.querySelector('.catalog-open')?.getAttribute('href')).toBe('/nextlog');
+    const card=root.querySelector('.catalog-choice')!;
+    expect(card.lastElementChild?.classList.contains('workspace-card-cta')).toBe(true);
+    expect(card.querySelector('.module-category')?.textContent).toContain('Analiz ve Sistem');
+    expect(card.querySelector('.module-category')?.nextElementSibling?.matches('.mod-desc')).toBe(true);
+
     button.click(); f.detectChanges();
     expect(togglePin).toHaveBeenCalledWith('nextlog');
     expect(button.getAttribute('aria-pressed')).toBe('true');

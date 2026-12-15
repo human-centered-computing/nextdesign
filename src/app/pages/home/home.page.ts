@@ -194,15 +194,13 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
                   [attr.aria-pressed]="catalog.isPinned(mod.id)"
                   [attr.aria-label]="('home.pin' | t) + ' ' + mod.name"></button>
               }
+              <span class="module-category">{{ category(mod) }}</span>
               <p class="mod-desc">{{ mod.descKey | t }}</p>
-              <div class="card-row">
-                <span class="nd-badge module-category">{{ category(mod) }}</span>
-                @if (authorizedRoutes().has(mod.route)) {
-                  <a [routerLink]="mod.route" class="nd-btn nd-btn--ghost nd-btn--sm catalog-open" [attr.aria-label]="('home.openModule' | t) + ' ' + mod.name">
-                    {{ 'home.openModule' | t }} →
-                  </a>
-                }
-              </div>
+              @if (authorizedRoutes().has(mod.route)) {
+                <a [routerLink]="mod.route" class="nd-btn nd-btn--soft workspace-card-cta catalog-open" [attr.aria-label]="('home.openModule' | t) + ' ' + mod.name">
+                  <span>{{ 'home.openModule' | t }}</span><span aria-hidden="true">→</span>
+                </a>
+              }
             </article>
           } @empty {
             <p class="nd-muted">{{ workspaceCopy()[9] }}</p>
@@ -368,13 +366,11 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
                   ★
                 </button>
               </div>
+              <span class="module-category">{{ category(mod) }}</span>
               <p class="mod-desc">{{ mod.descKey | t }}</p>
-              <div class="card-row">
-                <span class="nd-badge module-category">{{ category(mod) }}</span>
-                <a [routerLink]="mod.route" class="nd-btn nd-btn--soft nd-btn--sm workspace-module-link" [attr.aria-label]="('home.openModule' | t) + ' ' + mod.name">
-                  {{ 'home.openModule' | t }} →
-                </a>
-              </div>
+              <a [routerLink]="mod.route" class="nd-btn nd-btn--soft workspace-card-cta workspace-module-link" [attr.aria-label]="('home.openModule' | t) + ' ' + mod.name">
+                <span>{{ 'home.openModule' | t }}</span><span aria-hidden="true">→</span>
+              </a>
             </article>
           } @empty { <p class="nd-muted">{{ workspaceCopy()[9] }}</p> }
         </div>
