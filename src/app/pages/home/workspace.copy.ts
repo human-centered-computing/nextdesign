@@ -23,3 +23,8 @@ export const WORKSPACE_OPERATION_COPY: Record<keyof typeof HOME_WORKSPACE_COPY, 
   ja: ['対応が必要', '対応が必要な未読通知はありません。', '受信箱を確認しています…', '対応が必要な通知を読み込めませんでした。', '再試行', 'すべて表示'],
   'zh-CN': ['待处理', '没有需要处理的未读通知。', '正在检查收件箱…', '无法加载需要处理的通知。', '重试', '查看全部'],
 };
+
+export const WORKSPACE_HEALTH_UNKNOWN: Record<keyof typeof HOME_WORKSPACE_COPY, string> = {
+  tr: 'Durum doğrulanamadı', en: 'Status not verified', de: 'Status nicht bestätigt', ar: 'الحالة غير مؤكدة',
+  ku: 'Rewş nehat piştrastkirin', es: 'Estado sin verificar', ja: '状態を確認できません', 'zh-CN': '状态未核实',
+};

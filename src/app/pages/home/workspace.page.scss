@@ -61,3 +61,6 @@
 .workspace-home .catalog-choice-hit { appearance:none; position:absolute; inset:0; z-index:1; border:0; padding:0; border-radius:inherit; background:transparent; cursor:pointer; }
 .workspace-home .catalog-open { position:relative; z-index:2; }
 .workspace-home .catalog-star { pointer-events:none; }
+
+.workspace-home .health-tile--unknown .health-dot { background:var(--nd-text-muted,#667684); }
+.workspace-home .health-tile--unknown small { color:var(--nd-text-secondary); }

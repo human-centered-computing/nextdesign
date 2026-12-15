@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, resource, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, effect, inject, resource, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ModuleCatalogService } from '../../nextdesign/services/module-catalog.service';
@@ -11,7 +11,7 @@ import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.serv
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
 import { StatusBadgeComponent } from '../../nextdesign/components/status-badge.component';
 
-import { HOME_WORKSPACE_COPY, WORKSPACE_OPERATION_COPY } from './workspace.copy';
+import { HOME_WORKSPACE_COPY, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY } from './workspace.copy';
 
 type CatalogFilter = 'active' | 'planned' | 'all';
 type HomeWorkspaceTab = 'modules' | 'health' | 'services';
@@ -216,8 +216,8 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
             <label class="poll-toggle">
               <input
                 type="checkbox"
-                [ngModel]="catalog.autoPoll()"
-                (ngModelChange)="catalog.setAutoPoll($event)"
+                [ngModel]="healthAuto()"
+                (ngModelChange)="healthAuto.set($event)"
               />
               <span>{{ 'home.autoPoll' | t }}</span>
             </label>
@@ -228,7 +228,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
             >
               ↻ {{ 'home.registryRefresh' | t }}
             </button>
-            <span class="nd-mono nd-muted" style="font-size:11.5px">{{ catalog.lastCheckedAt() }}</span>
+            <span class="nd-mono nd-muted" style="font-size:11.5px">{{ checkedAt() }}</span>
           </div>
         }
       </div>
@@ -278,24 +278,28 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         <p class="nd-muted panel-note">{{ workspaceCopy()[8] }}</p>
         <div class="health-grid">
           @for (mod of catalog.authorizedHealthModules(); track mod.id) {
-            @let online = portalApi.registrySource() === 'live-api' && catalog.isModuleHealthy(mod.id);
+            @let status = healthStatus(mod);
             <ng-template #healthContents>
               <span class="health-tile__name">
                 <span class="health-dot" aria-hidden="true"></span>
                 <strong>{{ mod.name }}</strong>
               </span>
-              @if (online) {
+              @if (status === 'online') {
                 <small class="nd-badge nd-badge--success health-online-label">{{ 'home.online' | t }}</small>
               } @else {
-                <span class="workspace-visually-hidden">{{ workspaceCopy()[5] }}</span>
+                @if (status === 'unknown') {
+                  <small>{{ unknownHealth() }}</small>
+                } @else {
+                  <span class="workspace-visually-hidden">{{ workspaceCopy()[5] }}</span>
+                }
               }
             </ng-template>
-            @if (online && authorizedRoutes().has(mod.route)) {
+            @if (status === 'online' && authorizedRoutes().has(mod.route)) {
               <a class="health-tile health-tile--link" [routerLink]="mod.route">
                 <ng-container *ngTemplateOutlet="healthContents" />
               </a>
             } @else {
-              <article class="health-tile" [class.health-tile--offline]="!online">
+              <article class="health-tile" [class.health-tile--offline]="status === 'offline'" [class.health-tile--unknown]="status === 'unknown'">
                 <ng-container *ngTemplateOutlet="healthContents" />
               </article>
             }
@@ -351,8 +355,21 @@ export class HomePageComponent {
     }
   });
 
-  readonly authorizedOnlineCount = computed(() => this.portalApi.registrySource() === 'live-api'
-    ? this.catalog.authorizedHealthModules().filter(module => this.catalog.isModuleHealthy(module.id)).length : 0);
+  readonly authorizedOnlineCount = computed(() => this.catalog.authorizedHealthModules().filter(module => this.healthStatus(module) === 'online').length);
+  readonly unknownHealth = computed(() => WORKSPACE_HEALTH_UNKNOWN[this.i18n.lang()]);
+  readonly checkedAt = computed(() => {
+    const snapshot = this.portalApi.healthSnapshot();
+    return snapshot ? new Date(snapshot.checkedAt).toLocaleTimeString(this.i18n.lang()) : '';
+  });
+  readonly healthAuto = signal(true);
+  private healthRead?: Promise<void>;
+
+  healthStatus(module: { id: string; enabledInNav?: boolean }): 'online' | 'offline' | 'unknown' {
+    const snapshot = this.portalApi.healthSnapshot();
+    if (!snapshot) return 'unknown';
+    if (snapshot.ids.has(module.id.toLowerCase())) return 'online';
+    return module.enabledInNav === false ? 'unknown' : 'offline';
+  }
 
   readonly activeTab = signal<HomeWorkspaceTab>('modules');
   readonly moduleQuery = signal('');
@@ -369,14 +386,22 @@ export class HomePageComponent {
     });
   });
 
+  constructor() {
+    effect(onCleanup => {
+      if (this.activeTab() !== 'health' || !this.healthAuto() || !this.auth.authenticated()) return;
+      const timer = setInterval(() => this.refreshHealth(), 10_000);
+      onCleanup(() => clearInterval(timer));
+    });
+  }
+
   openHealth(): void {
     this.activeTab.set('health');
-    void this.portalApi.refreshLiveModuleRegistry();
+    this.refreshHealth();
   }
 
   refreshHealth(): void {
-    this.catalog.refreshRegistry();
-    void this.portalApi.refreshAll();
+    if (this.healthRead || !this.auth.authenticated()) return;
+    this.healthRead = this.portalApi.refreshLiveModuleRegistry().finally(() => { this.healthRead = undefined; });
   }
 }
 
