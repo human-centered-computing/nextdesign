@@ -2,6 +2,12 @@
 
 <div
   class="nd-shell"
+  [class.nd-shell--horizon]="theme.mode() !== 'high-contrast'"
+  [class.nd-shell--horizon-lagoon]="theme.brand() === 'nextlife'"
+  [class.nd-shell--horizon-twilight]="theme.mode() === 'twilight'"
+  [class.nd-shell--horizon-night]="theme.mode() === 'dark'"
+  [class.nd-shell--horizon-default-side]="theme.sidebarStyle() === 'dark'"
+  [class.nd-shell--horizon-default-top]="theme.topbarStyle() === 'glass'"
   [class.nd-shell--collapsed]="theme.sidebarCollapsed()"
   [class.nd-shell--mobile-open]="theme.mobileSidebarOpen()"
 >
@@ -216,29 +222,20 @@
           (click)="theme.toggleMobileSidebar()"
           [attr.aria-label]="'nav.openMenu' | t"
         >
-          <span aria-hidden="true">☰</span>
+          <span aria-hidden="true"><svg class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h10M5 17h14"/></svg></span>
         </button>
       </div>
 
       <div class="nd-topbar__center">
-        <a routerLink="/home" class="nd-center-logo-link" [attr.aria-label]="'nav.home' | t">
-          @if (!logoFailed()) {
-            <img
-              src="assets/logos/logo.svg"
-              alt="NextLife"
-              class="nd-center-logo"
-              (error)="onLogoError()"
-            />
-          } @else {
-            <span class="nd-brand-fallback" aria-hidden="true">NL</span>
-          }
+        <a routerLink="/home" class="nd-center-logo-link">
+          <nl-brand-wordmark />
         </a>
       </div>
 
       <!-- Global Controls: Language Combobox + Notices + NextID Entry -->
       <div class="nd-topbar__end">
         <label class="nd-lang-combobox">
-          <span aria-hidden="true">🌐</span>
+          <span aria-hidden="true"><svg class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.6" ry="8"/><path d="M4 12h16"/></svg></span>
           <select
             class="nd-lang-select"
             [disabled]="i18n.savingAccountLanguage()"
@@ -258,23 +255,40 @@
         <button
           type="button"
           class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm"
-          (click)="theme.setMode(theme.mode() === 'dark' ? 'light' : 'dark')"
-          [attr.aria-label]="'topbar.toggleTheme' | t"
-          [title]="'topbar.toggleTheme' | t"
+          (click)="theme.cycleMode()"
+          [attr.aria-label]="appearanceLabels[i18n.lang()]"
+          [title]="appearanceLabels[i18n.lang()]"
+          [disabled]="theme.mode() === 'high-contrast'"
         >
-          <span aria-hidden="true">{{ theme.mode() === 'dark' ? '☀' : '☾' }}</span>
+          <span aria-hidden="true">{{ theme.mode() === 'light' ? '☀' : theme.mode() === 'twilight' ? '◒' : '☾' }}</span>
         </button>
 
         <button
           type="button"
           class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm nd-notify-btn"
-          (click)="activityDrawerOpen.set(true)"
+          (click)="openNotifications()"
           [attr.aria-label]="'topbar.notifications' | t"
           [title]="'topbar.notifications' | t"
         >
-          <span aria-hidden="true">🔔</span>
+          <span aria-hidden="true"><svg class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 6-2 7-2 7h16s-2-1-2-7m-8 10a2 2 0 0 0 4 0"/></svg></span>
           @if(notify.unread();as count){<span class="nd-badge" aria-live="polite">{{count}}</span>}
         </button>
+
+        @if (canReadMessages()) {
+          <button
+            type="button"
+            class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm nd-notify-btn nd-message-btn"
+            (click)="openMessages()"
+            aria-haspopup="dialog"
+            aria-controls="workspace-messages"
+            [attr.aria-expanded]="messageDrawerOpen()"
+            [attr.aria-label]="messageCopy()[1]"
+            [title]="sampleMessageMode() ? sampleMessageCopy()[2] : messageCopy()[1]"
+          >
+            <span aria-hidden="true"><svg class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
+            @if (sampleMessageMode()) { <span class="nd-badge" [attr.aria-label]="sampleMessageCopy()[0]">3</span> }
+          </button>
+        }
 
         <div class="nd-profile-wrap">
           <button
@@ -346,8 +360,7 @@
         <div class="nd-footer__inner">
           <div class="nd-footer__main">
             <div class="nd-footer__brand">
-              <!-- NextLife Harran icon provided by the project founder. -->
-              <div class="nd-footer__logo-wrap"><img class="nd-footer__logo" src="assets/nextdesign/nextlife-harran-icon.png" alt="NextLife Harran" width="480" height="480"></div>
+              <div class="nd-footer__logo-wrap"><img class="nd-footer__logo" src="assets/logos/nextlife-mark.svg?v=three-centers" alt="NextLife" width="480" height="480"></div>
               <span class="nd-footer__field">{{ 'app.tagline' | t }}</span>
             </div>
       
@@ -403,3 +416,22 @@
 >
   @if(activityDrawerOpen()){<nl-notification-drawer />}
 </nd-slide-drawer>
+
+
+@if (canReadMessages()) {
+  <nd-slide-drawer id="workspace-messages"
+    [open]="messageDrawerOpen()"
+    [title]="messageCopy()[1]"
+    [subtitle]="catalog.institution()"
+    [closeLabel]="messageCopy()[2]"
+    (closed)="messageDrawerOpen.set(false)"
+  >
+    @if (sampleMessageMode()) {
+      <span class="nd-unwired-module" [attr.aria-label]="sampleMessageCopy()[2]" [title]="sampleMessageCopy()[2]">NextMessage</span>
+      <h3>{{ sampleMessageCopy()[3] }}</h3>
+      <p>{{ sampleMessageCopy()[4] }}</p>
+    } @else {
+      <p role="status">{{ messageCopy()[3] }}</p>
+    }
+  </nd-slide-drawer>
+}

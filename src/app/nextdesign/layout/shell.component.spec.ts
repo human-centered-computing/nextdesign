@@ -14,11 +14,12 @@ afterEach(()=>TestBed.resetTestingModule());
 describe('module context across contribution and result pages',()=>{
  it('keeps the selected module when opening its contributions or results',()=>{
   const navigateByUrl=vi.fn();
+  const messagePermission=signal(false);
   TestBed.configureTestingModule({imports:[ShellComponent],providers:[
    {provide:Router,useValue:{url:'/nextai',events:new Subject(),navigateByUrl}},
    {provide:ThemeService,useValue:{}},{provide:I18nService,useValue:{}},
    {provide:ModuleCatalogService,useValue:{findById:(id:string)=>['nextai','nextvoice'].includes(id)?{id,name:id,route:'/'+id,icon:id==='nextvoice'?'VC':'AI',sectionKey:'nav.section.analysis'}:undefined}},
-   {provide:AuthSessionService,useValue:{}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
+   {provide:AuthSessionService,useValue:{authenticated:()=>true,hasPermission:(permission:string)=>permission==="nextmessage.view" && messagePermission()}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
    {provide:NextNotifyService,useValue:{unread:signal(0)}}
   ]}).overrideComponent(ShellComponent,{set:{template:'',imports:[]}});
   const shell=TestBed.createComponent(ShellComponent).componentInstance;
@@ -37,6 +38,14 @@ describe('module context across contribution and result pages',()=>{
    const nativeClick=new MouseEvent('click',{cancelable:true});shell.navigateModuleMenu(nativeClick,id,'/'+id);expect(nativeClick.defaultPrevented).toBe(false);
   }
   expect(navigateByUrl).not.toHaveBeenCalled();
+  shell.openMessages();expect(shell.messageDrawerOpen()).toBe(false);
+  messagePermission.set(true);
+  shell.openNotifications();shell.openMessages();
+  expect(shell.activityDrawerOpen()).toBe(false);
+  expect(shell.messageDrawerOpen()).toBe(true);
+  shell.openNotifications();
+  expect(shell.messageDrawerOpen()).toBe(false);
+  expect(shell.activityDrawerOpen()).toBe(true);
   const angularClick=new MouseEvent('click',{cancelable:true});shell.navigateModuleMenu(angularClick,'nextvoice','/nextvoice');expect(angularClick.defaultPrevented).toBe(true);expect(navigateByUrl).toHaveBeenCalledWith('/nextvoice');
  });
 });

@@ -64,14 +64,17 @@ export const MODULES = [
   'NextDocs', 'NextFlow', 'NextForm', 'NextID', 'NextIntegration', 'NextKnowledge',
   'NextLog', 'NextMessage', 'NextMonitor', 'NextNotify', 'NextOrg', 'NextPerson',
   'NextProject', 'NextReport', 'NextResult', 'NextRole', 'NextSearch', 'NextStorage',
-  'NextTask', 'NextView', 'NextVoice', 'NextVote'
+  'NextTask', 'NextView', 'NextVoice', 'NextVote',
+  'NextAgora', 'NextCode', 'NextCollect', 'NextConfig', 'NextContribution', 'NextCouncil',
+  'NextDesign', 'NextDevOps', 'NextHuman', 'NextHumanCenteredTransformationArchitect',
+  'NextLedger', 'NextOpenSource', 'NextRoadmap', 'NextSecurity', 'NextSupport'
 ] as const;
 
 const BASE_LANDING_COPY: Record<'tr' | 'en' | 'ar', LandingCopy> = {
   tr: {
     nav: ['Vizyon', 'Çalışma alanları', 'Etki modeli', 'Ekosistem'],
-    eyebrow: 'İNSAN MERKEZLİ DİJİTAL DÖNÜŞÜM',
-    title: 'Dijital yaşamın', accent: 'merkezinde insan.',
+    eyebrow: 'İNSAN MERKEZLİ DÖNÜŞÜM',
+    title: 'Yapay zekâ çağında', accent: 'insan merkezli dönüşüm.',
     lead: 'İnsanları, kurumları ve araştırmayı bir araya getiriyoruz. Birlikte düşünmek, sorumlu biçimde geliştirmek ve gerçek yaşamda fayda üretmek için.',
     explore: 'Yaklaşımımızı keşfet',
     principles: ['Katılım', 'Hesap verebilirlik', 'İnsan hakları'],
@@ -95,7 +98,7 @@ const BASE_LANDING_COPY: Record<'tr' | 'en' | 'ar', LandingCopy> = {
     noResults: 'Aramanıza uygun modül bulunamadı. Aramayı veya kategori seçimini değiştirin.',
     visionKicker: '01 / VİZYON',
     visionTitle: 'Teknolojiyi insanın yaşamıyla birlikte düşünmek.',
-    vision: 'NextLife; katılımı, emeğin görünürlüğünü ve birlikte çalışabilir dijital hizmetleri merkeze alan bir platform ve ekosistem girişimidir. Amacımız, kurumların dönüşümünü insanların ihtiyaçları ve haklarıyla birlikte ele almak.',
+    vision: 'NextLife: İnsan merkezli dönüşüm için geliştirilmiş açık kaynaklı bir platformdur. İnsan merkezli bilişimle insanların ihtiyaçlarına yanıt veren ve yaşamlarını iyileştiren çözümler geliştiriyoruz.',
     framework: 'NextLife Framework, bu vizyonun ortak mimarisini, modül tanımlarını, entegrasyon kurallarını ve araştırmadan uygulamaya geçiş çalışmalarını barındırır.',
     workspacesTitle: 'Düşünceden ortak üretime.',
     workspacesLead: 'Farklı alanlardaki problemler için belirsizlikleri birlikte tartışıyor, olası çözümleri kurgulayıp sınıyor ve kanıta dayalı projelerle hayata geçiriyoruz. Ortak amacımız insan merkezli dönüşüm.',
@@ -136,8 +139,8 @@ const BASE_LANDING_COPY: Record<'tr' | 'en' | 'ar', LandingCopy> = {
   },
   en: {
     nav: ['Vision', 'Workspaces', 'Impact model', 'Ecosystem'],
-    eyebrow: 'HUMAN-CENTERED DIGITAL TRANSFORMATION',
-    title: 'Digital life.', accent: 'People at its heart.',
+    eyebrow: 'HUMAN-CENTERED TRANSFORMATION',
+    title: 'In the age of AI', accent: 'human-centered transformation.',
     lead: 'Connecting people, organizations and research. To think together, develop responsibly and create value in everyday life.',
     explore: 'Explore our approach',
     principles: ['Participation', 'Accountability', 'Human rights'],
@@ -161,7 +164,7 @@ const BASE_LANDING_COPY: Record<'tr' | 'en' | 'ar', LandingCopy> = {
     noResults: 'No modules match your search. Try another term or category.',
     visionKicker: '01 / VISION',
     visionTitle: 'Thinking about technology through human experience.',
-    vision: 'NextLife is a platform and ecosystem initiative centered on participation, recognition of contributions and interoperable digital services. We aim to connect institutional transformation with people’s needs and rights.',
+    vision: 'NextLife: An open-source platform built for human-centered transformation. Through human-centered computing, we develop solutions that respond to people’s needs and improve their lives.',
     framework: 'NextLife Framework brings together the shared architecture, module specifications, integration conventions and research-to-practice work behind this vision.',
     workspacesTitle: 'From ideas to shared creation.',
     workspacesLead: 'Across different fields, we discuss uncertainties together, build and test possible solutions, and put them into practice through evidence-based projects. Our shared purpose is human-centered transformation.',
@@ -202,8 +205,8 @@ const BASE_LANDING_COPY: Record<'tr' | 'en' | 'ar', LandingCopy> = {
   },
   ar: {
     nav: ['الرؤية', 'مساحات العمل', 'نموذج الأثر', 'المنظومة'],
-    eyebrow: 'التحول الرقمي المتمحور حول الإنسان',
-    title: 'الحياة الرقمية.', accent: 'الإنسان في قلبها.',
+    eyebrow: 'التحول المتمحور حول الإنسان',
+    title: 'في عصر الذكاء الاصطناعي', accent: 'تحول متمحور حول الإنسان.',
     lead: 'نجمع الأفراد والمؤسسات والبحث العلمي للتفكير معاً والتطوير بمسؤولية وتحقيق فائدة في الحياة اليومية.',
     explore: 'اكتشف نهجنا',
     principles: ['المشاركة', 'المساءلة', 'حقوق الإنسان'],
@@ -227,7 +230,7 @@ const BASE_LANDING_COPY: Record<'tr' | 'en' | 'ar', LandingCopy> = {
     noResults: 'لا توجد وحدات تطابق بحثك. جرب عبارة أو فئة أخرى.',
     visionKicker: '01 / الرؤية',
     visionTitle: 'نفهم التكنولوجيا من خلال التجربة الإنسانية.',
-    vision: 'NextLife مبادرة لمنصة ومنظومة تركز على المشاركة وتقدير المساهمات والخدمات الرقمية القابلة للتكامل. نهدف إلى ربط التحول المؤسسي باحتياجات الناس وحقوقهم.',
+    vision: 'NextLife: منصة مفتوحة المصدر طُوّرت من أجل التحول المتمحور حول الإنسان. نستخدم الحوسبة المتمحورة حول الإنسان لتطوير حلول تستجيب لاحتياجات الناس وتحسّن حياتهم.',
     framework: 'يجمع NextLife Framework البنية المشتركة وتعريفات الوحدات وقواعد التكامل ومساحات الانتقال من البحث إلى التطبيق التي تدعم هذه الرؤية.',
     workspacesTitle: 'من الأفكار إلى الإنتاج المشترك.',
     workspacesLead: 'نناقش معًا أوجه عدم اليقين في مشكلات من مجالات مختلفة، ونصوغ الحلول المحتملة ونختبرها، ثم نطبقها عبر مشاريع قائمة على الأدلة. هدفنا المشترك هو التحول المتمحور حول الإنسان.',
@@ -269,8 +272,9 @@ const BASE_LANDING_COPY: Record<'tr' | 'en' | 'ar', LandingCopy> = {
 };
 
 // Untranslated German long-form content retains canonical English fallback.
-export const LANDING_COPY: Record<AppLanguage, LandingCopy> = { ...BASE_LANDING_COPY, ku: BASE_LANDING_COPY.en, es: BASE_LANDING_COPY.en, 'zh-CN': BASE_LANDING_COPY.en, ja: BASE_LANDING_COPY.en, de: {
+export const LANDING_COPY: Record<AppLanguage, LandingCopy> = { ...BASE_LANDING_COPY, ku: { ...BASE_LANDING_COPY.en, vision: 'NextLife: Platformeke çavkaniya vekirî ye ji bo veguhertina mirov-navendî. Bi bilişîna mirov-navendî em çareseriyên ku bersiva pêdiviyên mirovan didin û jiyana wan baştir dikin pêş dixin.' }, es: { ...BASE_LANDING_COPY.en, vision: 'NextLife: Una plataforma de código abierto para la transformación centrada en las personas. Mediante la informática centrada en las personas, desarrollamos soluciones que responden a sus necesidades y mejoran sus vidas.' }, 'zh-CN': { ...BASE_LANDING_COPY.en, vision: 'NextLife: 一个为以人为中心的转型而开发的开源平台。我们通过以人为中心的计算，开发回应人们需求、改善人们生活的解决方案。' }, ja: { ...BASE_LANDING_COPY.en, vision: 'NextLife: 人間中心の変革のために開発されたオープンソースのプラットフォームです。人間中心のコンピューティングを通じて、人々のニーズに応え、暮らしをより良くする解決策を開発します。' }, de: {
   ...BASE_LANDING_COPY.en,
+  vision: 'NextLife: Eine Open-Source-Plattform für menschenzentrierte Transformation. Mit menschenzentrierter Informatik entwickeln wir Lösungen, die auf die Bedürfnisse der Menschen eingehen und ihr Leben verbessern.',
   workspacesTitle: 'Von Ideen zur gemeinsamen Umsetzung.',
   workspacesLead: 'Wir diskutieren Unsicherheiten in unterschiedlichen Bereichen, entwerfen und prüfen mögliche Lösungen und setzen sie in evidenzbasierten Projekten um. Unser gemeinsames Ziel ist eine menschenzentrierte Transformation.',
   workspaces: [

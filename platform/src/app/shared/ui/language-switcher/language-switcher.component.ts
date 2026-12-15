@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { AppLanguage, I18nService } from '../../../core/i18n/i18n.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
@@ -8,26 +8,24 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <div class="language-switcher" role="group" [attr.aria-label]="'common.language' | translate">
-      @for (language of i18n.languages; track language.code) {
-        <button
-          type="button"
-          [class.active]="i18n.language() === language.code"
-          [attr.aria-pressed]="i18n.language() === language.code"
-          [attr.title]="language.label"
-          (click)="select(language.code)"
-        >
-          {{ language.shortLabel }}
-        </button>
-      }
-    </div>
+    <label class="language-switcher">
+      <span aria-hidden="true">🌐</span>
+      <select #languageMenu [attr.aria-label]="'common.language' | translate"
+        [value]="i18n.language()" (change)="select(languageMenu.value)">
+        @for (language of i18n.languages; track language.code) {
+          <option [value]="language.code" [selected]="language.code === i18n.language()"
+            [attr.lang]="language.code" dir="auto">{{ language.label }}</option>
+        }
+      </select>
+    </label>
   `
 })
 export class LanguageSwitcherComponent {
   readonly i18n = inject(I18nService);
 
-  select(language: AppLanguage): void {
-    this.i18n.setLanguage(language);
+  select(code: string): void {
+    const choice = this.i18n.languages.find(language => language.code === code);
+    if (choice) this.i18n.setLanguage(choice.code);
   }
 }
 
