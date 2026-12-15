@@ -42,10 +42,10 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         </dialog>
       </div>
     }
-    <section class="nd-card home-hero workspace-arrival">
+    <section class="nd-card home-hero workspace-arrival" [attr.data-entry-tone]="dailyStatus().tone" aria-labelledby="workspace-entry-title">
       <div class="home-hero__body">
         <p class="workspace-kicker">NextLife <span aria-hidden="true">/</span> {{ todayDate() }}</p>
-        <h1 class="home-hero__title">{{ todayCopy()[0] }}</h1>
+        <h1 class="home-hero__title" id="workspace-entry-title">{{ todayCopy()[0] }}</h1>
         <p class="home-hero__desc workspace-day-line" aria-live="polite" [attr.data-tone]="dailyStatus().tone">
           {{ dailyStatus().text }}
         </p>
@@ -64,14 +64,21 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
           }
         </div>
       </div>
-      <svg class="home-horizon" aria-hidden="true" focusable="false" viewBox="0 0 520 350" preserveAspectRatio="xMidYMid slice" fill="none">
-        <path class="horizon-terrain" d="M-40 310 Q108 274 159 214 T315 141 T558 59 M-40 329 Q108 293 159 233 T315 160 T558 78 M-40 348 Q108 312 159 252 T315 179 T558 97 M-40 367 Q108 331 159 271 T315 198 T558 116 M-40 386 Q108 350 159 290 T315 217 T558 135"/>
-        <ellipse class="horizon-orbit" cx="338" cy="153" rx="145" ry="77" transform="rotate(-29 338 153)"/>
-        <ellipse class="horizon-orbit" cx="338" cy="153" rx="113" ry="93" transform="rotate(34 338 153)"/>
-        <circle class="horizon-point" cx="219" cy="158" r="7"/>
-        <circle class="horizon-point" cx="445" cy="111" r="8"/>
-        <circle class="horizon-human" cx="337" cy="151" r="17"/>
-      </svg>
+      <div class="workspace-entry-art" aria-hidden="true">
+        <svg viewBox="0 0 420 236" fill="none" focusable="false">
+          <g class="entry-field">
+            <path d="M22 185C74 122 128 201 200 143S312 73 402 110M22 199C78 136 134 213 203 156S309 87 402 125M22 213C86 151 140 225 209 170S315 104 402 141"/>
+            <ellipse cx="213" cy="119" rx="158" ry="63" transform="rotate(-17 213 119)"/>
+            <ellipse cx="213" cy="119" rx="144" ry="81" transform="rotate(17 213 119)"/>
+            <path d="M85 89L210 162L333 73M85 89L333 73"/>
+            <circle cx="85" cy="89" r="25"/><circle cx="210" cy="162" r="35"/><circle cx="333" cy="73" r="28"/>
+          </g>
+          <circle class="entry-node entry-node--deep" cx="85" cy="89" r="12"/>
+          <circle class="entry-node entry-node--human" cx="210" cy="162" r="15"/>
+          <path class="entry-node entry-node--light" d="M333 55l18 18-18 18-18-18z"/>
+          <path class="entry-cross" d="M210 153v18m-9-9h18M110 37h8m-4-4v8M305 180h8m-4-4v8"/>
+        </svg>
+      </div>
     </section>
 
     <div class="workspace-console">
@@ -171,10 +178,10 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         <div class="card-grid">
           @for (mod of filteredModules(); track mod.id) {
             <article class="nd-card nd-card--interactive mod-card catalog-choice">
-              <div class="card-row">
+              <div class="card-row workspace-tile-head">
                 <div class="mod-identity">
                   <span
-                    class="module-avatar"
+                    class="module-avatar" aria-hidden="true"
                     [class.module-avatar--pinned]="catalog.isPinned(mod.id)"
                     [class.module-avatar--muted]="mod.maturity === 'planned' && !catalog.isPinned(mod.id)"
                   >
@@ -349,9 +356,9 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         <div class="pinned-grid">
           @for (mod of filteredPinned(); track mod.id) {
             <article class="nd-card nd-card--interactive mod-card workspace-module-card">
-              <div class="card-row">
+              <div class="card-row workspace-tile-head">
                 <div class="mod-identity">
-                  <span class="module-avatar module-avatar--pinned">{{ mod.icon }}</span>
+                  <span class="module-avatar module-avatar--pinned" aria-hidden="true">{{ mod.icon }}</span>
                   <div class="mod-meta">
                     <h3>{{ mod.name }}</h3>
 
