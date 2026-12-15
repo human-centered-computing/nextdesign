@@ -17,7 +17,7 @@ import { NextNotifyService, type Inbox } from '@platform/features/nextnotify/nex
 describe('personal NextLife home', () => {
   const lang = signal<NdLang>('tr');
   const allow = signal(new Set<string>());
-  const modules = signal<{route:string}[]>([]);
+  const modules = signal<{route:string; id?:string; name?:string}[]>([]);
   const healthSnapshot=signal<{ids:Set<string>;checkedAt:string}|null>(null);
   const refresh=vi.fn(async () => {});
   const pinned=signal(false);
@@ -31,7 +31,7 @@ describe('personal NextLife home', () => {
     lang.set('tr');
     healthSnapshot.set({ids:new Set(['nextlog']),checkedAt:'2026-12-15T00:00:00Z'}); refresh.mockClear(); pinned.set(false); togglePin.mockClear();
     allow.set(new Set(['nextlog.view','nextrole.view','nextorg.view','nextnotify.view']));
-    modules.set([{route:'/nextlog'},{route:'/nextnotify'},{route:'/nextvoice'},{route:'/nextorg'}]);
+    modules.set([{route:'/nextlog'},{route:'/nextnotify'},{route:'/nextvoice',id:'nextvoice',name:'NextVoice'},{route:'/nextorg'}]);
     identity.set({id:'devtest'}); revision.set(0); inbox.mockReset(); voiceList.mockReset();voiceList.mockReturnValue(of({items:[]}));
     inbox.mockResolvedValue({items:[],total:0,page:0,size:3,unread:0});
     TestBed.configureTestingModule({ imports:[HomePageComponent], providers: [provideRouter([]),
@@ -152,7 +152,21 @@ describe('personal NextLife home', () => {
     healthSnapshot.set({ids:new Set(['nextlog','nextorg']),checkedAt:'2026-12-15T00:00:00Z'});
     expect(page.dailyStatus()).toEqual({tone:'warning',text:'Yoğun bir gün: 6 bildirim işlemini bekliyor.'});
     page.operations.reload(); fixture.detectChanges(); await fixture.whenStable();
-    expect(page.dailyStatus()).toEqual({tone:'warning',text:'Takip ettiğin 1 geri bildirim yanıtını bekliyor.'});
+    expect(page.dailyStatus()).toEqual({tone:'warning',text:'NextVoice · Takip ettiğin 1 geri bildirim yanıtını bekliyor.'});
+  });
+  it('names authorized sources and distinguishes assigned feedback from a response request', async () => {
+    const notice={id:'action',source:'nextvoice',target:'thread',title:'Private title',preview:'',category:'status',priority:'action' as const,created_at:'2026-01-01',read_at:null,dismissed_at:null,href:null};
+    healthSnapshot.set({ids:new Set(['nextlog','nextorg']),checkedAt:'2026-12-15T00:00:00Z'});
+    inbox.mockResolvedValueOnce({items:[notice,{...notice,id:'other',source:'Unknown module'}],total:2,page:0,size:3,unread:2});
+    voiceList.mockReturnValueOnce(of({items:[{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',title:'Private case',trackingNumber:'NV-02',status:'ASSIGNED'}]}));
+    const fixture=TestBed.createComponent(HomePageComponent);
+    fixture.detectChanges(); await fixture.whenStable();
+    const page=fixture.componentInstance;
+    expect(page.dailyStatus()).toEqual({tone:'info',text:'NextVoice · İşlem gerektiren 2 bildirimin var.'});
+    page.operations.reload(); fixture.detectChanges(); await fixture.whenStable();
+    expect(page.dailyStatus()).toEqual({tone:'info',text:'NextVoice · Takip ettiğin 1 geri bildirim ilgili birime yönlendirildi.'});
+    modules.update(list=>list.filter(module=>module.id!=='nextvoice')); fixture.detectChanges();
+    expect(page.dailyStatus().text).not.toContain('NextVoice');
   });
   it('keeps the home prompts localized in all eight languages', () => {
     const page = TestBed.runInInjectionContext(() => new HomePageComponent());

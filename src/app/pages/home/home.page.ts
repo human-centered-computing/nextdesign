@@ -450,16 +450,27 @@ export class HomePageComponent {
     .toLocaleDateString(this.i18n.lang(),{day:'numeric',month:'long',weekday:'long'}));
   readonly dailyStatus = computed(() => {
     const lines = WORKSPACE_DAILY_LINES[this.i18n.lang()];
-    const count = this.operations.hasValue() ? this.operations.value().total : 0;
-    const follow = this.following.hasValue() ? this.following.value() : [];
+    const inbox = this.canReadOperations() && this.operations.hasValue() ? this.operations.value() : undefined;
+    const count = inbox?.total ?? 0;
+    const follow = this.canReadFollowing() && this.following.hasValue() ? this.following.value() : [];
     const format = (n:number) => n.toLocaleString(this.i18n.lang());
     const offline = this.offlineModules();
     const awaiting = follow.filter(record=>record.status==='RESOLVED' && record.closureState==='REQUESTED').length;
+    const assigned = follow.filter(record=>record.status==='ASSIGNED').length;
+    const sourceNames = new Set<string>();
+    for (const item of inbox?.items ?? []) {
+      const source = typeof item.source === 'string' ? item.source.trim().toLowerCase() : '';
+      const module = this.catalog.navModules().find(module => module.id?.toLowerCase() === source || module.name?.toLowerCase() === source);
+      if (module?.name) sourceNames.add(module.name);
+    }
+    const sources = [...sourceNames].slice(0,2).join(', ');
+    const actionLine = (index:0|2) => (sources ? sources + ' · ' : '') + lines[index].replace('{n}',format(count));
     if (offline.length) return {tone:'danger',text:this.todayCopy()[2]+' '+offline.join(', ')+'.'};
-    if (count >= 5) return {tone:'warning',text:lines[0].replace('{n}',format(count))};
-    if (awaiting) return {tone:'warning',text:lines[1].replace('{n}',format(awaiting))};
-    if (count) return {tone:'info',text:lines[2].replace('{n}',format(count))};
-    if (follow.length) return {tone:'info',text:lines[3].replace('{n}',format(follow.length))};
+    if (count >= 5) return {tone:'warning',text:actionLine(0)};
+    if (awaiting) return {tone:'warning',text:'NextVoice · '+lines[1].replace('{n}',format(awaiting))};
+    if (count) return {tone:'info',text:actionLine(2)};
+    if (assigned) return {tone:'info',text:'NextVoice · '+lines[4].replace('{n}',format(assigned))};
+    if (follow.length) return {tone:'info',text:'NextVoice · '+lines[3].replace('{n}',format(follow.length))};
     if (!this.portalApi.healthSnapshot() || !this.knownHealthCount()) return {tone:'neutral',text:this.todayCopy()[1]};
     return {tone:'success',text:this.todayCopy()[3]};
   });

@@ -56,14 +56,14 @@ export const WORKSPACE_TODAY_COPY: Record<keyof typeof HOME_WORKSPACE_COPY, Oper
   'zh-CN': ['今日状态','目前没有已核实的服务状态。','上次检查时无法访问：','上次检查确认的服务均在线。','上次检查：','搜索'],
 };
 
-type DailyLines = readonly [string,string,string,string];
+type DailyLines = readonly [string,string,string,string,string];
 export const WORKSPACE_DAILY_LINES: Record<keyof typeof HOME_WORKSPACE_COPY, DailyLines> = {
-  tr: ['Yoğun bir gün: {n} bildirim işlemini bekliyor.','Takip ettiğin {n} geri bildirim yanıtını bekliyor.','İşlem gerektiren {n} bildirimin var.','Son {n} geri bildirimin takip bölümünde.'],
-  en: ['A busy day: {n} notifications need action.','{n} feedback records you follow need your response.','{n} notifications need action.','Your latest {n} feedback records are under Following.'],
-  de: ['Viel zu tun: {n} Benachrichtigungen erfordern eine Aktion.','{n} verfolgte Rückmeldungen warten auf deine Antwort.','{n} Benachrichtigungen erfordern eine Aktion.','Deine letzten {n} Rückmeldungen findest du unter „In Beobachtung“.'],
-  ar: ['يوم حافل: {n} من الإشعارات تتطلب إجراءً.','{n} من الملاحظات التي تتابعها تنتظر ردك.','{n} من الإشعارات تتطلب إجراءً.','آخر {n} من ملاحظاتك في قسم المتابعة.'],
-  ku: ['Rojeke mijûl: {n} agahdarî çalakiyê dixwazin.','{n} nêrîn bersiva te li bendê ne.','{n} agahdarî çalakiyê dixwazin.','{n} nêrînên te yên dawî di şopandinê de ne.'],
-  es: ['Un día intenso: {n} notificaciones requieren acción.','{n} registros de comentarios que sigues esperan tu respuesta.','{n} notificaciones requieren acción.','Tus últimos {n} comentarios están en seguimiento.'],
-  ja: ['対応が必要な通知が {n} 件あります。','フォロー中のフィードバック {n} 件が返答を待っています。','対応が必要な通知があります（{n} 件）。','最近のフィードバック {n} 件はフォロー中にあります。'],
-  'zh-CN': ['今天较忙：有 {n} 条通知待处理。','你跟进的 {n} 条反馈等待回复。','有 {n} 条通知需要处理。','最近的 {n} 条反馈可在跟进中查看。'],
+  tr: ['Yoğun bir gün: {n} bildirim işlemini bekliyor.','Takip ettiğin {n} geri bildirim yanıtını bekliyor.','İşlem gerektiren {n} bildirimin var.','Son {n} geri bildirimin takip bölümünde.','Takip ettiğin {n} geri bildirim ilgili birime yönlendirildi.'],
+  en: ['A busy day: {n} notifications need action.','{n} feedback records you follow need your response.','{n} notifications need action.','Your latest {n} feedback records are under Following.','{n} feedback records you follow have been assigned to a team.'],
+  de: ['Viel zu tun: {n} Benachrichtigungen erfordern eine Aktion.','{n} verfolgte Rückmeldungen warten auf deine Antwort.','{n} Benachrichtigungen erfordern eine Aktion.','Deine letzten {n} Rückmeldungen findest du unter „In Beobachtung“.','{n} verfolgte Rückmeldungen wurden einem Team zugewiesen.'],
+  ar: ['يوم حافل: {n} من الإشعارات تتطلب إجراءً.','{n} من الملاحظات التي تتابعها تنتظر ردك.','{n} من الإشعارات تتطلب إجراءً.','آخر {n} من ملاحظاتك في قسم المتابعة.','أُحيلت {n} من الملاحظات التي تتابعها إلى الفريق المعني.'],
+  ku: ['Rojeke mijûl: {n} agahdarî çalakiyê dixwazin.','{n} nêrîn bersiva te li bendê ne.','{n} agahdarî çalakiyê dixwazin.','{n} nêrînên te yên dawî di şopandinê de ne.','{n} ji nêrînên ku dişopînî ji bo tîma têkildar hatin şandin.'],
+  es: ['Un día intenso: {n} notificaciones requieren acción.','{n} registros de comentarios que sigues esperan tu respuesta.','{n} notificaciones requieren acción.','Tus últimos {n} comentarios están en seguimiento.','Se han asignado a un equipo {n} comentarios que sigues.'],
+  ja: ['対応が必要な通知が {n} 件あります。','フォロー中のフィードバック {n} 件が返答を待っています。','対応が必要な通知があります（{n} 件）。','最近のフィードバック {n} 件はフォロー中にあります。','フォロー中のフィードバック {n} 件が担当部署に割り当てられました。'],
+  'zh-CN': ['今天较忙：有 {n} 条通知待处理。','你跟进的 {n} 条反馈等待回复。','有 {n} 条通知需要处理。','最近的 {n} 条反馈可在跟进中查看。','你跟进的 {n} 条反馈已分配给相关团队。'],
 };
