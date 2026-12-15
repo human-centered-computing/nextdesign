@@ -26,6 +26,14 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="workspace-home">
+    <div class="workspace-topline">
+      <p class="workspace-kicker">NextLife <span aria-hidden="true">/</span> {{ todayDate() }}</p>
+      <div class="workspace-topline__actions">
+        @if (authorizedRoutes().has('/nextdesign')) {
+          <a routerLink="/nextdesign" class="nd-btn nd-btn--ghost">
+            <span aria-hidden="true">◈</span> {{ consoleCopy()[9] }}
+          </a>
+        }
     @if (canReadMessages()) {
       <div class="workspace-message-entry">
         <button #messageTrigger type="button" class="nd-btn nd-btn--soft" aria-haspopup="dialog" aria-controls="workspace-messages"
@@ -42,9 +50,10 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         </dialog>
       </div>
     }
+      </div>
+    </div>
     <section class="nd-card home-hero workspace-arrival" [attr.data-entry-tone]="dailyStatus().tone" aria-labelledby="workspace-entry-title">
       <div class="home-hero__body">
-        <p class="workspace-kicker">NextLife <span aria-hidden="true">/</span> {{ todayDate() }}</p>
         <h1 class="home-hero__title workspace-day-line" id="workspace-entry-title"
           aria-live="polite" aria-atomic="true" [attr.data-tone]="dailyStatus().tone">{{ dailyStatus().text }}</h1>
         <div class="home-hero__actions">
