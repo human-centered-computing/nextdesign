@@ -2,8 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-export type NdColorMode = 'light' | 'dark' | 'high-contrast';
-export type NdBrandPreset = 'nextlife' | 'anatolia' | 'civic' | 'cobalt' | 'plum' | 'slate' | 'custom';
+const VIEW_MODES = ['light', 'twilight', 'dark', 'high-contrast'] as const;
+export type NdColorMode = typeof VIEW_MODES[number];
+export const TWILIGHT_LABEL = { tr: 'Alacakaranlık', en: 'Twilight', de: 'Dämmerung', ar: 'الشفق', ku: 'Şeveq', es: 'Crepúsculo', ja: '薄暮', 'zh-CN': '暮光' } as const;
+export const APPEARANCE_LABEL = { tr: 'Görünümü değiştir', en: 'Change appearance', de: 'Darstellung wechseln', ar: 'تغيير المظهر', ku: 'Xuyangê biguherîne', es: 'Cambiar apariencia', ja: '外観を切り替える', 'zh-CN': '切换外观' } as const;
+export type NdBrandPreset = 'nextlife' | 'anatolia' | 'civic' | 'cobalt' | 'plum' | 'slate' | 'lumen' | 'terracotta' | 'tidal' | 'orchid' | 'custom';
+export const WORKSPACE_LAYOUTS = ['horizon', 'atelier', 'reading', 'control', 'forum'] as const;
+export type NdWorkspaceLayout = typeof WORKSPACE_LAYOUTS[number];
 export type NdDensity = 'comfortable' | 'compact';
 export type NdSidebarStyle = 'dark' | 'brand' | 'light';
 export type NdSidebarPosition = 'start' | 'end';
@@ -45,6 +50,7 @@ export interface StarColorOption {
 export interface CustomThemeConfig {
   mode: NdColorMode;
   brand: NdBrandPreset;
+  workspaceLayout: NdWorkspaceLayout;
   density: NdDensity;
   sidebarStyle: NdSidebarStyle;
   sidebarPosition: NdSidebarPosition;
@@ -89,6 +95,7 @@ const PROFILES_STORAGE_KEY = 'nd_saved_profiles_v1';
 const DEFAULT_CONFIG: CustomThemeConfig = {
   mode: 'light',
   brand: 'nextlife',
+  workspaceLayout: 'horizon',
   density: 'comfortable',
   sidebarStyle: 'dark',
   sidebarPosition: 'start',
@@ -180,7 +187,11 @@ export class ThemeService {
       swatchPrimary: '#334155',
       swatchSidebar: '#0f172a',
       swatchAccent: '#38bdf8'
-    }
+    },
+    { id: 'lumen', name: 'Lumen Paper', institutionHint: 'Quiet and focused', swatchPrimary: '#54504c', swatchSidebar: '#262427', swatchAccent: '#c2b8ab' },
+    { id: 'terracotta', name: 'Terracotta Clay', institutionHint: 'Warm and earthy', swatchPrimary: '#9d452e', swatchSidebar: '#39211e', swatchAccent: '#efaa85' },
+    { id: 'tidal', name: 'Tidal Blue', institutionHint: 'Calm and airy', swatchPrimary: '#285986', swatchSidebar: '#142b42', swatchAccent: '#8cc7e7' },
+    { id: 'orchid', name: 'Orchid Dusk', institutionHint: 'Vivid and creative', swatchPrimary: '#85477b', swatchSidebar: '#341e36', swatchAccent: '#eab2e0' }
   ];
 
   readonly starColors: StarColorOption[] = [
@@ -193,6 +204,7 @@ export class ThemeService {
 
   readonly mode = signal<NdColorMode>(DEFAULT_CONFIG.mode);
   readonly brand = signal<NdBrandPreset>(DEFAULT_CONFIG.brand);
+  readonly workspaceLayout = signal<NdWorkspaceLayout>(DEFAULT_CONFIG.workspaceLayout);
   readonly density = signal<NdDensity>(DEFAULT_CONFIG.density);
   readonly sidebarStyle = signal<NdSidebarStyle>(DEFAULT_CONFIG.sidebarStyle);
   readonly sidebarPosition = signal<NdSidebarPosition>(DEFAULT_CONFIG.sidebarPosition);
@@ -328,6 +340,7 @@ export class ThemeService {
     return {
       mode: this.mode(),
       brand: this.brand(),
+      workspaceLayout: this.workspaceLayout(),
       density: this.density(),
       sidebarStyle: this.sidebarStyle(),
       sidebarPosition: this.sidebarPosition(),
@@ -361,8 +374,9 @@ export class ThemeService {
   }
 
   applyConfig(p: Partial<CustomThemeConfig>): void {
-    if (p.mode) this.mode.set(p.mode);
+    if (p.mode) this.setMode(p.mode);
     if (p.brand) this.brand.set(p.brand);
+    if (p.workspaceLayout) this.setWorkspaceLayout(p.workspaceLayout);
     if (p.density) this.density.set(p.density);
     if (p.sidebarStyle) this.sidebarStyle.set(p.sidebarStyle);
     if (p.sidebarPosition) this.sidebarPosition.set(p.sidebarPosition);
@@ -397,13 +411,12 @@ export class ThemeService {
   }
 
   setMode(mode: NdColorMode): void {
-    this.mode.set(mode);
+    if (VIEW_MODES.includes(mode)) this.mode.set(mode);
   }
 
   cycleMode(): void {
-    const order: NdColorMode[] = ['light', 'dark', 'high-contrast'];
-    const idx = order.indexOf(this.mode());
-    this.mode.set(order[(idx + 1) % order.length]);
+    const current = this.mode();
+    if (current !== 'high-contrast') this.setMode(current === 'light' ? 'twilight' : current === 'twilight' ? 'dark' : 'light');
   }
 
   setBrand(brand: NdBrandPreset): void {
@@ -468,6 +481,10 @@ export class ThemeService {
 
   setSidebarStyle(style: NdSidebarStyle): void {
     this.sidebarStyle.set(style);
+  }
+
+  setWorkspaceLayout(layout: NdWorkspaceLayout): void {
+    if (WORKSPACE_LAYOUTS.includes(layout)) this.workspaceLayout.set(layout);
   }
 
   setSidebarPosition(pos: NdSidebarPosition): void {
@@ -668,7 +685,14 @@ export class ThemeService {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
     root.setAttribute('data-nd-mode', cfg.mode);
+    if (cfg.mode === 'twilight') {
+      const pigment = cfg.brand === 'custom' ? cfg.customPrimary : this.brandPresets.find(p => p.id === cfg.brand)?.swatchPrimary;
+      root.style.setProperty('--nd-twilight-pigment', pigment && /^#[0-9a-f]{6}$/i.test(pigment) ? pigment : '#087f86');
+    } else {
+      root.style.removeProperty('--nd-twilight-pigment');
+    }
     root.setAttribute('data-nd-brand', cfg.brand);
+    root.setAttribute('data-nd-workspace-layout', cfg.workspaceLayout);
     root.setAttribute('data-nd-density', cfg.density);
     root.setAttribute('data-nd-sidebar-style', cfg.sidebarStyle);
     root.setAttribute('data-nd-sidebar-pos', cfg.sidebarPosition);
@@ -805,6 +829,12 @@ export class ThemeService {
     const bright = Math.max(l1, l2);
     const dark = Math.min(l1, l2);
     return Math.round(((bright + 0.05) / (dark + 0.05)) * 10) / 10;
+  }
+
+  /** Commit a user's explicit design before leaving the editor. */
+  saveCurrentPreferences(): void {
+    this.hasUserLocalOverride = true;
+    this.persist(this.snapshot());
   }
 
   private persist(cfg: CustomThemeConfig): void {

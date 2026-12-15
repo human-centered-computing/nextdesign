@@ -273,6 +273,16 @@ export class ModuleCatalogService implements OnDestroy {
     )
   );
 
+  /** The Home health view includes owned offline modules, never unauthorized rows. */
+  readonly authorizedHealthModules = computed(() => {
+    if (!this.auth.authenticated()) return [];
+    const allowed = ROLE_ALLOWED_MODULES[this.roleScope()];
+    return this.configuredHealthModules().filter(module =>
+      (!allowed || allowed.has(module.id)) &&
+      this.auth.hasPermission(module.id === 'nextvoice' || module.id === 'nextvoiceresponse'
+        ? undefined : module.permission || `${module.id}.view`));
+  });
+
   readonly totalPendingCount = computed(() => {
     const counts = this.pendingCounts();
     return this.navModules().reduce((sum, m) => sum + (counts[m.id] || 0), 0);

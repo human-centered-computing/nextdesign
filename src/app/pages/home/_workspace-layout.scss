@@ -1,0 +1,37 @@
+// Shared layout rules: Home and the editor preview differ only in scale.
+@mixin workspace($width, $tile) {
+  [data-home-layout] {
+    container: home-layout / inline-size;
+    --home-work-columns: minmax(0,1fr);
+    --home-card-columns: repeat(auto-fit,minmax(min(100%,#{$tile}),1fr));
+    --home-pin-column: 1 / -1;
+  }
+  [data-home-layout="reading"] {
+    --home-card-columns: minmax(0,1fr);
+  }
+  [data-home-layout="control"] {
+    --home-card-columns: repeat(auto-fit,minmax(min(100%,calc(#{$tile} * .75)),1fr));
+  }
+  [data-home-layout="atelier"] {
+    --home-card-columns: repeat(auto-fit,minmax(min(100%,calc(#{$tile} * 1.15)),1fr));
+  }
+  [data-home-layout] .nd-home-layout-work {
+    display:grid; grid-template-columns:var(--home-work-columns);
+  }
+  [data-home-layout] .nd-home-layout-pins { grid-column:var(--home-pin-column); }
+  [data-home-layout] .nd-home-layout-cards {
+    display:grid; grid-template-columns:var(--home-card-columns);
+  }
+  @container home-layout (min-width: #{$width}) {
+    [data-home-layout]:is([data-home-layout="horizon"],[data-home-layout="forum"]) .nd-home-layout-work {
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    [data-home-layout="atelier"] .nd-home-layout-work {
+      grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
+    }
+    [data-home-layout="control"] .nd-home-layout-work {
+      grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+    [data-home-layout="control"] .nd-home-layout-pins { grid-column:auto; }
+  }
+}

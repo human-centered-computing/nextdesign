@@ -103,6 +103,7 @@ export class NextLifePortalApiService {
   readonly apiBaseUrl = signal<string>('/api');
   readonly themeManifestUrl = signal<string>('/api/nextdesign/theme');
   readonly themeFallbackUrl = signal<string>('assets/nextdesign/theme-manifest.json');
+  readonly healthSnapshot = signal<{ ids: ReadonlySet<string>; checkedAt: string } | null>(null);
   readonly registrySource = signal<PortalDataSource>('local-fallback');
   readonly operationalSource = signal<PortalDataSource>('local-fallback');
   readonly operationalCards = signal<OperationalSummaryCard[]>(
@@ -156,7 +157,7 @@ export class NextLifePortalApiService {
       const res = await firstValueFrom(
         this.http.get<LiveModuleRegistryResponse>(`${this.apiBaseUrl()}/modules`)
       );
-      if (res && Array.isArray(res.modules)) {
+      if (res && Array.isArray(res.modules) && typeof res.checkedAt === 'string' && Number.isFinite(Date.parse(res.checkedAt)) && res.modules.every(m => m && typeof m.id === 'string')) {
         const liveIds = new Set(res.modules.map((m) => m.id.toLowerCase()));
         {
           const offline = this.catalog
@@ -168,12 +169,14 @@ export class NextLifePortalApiService {
         this.catalog.lastCheckedAt.set(
           res.checkedAt ? res.checkedAt.slice(11, 19) : new Date().toTimeString().slice(0, 8)
         );
+        this.healthSnapshot.set({ ids: liveIds, checkedAt: res.checkedAt });
         this.registrySource.set('live-api');
         return;
       }
     } catch {
       // Standalone mode without Harran module-registry container
     }
+    this.healthSnapshot.set(null);
     this.registrySource.set('local-fallback');
   }
 
