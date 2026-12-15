@@ -22,21 +22,23 @@ describe('LandingPageComponent', () => {
 
   it('explains the framework status without requiring authentication', () => {
     const fixture = TestBed.createComponent(LandingPageComponent);
+    TestBed.inject(I18nService).setLanguage('en');
     fixture.detectChanges();
     const page: HTMLElement = fixture.nativeElement;
-    expect(page.querySelector('h1')?.textContent).toContain('merkezinde insan.');
-    expect(page.textContent).toContain('Tasarım ve belgelendirme aşamasında');
-    expect(page.textContent).toContain('insan onayı gerektirir');
-    expect(page.textContent).toContain('Kurucu fikir ve tasarım yönü:');
-    expect(page.querySelectorAll('.module-grid a')).toHaveLength(28);
-    expect(page.querySelectorAll('.audience-card')).toHaveLength(3);
+    expect(page.querySelector('h1')?.textContent).toContain('Human-centered transformation');
+    for (const section of ['participate', 'agora-scene', 'developer', 'platform', 'workspaces', 'institutions']) {
+      expect(page.querySelector('#' + section)).not.toBeNull();
+    }
+    expect(page.querySelectorAll('.module-grid a')).toHaveLength(43);
     expect(page.querySelector('#module-search')).not.toBeNull();
-    expect(page.textContent).toContain('Kurumunuzun dijital yaşam platformu.');
-    expect(page.textContent).toContain('Kimlikten sürece, veriden karara tek platform.');
-    expect(page.textContent).toContain('NextCollect');
-    expect(page.textContent).toContain('NextConfig');
-    expect(page.textContent).toContain('Geliştirme yaşam döngüsünü tek platformda yönetin.');
-    expect(page.textContent).toContain('Güvenli erişim, merkezi denetim');
+    expect(page.querySelector('#agora-scene a')?.getAttribute('href')).toBe('/nextagora');
+    expect(page.querySelector('#developer a')?.getAttribute('href')).toBe('/nextdeveloper');
+    const theme = page.querySelector<HTMLButtonElement>('.landing-theme-toggle')!;
+    const initial = theme.getAttribute('aria-pressed');
+    expect(['true', 'false']).toContain(initial);
+    theme.click();
+    fixture.detectChanges();
+    expect(theme.getAttribute('aria-pressed')).toBe(initial === 'true' ? 'false' : 'true');
     const ids = Array.from(page.querySelectorAll('[id]'), (element) => element.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(auth.initialize).not.toHaveBeenCalled();
@@ -44,6 +46,7 @@ describe('LandingPageComponent', () => {
 
   it('shows an honest empty institution list rather than displaying setup profiles as adopters', () => {
     const fixture = TestBed.createComponent(LandingPageComponent);
+    TestBed.inject(I18nService).setLanguage('tr');
     fixture.detectChanges();
     const section: HTMLElement = fixture.nativeElement.querySelector('#institutions');
     expect(section.querySelector('h2')?.textContent).toContain('NextLife kullanan kurumlar');
@@ -71,7 +74,7 @@ describe('LandingPageComponent', () => {
     const component = fixture.componentInstance;
     component.selectCategory('identity');
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('.module-grid a')).toHaveLength(4);
+    expect(fixture.nativeElement.querySelectorAll('.module-grid a')).toHaveLength(6);
 
     const search: HTMLInputElement = fixture.nativeElement.querySelector('#module-search');
     search.value = 'NextID';
@@ -84,25 +87,28 @@ describe('LandingPageComponent', () => {
     search.dispatchEvent(new Event('input'));
     component.selectCategory('all');
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('.module-grid a')).toHaveLength(28);
+    expect(fixture.nativeElement.querySelectorAll('.module-grid a')).toHaveLength(43);
   });
 
-  it('updates content, document links and direction when the language changes', () => {
+  it('updates content and direction without changing module destinations', () => {
     const fixture = TestBed.createComponent(LandingPageComponent);
     const i18n = TestBed.inject(I18nService);
+    i18n.setLanguage('tr');
     fixture.detectChanges();
     const page: HTMLElement = fixture.nativeElement;
-    expect(page.querySelector('.module-grid a')?.getAttribute('href')).toMatch(/README.tr.md$/);
+    const initialHeading = page.querySelector('h1')?.textContent;
+    expect(initialHeading).toBeTruthy();
+    expect(page.querySelector('.module-grid a')?.getAttribute('href')).toBe('/nextai');
 
     i18n.setLanguage('en');
     fixture.detectChanges();
-    expect(page.querySelector('h1')?.textContent).toContain('People at its heart.');
-    expect(page.querySelector('#platform-overview-title')?.textContent).toContain("Your institution's digital life platform.");
-    expect(page.querySelector('.module-grid a')?.getAttribute('href')).toMatch(/README.md$/);
+    expect(page.querySelector('h1')?.textContent).toContain('Human-centered transformation');
+    expect(page.querySelector('h1')?.textContent).not.toBe(initialHeading);
+    expect(page.querySelector('.module-grid a')?.getAttribute('href')).toBe('/nextai');
 
     i18n.setLanguage('ar');
     fixture.detectChanges();
-    expect(page.querySelector('h1')?.textContent).toContain('الإنسان في قلبها.');
+    expect(page.querySelector('h1')?.textContent).toMatch(/[\u0600-\u06ff]/);
     expect(document.documentElement.dir).toBe('rtl');
     i18n.setLanguage('tr');
   });
