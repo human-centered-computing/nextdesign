@@ -67,3 +67,15 @@ export const WORKSPACE_DAILY_LINES: Record<keyof typeof HOME_WORKSPACE_COPY, Dai
   ja: ['対応が必要な通知が {n} 件あります。','フォロー中のフィードバック {n} 件が返答を待っています。','対応が必要な通知があります（{n} 件）。','最近のフィードバック {n} 件はフォロー中にあります。','フォロー中のフィードバック {n} 件が担当部署に割り当てられました。'],
   'zh-CN': ['今天较忙：有 {n} 条通知待处理。','你跟进的 {n} 条反馈等待回复。','有 {n} 条通知需要处理。','最近的 {n} 条反馈可在跟进中查看。','你跟进的 {n} 条反馈已分配给相关团队。'],
 };
+
+type ConsoleCopy = readonly [string,string,string,string,string,string,string,string];
+export const WORKSPACE_CONSOLE_COPY: Record<keyof typeof HOME_WORKSPACE_COPY, ConsoleCopy> = {
+  tr: ['Modüller, servis sağlığı ve kurumsal servisler','Mesajlar','Kapat','Kurum içi mesajlaşma henüz bu çalışma alanına bağlı değil.','Bugünkü işine modül dizininden başla.','Kişisel çalışma alanı','Doğrulanan servisler çalışıyor. Sıradaki işin için bir modül aç.','Diğer'],
+  en: ['Modules, service health and institutional services','Messages','Close','Internal messaging is not connected to this workspace yet.','Start today’s work from the module directory.','Personal workspace','Verified services are online. Open a module for your next task.','Other'],
+  de: ['Module, Dienststatus und institutionelle Dienste','Nachrichten','Schließen','Interne Nachrichten sind noch nicht mit diesem Arbeitsbereich verbunden.','Starte deine Arbeit im Modulverzeichnis.','Persönlicher Arbeitsbereich','Die geprüften Dienste sind online. Öffne ein Modul für deine nächste Aufgabe.','Sonstiges'],
+  ar: ['الوحدات وحالة الخدمات والخدمات المؤسسية','الرسائل','إغلاق','المراسلة الداخلية غير متصلة بمساحة العمل هذه بعد.','ابدأ عمل اليوم من دليل الوحدات.','مساحة العمل الشخصية','الخدمات التي تم التحقق منها متصلة. افتح وحدة لمهمتك التالية.','أخرى'],
+  ku: ['Modul, rewşa xizmetan û xizmetên sazî','Peyam','Bigire','Peyamên navxweyî hîn bi vê qada xebatê ve nehatine girêdan.','Ji pelrêça modulan dest bi xebata îroyîn bike.','Qada xebata kesane','Xizmetên piştrastkirî girêdayî ne. Ji bo karê xwe modulê vekin.','Yên din'],
+  es: ['Módulos, estado de servicios y servicios institucionales','Mensajes','Cerrar','La mensajería interna aún no está conectada a este espacio.','Empieza el trabajo de hoy en el directorio de módulos.','Espacio personal','Los servicios verificados están activos. Abre un módulo para tu siguiente tarea.','Otros'],
+  ja: ['モジュール、サービス稼働状況、組織サービス','メッセージ','閉じる','社内メッセージはこのワークスペースにまだ接続されていません。','モジュール一覧から今日の作業を始めましょう。','個人ワークスペース','確認済みのサービスは稼働中です。次の作業のモジュールを開きましょう。','その他'],
+  'zh-CN': ['模块、服务健康状态和机构服务','消息','关闭','内部消息尚未连接到此工作区。','从模块目录开始今天的工作。','个人工作区','已核实的服务均在线。打开一个模块开始下一项工作。','其他'],
+};

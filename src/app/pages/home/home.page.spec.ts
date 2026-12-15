@@ -35,7 +35,7 @@ describe('personal NextLife home', () => {
     identity.set({id:'devtest'}); revision.set(0); inbox.mockReset(); voiceList.mockReset();voiceList.mockReturnValue(of({items:[]}));
     inbox.mockResolvedValue({items:[],total:0,page:0,size:3,unread:0});
     TestBed.configureTestingModule({ imports:[HomePageComponent], providers: [provideRouter([]),
-      {provide:ModuleCatalogService,useValue:{navModules:modules,pinnedModules:()=>[],modules:()=>[{id:'nextlog',route:'/nextlog',name:'NextLog',maturity:'planned',descKey:'desc',sectionKey:'sec'}],isPinned:()=>pinned(),togglePin,activeCount:()=>0,plannedCount:()=>0,authorizedHealthModules:()=>allHealth.filter(m=>allow().has(m.id+'.view')),isModuleHealthy:(id:string)=>id==='nextlog',autoPoll:()=>false,lastCheckedAt:()=>'',serviceLinks:()=>[{id:'nextdocs',label:'NextDocs',category:'Documents',url:'https://example.invalid/docs'},{id:'nextlog',label:'NextLog',category:'Audit',url:'https://example.invalid/log'}]}},
+      {provide:ModuleCatalogService,useValue:{navModules:modules,pinnedModules:()=>[],modules:()=>[{id:'nextlog',route:'/nextlog',name:'NextLog',maturity:'planned',descKey:'desc',sectionKey:'sec',sectionLabel:'Analiz ve Sistem'}],isPinned:()=>pinned(),togglePin,activeCount:()=>0,plannedCount:()=>0,authorizedHealthModules:()=>allHealth.filter(m=>allow().has(m.id+'.view')),isModuleHealthy:(id:string)=>id==='nextlog',autoPoll:()=>false,lastCheckedAt:()=>'',serviceLinks:()=>[{id:'nextdocs',label:'NextDocs',category:'Documents',url:'https://example.invalid/docs'},{id:'nextlog',label:'NextLog',category:'Audit',url:'https://example.invalid/log'}]}},
       {provide:NextLifePortalApiService,useValue:{healthSnapshot,refreshLiveModuleRegistry:refresh}},
       {provide:AuthSessionService,useValue:{hasPermission:(p:string)=>allow().has(p),authenticated:()=>true,username:()=> 'Deneme'}},
       {provide:I18nService,useValue:{lang,t:(key:string)=>key}},
@@ -51,7 +51,7 @@ describe('personal NextLife home', () => {
     const root:HTMLElement=f.nativeElement;
     expect(root.querySelector('.workspace-operations')?.textContent).toContain('Okunmamış, işlem gerektiren bildirim yok.');
     expect(root.querySelector('.workspace-operations a')).toBeNull();
-    expect([...root.querySelectorAll('.workspace-section')].map(el=>el.id || 'operations')).toEqual(['operations','workspace-following','workspace-pins','workspace-tools']);
+    expect([...root.querySelectorAll('.workspace-section')].map(el=>el.id || 'operations')).toEqual(['workspace-tools','operations','workspace-following','workspace-pins']);
     identity.set({id:'devtest'}); f.detectChanges(); await f.whenStable();
     expect(inbox).toHaveBeenCalledTimes(1);
     expect(root.querySelector('.workspace-operations')?.textContent).not.toContain('PKCE');
@@ -123,24 +123,40 @@ describe('personal NextLife home', () => {
     modules.set([]); f.detectChanges();
     expect(root.querySelector('.follow-list a')).toBeNull();
   });
-  it('keeps independent searches across tabs and respects health permissions', () => {
+  it('shares directory search across tabs and respects health permissions', () => {
     const f=TestBed.createComponent(HomePageComponent);
     const page=f.componentInstance;
-    page.filterMode.set('all'); page.setSearch('modules','NextLog'); f.detectChanges();
+    page.filterMode.set('active'); page.setSearch('directory','Analiz ve Sistem'); f.detectChanges();
     const root:HTMLElement=f.nativeElement;
     expect(root.querySelector('.catalog-choice')?.textContent).toContain('NextLog');
+    expect(root.querySelector('.module-category')?.textContent).toContain('Analiz ve Sistem');
+    expect([...root.querySelectorAll('.tab-count')].map(el=>el.textContent?.trim())).toEqual(['1','0','0']);
+    page.setSearch('directory','NextLog'); f.detectChanges();
     page.activeTab.set('health'); f.detectChanges();
-    expect(root.querySelector<HTMLInputElement>('.workspace-tools-title .workspace-search input')?.value).toBe('');
-    page.setSearch('health','NextLog'); f.detectChanges();
+    expect(root.querySelector<HTMLInputElement>('.workspace-tools-title .workspace-search input')?.value).toBe('NextLog');
+    page.setSearch('directory','NextLog'); f.detectChanges();
     expect(root.querySelector('.health-grid')?.textContent).toContain('NextLog');
     expect(root.querySelector('.health-grid')?.textContent).not.toContain('NextOrg');
-    page.activeTab.set('services'); page.setSearch('services','NextLog'); f.detectChanges();
+    page.activeTab.set('services'); page.setSearch('directory','NextLog'); f.detectChanges();
     expect(root.querySelector('.service-card')?.textContent).toContain('NextLog');
     expect(root.querySelectorAll('.service-card')).toHaveLength(1);
     expect(root.querySelector<HTMLInputElement>('.workspace-tools-title .workspace-search input')?.value).toBe('NextLog');
-    page.setSearch('services','no matches'); f.detectChanges();
+    page.setSearch('directory','no matches'); f.detectChanges();
     expect(root.querySelectorAll('.service-card')).toHaveLength(0);
     expect(root.textContent).toContain(HOME_WORKSPACE_COPY.tr[9]);
+  });
+  it('shows a fixed in-page messaging entry only for permitted users', () => {
+    const f=TestBed.createComponent(HomePageComponent);
+    f.detectChanges();
+    const root:HTMLElement=f.nativeElement;
+    expect(root.querySelector('.workspace-message-entry')).toBeNull();
+    allow.update(current=>new Set([...current,'nextmessage.view'])); f.detectChanges();
+    const entry=root.querySelector('.workspace-message-entry')!;
+    expect(entry.querySelector('button')?.getAttribute('aria-controls')).toBe('workspace-messages');
+    expect(entry.querySelector('dialog')?.textContent).toContain('henüz bu çalışma alanına bağlı değil');
+    expect(entry.querySelector('a, textarea, input')).toBeNull();
+    allow.set(new Set()); f.detectChanges();
+    expect(root.querySelector('dialog')).toBeNull();
   });
   it('prioritizes verified service issues, then actual work volume and followed responses', async () => {
     const recordId='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';

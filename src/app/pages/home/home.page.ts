@@ -12,21 +12,36 @@ import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.serv
 import { NextVoiceService, type FeedbackSummary } from '@platform/features/nextvoice/nextvoice.service';
 import { I18nService as PlatformI18nService } from '@platform/core/i18n/i18n.service';
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
-import { StatusBadgeComponent } from '../../nextdesign/components/status-badge.component';
 
-import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_DAILY_LINES } from './workspace.copy';
+import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_DAILY_LINES, WORKSPACE_CONSOLE_COPY } from './workspace.copy';
 
 type CatalogFilter = 'active' | 'planned' | 'all';
-type SearchScope = 'operations' | 'following' | 'pinned' | HomeWorkspaceTab;
+type SearchScope = 'operations' | 'following' | 'pinned' | 'directory';
 type HomeWorkspaceTab = 'modules' | 'health' | 'services';
 
 @Component({
   selector: 'nd-home-page',
   standalone: true,
-  imports: [RouterLink, FormsModule, TranslatePipe, StatusBadgeComponent, NgTemplateOutlet],
+  imports: [RouterLink, FormsModule, TranslatePipe, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="workspace-home">
+    @if (canReadMessages()) {
+      <div class="workspace-message-entry">
+        <button #messageTrigger type="button" class="nd-btn nd-btn--soft" aria-haspopup="dialog" aria-controls="workspace-messages"
+          (click)="messagePanel.showModal()">
+          <span aria-hidden="true">✉</span> {{ consoleCopy()[1] }}
+        </button>
+        <dialog #messagePanel id="workspace-messages" class="workspace-message-dialog" aria-labelledby="workspace-messages-title"
+          (close)="messageTrigger.focus()">
+          <header>
+            <h2 id="workspace-messages-title">{{ consoleCopy()[1] }}</h2>
+            <button type="button" class="nd-btn nd-btn--soft" autofocus [attr.aria-label]="consoleCopy()[2]" (click)="messagePanel.close()">×</button>
+          </header>
+          <p role="status">{{ consoleCopy()[3] }}</p>
+        </dialog>
+      </div>
+    }
     <section class="nd-card home-hero workspace-arrival">
       <div class="home-hero__body">
         <p class="workspace-kicker">NextLife <span aria-hidden="true">/</span> {{ todayDate() }}</p>
@@ -59,6 +74,197 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
       </svg>
     </section>
 
+    <div class="workspace-console">
+    <!-- Structured Workspace Panel: Modules · Service Health · Institutional Services -->
+    <section class="nd-card workspace-panel workspace-section" id="workspace-tools">
+      <header class="workspace-tools-title">
+        <h2>{{ 'home.tab.modules' | t }}</h2>
+        <ng-container *ngTemplateOutlet="workspaceSearch; context:{scope:'directory', label:consoleCopy()[0]}" />
+      </header>
+      <div class="workspace-head">
+        <div class="nd-tabs" role="tablist">
+          <button
+            type="button"
+            class="nd-tab"
+            role="tab"
+            [attr.aria-selected]="activeTab() === 'modules'"
+            [class.nd-tab--active]="activeTab() === 'modules'"
+            (click)="activeTab.set('modules')"
+          >
+            {{ 'home.tab.modules' | t }}
+            <span class="tab-count">{{ directorySearching() ? filteredModules().length : catalog.modules().length }}</span>
+          </button>
+          <button
+            type="button"
+            class="nd-tab"
+            role="tab"
+            [attr.aria-selected]="activeTab() === 'health'"
+            [class.nd-tab--active]="activeTab() === 'health'"
+            (click)="openHealth()"
+          >
+            {{ 'home.tab.health' | t }}
+            <span class="tab-count">{{ directorySearching() ? filteredHealth().length : authorizedOnlineCount() + '/' + catalog.authorizedHealthModules().length }}</span>
+          </button>
+          <button
+            type="button"
+            class="nd-tab"
+            role="tab"
+            [attr.aria-selected]="activeTab() === 'services'"
+            [class.nd-tab--active]="activeTab() === 'services'"
+            (click)="activeTab.set('services')"
+          >
+            {{ 'home.tab.services' | t }}
+            <span class="tab-count">{{ directorySearching() ? filteredServices().length : catalog.serviceLinks().length }}</span>
+          </button>
+        </div>
+
+        @if (activeTab() === 'modules' && !directorySearching()) {
+          <div class="filter-pills" role="group" aria-label="Module maturity filter">
+            <button
+              type="button"
+              class="filter-pill"
+              [class.filter-pill--active]="filterMode() === 'active'"
+              (click)="filterMode.set('active')"
+            >
+              {{ 'home.filter.active' | t }} ({{ catalog.activeCount() }})
+            </button>
+            <button
+              type="button"
+              class="filter-pill"
+              [class.filter-pill--active]="filterMode() === 'planned'"
+              (click)="filterMode.set('planned')"
+            >
+              {{ 'home.filter.planned' | t }} ({{ catalog.plannedCount() }})
+            </button>
+            <button
+              type="button"
+              class="filter-pill"
+              [class.filter-pill--active]="filterMode() === 'all'"
+              (click)="filterMode.set('all')"
+            >
+              {{ 'home.filter.all' | t }} ({{ catalog.modules().length }})
+            </button>
+          </div>
+        } @else if (activeTab() === 'health') {
+          <div class="health-controls">
+            <label class="poll-toggle">
+              <input
+                type="checkbox"
+                [ngModel]="healthAuto()"
+                (ngModelChange)="healthAuto.set($event)"
+              />
+              <span>{{ 'home.autoPoll' | t }}</span>
+            </label>
+            <button
+              type="button"
+              class="nd-btn nd-btn--secondary nd-btn--sm"
+              (click)="refreshHealth()"
+            >
+              ↻ {{ 'home.registryRefresh' | t }}
+            </button>
+            <span class="nd-mono nd-muted" style="font-size:11.5px">{{ checkedAt() }}</span>
+          </div>
+        }
+      </div>
+
+      @if (activeTab() === 'modules') {
+        <div class="card-grid">
+          @for (mod of filteredModules(); track mod.id) {
+            <article class="nd-card nd-card--interactive mod-card catalog-choice">
+              <div class="card-row">
+                <div class="mod-identity">
+                  <span
+                    class="module-avatar"
+                    [class.module-avatar--pinned]="catalog.isPinned(mod.id)"
+                    [class.module-avatar--muted]="mod.maturity === 'planned' && !catalog.isPinned(mod.id)"
+                  >
+                    {{ mod.icon }}
+                  </span>
+                  <div class="mod-meta">
+                    <h3>{{ mod.name }}</h3>
+
+                  </div>
+                </div>
+                <span class="pin-btn catalog-star" [class.pin-btn--active]="catalog.isPinned(mod.id)" aria-hidden="true">
+                  {{ catalog.isPinned(mod.id) ? '★' : '☆' }}
+                </span>
+              </div>
+              @if (authorizedRoutes().has(mod.route)) {
+                <button type="button" class="catalog-choice-hit" (click)="catalog.togglePin(mod.id)"
+                  [attr.aria-pressed]="catalog.isPinned(mod.id)"
+                  [attr.aria-label]="('home.pin' | t) + ' ' + mod.name"></button>
+              }
+              <p class="mod-desc">{{ mod.descKey | t }}</p>
+              <div class="card-row">
+                <span class="nd-badge module-category">{{ category(mod) }}</span>
+                @if (authorizedRoutes().has(mod.route)) {
+                  <a [routerLink]="mod.route" class="nd-btn nd-btn--ghost nd-btn--sm catalog-open" [attr.aria-label]="('home.openModule' | t) + ' ' + mod.name">
+                    {{ 'home.openModule' | t }} →
+                  </a>
+                }
+              </div>
+            </article>
+          } @empty {
+            <p class="nd-muted">{{ workspaceCopy()[9] }}</p>
+          }
+        </div>
+      } @else if (activeTab() === 'health') {
+        <p class="nd-muted panel-note">{{ workspaceCopy()[8] }}</p>
+        <div class="health-grid">
+          @for (mod of filteredHealth(); track mod.id) {
+            @let status = healthStatus(mod);
+            <ng-template #healthContents>
+              <span class="health-tile__name">
+                <span class="health-dot" aria-hidden="true"></span>
+                <strong>{{ mod.name }}</strong>
+              </span>
+              @if (status === 'online') {
+                <small class="nd-badge nd-badge--success health-online-label">{{ 'home.online' | t }}</small>
+              } @else {
+                @if (status === 'offline') {
+                  <small class="nd-badge nd-badge--danger health-offline-label">{{ offlineHealth() }}</small>
+                } @else {
+                  <span class="workspace-visually-hidden">{{ unknownHealth() }}</span>
+                }
+              }
+            </ng-template>
+            @if (status === 'online' && authorizedRoutes().has(mod.route)) {
+              <a class="health-tile health-tile--link" [routerLink]="mod.route">
+                <ng-container *ngTemplateOutlet="healthContents" />
+              </a>
+            } @else {
+              <article class="health-tile" [class.health-tile--offline]="status === 'offline'" [class.health-tile--unknown]="status === 'unknown'">
+                <ng-container *ngTemplateOutlet="healthContents" />
+              </article>
+            }
+          } @empty {
+            <p class="nd-muted">{{ workspaceCopy()[9] }}</p>
+          }
+        </div>
+      } @else {
+        <p class="nd-muted panel-note">{{ 'home.serviceLinksDesc' | t }}</p>
+        <div class="card-grid">
+          @for (svc of filteredServices(); track svc.id) {
+            <a
+              [href]="svc.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="nd-card nd-card--interactive service-card"
+            >
+              <div class="service-card__body">
+                <span class="nd-badge">{{ svc.category }}</span>
+                <h3>{{ svc.label }}</h3>
+                <span class="nd-mono nd-muted service-url">{{ svc.url }}</span>
+              </div>
+              <span class="nd-btn nd-btn--soft nd-btn--sm">{{ 'home.openExternal' | t }}</span>
+            </a>
+          } @empty {
+            <p class="nd-muted">{{ workspaceCopy()[9] }}</p>
+          }
+        </div>
+      }
+    </section>
+    <aside class="workspace-side" [attr.aria-label]="consoleCopy()[5]" tabindex="0">
     <!-- Operational Summaries (Balanced 5-Column Row, Gated by NextID session) -->
     @if (!auth.authenticated()) {
       <section class="nd-card auth-gate-card" role="status">
@@ -150,7 +356,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
                   <span class="module-avatar module-avatar--pinned">{{ mod.icon }}</span>
                   <div class="mod-meta">
                     <h3>{{ mod.name }}</h3>
-                    <span class="mod-cat">{{ mod.sectionKey | t }}</span>
+
                   </div>
                 </div>
                 <button
@@ -164,7 +370,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
               </div>
               <p class="mod-desc">{{ mod.descKey | t }}</p>
               <div class="card-row">
-                <nd-status-badge [maturity]="mod.maturity" />
+                <span class="nd-badge module-category">{{ category(mod) }}</span>
                 <a [routerLink]="mod.route" class="nd-btn nd-btn--soft nd-btn--sm workspace-module-link" [attr.aria-label]="('home.openModule' | t) + ' ' + mod.name">
                   {{ 'home.openModule' | t }} →
                 </a>
@@ -175,195 +381,8 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
       }
     </section>
 
-    <!-- Structured Workspace Panel: Modules · Service Health · Institutional Services -->
-    <section class="nd-card workspace-panel workspace-section" id="workspace-tools">
-      <header class="workspace-tools-title">
-        <h2><span class="section-index" aria-hidden="true">04</span>{{ 'home.tab.modules' | t }}</h2>
-        <ng-container *ngTemplateOutlet="workspaceSearch; context:{scope:activeTab(), label:(('home.tab.' + activeTab()) | t)}" />
-      </header>
-      <div class="workspace-head">
-        <div class="nd-tabs" role="tablist">
-          <button
-            type="button"
-            class="nd-tab"
-            role="tab"
-            [attr.aria-selected]="activeTab() === 'modules'"
-            [class.nd-tab--active]="activeTab() === 'modules'"
-            (click)="activeTab.set('modules')"
-          >
-            {{ 'home.tab.modules' | t }}
-            <span class="tab-count">{{ catalog.modules().length }}</span>
-          </button>
-          <button
-            type="button"
-            class="nd-tab"
-            role="tab"
-            [attr.aria-selected]="activeTab() === 'health'"
-            [class.nd-tab--active]="activeTab() === 'health'"
-            (click)="openHealth()"
-          >
-            {{ 'home.tab.health' | t }}
-            <span class="tab-count">{{ authorizedOnlineCount() }}/{{ catalog.authorizedHealthModules().length }}</span>
-          </button>
-          <button
-            type="button"
-            class="nd-tab"
-            role="tab"
-            [attr.aria-selected]="activeTab() === 'services'"
-            [class.nd-tab--active]="activeTab() === 'services'"
-            (click)="activeTab.set('services')"
-          >
-            {{ 'home.tab.services' | t }}
-            <span class="tab-count">{{ catalog.serviceLinks().length }}</span>
-          </button>
-        </div>
-
-        @if (activeTab() === 'modules') {
-          <div class="filter-pills" role="group" aria-label="Module maturity filter">
-            <button
-              type="button"
-              class="filter-pill"
-              [class.filter-pill--active]="filterMode() === 'active'"
-              (click)="filterMode.set('active')"
-            >
-              {{ 'home.filter.active' | t }} ({{ catalog.activeCount() }})
-            </button>
-            <button
-              type="button"
-              class="filter-pill"
-              [class.filter-pill--active]="filterMode() === 'planned'"
-              (click)="filterMode.set('planned')"
-            >
-              {{ 'home.filter.planned' | t }} ({{ catalog.plannedCount() }})
-            </button>
-            <button
-              type="button"
-              class="filter-pill"
-              [class.filter-pill--active]="filterMode() === 'all'"
-              (click)="filterMode.set('all')"
-            >
-              {{ 'home.filter.all' | t }} ({{ catalog.modules().length }})
-            </button>
-          </div>
-        } @else if (activeTab() === 'health') {
-          <div class="health-controls">
-            <label class="poll-toggle">
-              <input
-                type="checkbox"
-                [ngModel]="healthAuto()"
-                (ngModelChange)="healthAuto.set($event)"
-              />
-              <span>{{ 'home.autoPoll' | t }}</span>
-            </label>
-            <button
-              type="button"
-              class="nd-btn nd-btn--secondary nd-btn--sm"
-              (click)="refreshHealth()"
-            >
-              ↻ {{ 'home.registryRefresh' | t }}
-            </button>
-            <span class="nd-mono nd-muted" style="font-size:11.5px">{{ checkedAt() }}</span>
-          </div>
-        }
-      </div>
-
-      @if (activeTab() === 'modules') {
-        <div class="card-grid">
-          @for (mod of filteredModules(); track mod.id) {
-            <article class="nd-card nd-card--interactive mod-card catalog-choice">
-              <div class="card-row">
-                <div class="mod-identity">
-                  <span
-                    class="module-avatar"
-                    [class.module-avatar--pinned]="catalog.isPinned(mod.id)"
-                    [class.module-avatar--muted]="mod.maturity === 'planned' && !catalog.isPinned(mod.id)"
-                  >
-                    {{ mod.icon }}
-                  </span>
-                  <div class="mod-meta">
-                    <h3>{{ mod.name }}</h3>
-                    <span class="mod-cat">{{ mod.sectionKey | t }}</span>
-                  </div>
-                </div>
-                <span class="pin-btn catalog-star" [class.pin-btn--active]="catalog.isPinned(mod.id)" aria-hidden="true">
-                  {{ catalog.isPinned(mod.id) ? '★' : '☆' }}
-                </span>
-              </div>
-              @if (authorizedRoutes().has(mod.route)) {
-                <button type="button" class="catalog-choice-hit" (click)="catalog.togglePin(mod.id)"
-                  [attr.aria-pressed]="catalog.isPinned(mod.id)"
-                  [attr.aria-label]="('home.pin' | t) + ' ' + mod.name"></button>
-              }
-              <p class="mod-desc">{{ mod.descKey | t }}</p>
-              <div class="card-row">
-                <nd-status-badge [maturity]="mod.maturity" />
-                @if (authorizedRoutes().has(mod.route)) {
-                  <a [routerLink]="mod.route" class="nd-btn nd-btn--ghost nd-btn--sm catalog-open" [attr.aria-label]="('home.openModule' | t) + ' ' + mod.name">
-                    {{ 'home.openModule' | t }} →
-                  </a>
-                }
-              </div>
-            </article>
-          } @empty {
-            <p class="nd-muted">{{ workspaceCopy()[9] }}</p>
-          }
-        </div>
-      } @else if (activeTab() === 'health') {
-        <p class="nd-muted panel-note">{{ workspaceCopy()[8] }}</p>
-        <div class="health-grid">
-          @for (mod of filteredHealth(); track mod.id) {
-            @let status = healthStatus(mod);
-            <ng-template #healthContents>
-              <span class="health-tile__name">
-                <span class="health-dot" aria-hidden="true"></span>
-                <strong>{{ mod.name }}</strong>
-              </span>
-              @if (status === 'online') {
-                <small class="nd-badge nd-badge--success health-online-label">{{ 'home.online' | t }}</small>
-              } @else {
-                @if (status === 'offline') {
-                  <small class="nd-badge nd-badge--danger health-offline-label">{{ offlineHealth() }}</small>
-                } @else {
-                  <span class="workspace-visually-hidden">{{ unknownHealth() }}</span>
-                }
-              }
-            </ng-template>
-            @if (status === 'online' && authorizedRoutes().has(mod.route)) {
-              <a class="health-tile health-tile--link" [routerLink]="mod.route">
-                <ng-container *ngTemplateOutlet="healthContents" />
-              </a>
-            } @else {
-              <article class="health-tile" [class.health-tile--offline]="status === 'offline'" [class.health-tile--unknown]="status === 'unknown'">
-                <ng-container *ngTemplateOutlet="healthContents" />
-              </article>
-            }
-          } @empty {
-            <p class="nd-muted">{{ workspaceCopy()[9] }}</p>
-          }
-        </div>
-      } @else {
-        <p class="nd-muted panel-note">{{ 'home.serviceLinksDesc' | t }}</p>
-        <div class="card-grid">
-          @for (svc of filteredServices(); track svc.id) {
-            <a
-              [href]="svc.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="nd-card nd-card--interactive service-card"
-            >
-              <div class="service-card__body">
-                <span class="nd-badge">{{ svc.category }}</span>
-                <h3>{{ svc.label }}</h3>
-                <span class="nd-mono nd-muted service-url">{{ svc.url }}</span>
-              </div>
-              <span class="nd-btn nd-btn--soft nd-btn--sm">{{ 'home.openExternal' | t }}</span>
-            </a>
-          } @empty {
-            <p class="nd-muted">{{ workspaceCopy()[9] }}</p>
-          }
-        </div>
-      }
-    </section>
+    </aside>
+    </div>
     <ng-template #workspaceSearch let-scope="scope" let-label="label">
       <label class="workspace-search">
         <span aria-hidden="true">⌕</span>
@@ -383,6 +402,8 @@ export class HomePageComponent {
   private readonly identity = inject(AuthService);
   private readonly notify = inject(NextNotifyService);
   readonly workspaceCopy = computed(() => HOME_WORKSPACE_COPY[this.i18n.lang()]);
+  readonly consoleCopy = computed(() => WORKSPACE_CONSOLE_COPY[this.i18n.lang()]);
+  readonly canReadMessages = computed(() => this.auth.authenticated() && this.auth.hasPermission('nextmessage.view'));
   readonly operationCopy = computed(() => WORKSPACE_OPERATION_COPY[this.i18n.lang()]);
   readonly authorizedRoutes = computed(() => new Set(this.catalog.navModules().map(module => module.route)));
   readonly canReadOperations = computed(() => Boolean(this.identity.user()?.id) &&
@@ -442,7 +463,7 @@ export class HomePageComponent {
   }
 
   readonly activeTab = signal<HomeWorkspaceTab>('modules');
-  readonly searches = signal<Record<SearchScope, string>>({operations:'',following:'',pinned:'',modules:'',health:'',services:''});
+  readonly searches = signal<Record<SearchScope, string>>({operations:'',following:'',pinned:'',directory:''});
   searchFor(scope:SearchScope):string { return this.searches()[scope]; }
   setSearch(scope:SearchScope, value:string):void { this.searches.update(current => ({...current,[scope]:value})); }
   readonly todayCopy = computed(() => WORKSPACE_TODAY_COPY[this.i18n.lang()]);
@@ -471,8 +492,8 @@ export class HomePageComponent {
     if (count) return {tone:'info',text:actionLine(2)};
     if (assigned) return {tone:'info',text:'NextVoice · '+lines[4].replace('{n}',format(assigned))};
     if (follow.length) return {tone:'info',text:'NextVoice · '+lines[3].replace('{n}',format(follow.length))};
-    if (!this.portalApi.healthSnapshot() || !this.knownHealthCount()) return {tone:'neutral',text:this.todayCopy()[1]};
-    return {tone:'success',text:this.todayCopy()[3]};
+    if (!this.portalApi.healthSnapshot() || !this.knownHealthCount()) return {tone:'neutral',text:this.consoleCopy()[4]};
+    return {tone:'success',text:this.consoleCopy()[6]};
   });
   readonly knownHealthCount = computed(() => this.catalog.authorizedHealthModules().filter(module => this.healthStatus(module) !== 'unknown').length);
   readonly offlineModules = computed(() => this.catalog.authorizedHealthModules()
@@ -482,27 +503,33 @@ export class HomePageComponent {
   readonly filteredFollowing = computed(() => (this.following.hasValue() ? this.following.value() : [])
     .filter(record => this.matchesSearch('following',record.title,record.trackingNumber,this.followStatus(record))));
   readonly filteredPinned = computed(() => this.catalog.pinnedModules()
-    .filter(module => this.matchesSearch('pinned',module.name,module.id,this.i18n.t(module.descKey))));
+    .filter(module => this.matchesSearch('pinned',module.name,module.id,this.i18n.t(module.descKey),this.category(module))));
   readonly filterMode = signal<CatalogFilter>('active');
+  readonly directorySearching = computed(() => Boolean(this.searchFor('directory').trim()));
 
   readonly filteredModules = computed(() => {
-    const mode = this.filterMode();
+    const mode = this.directorySearching() ? 'all' : this.filterMode();
     return this.catalog.modules().filter((m) => {
       if (mode === 'active' && m.maturity === 'planned') return false;
       if (mode === 'planned' && m.maturity !== 'planned') return false;
-      return this.matchesSearch('modules',m.name, m.id, this.i18n.t(m.descKey));
+      return this.matchesSearch('directory',m.name,m.id,this.i18n.t(m.descKey),this.category(m),m.sectionLabel);
     });
   });
 
   readonly filteredHealth = computed(() => this.catalog.authorizedHealthModules().filter(module =>
-    this.matchesSearch('health',module.name, module.id)));
+    this.matchesSearch('directory',module.name,module.id,this.category(module),module.sectionLabel)));
   readonly filteredServices = computed(() => this.catalog.serviceLinks().filter(service =>
-    this.matchesSearch('services',service.label, service.id, service.category, service.url)));
+    this.matchesSearch('directory',service.label,service.id,service.category,service.url)));
 
-  private matchesSearch(scope:SearchScope,...values: string[]): boolean {
+  category(module: {sectionKey?:string;sectionLabel?:string}):string {
+    const label=module.sectionKey ? this.i18n.t(module.sectionKey) : '';
+    return label && label!==module.sectionKey ? label : module.sectionLabel || this.consoleCopy()[7];
+  }
+
+  private matchesSearch(scope:SearchScope,...values: Array<string|undefined>): boolean {
     const lang = this.i18n.lang();
     const query = this.searches()[scope].trim().toLocaleLowerCase(lang);
-    return !query || values.some(value => value.toLocaleLowerCase(lang).includes(query));
+    return !query || values.some(value => value?.toLocaleLowerCase(lang).includes(query));
   }
 
   constructor() {
