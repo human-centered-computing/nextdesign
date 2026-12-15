@@ -137,7 +137,7 @@
             </a>
           }
           @if (showCoreSetup()) {
-            <a href="https://human-centered-computing.github.io/NextSetup/" target="_blank" rel="noopener noreferrer" class="nd-nav-item"
+            <a routerLink="/nextsetup" routerLinkActive="nd-nav-item--active" class="nd-nav-item"
               matTooltip="NextSetup" aria-label="NextSetup" matTooltipPosition="after"
               matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350">
               <span class="nd-nav-item__badge" aria-hidden="true">NS</span>
@@ -318,7 +318,7 @@
 
           @if (profileMenuOpen()) {
             <div class="nd-profile-dropdown" role="menu">
-              <a href="https://nextid.harran.edu.tr/realms/harranuniversity/account/" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
+              <a [href]="identityAccountUrl()" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
                 <span>{{ 'profileMenu.account' | t }}</span>
               </a>
               <a routerLink="/nextdesign" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">

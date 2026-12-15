@@ -1,6 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AuthService } from '../../core/auth/auth.service';
-import { APP_CONFIG } from '../../core/config/app-config';
+import { APP_CONFIG, nextIdAccountUrl } from '../../core/config/app-config';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { IDENTITY_TEXT } from './nextid.translations';
 @Component({selector:'app-nextid-page',standalone:true,template:`
@@ -13,7 +13,7 @@ styles:[`
  `]})
 export class NextIdPageComponent {
  readonly auth=inject(AuthService);private readonly config=inject(APP_CONFIG);private readonly i18n=inject(I18nService);
- readonly accountUrl=this.config.auth.url.replace(/\/$/,'')+'/realms/'+encodeURIComponent(this.config.auth.realm)+'/account/';
+ readonly accountUrl=nextIdAccountUrl(this.config.auth.url,this.config.auth.realm);
  readonly adminUrl=this.config.serviceLinks?.['nextidAdmin']??this.config.auth.url.replace(/\/$/,'')+'/admin/'+encodeURIComponent(this.config.auth.realm)+'/console/';
  t(key:keyof typeof IDENTITY_TEXT.en){return IDENTITY_TEXT[this.i18n.legacyLanguage()][key];}
 }

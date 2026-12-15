@@ -54,6 +54,7 @@ describe('central frontend integration', () => {
       expect(shell?.children?.some(route => route.path === path)).toBe(true);
     }
     expect(shell?.children?.find(route => route.path === 'nextdesign')?.data?.['permission']).toBe('nextdesign.view');
+    expect(shell?.children?.find(route => route.path === 'nextsetup')?.data?.['permission']).toBe('nextlife.admin');
     expect(shell?.children?.find(route => route.path === 'module-results/:moduleId')?.data?.['permission']).toBe('nextresult.view');
   });
 

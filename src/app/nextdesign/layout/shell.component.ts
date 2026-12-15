@@ -1,3 +1,4 @@
+import { nextIdAccountUrl } from '@platform/core/config/app-config';
 import { MESSAGE_PREVIEW, messagePreview } from '../services/message-preview';
 import { WORKSPACE_CONSOLE_COPY } from '../../pages/home/workspace.copy';
 import { BrandWordmarkComponent } from '@platform/shared/ui/brand/brand-wordmark.component';
@@ -44,6 +45,8 @@ export class ShellComponent {
   readonly portalApi = inject(NextLifePortalApiService);
   private readonly router = inject(Router);
   private readonly hostRef = inject(ElementRef<HTMLElement>);
+
+  readonly identityAccountUrl = computed(() => nextIdAccountUrl(this.auth.authUrl(), this.auth.realm()));
 
   readonly currentPath = signal<string>('/home');
   readonly canReadMessages = computed(() => this.auth.authenticated() && this.auth.hasPermission('nextmessage.view'));
@@ -129,7 +132,9 @@ export class ShellComponent {
 
   readonly showCoreSetup = computed(() => {
     const q = this.normalizedQuery();
-    return !q || this.matchesQuery('NextSetup', 'nextsetup', 'NS', 'Setup kurulum', q);
+    const standaloneModule = (window as Window & { nextLifeConfig?: { moduleId?: string } }).nextLifeConfig?.moduleId;
+    return !standaloneModule && this.auth.authenticated() && this.auth.hasPermission('nextlife.admin') &&
+      (!q || this.matchesQuery('NextSetup', 'nextsetup', 'NS', 'Setup kurulum', q));
   });
 
   readonly filteredPinnedModules = computed(() => {

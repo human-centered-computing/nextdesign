@@ -15,14 +15,24 @@ describe('module context across contribution and result pages',()=>{
  it('keeps the selected module when opening its contributions or results',()=>{
   const navigateByUrl=vi.fn();
   const messagePermission=signal(false);
+  const admin=signal(false);
+  const authUrl=signal('http://nextlife.localhost/id/');
+  const realm=signal('nextlife');
   TestBed.configureTestingModule({imports:[ShellComponent],providers:[
    {provide:Router,useValue:{url:'/nextai',events:new Subject(),navigateByUrl}},
    {provide:ThemeService,useValue:{}},{provide:I18nService,useValue:{}},
    {provide:ModuleCatalogService,useValue:{findById:(id:string)=>['nextai','nextvoice'].includes(id)?{id,name:id,route:'/'+id,icon:id==='nextvoice'?'VC':'AI',sectionKey:'nav.section.analysis'}:undefined}},
-   {provide:AuthSessionService,useValue:{authenticated:()=>true,hasPermission:(permission:string)=>permission==="nextmessage.view" && messagePermission()}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
+   {provide:AuthSessionService,useValue:{authenticated:()=>true,authUrl,realm,hasPermission:(permission:string)=>permission==='nextlife.admin' ? admin() : permission==='nextmessage.view' && messagePermission()}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
    {provide:NextNotifyService,useValue:{unread:signal(0)}}
   ]}).overrideComponent(ShellComponent,{set:{template:'',imports:[]}});
   const shell=TestBed.createComponent(ShellComponent).componentInstance;
+  expect(shell.identityAccountUrl()).toBe('http://nextlife.localhost/id/realms/nextlife/account/');
+  authUrl.set('https://nextid.harran.edu.tr');
+  realm.set('harranuniversity');
+  expect(shell.identityAccountUrl()).toBe('https://nextid.harran.edu.tr/realms/harranuniversity/account/');
+  expect(shell.showCoreSetup()).toBe(false);
+  admin.set(true);
+  expect(shell.showCoreSetup()).toBe(true);
   shell.currentPath.set('/module-contributions/nextai?project=example');expect(shell.activeModule()?.id).toBe('nextai');expect(shell.footerModuleId()).toBe('nextai');
   shell.currentPath.set('/module-results/nextvoice');expect(shell.activeModule()?.id).toBe('nextvoice');expect(shell.footerModuleId()).toBe('nextvoice');expect(shell.activeModule()?.icon).toBe('VC');
   expect(shell.documentationUrl()).toBe('https://nextlife.harran.edu.tr/nextsupport/nextvoice');
