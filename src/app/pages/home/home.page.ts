@@ -72,7 +72,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
 
     <div class="workspace-console">
     <section class="workspace-side workspace-personal" [attr.aria-label]="consoleCopy()[5]">
-    <!-- Operational Summaries (Balanced 5-Column Row, Gated by NextID session) -->
+    <!-- Personal work, in task order -->
     @if (!auth.authenticated()) {
       <section class="nd-card auth-gate-card" role="status">
         <div>
@@ -194,11 +194,12 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         <ng-container *ngTemplateOutlet="workspaceSearch; context:{scope:'directory', label:consoleCopy()[0]}" />
       </header>
       <div class="workspace-head">
-        <div class="nd-tabs" role="tablist">
+        <div class="nd-tabs" role="tablist" [attr.aria-label]="consoleCopy()[0]" (keydown)="moveWorkspaceTab($event)">
           <button
             type="button"
             class="nd-tab"
-            role="tab"
+            role="tab" id="workspace-tab-modules" aria-controls="workspace-directory-results"
+            [attr.tabindex]="activeTab() === 'modules' ? 0 : -1"
             [attr.aria-selected]="activeTab() === 'modules'"
             [class.nd-tab--active]="activeTab() === 'modules'"
             (click)="activeTab.set('modules')"
@@ -209,7 +210,8 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
           <button
             type="button"
             class="nd-tab"
-            role="tab"
+            role="tab" id="workspace-tab-health" aria-controls="workspace-directory-results"
+            [attr.tabindex]="activeTab() === 'health' ? 0 : -1"
             [attr.aria-selected]="activeTab() === 'health'"
             [class.nd-tab--active]="activeTab() === 'health'"
             (click)="openHealth()"
@@ -220,7 +222,8 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
           <button
             type="button"
             class="nd-tab"
-            role="tab"
+            role="tab" id="workspace-tab-services" aria-controls="workspace-directory-results"
+            [attr.tabindex]="activeTab() === 'services' ? 0 : -1"
             [attr.aria-selected]="activeTab() === 'services'"
             [class.nd-tab--active]="activeTab() === 'services'"
             (click)="activeTab.set('services')"
@@ -279,6 +282,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         }
       </div>
 
+      <div id="workspace-directory-results" role="tabpanel" [attr.aria-labelledby]="'workspace-tab-' + activeTab()">
       @if (activeTab() === 'modules') {
         <div class="card-grid">
           @for (mod of filteredModules(); track mod.id) {
@@ -373,6 +377,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
           }
         </div>
       }
+      </div>
     </section>
     </div>
     <ng-template #workspaceSearch let-scope="scope" let-label="label">
@@ -534,6 +539,20 @@ export class HomePageComponent {
       const timer = setInterval(() => this.refreshHealth(), tab === 'health' ? 10_000 : 30_000);
       onCleanup(() => clearInterval(timer));
     });
+  }
+
+  moveWorkspaceTab(event: KeyboardEvent):void {
+    const keys=['Home','End','ArrowLeft','ArrowRight'];
+    if (!keys.includes(event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
+    const group=event.currentTarget as HTMLElement;
+    const order:readonly HomeWorkspaceTab[]=['modules','health','services'];
+    const current=order.indexOf(this.activeTab());
+    const rtl=group.closest('[dir]')?.getAttribute('dir')==='rtl';
+    const step=(event.key==='ArrowRight' ? 1 : -1) * (rtl ? -1 : 1);
+    const next=order[event.key==='Home' ? 0 : event.key==='End' ? order.length-1 : (current+step+order.length)%order.length];
+    event.preventDefault();
+    if (next==='health') this.openHealth(); else this.activeTab.set(next);
+    group.querySelector<HTMLElement>('#workspace-tab-'+next)?.focus();
   }
 
   openHealth(): void {

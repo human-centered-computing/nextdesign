@@ -163,6 +163,20 @@ describe('personal NextLife home', () => {
     allow.set(new Set()); f.detectChanges();
     expect(root.querySelector('dialog')).toBeNull();
   });
+  it('moves between the directory tabs using the keyboard and labels the result pane', () => {
+    const f=TestBed.createComponent(HomePageComponent);f.detectChanges();
+    const root:HTMLElement=f.nativeElement;
+    const modules=root.querySelector<HTMLButtonElement>('#workspace-tab-modules')!;
+    const health=root.querySelector<HTMLButtonElement>('#workspace-tab-health')!;
+    const services=root.querySelector<HTMLButtonElement>('#workspace-tab-services')!;
+    expect(services.tabIndex).toBe(-1);
+    modules.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true})); f.detectChanges();
+    expect(health.tabIndex).toBe(0);
+    expect(root.querySelector('[role=tabpanel]')?.getAttribute('aria-labelledby')).toBe('workspace-tab-health');
+    expect(refresh).toHaveBeenCalledTimes(1);
+    health.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true})); f.detectChanges();
+    expect(services.getAttribute('aria-selected')).toBe('true');
+  });
   it('prioritizes verified service issues, then actual work volume and followed responses', async () => {
     const recordId='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
     inbox.mockResolvedValueOnce({items:[],total:6,page:0,size:3,unread:6});
