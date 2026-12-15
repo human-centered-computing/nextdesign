@@ -169,7 +169,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
             (click)="openHealth()"
           >
             {{ 'home.tab.health' | t }}
-            <span class="tab-count">{{ catalog.navModules().length }}/{{ catalog.configuredHealthModules().length }}</span>
+            <span class="tab-count">{{ authorizedOnlineCount() }}/{{ catalog.authorizedHealthModules().length }}</span>
           </button>
           <button
             type="button"
@@ -236,7 +236,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
       @if (activeTab() === 'modules') {
         <div class="card-grid">
           @for (mod of filteredModules(); track mod.id) {
-            <article class="nd-card nd-card--interactive mod-card workspace-module-card">
+            <article class="nd-card nd-card--interactive mod-card catalog-choice">
               <div class="card-row">
                 <div class="mod-identity">
                   <span
@@ -251,22 +251,20 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
                     <span class="mod-cat">{{ mod.sectionKey | t }}</span>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  class="pin-btn"
-                  [class.pin-btn--active]="catalog.isPinned(mod.id)"
-                  (click)="catalog.togglePin(mod.id)"
-                  [attr.aria-label]="((catalog.isPinned(mod.id) ? 'home.unpin' : 'home.pin') | t) + ' ' + mod.name"
-                  [disabled]="!authorizedRoutes().has(mod.route)"
-                >
+                <span class="pin-btn catalog-star" [class.pin-btn--active]="catalog.isPinned(mod.id)" aria-hidden="true">
                   {{ catalog.isPinned(mod.id) ? '★' : '☆' }}
-                </button>
+                </span>
               </div>
+              @if (authorizedRoutes().has(mod.route)) {
+                <button type="button" class="catalog-choice-hit" (click)="catalog.togglePin(mod.id)"
+                  [attr.aria-pressed]="catalog.isPinned(mod.id)"
+                  [attr.aria-label]="('home.pin' | t) + ' ' + mod.name"></button>
+              }
               <p class="mod-desc">{{ mod.descKey | t }}</p>
               <div class="card-row">
                 <nd-status-badge [maturity]="mod.maturity" />
                 @if (authorizedRoutes().has(mod.route)) {
-                  <a [routerLink]="mod.route" class="nd-btn nd-btn--ghost nd-btn--sm workspace-module-link" [attr.aria-label]="('home.openModule' | t) + ' ' + mod.name">
+                  <a [routerLink]="mod.route" class="nd-btn nd-btn--ghost nd-btn--sm catalog-open" [attr.aria-label]="('home.openModule' | t) + ' ' + mod.name">
                     {{ 'home.openModule' | t }} →
                   </a>
                 }
@@ -279,7 +277,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
       } @else if (activeTab() === 'health') {
         <p class="nd-muted panel-note">{{ workspaceCopy()[8] }}</p>
         <div class="health-grid">
-          @for (mod of catalog.configuredHealthModules(); track mod.id) {
+          @for (mod of catalog.authorizedHealthModules(); track mod.id) {
             @let online = portalApi.registrySource() === 'live-api' && catalog.isModuleHealthy(mod.id);
             <ng-template #healthContents>
               <span class="health-tile__name">
@@ -352,6 +350,9 @@ export class HomePageComponent {
       return { total: inbox.total, items: inbox.items };
     }
   });
+
+  readonly authorizedOnlineCount = computed(() => this.portalApi.registrySource() === 'live-api'
+    ? this.catalog.authorizedHealthModules().filter(module => this.catalog.isModuleHealthy(module.id)).length : 0);
 
   readonly activeTab = signal<HomeWorkspaceTab>('modules');
   readonly moduleQuery = signal('');

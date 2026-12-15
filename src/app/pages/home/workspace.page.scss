@@ -56,3 +56,8 @@
 .workspace-op-list li { min-width:0; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center; padding:12px; border:1px solid var(--nd-border); border-radius:12px; background:var(--nd-bg); overflow-wrap:anywhere; }
 .workspace-op-list small { color:var(--nd-text-secondary); }
 .workspace-op-dot { width:8px; height:8px; border-radius:50%; background:var(--nd-star-color,#bf7b15); }
+
+.workspace-home .catalog-choice { position:relative; isolation:isolate; }
+.workspace-home .catalog-choice-hit { appearance:none; position:absolute; inset:0; z-index:1; border:0; padding:0; border-radius:inherit; background:transparent; cursor:pointer; }
+.workspace-home .catalog-open { position:relative; z-index:2; }
+.workspace-home .catalog-star { pointer-events:none; }

@@ -16,18 +16,21 @@ describe('personal NextLife home', () => {
   const allow = signal(new Set<string>());
   const modules = signal<{route:string}[]>([]);
   const registry = signal<'live-api'|'local-fallback'>('live-api');
+  const pinned=signal(false);
+  const togglePin=vi.fn((id:string)=>{if(id==='nextlog')pinned.update(value=>!value);});
+  const allHealth=[{id:'nextlog',name:'NextLog',route:'/nextlog'},{id:'nextorg',name:'NextOrg',route:'/nextorg'}];
   const inbox = vi.fn<() => Promise<Inbox>>();
   const identity = signal<{id:string}|null>({id:'devtest'});
   const revision = signal(0);
   beforeEach(() => {
     lang.set('tr');
-    registry.set('live-api');
+    registry.set('live-api'); pinned.set(false); togglePin.mockClear();
     allow.set(new Set(['nextlog.view','nextrole.view','nextorg.view','nextnotify.view']));
     modules.set([{route:'/nextlog'},{route:'/nextnotify'},{route:'/nextvoice'},{route:'/nextorg'}]);
     identity.set({id:'devtest'}); revision.set(0); inbox.mockReset();
     inbox.mockResolvedValue({items:[],total:0,page:0,size:3,unread:0});
     TestBed.configureTestingModule({ imports:[HomePageComponent], providers: [provideRouter([]),
-      {provide:ModuleCatalogService,useValue:{navModules:modules,pinnedModules:()=>[],modules:()=>[],activeCount:()=>0,plannedCount:()=>0,configuredHealthModules:()=>[{id:'nextlog',name:'NextLog',route:'/nextlog'},{id:'nextorg',name:'NextOrg',route:'/nextorg'}],isModuleHealthy:(id:string)=>id==='nextlog',autoPoll:()=>false,lastCheckedAt:()=>'',serviceLinks:()=>[]}},
+      {provide:ModuleCatalogService,useValue:{navModules:modules,pinnedModules:()=>[],modules:()=>[{id:'nextlog',route:'/nextlog',name:'NextLog',maturity:'planned',descKey:'desc',sectionKey:'sec'}],isPinned:()=>pinned(),togglePin,activeCount:()=>0,plannedCount:()=>0,authorizedHealthModules:()=>allHealth.filter(m=>allow().has(m.id+'.view')),isModuleHealthy:(id:string)=>id==='nextlog',autoPoll:()=>false,lastCheckedAt:()=>'',serviceLinks:()=>[]}},
       {provide:NextLifePortalApiService,useValue:{registrySource:registry}},
       {provide:AuthSessionService,useValue:{hasPermission:(p:string)=>allow().has(p),authenticated:()=>true,username:()=> 'Deneme'}},
       {provide:I18nService,useValue:{lang,t:(key:string)=>key}},
@@ -76,6 +79,22 @@ describe('personal NextLife home', () => {
     registry.set('local-fallback');
     fixture.detectChanges();
     expect(root.querySelector('a.health-tile')).toBeNull();
+  });
+  it('keeps the pin action on the catalog card body and module navigation on the separate link', () => {
+    const f=TestBed.createComponent(HomePageComponent);
+    f.componentInstance.filterMode.set('all'); f.detectChanges();
+    const root:HTMLElement=f.nativeElement;
+    const button=root.querySelector<HTMLButtonElement>('.catalog-choice-hit')!;
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(root.querySelector('.catalog-open')?.getAttribute('href')).toBe('/nextlog');
+    button.click(); f.detectChanges();
+    expect(togglePin).toHaveBeenCalledWith('nextlog');
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector('.catalog-star')?.textContent).toContain('★');
+    f.componentInstance.activeTab.set('health');
+    allow.set(new Set(['nextlog.view'])); f.detectChanges();
+    expect(root.querySelector('.health-grid')?.textContent).not.toContain('NextOrg');
+    expect(root.querySelector('.health-grid a')?.getAttribute('href')).toBe('/nextlog');
   });
   it('keeps the home prompts localized in all eight languages', () => {
     const page = TestBed.runInInjectionContext(() => new HomePageComponent());
