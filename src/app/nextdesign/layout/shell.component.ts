@@ -127,6 +127,11 @@ export class ShellComponent {
     return this.matchesQuery('NextDesign', 'nextdesign', 'ND', 'Analiz ve Sistem', q);
   });
 
+  readonly showCoreSetup = computed(() => {
+    const q = this.normalizedQuery();
+    return !q || this.matchesQuery('NextSetup', 'nextsetup', 'NS', 'Setup kurulum', q);
+  });
+
   readonly filteredPinnedModules = computed(() => {
     const q = this.normalizedQuery();
     const list = this.catalog.pinnedModules();
@@ -156,6 +161,7 @@ export class ShellComponent {
       this.showCoreHome() ||
       this.showCoreSupport() ||
       this.showCoreDesign() ||
+      this.showCoreSetup() ||
       this.filteredPinnedModules().length > 0 ||
       this.filteredNavSections().length > 0
   );

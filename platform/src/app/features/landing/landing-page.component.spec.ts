@@ -33,6 +33,10 @@ describe('LandingPageComponent', () => {
     expect(page.querySelector('#module-search')).not.toBeNull();
     expect(page.querySelector('#agora-scene a')?.getAttribute('href')).toBe('/nextagora');
     expect(page.querySelector('#developer a')?.getAttribute('href')).toBe('/nextdeveloper');
+    const setupLink = page.querySelector<HTMLAnchorElement>('#landing-navigation a[href="https://human-centered-computing.github.io/NextSetup/"]');
+    expect(setupLink?.textContent).toBe('NextSetup');
+    expect(setupLink?.target).toBe('_blank');
+    expect(setupLink?.relList.contains('noopener')).toBe(true);
     const theme = page.querySelector<HTMLButtonElement>('.landing-theme-toggle')!;
     const initial = theme.getAttribute('aria-pressed');
     expect(['true', 'false']).toContain(initial);
