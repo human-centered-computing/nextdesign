@@ -171,13 +171,11 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
     <section class="nd-card workspace-panel workspace-section" id="workspace-tools">
       <header class="workspace-tools-title">
         <h2><span class="section-index" aria-hidden="true">04</span>{{ 'home.tab.modules' | t }}</h2>
-        @if (activeTab() === 'modules') {
-          <label class="workspace-search">
-            <span aria-hidden="true">⌕</span>
-            <input type="search" [attr.aria-label]="workspaceCopy()[7]" [placeholder]="workspaceCopy()[7]"
-              [value]="moduleQuery()" (input)="moduleQuery.set($any($event.target).value)">
-          </label>
-        }
+        <label class="workspace-search">
+          <span aria-hidden="true">⌕</span>
+          <input type="search" [attr.aria-label]="workspaceCopy()[7]" [placeholder]="workspaceCopy()[7]"
+            [value]="moduleQuery()" (input)="moduleQuery.set($any($event.target).value)">
+        </label>
       </header>
       <div class="workspace-head">
         <div class="nd-tabs" role="tablist">
@@ -309,7 +307,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
       } @else if (activeTab() === 'health') {
         <p class="nd-muted panel-note">{{ workspaceCopy()[8] }}</p>
         <div class="health-grid">
-          @for (mod of catalog.authorizedHealthModules(); track mod.id) {
+          @for (mod of filteredHealth(); track mod.id) {
             @let status = healthStatus(mod);
             <ng-template #healthContents>
               <span class="health-tile__name">
@@ -335,12 +333,14 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
                 <ng-container *ngTemplateOutlet="healthContents" />
               </article>
             }
+          } @empty {
+            <p class="nd-muted">{{ workspaceCopy()[9] }}</p>
           }
         </div>
       } @else {
         <p class="nd-muted panel-note">{{ 'home.serviceLinksDesc' | t }}</p>
         <div class="card-grid">
-          @for (svc of catalog.serviceLinks(); track svc.id) {
+          @for (svc of filteredServices(); track svc.id) {
             <a
               [href]="svc.url"
               target="_blank"
@@ -354,6 +354,8 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
               </div>
               <span class="nd-btn nd-btn--soft nd-btn--sm">{{ 'home.openExternal' | t }}</span>
             </a>
+          } @empty {
+            <p class="nd-muted">{{ workspaceCopy()[9] }}</p>
           }
         </div>
       }
@@ -434,14 +436,23 @@ export class HomePageComponent {
 
   readonly filteredModules = computed(() => {
     const mode = this.filterMode();
-    const query = this.moduleQuery().trim().toLocaleLowerCase(this.i18n.lang());
     return this.catalog.modules().filter((m) => {
       if (mode === 'active' && m.maturity === 'planned') return false;
       if (mode === 'planned' && m.maturity !== 'planned') return false;
-      return !query || [m.name, m.id, this.i18n.t(m.descKey)]
-        .some(value => value.toLocaleLowerCase(this.i18n.lang()).includes(query));
+      return this.matchesSearch(m.name, m.id, this.i18n.t(m.descKey));
     });
   });
+
+  readonly filteredHealth = computed(() => this.catalog.authorizedHealthModules().filter(module =>
+    this.matchesSearch(module.name, module.id)));
+  readonly filteredServices = computed(() => this.catalog.serviceLinks().filter(service =>
+    this.matchesSearch(service.label, service.id, service.category, service.url)));
+
+  private matchesSearch(...values: string[]): boolean {
+    const lang = this.i18n.lang();
+    const query = this.moduleQuery().trim().toLocaleLowerCase(lang);
+    return !query || values.some(value => value.toLocaleLowerCase(lang).includes(query));
+  }
 
   constructor() {
     effect(onCleanup => {

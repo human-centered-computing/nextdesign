@@ -35,7 +35,7 @@ describe('personal NextLife home', () => {
     identity.set({id:'devtest'}); revision.set(0); inbox.mockReset(); voiceList.mockReset();voiceList.mockReturnValue(of({items:[]}));
     inbox.mockResolvedValue({items:[],total:0,page:0,size:3,unread:0});
     TestBed.configureTestingModule({ imports:[HomePageComponent], providers: [provideRouter([]),
-      {provide:ModuleCatalogService,useValue:{navModules:modules,pinnedModules:()=>[],modules:()=>[{id:'nextlog',route:'/nextlog',name:'NextLog',maturity:'planned',descKey:'desc',sectionKey:'sec'}],isPinned:()=>pinned(),togglePin,activeCount:()=>0,plannedCount:()=>0,authorizedHealthModules:()=>allHealth.filter(m=>allow().has(m.id+'.view')),isModuleHealthy:(id:string)=>id==='nextlog',autoPoll:()=>false,lastCheckedAt:()=>'',serviceLinks:()=>[]}},
+      {provide:ModuleCatalogService,useValue:{navModules:modules,pinnedModules:()=>[],modules:()=>[{id:'nextlog',route:'/nextlog',name:'NextLog',maturity:'planned',descKey:'desc',sectionKey:'sec'}],isPinned:()=>pinned(),togglePin,activeCount:()=>0,plannedCount:()=>0,authorizedHealthModules:()=>allHealth.filter(m=>allow().has(m.id+'.view')),isModuleHealthy:(id:string)=>id==='nextlog',autoPoll:()=>false,lastCheckedAt:()=>'',serviceLinks:()=>[{id:'nextdocs',label:'NextDocs',category:'Documents',url:'https://example.invalid/docs'},{id:'nextlog',label:'NextLog',category:'Audit',url:'https://example.invalid/log'}]}},
       {provide:NextLifePortalApiService,useValue:{healthSnapshot,refreshLiveModuleRegistry:refresh}},
       {provide:AuthSessionService,useValue:{hasPermission:(p:string)=>allow().has(p),authenticated:()=>true,username:()=> 'Deneme'}},
       {provide:I18nService,useValue:{lang,t:(key:string)=>key}},
@@ -122,6 +122,23 @@ describe('personal NextLife home', () => {
     expect(root.querySelector('.workspace-operations')?.textContent).not.toContain('Deneme geri bildirimi');
     modules.set([]); f.detectChanges();
     expect(root.querySelector('.follow-list a')).toBeNull();
+  });
+  it('keeps the same search across all three tabs and respects health permissions', () => {
+    const f=TestBed.createComponent(HomePageComponent);
+    const page=f.componentInstance;
+    page.filterMode.set('all'); page.moduleQuery.set('NextLog'); f.detectChanges();
+    const root:HTMLElement=f.nativeElement;
+    expect(root.querySelector('.catalog-choice')?.textContent).toContain('NextLog');
+    page.activeTab.set('health'); f.detectChanges();
+    expect(root.querySelector('.health-grid')?.textContent).toContain('NextLog');
+    expect(root.querySelector('.health-grid')?.textContent).not.toContain('NextOrg');
+    page.activeTab.set('services'); f.detectChanges();
+    expect(root.querySelector('.service-card')?.textContent).toContain('NextLog');
+    expect(root.querySelectorAll('.service-card')).toHaveLength(1);
+    expect(root.querySelector<HTMLInputElement>('.workspace-search input')?.value).toBe('NextLog');
+    page.moduleQuery.set('no matches'); f.detectChanges();
+    expect(root.querySelectorAll('.service-card')).toHaveLength(0);
+    expect(root.textContent).toContain(HOME_WORKSPACE_COPY.tr[9]);
   });
   it('keeps the home prompts localized in all eight languages', () => {
     const page = TestBed.runInInjectionContext(() => new HomePageComponent());
