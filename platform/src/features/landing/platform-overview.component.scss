@@ -38,3 +38,12 @@ a:focus-visible { outline: 3px solid #d6933a; outline-offset: 5px; }
 .developer-tags span { color:#e7f3ee; background:#ffffff0d; border-color:#82b4ac66; }
 .developer-tool-grid strong { color:#a9e4cf; }
 .developer-tool-grid span { color:#c8dce0; }
+
+:host-context([data-landing-mode="dark"]) {
+  background: #10251f;
+  .platform-overview, .platform-links a, .value-card, .developer-benefit-card { border-color: #456658; }
+  .platform-overview h2, .value-card h3, .developer-benefit-card h3 { color: #eaf5ee; }
+  .platform-description, .availability-note, .value-card p, .developer-benefit-card p { color: #b9d2c2; }
+  .platform-slogan, .platform-links a { color: #92e1bf; }
+  .value-card, .developer-benefit-card, .developer-section { background: #17342a; }
+}

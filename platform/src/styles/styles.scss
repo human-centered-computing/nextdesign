@@ -57,33 +57,34 @@ button {
   cursor: pointer;
 }
 
+/* The same compact, labelled, native control as the NextDesign application header. */
 .language-switcher {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--nl-border);
-  border-radius: 11px;
-  background: var(--nl-surface);
-}
-
-.language-switcher button {
-  min-width: 30px;
-  height: 28px;
-  padding: 0 7px;
-  border: 0;
+  gap: 0.4rem;
+  min-inline-size: 0;
+  padding-inline: 0.6rem 0.25rem;
+  border: 1px solid var(--nd-border, #c5d3ca);
   border-radius: 8px;
-  background: transparent;
-  color: var(--nl-muted);
-  font-size: 11px;
-  font-weight: 800;
+  background: var(--nd-surface, #fff);
+  color: var(--nd-text, #183d3b);
 }
-
-.language-switcher button:hover,
-.language-switcher button.active {
-  background: var(--nl-primary);
-  color: #fff;
+.language-switcher select {
+  min-block-size: 40px;
+  max-inline-size: 100%;
+  padding-inline: 0.25rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--nd-surface, #fff);
+  color: var(--nd-text, #183d3b);
+  font: inherit;
+  cursor: pointer;
 }
+.language-switcher select:focus-visible {
+  outline: 2px solid var(--nd-accent, #176b62);
+  outline-offset: -2px;
+}
+:root[data-nd-mode="dark"] .language-switcher select { color-scheme: dark; }
 
 html[dir='rtl'] body {
   text-align: right;
@@ -3185,3 +3186,18 @@ html[dir='rtl'] .category-orbit-cloud .category-orbit-item {
     transition: none;
   }
 }
+
+@media (min-width:821px) and (min-height:700px) and (prefers-reduced-motion:no-preference) {
+  html:has(.landing-scenes) { scroll-snap-type: y proximity; }
+}
+
+.dashboard-design-link {
+  display:inline-flex; align-items:center; gap:.6rem; margin-block-start:.85rem;
+  padding:.5rem .8rem; border-radius:.5rem; border:1px solid currentColor;
+  color:inherit; text-decoration:none; font-weight:650;
+}
+.dashboard-design-link:hover { text-decoration:underline; }
+.dashboard-design-link:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+
+:root[data-nd-mode='dark'] { --nl-brand-next: #c4d9ec; --nl-brand-life: #e5a13a; --nl-brand-domain: #5dccbf; }
+:root[data-nd-mode='high-contrast'] nl-brand-wordmark { --nl-brand-next: CanvasText; --nl-brand-life: CanvasText; --nl-brand-domain: CanvasText; }

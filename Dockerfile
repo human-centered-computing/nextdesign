@@ -21,7 +21,11 @@ COPY src ./src
 COPY platform ./platform
 COPY scripts ./scripts
 ARG NEXTDESIGN_REVISION=local
-RUN npm run build && printf '{"provider":"nextdesign","revision":"%s"}\n' "$NEXTDESIGN_REVISION" > dist/nextdesign/browser/assets/frontend-version.json
+# Runtime settings are JSON, not compiler output. Validate the source, then
+# copy it directly into the runtime image after the Angular bundle.
+RUN node -e 'JSON.parse(require("node:fs").readFileSync("public/assets/runtime-config.json", "utf8"))' \
+    && npm run build \
+    && printf '{"provider":"nextdesign","revision":"%s"}\n' "$NEXTDESIGN_REVISION" > dist/nextdesign/browser/assets/frontend-version.json
 
 FROM nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3 AS runtime
 ENV NGINX_ENVSUBST_FILTER="^(NEXTROLE_API_URL|NEXTSUPPORT_API_URL|NEXTLOG_API_URL|NEXTVOICE_API_URL|NEXTORG_API_URL|NEXTNOTIFY_API_URL)$"
@@ -30,6 +34,7 @@ ENV NEXTORG_API_URL=http://hcc-nextorg-api:8101 NEXTVOICE_API_URL=http://hcc-nex
 ENV NEXTROLE_API_URL=http://hcc-nextrole-api:8096 NEXTSUPPORT_API_URL=http://hcc-nextsupport-api:8197 NEXTLOG_API_URL=http://hcc-nextlog-api:8095
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist/nextdesign/browser /usr/share/nginx/html
+COPY --from=build /app/public/assets/runtime-config.json /usr/share/nginx/html/assets/runtime-config.json
 COPY native /opt/nextdesign/native
 COPY --from=build /app/public/assets/nextdesign /opt/nextdesign/theme
 ARG NEXTDESIGN_REVISION=local

@@ -17,3 +17,132 @@
   line-height: 1.5;
   max-width: min(280px, calc(100vw - 24px));
 }
+
+/* NextLife's standard workspace: neutral room, warm light, three-center horizon. */
+.home-horizon { display:none; }
+:root[data-nd-brand="nextlife"]:is([data-nd-mode="light"],[data-nd-mode="dark"]) .nd-shell {
+  --horizon-atmosphere:#e3f1ed;
+  --horizon-warm:#f2ddba;
+  --horizon-line:#25756f;
+  --horizon-sun:#aa5e1e;
+  --horizon-hero:#fcfaf4;
+  --horizon-edge:#b9d4ca;
+}
+:root[data-nd-brand="nextlife"][data-nd-mode="dark"] .nd-shell {
+  --horizon-atmosphere:#173d44; --horizon-warm:#473529; --horizon-line:#8cdbcc;
+  --horizon-sun:#f6b66b; --horizon-hero:#132133; --horizon-edge:#345b60;
+}
+:root[data-nd-workspace-layout="horizon"][data-nd-brand="nextlife"]:not([data-nd-mode="high-contrast"])[data-nd-bg-pattern="none"] .nd-workspace,
+:root[data-nd-workspace-layout="horizon"][data-nd-brand="nextlife"]:not([data-nd-mode="high-contrast"])[data-nd-bg-pattern="plain"] .nd-workspace {
+  background-image:radial-gradient(ellipse at 94% 0%,var(--horizon-atmosphere),transparent 37rem);
+}
+:root[data-nd-workspace-layout="horizon"][data-nd-brand="nextlife"]:not([data-nd-mode="high-contrast"]) .nd-shell .home-hero {
+  position:relative; isolation:isolate; overflow:hidden; text-align:start;
+  border-color:var(--horizon-edge);
+  background:linear-gradient(105deg,var(--horizon-hero) 20%,color-mix(in srgb,var(--horizon-hero) 90%,transparent) 58%,transparent 100%),
+    radial-gradient(ellipse at 79% 82%,var(--horizon-warm),transparent 60%),var(--horizon-atmosphere);
+}
+:root[data-nd-workspace-layout="horizon"][data-nd-brand="nextlife"]:not([data-nd-mode="high-contrast"]) .home-hero__body {
+  margin-inline:0; padding-inline:clamp(1rem,4.5vw,4.3rem); padding-block:clamp(2rem,5vw,5rem);
+  max-width:48rem; position:relative;
+}
+:root[data-nd-workspace-layout="horizon"][data-nd-brand="nextlife"]:not([data-nd-mode="high-contrast"]) .home-hero__title {
+  text-align:start; font-size:clamp(2.8rem,6.5vw,6rem); line-height:.98; letter-spacing:-.055em;
+}
+:root[data-nd-workspace-layout="horizon"][data-nd-brand="nextlife"]:not([data-nd-mode="high-contrast"]) .home-hero__desc,
+:root[data-nd-workspace-layout="horizon"][data-nd-brand="nextlife"]:not([data-nd-mode="high-contrast"]) .home-hero__motto { margin-inline:0; max-width:46ch; }
+:root[data-nd-workspace-layout="horizon"][data-nd-brand="nextlife"]:not([data-nd-mode="high-contrast"]) .home-hero__actions { justify-content:flex-start; }
+:root[data-nd-workspace-layout="horizon"][data-nd-brand="nextlife"]:not([data-nd-mode="high-contrast"]) .home-horizon {
+  display:block; position:absolute; z-index:-1; inset-block:0; inset-inline-end:0; width:58%; height:100%;
+  mask-image:linear-gradient(to right,transparent 0%,black 36%); pointer-events:none;
+}
+:root[dir="rtl"] .home-horizon { scale:-1 1; }
+.horizon-terrain { stroke:var(--horizon-line); stroke-opacity:.22; }
+.horizon-orbit { stroke:var(--horizon-line); stroke-opacity:.58; }
+.horizon-point { fill:var(--horizon-line); }
+.horizon-human { fill:var(--horizon-sun); }
+:root[data-nd-workspace-layout="horizon"][data-nd-brand="nextlife"]:not([data-nd-mode="high-contrast"]) .home-stats {
+  background:color-mix(in srgb,var(--nd-surface) 94%,var(--horizon-atmosphere)); position:relative;
+}
+@media(max-width:740px) {
+  :root[data-nd-workspace-layout="horizon"][data-nd-brand="nextlife"]:not([data-nd-mode="high-contrast"]) .home-horizon { opacity:.22; width:100%; }
+}
+
+/* Workspace arrangements are independent of palette, mode and sidebar position. */
+:root[data-nd-workspace-layout="atelier"] .nd-shell .home-hero {
+  display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+}
+:root[data-nd-workspace-layout="atelier"] .nd-shell .home-hero__body { max-width:none; text-align:start; align-items:flex-start; }
+:root[data-nd-workspace-layout="atelier"] .nd-shell .home-hero__actions { justify-content:start; }
+:root[data-nd-workspace-layout="atelier"] .nd-shell .home-stats {
+  grid-template-columns:repeat(2,minmax(0,1fr)); align-self:stretch; z-index:1;
+  margin:clamp(.7rem,2vw,1.55rem); border:1px solid var(--nd-border);
+  border-radius:1.6rem .4rem; background:var(--nd-surface);
+}
+:root[data-nd-workspace-layout="atelier"] .nd-shell .home-stats .stat-cell { border:0; }
+:root[data-nd-workspace-layout="atelier"] .nd-shell .pinned-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); }
+
+:root[data-nd-workspace-layout="reading"] .nd-shell .home-hero,
+:root[data-nd-workspace-layout="reading"] .nd-shell .home-section,
+:root[data-nd-workspace-layout="reading"] .nd-shell .workspace-panel {
+  max-inline-size:56rem; margin-inline:auto;
+}
+:root[data-nd-workspace-layout="reading"] .nd-shell .home-hero__body {
+  max-width:none; padding-inline:clamp(1rem,5vw,4.6rem); text-align:start; align-items:flex-start;
+}
+:root[data-nd-workspace-layout="reading"] .nd-shell .home-hero__actions { justify-content:start; }
+:root[data-nd-workspace-layout="reading"] .nd-shell :is(.pinned-grid,.card-grid) { grid-template-columns:minmax(0,1fr); }
+:root[data-nd-workspace-layout="reading"] .nd-shell .home-section .section-head { border-block-end:1px solid var(--nd-border); padding-block-end:.6rem; }
+
+:root[data-nd-workspace-layout="control"] .nd-shell .home-hero {
+  display:grid; grid-template-rows:auto auto;
+}
+:root[data-nd-workspace-layout="control"] .nd-shell .home-stats {
+  grid-row:1; z-index:1; border-block-end:1px solid var(--nd-border);
+}
+:root[data-nd-workspace-layout="control"] .nd-shell .home-hero__body {
+  grid-row:2; max-width:none; padding-block:1.25rem; text-align:start; align-items:flex-start;
+}
+:root[data-nd-workspace-layout="control"] .nd-shell .home-hero__title { font-size:clamp(1.65rem,3vw,2.6rem); }
+:root[data-nd-workspace-layout="control"] .nd-shell .home-hero__actions { justify-content:start; }
+:root[data-nd-workspace-layout="control"] .nd-shell :is(.pinned-grid,.card-grid) { gap:.45rem; }
+:root[data-nd-workspace-layout="control"] .nd-shell .stat-cell { padding-block:.75rem; }
+
+:root[data-nd-workspace-layout="forum"] .nd-shell .home-hero__body {
+  max-width:none; text-align:center; padding-block:clamp(2.2rem,7vw,5.4rem);
+  background:radial-gradient(ellipse at 50% 45%,var(--nd-primary-soft),transparent 67%);
+}
+:root[data-nd-workspace-layout="forum"] .nd-shell .home-hero__body :is(.home-hero__desc,.home-hero__motto) { margin-inline:auto; }
+:root[data-nd-workspace-layout="forum"] .nd-shell .home-hero__actions { justify-content:center; }
+:root[data-nd-workspace-layout="forum"] .nd-shell .home-stats {
+  gap:clamp(.3rem,1.5vw,.95rem); margin:0 auto clamp(.7rem,2vw,1.7rem); max-inline-size:min(100%,64rem);
+  padding-inline:.6rem; border:0; background:none;
+}
+:root[data-nd-workspace-layout="forum"] .nd-shell .stat-cell {
+  min-width:0; border:1px solid var(--nd-border); border-radius:var(--nd-radius-lg);
+  background:var(--nd-surface); text-align:center; overflow-wrap:anywhere;
+}
+@media (max-width:950px) {
+  :root[data-nd-workspace-layout="atelier"] .nd-shell .home-hero { grid-template-columns:minmax(0,1fr); }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  :root[data-nd-workspace-layout="forum"] .nd-shell .home-hero__body { background:none; }
+}
+
+:root[data-nd-workspace-layout="horizon"][data-nd-brand="nextlife"][data-nd-mode="twilight"] {
+  --horizon-atmosphere:#adbfb3; --horizon-warm:#c9ba97; --horizon-line:#345e57;
+  --horizon-sun:#804511; --horizon-hero:#cad0c2; --horizon-edge:#849b91;
+}
+
+/* Missing integration marker: compact visual label, named for assistive technology. */
+.nd-unwired-module {
+  display: inline-block;
+  margin-inline-start: .45em;
+  padding: .12rem .45rem;
+  border: 1px solid var(--nd-danger-border, #b04455);
+  border-radius: .35rem;
+  background: var(--nd-danger-bg, #ffe9eb);
+  color: var(--nd-danger, #9f2039);
+  font: 700 .75rem/1.4 system-ui, sans-serif;
+  vertical-align: middle;
+}

@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { PLATFORM_SERVICE_CATALOG } from './platform-service-catalog';
 import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -23,7 +24,7 @@ interface DeveloperTool {
 @Component({
   selector: 'nl-platform-overview',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, RouterLink],
   template: `
 
     <section id="platform-overview" class="landing-section platform-overview" aria-labelledby="platform-overview-title">
@@ -34,9 +35,9 @@ interface DeveloperTool {
       <p class="platform-description">{{ 'landing.whatIsText' | translate }}</p>
       <p class="availability-note">{{ availabilityNote() }}</p>
       <nav class="platform-links" [attr.aria-label]="'landing.platform' | translate">
-        <a href="#service-details">{{ 'landing.services' | translate }} <span aria-hidden="true">↓</span></a>
-        <a href="#developer">{{ 'developer.nav' | translate }} <span aria-hidden="true">↓</span></a>
-        <a href="#security">{{ 'landing.security' | translate }} <span aria-hidden="true">↓</span></a>
+        <a routerLink="/home">{{ 'landing.services' | translate }} <span aria-hidden="true">→</span></a>
+        <a routerLink="/nextdeveloper">{{ 'developer.nav' | translate }} <span aria-hidden="true">→</span></a>
+        <a routerLink="/nextsecurity">{{ 'landing.security' | translate }} <span aria-hidden="true">→</span></a>
       </nav>
     </section>
         <section class="landing-section values-section" aria-labelledby="values-title">

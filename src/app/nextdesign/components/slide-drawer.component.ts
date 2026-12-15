@@ -26,7 +26,7 @@ import { Component, HostListener, input, output, ChangeDetectionStrategy } from 
             type="button"
             class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm"
             (click)="closed.emit()"
-            aria-label="Close"
+            [attr.aria-label]="closeLabel()"
           >
             ✕
           </button>
@@ -110,6 +110,7 @@ export class SlideDrawerComponent {
   readonly open = input<boolean>(false);
   readonly title = input.required<string>();
   readonly subtitle = input<string>('');
+  readonly closeLabel = input('Close');
   readonly closed = output<void>();
 
   @HostListener('document:keydown.escape')

@@ -1,3 +1,4 @@
+import { firstSupportedLanguage } from './browser-language';
 import { NEXTAI_TRANSLATIONS } from './nextai.translations';
 import { VOICE_COMPLETION_TRANSLATIONS } from './voice-completion.translations';
 import { LIFECYCLE_TRANSLATIONS } from './lifecycle.translations';
@@ -80,7 +81,7 @@ export class I18nService {
     }
 
     this.languageState.set(language);
-    localStorage.setItem(STORAGE_KEY, language);
+    try { localStorage.setItem(STORAGE_KEY, language); } catch { /* apply for this visit only */ }
     this.applyDocumentLanguage(language);
   }
 
@@ -92,8 +93,11 @@ export class I18nService {
   }
 
   private resolveInitialLanguage(): AppLanguage {
-    const savedLanguage = localStorage.getItem(STORAGE_KEY);
-    return this.languages.find((option) => option.code === savedLanguage)?.code ?? 'tr';
+    let savedLanguage: string | null = null;
+    try { savedLanguage = localStorage.getItem(STORAGE_KEY); } catch { /* browser storage may be unavailable */ }
+    const browser = this.document.defaultView?.navigator;
+    const preferences = browser?.languages?.length ? browser.languages : browser?.language ? [browser.language] : [];
+    return firstSupportedLanguage(savedLanguage, preferences, normalizeAppLanguage, 'en');
   }
 
   private applyDocumentLanguage(language: AppLanguage): void {

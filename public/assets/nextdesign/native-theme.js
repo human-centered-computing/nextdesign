@@ -5,9 +5,9 @@
   const sheet = script?.dataset?.ndThemeStylesheet === 'forgejo.css' ? 'forgejo.css' : 'native-shell.css';
   const local = document.createElement('link'); local.rel='stylesheet'; local.href=base+sheet;
   document.head.appendChild(local);
-  // Reuse the supplied NextLife Harran icon in browser tabs, including NextCode.
-  const icon=document.createElement('link');icon.rel='icon';icon.type='image/png';
-  icon.href=(location.pathname.split('/').filter(Boolean)[0]==='nextcode'?'/assets/nextdesign/':base)+'nextlife-harran-favicon.png';
+  // Reuse the shared NextLife mark in browser tabs, including NextCode.
+  const icon=document.createElement('link');icon.rel='icon';icon.type='image/svg+xml';
+  icon.href='/assets/logos/nextlife-mark.svg';
   for(const previous of document.head.querySelectorAll('link[rel~="icon"]'))previous.remove();
   document.head.appendChild(icon);
   // Forgejo mounts its native controls first; the same adapter then standardizes the sidebar.
@@ -50,7 +50,7 @@
       <div class="nd-footer__main">
         <div class="nd-footer__brand">
           <!-- NextLife Harran icon provided by the project founder. -->
-          <div class="nd-footer__logo-wrap"><img class="nd-footer__logo" src="assets/nextdesign/nextlife-harran-icon.png" alt="NextLife Harran" width="480" height="480"></div>
+          <div class="nd-footer__logo-wrap"><img class="nd-footer__logo" src="/assets/logos/nextlife-mark.svg" alt="NextLife" width="480" height="480"></div>
           <span class="nd-footer__field" data-nd-footer-i="field">Human-Centered Computing</span>
         </div>
   
@@ -181,7 +181,6 @@
       const platformFooter=[...document.querySelectorAll('footer:not(.nd-footer--standard)')].find(element=>!element.closest('aside,#nd-code-sidebar,.nd-sidebar'));
       if(platformFooter)platformFooter.after(footer);else document.body.append(footer);
     }
-    if(currentModule==='nextcode')footer.querySelector('.nd-footer__logo').src='/assets/nextdesign/nextlife-harran-icon.png';
     syncFooter();
     new MutationObserver(syncFooter).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     window.addEventListener('storage',event=>{if(event.key==='nd_theme_preferences_v3')syncFooter();});

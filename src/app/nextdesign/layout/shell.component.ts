@@ -1,3 +1,6 @@
+import { MESSAGE_PREVIEW, messagePreview } from '../services/message-preview';
+import { WORKSPACE_CONSOLE_COPY } from '../../pages/home/workspace.copy';
+import { BrandWordmarkComponent } from '@platform/shared/ui/brand/brand-wordmark.component';
 import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.service';
 import { NotificationDrawerComponent } from '@platform/features/nextnotify/notification-drawer.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -5,7 +8,7 @@ import { Component, ElementRef, HostListener, computed, inject, signal, ChangeDe
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs/operators';
-import { ThemeService } from '../services/theme.service';
+import { APPEARANCE_LABEL, ThemeService } from '../services/theme.service';
 import { I18nService } from '../services/i18n.service';
 import { ModuleCatalogService } from '../services/module-catalog.service';
 import { AuthSessionService } from '../services/auth-session.service';
@@ -24,7 +27,8 @@ import { SlideDrawerComponent } from '../components/slide-drawer.component';
     TranslatePipe,
     SlideDrawerComponent,
     NotificationDrawerComponent,
-    MatTooltipModule
+    MatTooltipModule,
+    BrandWordmarkComponent
   ],
   templateUrl: './shell.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -34,6 +38,7 @@ export class ShellComponent {
   readonly notify=inject(NextNotifyService);
   readonly theme = inject(ThemeService);
   readonly i18n = inject(I18nService);
+  readonly appearanceLabels = APPEARANCE_LABEL;
   readonly catalog = inject(ModuleCatalogService);
   readonly auth = inject(AuthSessionService);
   readonly portalApi = inject(NextLifePortalApiService);
@@ -41,9 +46,28 @@ export class ShellComponent {
   private readonly hostRef = inject(ElementRef<HTMLElement>);
 
   readonly currentPath = signal<string>('/home');
+  readonly canReadMessages = computed(() => this.auth.authenticated() && this.auth.hasPermission('nextmessage.view'));
+  readonly messageCopy = computed(() => WORKSPACE_CONSOLE_COPY[this.i18n.lang()] ?? WORKSPACE_CONSOLE_COPY.en);
+  readonly sampleMessageMode = computed(() => {
+    const [path, query] = this.currentPath().split(/[?#]/, 2);
+    return path === '/home' && this.canReadMessages() ? messagePreview(new URLSearchParams(query)) : null;
+  });
+  readonly sampleMessageCopy = computed(() => MESSAGE_PREVIEW[this.i18n.lang()] ?? MESSAGE_PREVIEW.en);
+  readonly messageDrawerOpen = signal(false);
+
+  openMessages(): void {
+    if (!this.canReadMessages()) return;
+    this.activityDrawerOpen.set(false);
+    this.messageDrawerOpen.set(true);
+  }
+
+  openNotifications(): void {
+    this.messageDrawerOpen.set(false);
+    this.activityDrawerOpen.set(true);
+  }
+
   readonly activityDrawerOpen = signal<boolean>(false);
   readonly profileMenuOpen = signal<boolean>(false);
-  readonly logoFailed = signal<boolean>(false);
   readonly sidebarQuery = signal<string>('');
 
   readonly activeModule = computed(() => {
@@ -216,8 +240,5 @@ export class ShellComponent {
     }
   }
 
-  onLogoError(): void {
-    this.logoFailed.set(true);
-  }
 }
 
