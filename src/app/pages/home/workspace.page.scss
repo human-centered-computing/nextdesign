@@ -64,3 +64,8 @@
 
 .workspace-home .health-tile--unknown .health-dot { background:var(--nd-text-muted,#667684); }
 .workspace-home .health-tile--unknown small { color:var(--nd-text-secondary); }
+
+.workspace-home .follow-list li { display:block; padding:0; }
+.workspace-home .follow-list a { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--nd-text); text-decoration:none; padding:12px 14px; border-radius:inherit; min-height:44px; }
+.workspace-home .follow-list a:hover { background:var(--nd-surface-hover); }
+.workspace-home .follow-list small { display:block; margin-block-start:4px; }

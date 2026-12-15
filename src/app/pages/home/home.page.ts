@@ -1,3 +1,4 @@
+import { firstValueFrom } from 'rxjs';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, resource, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -8,10 +9,12 @@ import { AuthSessionService } from '../../nextdesign/services/auth-session.servi
 import { NextLifePortalApiService } from '../../nextdesign/services/nextlife-portal-api.service';
 import { AuthService } from '@platform/core/auth/auth.service';
 import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.service';
+import { NextVoiceService, type FeedbackSummary } from '@platform/features/nextvoice/nextvoice.service';
+import { I18nService as PlatformI18nService } from '@platform/core/i18n/i18n.service';
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
 import { StatusBadgeComponent } from '../../nextdesign/components/status-badge.component';
 
-import { HOME_WORKSPACE_COPY, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY } from './workspace.copy';
+import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY } from './workspace.copy';
 
 type CatalogFilter = 'active' | 'planned' | 'all';
 type HomeWorkspaceTab = 'modules' | 'health' | 'services';
@@ -92,10 +95,39 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
       }
     }
 
+    <section class="home-section workspace-section workspace-following" id="workspace-following" aria-labelledby="workspace-following-title">
+      <header class="section-head section-head--between">
+        <h2 id="workspace-following-title"><span class="section-index" aria-hidden="true">02</span>{{ followCopy()[0] }}</h2>
+        @if (canReadFollowing()) {
+          <a class="nd-btn nd-btn--soft nd-btn--sm" routerLink="/nextvoice" [queryParams]="{view:'mine'}">{{ followCopy()[1] }}</a>
+        }
+      </header>
+      @if (!canReadFollowing()) {
+        <p class="workspace-op-empty">{{ followCopy()[2] }}</p>
+      } @else if (following.error()) {
+        <div class="workspace-op-empty" role="status">{{ followCopy()[3] }}
+          <button type="button" class="nd-btn nd-btn--ghost nd-btn--sm" (click)="following.reload()">{{ operationCopy()[4] }}</button>
+        </div>
+      } @else if (following.isLoading() || !following.hasValue()) {
+        <p class="workspace-op-empty" role="status">{{ followCopy()[4] }}</p>
+      } @else if (!following.value().length) {
+        <p class="workspace-op-empty" role="status">{{ followCopy()[5] }}</p>
+      } @else {
+        <ul class="workspace-op-list follow-list">
+          @for (record of following.value(); track record.id) {
+            <li><a routerLink="/nextvoice" [queryParams]="{view:'mine', feedback:record.id}">
+              <span><strong>{{ record.title }}</strong><small>{{ record.trackingNumber }}</small></span>
+              <span class="nd-badge nd-badge--info">{{ followStatus(record) }}</span>
+            </a></li>
+          }
+        </ul>
+      }
+    </section>
+
     <!-- Pinned Quick Access (Clean 3-Column Strip) -->
     <section class="home-section workspace-section workspace-pinned" id="workspace-pins">
       <div class="section-head">
-        <h2><span class="section-index" aria-hidden="true">02</span>{{ 'home.pinnedTitle' | t }}</h2>
+        <h2><span class="section-index" aria-hidden="true">03</span>{{ 'home.pinnedTitle' | t }}</h2>
         <span class="nd-badge nd-badge--primary">{{ catalog.pinnedModules().length }}</span>
       </div>
 
@@ -138,7 +170,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
     <!-- Structured Workspace Panel: Modules · Service Health · Institutional Services -->
     <section class="nd-card workspace-panel workspace-section" id="workspace-tools">
       <header class="workspace-tools-title">
-        <h2><span class="section-index" aria-hidden="true">03</span>{{ 'home.tab.modules' | t }}</h2>
+        <h2><span class="section-index" aria-hidden="true">04</span>{{ 'home.tab.modules' | t }}</h2>
         @if (activeTab() === 'modules') {
           <label class="workspace-search">
             <span aria-hidden="true">⌕</span>
@@ -354,6 +386,30 @@ export class HomePageComponent {
       return { total: inbox.total, items: inbox.items };
     }
   });
+
+  private readonly voice = inject(NextVoiceService);
+  private readonly platformI18n = inject(PlatformI18nService);
+  readonly followCopy = computed(() => WORKSPACE_FOLLOW_COPY[this.i18n.lang()]);
+  readonly canReadFollowing = computed(() => Boolean(this.identity.user()?.id) && this.authorizedRoutes().has('/nextvoice'));
+  readonly following = resource({
+    params: () => this.canReadFollowing() ? this.identity.user()?.id : undefined,
+    loader: async () => {
+      const page = await firstValueFrom(this.voice.list());
+      if (!Array.isArray(page.items) || page.items.some(item => !item || typeof item.id !== 'string' ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.id))) {
+        throw new Error('Unverified personal follow list');
+      }
+      return page.items.slice(0, 3);
+    }
+  });
+
+  followStatus(record: FeedbackSummary): string {
+    const state = record.status === 'RESOLVED' && record.closureState === 'REQUESTED' ? 'WAITING_CONFIRMATION'
+      : record.status === 'RESOLVED' && record.closureState === 'CONFIRMED' ? 'CLOSED' : record.status;
+    const key = 'voice.status.' + state;
+    const label = this.platformI18n.translate(key);
+    return label === key ? this.unknownHealth() : label;
+  }
 
   readonly authorizedOnlineCount = computed(() => this.catalog.authorizedHealthModules().filter(module => this.healthStatus(module) === 'online').length);
   readonly unknownHealth = computed(() => WORKSPACE_HEALTH_UNKNOWN[this.i18n.lang()]);

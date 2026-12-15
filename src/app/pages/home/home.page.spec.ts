@@ -1,3 +1,6 @@
+import { of } from 'rxjs';
+import { NextVoiceService } from '@platform/features/nextvoice/nextvoice.service';
+import { I18nService as PlatformI18nService } from '@platform/core/i18n/i18n.service';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -20,6 +23,7 @@ describe('personal NextLife home', () => {
   const pinned=signal(false);
   const togglePin=vi.fn((id:string)=>{if(id==='nextlog')pinned.update(value=>!value);});
   const allHealth=[{id:'nextlog',name:'NextLog',route:'/nextlog'},{id:'nextorg',name:'NextOrg',route:'/nextorg'}];
+  const voiceList=vi.fn();
   const inbox = vi.fn<() => Promise<Inbox>>();
   const identity = signal<{id:string}|null>({id:'devtest'});
   const revision = signal(0);
@@ -28,7 +32,7 @@ describe('personal NextLife home', () => {
     healthSnapshot.set({ids:new Set(['nextlog']),checkedAt:'2026-12-15T00:00:00Z'}); refresh.mockClear(); pinned.set(false); togglePin.mockClear();
     allow.set(new Set(['nextlog.view','nextrole.view','nextorg.view','nextnotify.view']));
     modules.set([{route:'/nextlog'},{route:'/nextnotify'},{route:'/nextvoice'},{route:'/nextorg'}]);
-    identity.set({id:'devtest'}); revision.set(0); inbox.mockReset();
+    identity.set({id:'devtest'}); revision.set(0); inbox.mockReset(); voiceList.mockReset();voiceList.mockReturnValue(of({items:[]}));
     inbox.mockResolvedValue({items:[],total:0,page:0,size:3,unread:0});
     TestBed.configureTestingModule({ imports:[HomePageComponent], providers: [provideRouter([]),
       {provide:ModuleCatalogService,useValue:{navModules:modules,pinnedModules:()=>[],modules:()=>[{id:'nextlog',route:'/nextlog',name:'NextLog',maturity:'planned',descKey:'desc',sectionKey:'sec'}],isPinned:()=>pinned(),togglePin,activeCount:()=>0,plannedCount:()=>0,authorizedHealthModules:()=>allHealth.filter(m=>allow().has(m.id+'.view')),isModuleHealthy:(id:string)=>id==='nextlog',autoPoll:()=>false,lastCheckedAt:()=>'',serviceLinks:()=>[]}},
@@ -37,6 +41,7 @@ describe('personal NextLife home', () => {
       {provide:I18nService,useValue:{lang,t:(key:string)=>key}},
       {provide:AuthService,useValue:{user:identity}},
       {provide:NextNotifyService,useValue:{inbox,revision}},
+      {provide:NextVoiceService,useValue:{list:voiceList}},{provide:PlatformI18nService,useValue:{translate:(key:string)=>key}},
     ]});
   });
   it('loads only personal unread action notifications when authorized', async () => {
@@ -46,7 +51,7 @@ describe('personal NextLife home', () => {
     const root:HTMLElement=f.nativeElement;
     expect(root.querySelector('.workspace-operations')?.textContent).toContain('Okunmamış, işlem gerektiren bildirim yok.');
     expect(root.querySelector('.workspace-operations a')).toBeNull();
-    expect([...root.querySelectorAll('.workspace-section')].map(el=>el.id || 'operations')).toEqual(['operations','workspace-pins','workspace-tools']);
+    expect([...root.querySelectorAll('.workspace-section')].map(el=>el.id || 'operations')).toEqual(['operations','workspace-following','workspace-pins','workspace-tools']);
     identity.set({id:'devtest'}); f.detectChanges(); await f.whenStable();
     expect(inbox).toHaveBeenCalledTimes(1);
     expect(root.querySelector('.workspace-operations')?.textContent).not.toContain('PKCE');
@@ -104,6 +109,17 @@ describe('personal NextLife home', () => {
     allow.set(new Set(['nextlog.view'])); f.detectChanges();
     expect(root.querySelector('.health-grid')?.textContent).not.toContain('NextOrg');
     expect(root.querySelector('.health-grid a')?.getAttribute('href')).toBe('/nextlog');
+  });
+  it('follows personal feedback with a direct detail link, without reusing action notices', async () => {
+    const recordId='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    voiceList.mockReturnValueOnce(of({items:[{id:recordId,title:'Deneme geri bildirimi',trackingNumber:'NV-01',status:'ASSIGNED'}]}));
+    const f=TestBed.createComponent(HomePageComponent);
+    f.detectChanges(); await f.whenStable(); f.detectChanges();
+    const root:HTMLElement=f.nativeElement;
+    expect(root.querySelector('.follow-list a')?.getAttribute('href')).toBe('/nextvoice?view=mine&feedback='+recordId);
+    expect(root.querySelector('.workspace-operations')?.textContent).not.toContain('Deneme geri bildirimi');
+    modules.set([]); f.detectChanges();
+    expect(root.querySelector('.follow-list a')).toBeNull();
   });
   it('keeps the home prompts localized in all eight languages', () => {
     const page = TestBed.runInInjectionContext(() => new HomePageComponent());

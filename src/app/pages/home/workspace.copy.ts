@@ -28,3 +28,14 @@ export const WORKSPACE_HEALTH_UNKNOWN: Record<keyof typeof HOME_WORKSPACE_COPY, 
   tr: 'Durum doğrulanamadı', en: 'Status not verified', de: 'Status nicht bestätigt', ar: 'الحالة غير مؤكدة',
   ku: 'Rewş nehat piştrastkirin', es: 'Estado sin verificar', ja: '状態を確認できません', 'zh-CN': '状态未核实',
 };
+
+export const WORKSPACE_FOLLOW_COPY: Record<keyof typeof HOME_WORKSPACE_COPY, OperationCopy> = {
+  tr: ['Takip ettiklerin','Geri bildirimlerim','Takip için erişilebilir kayıt kaynağı yok.','Takip kayıtları alınamadı.','Geri bildirimlerin yükleniyor…','Henüz takip edilecek bir geri bildirimin yok.'],
+  en: ['Following','My feedback','No tracking sources are available to you.','Your tracked records could not be loaded.','Loading your feedback…','You have no feedback to track yet.'],
+  de: ['In Beobachtung','Meine Rückmeldungen','Keine verfügbaren Quellen für die Nachverfolgung.','Deine Vorgänge konnten nicht geladen werden.','Deine Rückmeldungen werden geladen…','Du hast noch keine Rückmeldungen.'],
+  ar: ['ما تتابعه','ملاحظاتي','لا توجد مصادر متابعة متاحة لك.','تعذر تحميل سجلات المتابعة.','جارٍ تحميل ملاحظاتك…','لا توجد ملاحظات لمتابعتها بعد.'],
+  ku: ['Şopandina te','Nêrînên min','Çavkaniya şopandinê ya berdest tune ye.','Tomarên şopandinê nehatin barkirin.','Nêrînên te tên barkirin…','Hîn nêrîna te ya ji bo şopandinê tune ye.'],
+  es: ['En seguimiento','Mis comentarios','No tienes fuentes de seguimiento disponibles.','No se pudieron cargar tus registros.','Cargando tus comentarios…','Aún no tienes comentarios que seguir.'],
+  ja: ['フォロー中','自分のフィードバック','利用できる追跡元がありません。','追跡中の記録を読み込めませんでした。','フィードバックを読み込んでいます…','追跡できるフィードバックはまだありません。'],
+  'zh-CN': ['跟进中','我的反馈','没有可用的跟进来源。','无法加载跟进记录。','正在加载你的反馈…','尚无可跟进的反馈。'],
+};
