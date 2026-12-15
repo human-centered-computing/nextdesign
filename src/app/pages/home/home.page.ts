@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -17,7 +18,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
 @Component({
   selector: 'nd-home-page',
   standalone: true,
-  imports: [RouterLink, FormsModule, TranslatePipe, StatusBadgeComponent],
+  imports: [RouterLink, FormsModule, TranslatePipe, StatusBadgeComponent, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="workspace-home">
@@ -315,16 +316,27 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         <p class="nd-muted panel-note">{{ workspaceCopy()[8] }}</p>
         <div class="health-grid">
           @for (mod of catalog.configuredHealthModules(); track mod.id) {
-            <article class="health-tile" [class.health-tile--offline]="!catalog.isModuleHealthy(mod.id)">
+            @let online = portalApi.registrySource() === 'live-api' && catalog.isModuleHealthy(mod.id);
+            <ng-template #healthContents>
               <span class="health-tile__name">
                 <span class="health-dot" aria-hidden="true"></span>
                 <strong>{{ mod.name }}</strong>
               </span>
-              <small>{{ (catalog.isModuleHealthy(mod.id) ? 'home.online' : 'home.offline') | t }}</small>
-              @if (authorizedRoutes().has(mod.route)) {
-                <a class="nd-btn nd-btn--soft nd-btn--sm" [routerLink]="mod.route">{{ 'home.openModule' | t }}</a>
+              @if (online) {
+                <small>{{ 'home.online' | t }}</small>
+              } @else {
+                <span class="workspace-visually-hidden">{{ workspaceCopy()[5] }}</span>
               }
-            </article>
+            </ng-template>
+            @if (online && authorizedRoutes().has(mod.route)) {
+              <a class="health-tile health-tile--link" [routerLink]="mod.route">
+                <ng-container *ngTemplateOutlet="healthContents" />
+              </a>
+            } @else {
+              <article class="health-tile" [class.health-tile--offline]="!online">
+                <ng-container *ngTemplateOutlet="healthContents" />
+              </article>
+            }
           }
         </div>
       } @else {

@@ -14,6 +14,7 @@ describe('personal NextLife home', () => {
   const lang = signal<NdLang>('tr');
   const allow = signal(new Set<string>());
   const modules = signal<{route:string}[]>([]);
+  const registry = signal<'live-api'|'local-fallback'>('live-api');
   const cards = signal<OperationalSummaryCard[]>([]);
   const card = (id:string, source:OperationalSummaryCard['source']):OperationalSummaryCard => ({
     id,name:id,route:'/'+id,source,icon:'T',endpoint:'/api/'+id,metricKey:'metric',subKey:'sub',
@@ -21,12 +22,13 @@ describe('personal NextLife home', () => {
   });
   beforeEach(() => {
     lang.set('tr');
+    registry.set('live-api');
     allow.set(new Set(['nextlog.view','nextrole.view','nextorg.view']));
     modules.set([{route:'/nextlog'},{route:'/nextnotify'},{route:'/nextvoice'},{route:'/nextorg'}]);
     cards.set([card('nextlog','local-fallback'),card('nextrole','live-api'),card('nextvoice','live-api'),card('nextorg','live-api')]);
     TestBed.configureTestingModule({ imports:[HomePageComponent], providers: [provideRouter([]),
-      {provide:ModuleCatalogService,useValue:{navModules:modules,pinnedModules:()=>[],modules:()=>[],activeCount:()=>0,plannedCount:()=>0,configuredHealthModules:()=>[],serviceLinks:()=>[]}},
-      {provide:NextLifePortalApiService,useValue:{operationalCards:cards,syncing:()=>false}},
+      {provide:ModuleCatalogService,useValue:{navModules:modules,pinnedModules:()=>[],modules:()=>[],activeCount:()=>0,plannedCount:()=>0,configuredHealthModules:()=>[{id:'nextlog',name:'NextLog',route:'/nextlog'},{id:'nextorg',name:'NextOrg',route:'/nextorg'}],isModuleHealthy:(id:string)=>id==='nextlog',autoPoll:()=>false,lastCheckedAt:()=>'',serviceLinks:()=>[]}},
+      {provide:NextLifePortalApiService,useValue:{operationalCards:cards,syncing:()=>false,registrySource:registry}},
       {provide:AuthSessionService,useValue:{hasPermission:(p:string)=>allow().has(p),authenticated:()=>true,username:()=> 'Deneme'}},
       {provide:I18nService,useValue:{lang,t:(key:string)=>key}},
       {provide:ThemeService,useValue:{remoteThemeEndpoint:()=>'',remoteThemeVersion:()=>1}},
@@ -58,6 +60,21 @@ describe('personal NextLife home', () => {
     cards.set([card('nextlog','live-api')]);
     fixture.detectChanges();
     expect(root.querySelector('.ops-metric')?.textContent).toBe('0');
+  });
+  it('links the entire healthy tile without an Open button and marks other tiles without hidden-menu copy', () => {
+    const fixture=TestBed.createComponent(HomePageComponent);
+    fixture.componentInstance.activeTab.set('health');
+    fixture.detectChanges();
+    const root:HTMLElement=fixture.nativeElement;
+    expect(root.querySelector('a.health-tile')?.getAttribute('href')).toBe('/nextlog');
+    expect(root.querySelector('a.health-tile')?.textContent).toContain('home.online');
+    expect(root.querySelector('.health-tile--offline')?.textContent).toContain('NextOrg');
+    expect(root.querySelector('.health-tile--offline a')).toBeNull();
+    expect(root.querySelector('.health-grid')?.textContent).not.toContain('home.offline');
+    expect(root.querySelector('.health-grid button')).toBeNull();
+    registry.set('local-fallback');
+    fixture.detectChanges();
+    expect(root.querySelector('a.health-tile')).toBeNull();
   });
   it('keeps the home prompts localized in all eight languages', () => {
     const page = TestBed.runInInjectionContext(() => new HomePageComponent());
