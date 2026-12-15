@@ -1,0 +1,18 @@
+services:
+  nextdesign:
+    build:
+      context: ${NEXTDESIGN_DIR:?Set by the NextLife installer}
+      dockerfile: Dockerfile
+      args:
+        NEXTDESIGN_REVISION: ${NEXTDESIGN_REVISION:-source}
+        NEXTDESIGN_BRANDING: ${NEXTDESIGN_BRANDING:-default}
+    environment:
+      NEXTROLE_API_URL: http://127.0.0.1:9
+      NEXTSUPPORT_API_URL: http://127.0.0.1:9
+      NEXTLOG_API_URL: http://127.0.0.1:9
+      NEXTVOICE_API_URL: http://127.0.0.1:9
+      NEXTORG_API_URL: http://127.0.0.1:9
+      NEXTNOTIFY_API_URL: http://127.0.0.1:9
+    expose: ["80"]
+    networks: [stack]
+    restart: unless-stopped
