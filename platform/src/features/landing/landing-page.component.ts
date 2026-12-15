@@ -1,10 +1,10 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { BrandWordmarkComponent } from '@platform/shared/ui/brand/brand-wordmark.component';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../core/auth/auth.service';
-import { I18nService } from '../../core/i18n/i18n.service';
-import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { LanguageSwitcherComponent } from '../../shared/ui/language-switcher/language-switcher.component';
+import { AuthService } from '@platform/core/auth/auth.service';
+import { I18nService } from '@platform/core/i18n/i18n.service';
+import { TranslatePipe } from '@platform/core/i18n/translate.pipe';
+import { LanguageSwitcherComponent } from '@platform/shared/ui/language-switcher/language-switcher.component';
 import { PLATFORM_SERVICE_CATALOG } from './platform-service-catalog';
 import { STORY_COPY } from './landing-story-copy';
 import { FRAMEWORK_URL, LANDING_COPY, MODULES } from './landing-copy';

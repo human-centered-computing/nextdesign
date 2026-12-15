@@ -1,8 +1,8 @@
 import { RouterLink } from '@angular/router';
 import { PLATFORM_SERVICE_CATALOG } from './platform-service-catalog';
 import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
-import { I18nService } from '../../core/i18n/i18n.service';
-import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { I18nService } from '@platform/core/i18n/i18n.service';
+import { TranslatePipe } from '@platform/core/i18n/translate.pipe';
 
 interface PlatformValue {
   icon: string;
