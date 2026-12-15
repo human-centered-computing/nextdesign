@@ -9,6 +9,8 @@ import { ThemeService } from '../../nextdesign/services/theme.service';
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
 import { StatusBadgeComponent } from '../../nextdesign/components/status-badge.component';
 
+import { HOME_WORKSPACE_COPY } from './workspace.copy';
+
 type CatalogFilter = 'active' | 'planned' | 'all';
 type HomeWorkspaceTab = 'modules' | 'health' | 'services';
 
@@ -18,131 +20,41 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
   imports: [RouterLink, FormsModule, TranslatePipe, StatusBadgeComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <!-- Clean Centered Hero + Integrated Key Metrics -->
-    <section class="nd-card home-hero">
+    <div class="workspace-home">
+    <section class="nd-card home-hero workspace-arrival">
       <div class="home-hero__body">
-        <h1 class="home-hero__title">NextLife</h1>
-        <p class="home-hero__desc">
-          <strong class="home-hero__lead">{{ 'app.tagline' | t }}:</strong>
-          {{ 'home.subtitle' | t }}
-        </p>
-        <p class="home-hero__motto">{{ 'home.motto' | t }}</p>
-
+        <p class="workspace-kicker">{{ 'home.tab.modules' | t }} <span aria-hidden="true">/</span> NextLife</p>
+        @if (auth.username(); as name) {
+          <p class="home-hero__motto">{{ name }}</p>
+        }
+        <h1 class="home-hero__title">{{ workspaceCopy()[0] }}</h1>
+        <p class="home-hero__desc">{{ workspaceCopy()[1] }}</p>
         <div class="home-hero__actions">
-          <a routerLink="/nextid" class="nd-btn nd-btn--primary">
-            {{ 'profileMenu.session' | t }}
+          <a class="nd-btn nd-btn--primary" href="/home#workspace-tools" (click)="activeTab.set('modules')">
+            {{ workspaceCopy()[2] }}
           </a>
-          <a routerLink="/nextperson" class="nd-btn nd-btn--soft">
-            {{ 'profileMenu.personal' | t }}
-          </a>
-          <a routerLink="/nextdesign" class="nd-btn nd-btn--soft">
-            {{ 'profileMenu.theme' | t }}
-          </a>
-          <a routerLink="/nextvoice" class="nd-btn nd-btn--secondary">
-            {{ 'profileMenu.feedback' | t }}
-          </a>
-        </div>
-      </div>
-
-      <div class="home-stats" aria-label="System overview metrics">
-        <div class="stat-cell">
-          <span class="stat-label">{{ 'home.kpi.active' | t }}</span>
-          <strong class="stat-value">{{ catalog.activeCount() }}</strong>
-          <span class="stat-sub">{{ 'home.kpi.activeSub' | t }}</span>
-        </div>
-        <div class="stat-cell">
-          <span class="stat-label">{{ 'home.kpi.prepared' | t }}</span>
-          <strong class="stat-value">{{ catalog.plannedCount() }}</strong>
-          <span class="stat-sub">{{ 'home.kpi.preparedSub' | t }}</span>
-        </div>
-        <div class="stat-cell">
-          <span class="stat-label">{{ 'home.kpi.languages' | t }}</span>
-          <strong class="stat-value">{{ i18n.languages.length }}</strong>
-          <span class="stat-sub">{{ 'home.kpi.languagesSub' | t }}</span>
-        </div>
-        <div class="stat-cell">
-          <span class="stat-label">{{ 'home.kpi.a11y' | t }}</span>
-          <strong class="stat-value">WCAG</strong>
-          <span class="stat-sub">{{ 'home.kpi.a11ySub' | t }}</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Operational Summaries (Balanced 5-Column Row, Gated by NextID session) -->
-    @if (!auth.authenticated()) {
-      <section class="nd-card auth-gate-card" role="status">
-        <div>
-          <h2>{{ 'auth.signedOutTitle' | t }}</h2>
-          <p class="nd-muted" style="margin-top:6px">{{ 'auth.signedOutBody' | t }}</p>
-        </div>
-        <a routerLink="/nextid" class="nd-btn nd-btn--primary">
-          {{ 'auth.signIn' | t }} →
-        </a>
-      </section>
-    } @else {
-      <section class="home-section">
-        <div class="section-head section-head--between">
-          <div class="section-head__left">
-            <h2>{{ 'home.opsTitle' | t }}</h2>
-            <span class="nd-badge nd-badge--success">NextID SSO · PKCE S256</span>
-            <a
-              routerLink="/nextdesign"
-              class="nd-badge nd-badge--primary"
-              [title]="theme.remoteThemeEndpoint()"
-            >
-              {{ 'home.themeProviderBadge' | t }} · v{{ theme.remoteThemeVersion() }}
-            </a>
-          </div>
-          <div class="section-head__right">
-            <span
-              class="nd-badge"
-              [class.nd-badge--success]="portalApi.operationalSource() === 'live-api'"
-              [class.nd-badge--info]="portalApi.operationalSource() !== 'live-api'"
-            >
-              {{ (portalApi.operationalSource() === 'live-api' ? 'home.source.live' : 'home.source.fallback') | t }}
-            </span>
-            <button
-              type="button"
-              class="nd-btn nd-btn--ghost nd-btn--sm"
-              (click)="portalApi.refreshAll()"
-              [disabled]="portalApi.syncing()"
-              [attr.aria-label]="'home.syncPortal' | t"
-              [title]="'home.syncPortal' | t"
-            >
-              ↻ {{ portalApi.syncing() ? '...' : ('home.syncPortal' | t) }}
-            </button>
-          </div>
-        </div>
-
-        <div class="ops-grid">
-          @for (op of portalApi.operationalCards(); track op.id) {
-            <a [routerLink]="op.route" class="nd-card nd-card--interactive ops-card" [title]="op.endpoint">
-              <div class="card-row">
-                <span class="module-avatar">{{ op.icon }}</span>
-                <span
-                  class="nd-badge"
-                  [class.nd-badge--success]="catalog.isModuleHealthy(op.id)"
-                  [class.nd-badge--danger]="!catalog.isModuleHealthy(op.id)"
-                >
-                  <span class="nd-dot" aria-hidden="true"></span>
-                  {{ (catalog.isModuleHealthy(op.id) ? 'home.online' : 'home.offline') | t }}
-                </span>
-              </div>
-              <div class="ops-card__copy">
-                <h3>{{ op.name }}</h3>
-                <strong class="ops-metric">{{ op.liveMetric ?? '—' }}</strong>
-                <span class="ops-sub">{{ op.liveSub || (op.subKey | t) }}</span>
-              </div>
-            </a>
+          @if (authorizedRoutes().has('/nextnotify')) {
+            <a routerLink="/nextnotify" class="nd-btn nd-btn--soft">{{ workspaceCopy()[3] }}</a>
+          }
+          @if (catalog.pinnedModules().length) {
+            <a href="/home#workspace-pins" class="nd-btn nd-btn--soft">{{ 'home.pinnedTitle' | t }}</a>
           }
         </div>
-      </section>
-    }
+      </div>
+      <svg class="home-horizon" aria-hidden="true" focusable="false" viewBox="0 0 520 350" preserveAspectRatio="xMidYMid slice" fill="none">
+        <path class="horizon-terrain" d="M-40 310 Q108 274 159 214 T315 141 T558 59 M-40 329 Q108 293 159 233 T315 160 T558 78 M-40 348 Q108 312 159 252 T315 179 T558 97 M-40 367 Q108 331 159 271 T315 198 T558 116 M-40 386 Q108 350 159 290 T315 217 T558 135"/>
+        <ellipse class="horizon-orbit" cx="338" cy="153" rx="145" ry="77" transform="rotate(-29 338 153)"/>
+        <ellipse class="horizon-orbit" cx="338" cy="153" rx="113" ry="93" transform="rotate(34 338 153)"/>
+        <circle class="horizon-point" cx="219" cy="158" r="7"/>
+        <circle class="horizon-point" cx="445" cy="111" r="8"/>
+        <circle class="horizon-human" cx="337" cy="151" r="17"/>
+      </svg>
+    </section>
 
     <!-- Pinned Quick Access (Clean 3-Column Strip) -->
-    <section class="home-section">
+    <section class="home-section workspace-section workspace-pinned" id="workspace-pins">
       <div class="section-head">
-        <h2>{{ 'home.pinnedTitle' | t }}</h2>
+        <h2><span class="section-index" aria-hidden="true">01</span>{{ 'home.pinnedTitle' | t }}</h2>
         <span class="nd-badge nd-badge--primary">{{ catalog.pinnedModules().length }}</span>
       </div>
 
@@ -182,8 +94,94 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
       }
     </section>
 
+    <!-- Operational Summaries (Balanced 5-Column Row, Gated by NextID session) -->
+    @if (!auth.authenticated()) {
+      <section class="nd-card auth-gate-card" role="status">
+        <div>
+          <h2>{{ 'auth.signedOutTitle' | t }}</h2>
+          <p class="nd-muted" style="margin-top:6px">{{ 'auth.signedOutBody' | t }}</p>
+        </div>
+        <a routerLink="/nextid" class="nd-btn nd-btn--primary">
+          {{ 'auth.signIn' | t }} →
+        </a>
+      </section>
+    } @else {
+      <section class="home-section workspace-section workspace-operations">
+        <div class="section-head section-head--between">
+          <div class="section-head__left">
+            <h2><span class="section-index" aria-hidden="true">02</span>{{ workspaceCopy()[4] }}</h2>
+            <span class="nd-badge nd-badge--success">NextID SSO · PKCE S256</span>
+            <a
+              routerLink="/nextdesign"
+              class="nd-badge nd-badge--primary"
+              [title]="theme.remoteThemeEndpoint()"
+            >
+              {{ 'home.themeProviderBadge' | t }} · v{{ theme.remoteThemeVersion() }}
+            </a>
+          </div>
+          <div class="section-head__right">
+            <span
+              class="nd-badge"
+              [class.nd-badge--success]="hasLiveOperations()"
+              [class.nd-badge--info]="!hasLiveOperations()"
+            >
+              {{ hasLiveOperations() ? ('home.source.live' | t) : workspaceCopy()[5] }}
+            </span>
+            <button
+              type="button"
+              class="nd-btn nd-btn--ghost nd-btn--sm"
+              (click)="portalApi.refreshAll()"
+              [disabled]="portalApi.syncing()"
+              [attr.aria-label]="'home.syncPortal' | t"
+              [title]="'home.syncPortal' | t"
+            >
+              ↻ {{ portalApi.syncing() ? '...' : ('home.syncPortal' | t) }}
+            </button>
+          </div>
+        </div>
+
+        <div class="ops-grid">
+          @for (op of visibleOperations(); track op.id) {
+            <a [routerLink]="op.route" class="nd-card nd-card--interactive ops-card" >
+              <div class="card-row">
+                <span class="module-avatar">{{ op.icon }}</span>
+                <span
+                  class="nd-badge"
+                  [class.nd-badge--success]="op.source === 'live-api'"
+                  [class.nd-badge--info]="op.source !== 'live-api'"
+                >
+                  <span class="nd-dot" aria-hidden="true"></span>
+                  {{ op.source === 'live-api' ? ('home.source.live' | t) : workspaceCopy()[5] }}
+                </span>
+              </div>
+              <div class="ops-card__copy">
+                <h3>{{ op.name }}</h3>
+                @if (op.source === 'live-api' && op.liveMetric !== undefined) {
+                  <strong class="ops-metric">{{ op.liveMetric }}</strong>
+                  <span class="ops-sub">{{ op.liveSub || (op.subKey | t) }}</span>
+                }
+                <span class="nd-btn nd-btn--ghost nd-btn--sm">{{ 'home.openModule' | t }} <span aria-hidden="true">↗</span></span>
+              </div>
+            </a>
+          } @empty {
+            <p class="nd-muted">{{ workspaceCopy()[6] }}</p>
+          }
+        </div>
+      </section>
+    }
+
     <!-- Structured Workspace Panel: Modules · Service Health · Institutional Services -->
-    <section class="nd-card workspace-panel">
+    <section class="nd-card workspace-panel workspace-section" id="workspace-tools">
+      <header class="workspace-tools-title">
+        <h2><span class="section-index" aria-hidden="true">03</span>{{ 'home.tab.modules' | t }}</h2>
+        @if (activeTab() === 'modules') {
+          <label class="workspace-search">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" [attr.aria-label]="workspaceCopy()[7]" [placeholder]="workspaceCopy()[7]"
+              [value]="moduleQuery()" (input)="moduleQuery.set($any($event.target).value)">
+          </label>
+        }
+      </header>
       <div class="workspace-head">
         <div class="nd-tabs" role="tablist">
           <button
@@ -293,7 +291,8 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
                   class="pin-btn"
                   [class.pin-btn--active]="catalog.isPinned(mod.id)"
                   (click)="catalog.togglePin(mod.id)"
-                  [attr.aria-label]="(catalog.isPinned(mod.id) ? 'home.unpin' : 'home.pin') | t"
+                  [attr.aria-label]="((catalog.isPinned(mod.id) ? 'home.unpin' : 'home.pin') | t) + ' ' + mod.name"
+                  [disabled]="!authorizedRoutes().has(mod.route)"
                 >
                   {{ catalog.isPinned(mod.id) ? '★' : '☆' }}
                 </button>
@@ -301,29 +300,31 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
               <p class="mod-desc">{{ mod.descKey | t }}</p>
               <div class="card-row">
                 <nd-status-badge [maturity]="mod.maturity" />
-                <a [routerLink]="mod.route" class="nd-btn nd-btn--ghost nd-btn--sm">
-                  {{ 'home.openModule' | t }} →
-                </a>
+                @if (authorizedRoutes().has(mod.route)) {
+                  <a [routerLink]="mod.route" class="nd-btn nd-btn--ghost nd-btn--sm">
+                    {{ 'home.openModule' | t }} →
+                  </a>
+                }
               </div>
             </article>
+          } @empty {
+            <p class="nd-muted">{{ workspaceCopy()[9] }}</p>
           }
         </div>
       } @else if (activeTab() === 'health') {
-        <p class="nd-muted panel-note">{{ 'home.healthHint' | t }}</p>
+        <p class="nd-muted panel-note">{{ workspaceCopy()[8] }}</p>
         <div class="health-grid">
           @for (mod of catalog.configuredHealthModules(); track mod.id) {
-            <button
-              type="button"
-              class="health-tile"
-              [class.health-tile--offline]="!catalog.isModuleHealthy(mod.id)"
-              (click)="catalog.toggleModuleHealth(mod.id)"
-            >
+            <article class="health-tile" [class.health-tile--offline]="!catalog.isModuleHealthy(mod.id)">
               <span class="health-tile__name">
                 <span class="health-dot" aria-hidden="true"></span>
                 <strong>{{ mod.name }}</strong>
               </span>
               <small>{{ (catalog.isModuleHealthy(mod.id) ? 'home.online' : 'home.offline') | t }}</small>
-            </button>
+              @if (authorizedRoutes().has(mod.route)) {
+                <a class="nd-btn nd-btn--soft nd-btn--sm" [routerLink]="mod.route">{{ 'home.openModule' | t }}</a>
+              }
+            </article>
           }
         </div>
       } @else {
@@ -347,7 +348,9 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         </div>
       }
     </section>
-  `
+    </div>
+  `,
+  styleUrl: './workspace.page.scss'
 })
 export class HomePageComponent {
   readonly catalog = inject(ModuleCatalogService);
@@ -356,15 +359,24 @@ export class HomePageComponent {
   readonly portalApi = inject(NextLifePortalApiService);
   readonly theme = inject(ThemeService);
 
+  readonly workspaceCopy = computed(() => HOME_WORKSPACE_COPY[this.i18n.lang()]);
+  readonly authorizedRoutes = computed(() => new Set(this.catalog.navModules().map(module => module.route)));
+  readonly visibleOperations = computed(() => this.portalApi.operationalCards()
+    .filter(card => this.authorizedRoutes().has(card.route) && this.auth.hasPermission(`${card.id}.view`)));
+  readonly hasLiveOperations = computed(() => this.visibleOperations().some(card => card.source === 'live-api'));
+
   readonly activeTab = signal<HomeWorkspaceTab>('modules');
+  readonly moduleQuery = signal('');
   readonly filterMode = signal<CatalogFilter>('active');
 
   readonly filteredModules = computed(() => {
     const mode = this.filterMode();
+    const query = this.moduleQuery().trim().toLocaleLowerCase(this.i18n.lang());
     return this.catalog.modules().filter((m) => {
       if (mode === 'active' && m.maturity === 'planned') return false;
       if (mode === 'planned' && m.maturity !== 'planned') return false;
-      return true;
+      return !query || [m.name, m.id, this.i18n.t(m.descKey)]
+        .some(value => value.toLocaleLowerCase(this.i18n.lang()).includes(query));
     });
   });
 
