@@ -78,3 +78,15 @@
 }
 
 .workspace-home .health-offline-label { width:max-content; max-width:100%; background:var(--nd-danger-bg,#fce8ed); color:var(--nd-danger,#a52445); border:1px solid var(--nd-danger-border,#e8adbd); font-weight:700; }
+
+.workspace-arrival { min-height:0; padding:clamp(18px,3vw,36px); }
+.workspace-arrival .home-hero__title { font-size:clamp(1.4rem,2.7cqi,2.2rem); }
+.workspace-arrival .home-horizon { opacity:.48; }
+.workspace-day-alert { font-weight:750; color:var(--nd-warning,#a1550a); }
+.workspace-day-check { color:var(--nd-text-secondary); font-size:.83rem; }
+
+.workspace-day-line { width:fit-content; max-width:100%; padding:8px 11px; border-radius:10px; border:1px solid var(--nd-border); background:var(--nd-surface); overflow-wrap:anywhere; }
+.workspace-day-line[data-tone=danger] { color:var(--nd-danger); background:var(--nd-danger-bg); border-color:var(--nd-danger-border); }
+.workspace-day-line[data-tone=warning] { color:var(--nd-warning); background:var(--nd-warning-bg); border-color:var(--nd-warning-border); }
+.workspace-day-line[data-tone=success] { color:var(--nd-success); background:var(--nd-success-bg); border-color:var(--nd-success-border); }
+.workspace-day-line[data-tone=info] { color:var(--nd-info); background:var(--nd-info-bg); border-color:var(--nd-info-border); }

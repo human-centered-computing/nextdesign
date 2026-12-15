@@ -44,3 +44,26 @@ export const WORKSPACE_HEALTH_OFFLINE: Record<keyof typeof HOME_WORKSPACE_COPY, 
   tr: 'Çevrimdışı', en: 'Offline', de: 'Offline', ar: 'غير متصل',
   ku: 'Negirêdayî', es: 'Sin conexión', ja: 'オフライン', 'zh-CN': '离线',
 };
+
+export const WORKSPACE_TODAY_COPY: Record<keyof typeof HOME_WORKSPACE_COPY, OperationCopy> = {
+  tr: ['Bugünkü durum','Şu an doğrulanmış servis sağlık bilgisi yok.','Son kontrolde erişilemeyenler:','Son kontrolde doğrulanan servisler çevrimiçi.','Son sağlık kontrolü:','Ara'],
+  en: ["Today's status",'No service health information is verified right now.','Unavailable at the last check:','Services verified at the last check are online.','Last health check:','Search'],
+  de: ['Heutiger Status','Derzeit liegt kein bestätigter Dienststatus vor.','Bei der letzten Prüfung nicht erreichbar:','Die zuletzt bestätigten Dienste sind online.','Letzte Prüfung:','Suchen'],
+  ar: ['حالة اليوم','لا تتوفر الآن معلومات مؤكدة عن حالة الخدمات.','تعذر الوصول عند آخر فحص:','الخدمات التي تم التحقق منها متصلة.','آخر فحص:','بحث'],
+  ku: ['Rewşa îroyîn','Niha agahdariya piştrastkirî tune ye.','Di kontrola dawî de ne berdest bûn:','Xizmetên piştrastkirî girêdayî ne.','Kontrola dawî:','Lêgerîn'],
+  es: ['Estado de hoy','No hay información de servicio verificada en este momento.','No disponibles en la última comprobación:','Los servicios verificados están en línea.','Última comprobación:','Buscar'],
+  ja: ['今日の状況','現在、確認できたサービスの状態はありません。','最終確認時に利用不可：','最終確認で確認済みのサービスはオンラインです。','最終確認：','検索'],
+  'zh-CN': ['今日状态','目前没有已核实的服务状态。','上次检查时无法访问：','上次检查确认的服务均在线。','上次检查：','搜索'],
+};
+
+type DailyLines = readonly [string,string,string,string];
+export const WORKSPACE_DAILY_LINES: Record<keyof typeof HOME_WORKSPACE_COPY, DailyLines> = {
+  tr: ['Yoğun bir gün: {n} bildirim işlemini bekliyor.','Takip ettiğin {n} geri bildirim yanıtını bekliyor.','İşlem gerektiren {n} bildirimin var.','Son {n} geri bildirimin takip bölümünde.'],
+  en: ['A busy day: {n} notifications need action.','{n} feedback records you follow need your response.','{n} notifications need action.','Your latest {n} feedback records are under Following.'],
+  de: ['Viel zu tun: {n} Benachrichtigungen erfordern eine Aktion.','{n} verfolgte Rückmeldungen warten auf deine Antwort.','{n} Benachrichtigungen erfordern eine Aktion.','Deine letzten {n} Rückmeldungen findest du unter „In Beobachtung“.'],
+  ar: ['يوم حافل: {n} من الإشعارات تتطلب إجراءً.','{n} من الملاحظات التي تتابعها تنتظر ردك.','{n} من الإشعارات تتطلب إجراءً.','آخر {n} من ملاحظاتك في قسم المتابعة.'],
+  ku: ['Rojeke mijûl: {n} agahdarî çalakiyê dixwazin.','{n} nêrîn bersiva te li bendê ne.','{n} agahdarî çalakiyê dixwazin.','{n} nêrînên te yên dawî di şopandinê de ne.'],
+  es: ['Un día intenso: {n} notificaciones requieren acción.','{n} registros de comentarios que sigues esperan tu respuesta.','{n} notificaciones requieren acción.','Tus últimos {n} comentarios están en seguimiento.'],
+  ja: ['対応が必要な通知が {n} 件あります。','フォロー中のフィードバック {n} 件が返答を待っています。','対応が必要な通知があります（{n} 件）。','最近のフィードバック {n} 件はフォロー中にあります。'],
+  'zh-CN': ['今天较忙：有 {n} 条通知待处理。','你跟进的 {n} 条反馈等待回复。','有 {n} 条通知需要处理。','最近的 {n} 条反馈可在跟进中查看。'],
+};

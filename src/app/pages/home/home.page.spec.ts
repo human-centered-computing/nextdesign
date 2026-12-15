@@ -123,26 +123,40 @@ describe('personal NextLife home', () => {
     modules.set([]); f.detectChanges();
     expect(root.querySelector('.follow-list a')).toBeNull();
   });
-  it('keeps the same search across all three tabs and respects health permissions', () => {
+  it('keeps independent searches across tabs and respects health permissions', () => {
     const f=TestBed.createComponent(HomePageComponent);
     const page=f.componentInstance;
-    page.filterMode.set('all'); page.moduleQuery.set('NextLog'); f.detectChanges();
+    page.filterMode.set('all'); page.setSearch('modules','NextLog'); f.detectChanges();
     const root:HTMLElement=f.nativeElement;
     expect(root.querySelector('.catalog-choice')?.textContent).toContain('NextLog');
     page.activeTab.set('health'); f.detectChanges();
+    expect(root.querySelector<HTMLInputElement>('.workspace-tools-title .workspace-search input')?.value).toBe('');
+    page.setSearch('health','NextLog'); f.detectChanges();
     expect(root.querySelector('.health-grid')?.textContent).toContain('NextLog');
     expect(root.querySelector('.health-grid')?.textContent).not.toContain('NextOrg');
-    page.activeTab.set('services'); f.detectChanges();
+    page.activeTab.set('services'); page.setSearch('services','NextLog'); f.detectChanges();
     expect(root.querySelector('.service-card')?.textContent).toContain('NextLog');
     expect(root.querySelectorAll('.service-card')).toHaveLength(1);
-    expect(root.querySelector<HTMLInputElement>('.workspace-search input')?.value).toBe('NextLog');
-    page.moduleQuery.set('no matches'); f.detectChanges();
+    expect(root.querySelector<HTMLInputElement>('.workspace-tools-title .workspace-search input')?.value).toBe('NextLog');
+    page.setSearch('services','no matches'); f.detectChanges();
     expect(root.querySelectorAll('.service-card')).toHaveLength(0);
     expect(root.textContent).toContain(HOME_WORKSPACE_COPY.tr[9]);
   });
+  it('prioritizes verified service issues, then actual work volume and followed responses', async () => {
+    const recordId='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    inbox.mockResolvedValueOnce({items:[],total:6,page:0,size:3,unread:6});
+    voiceList.mockReturnValueOnce(of({items:[{id:recordId,title:'Danışma',trackingNumber:'NV-01',status:'RESOLVED',closureState:'REQUESTED'}]}));
+    const fixture=TestBed.createComponent(HomePageComponent); fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+    const page=fixture.componentInstance;
+    expect(page.dailyStatus()).toEqual({tone:'danger',text:'Son kontrolde erişilemeyenler: NextOrg.'});
+    healthSnapshot.set({ids:new Set(['nextlog','nextorg']),checkedAt:'2026-12-15T00:00:00Z'});
+    expect(page.dailyStatus()).toEqual({tone:'warning',text:'Yoğun bir gün: 6 bildirim işlemini bekliyor.'});
+    page.operations.reload(); fixture.detectChanges(); await fixture.whenStable();
+    expect(page.dailyStatus()).toEqual({tone:'warning',text:'Takip ettiğin 1 geri bildirim yanıtını bekliyor.'});
+  });
   it('keeps the home prompts localized in all eight languages', () => {
     const page = TestBed.runInInjectionContext(() => new HomePageComponent());
-    expect(page.workspaceCopy()[0]).toBe('Bugün ne yapmak istersin?');
+    expect(page.todayCopy()[0]).toBe('Bugünkü durum');
     lang.set('ar');
     expect(page.workspaceCopy()).toBe(HOME_WORKSPACE_COPY.ar);
     expect(Object.values(HOME_WORKSPACE_COPY).every(v=>v.length===10 && v.every(Boolean))).toBe(true);

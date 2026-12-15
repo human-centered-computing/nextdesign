@@ -14,9 +14,10 @@ import { I18nService as PlatformI18nService } from '@platform/core/i18n/i18n.ser
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
 import { StatusBadgeComponent } from '../../nextdesign/components/status-badge.component';
 
-import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY } from './workspace.copy';
+import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_DAILY_LINES } from './workspace.copy';
 
 type CatalogFilter = 'active' | 'planned' | 'all';
+type SearchScope = 'operations' | 'following' | 'pinned' | HomeWorkspaceTab;
 type HomeWorkspaceTab = 'modules' | 'health' | 'services';
 
 @Component({
@@ -28,12 +29,14 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
     <div class="workspace-home">
     <section class="nd-card home-hero workspace-arrival">
       <div class="home-hero__body">
-        <p class="workspace-kicker">{{ 'home.tab.modules' | t }} <span aria-hidden="true">/</span> NextLife</p>
-        @if (auth.username(); as name) {
-          <p class="home-hero__motto">{{ name }}</p>
+        <p class="workspace-kicker">NextLife <span aria-hidden="true">/</span> {{ todayDate() }}</p>
+        <h1 class="home-hero__title">{{ todayCopy()[0] }}</h1>
+        <p class="home-hero__desc workspace-day-line" aria-live="polite" [attr.data-tone]="dailyStatus().tone">
+          {{ dailyStatus().text }}
+        </p>
+        @if (checkedAt()) {
+          <p class="workspace-day-check">{{ todayCopy()[4] }} {{ checkedAt() }}</p>
         }
-        <h1 class="home-hero__title">{{ workspaceCopy()[0] }}</h1>
-        <p class="home-hero__desc">{{ workspaceCopy()[1] }}</p>
         <div class="home-hero__actions">
           <a class="nd-btn nd-btn--primary" href="/home#workspace-tools" (click)="activeTab.set('modules')">
             {{ workspaceCopy()[2] }}
@@ -73,6 +76,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
           <div class="section-head section-head--between">
             <h2 id="workspace-operations-title"><span class="section-index" aria-hidden="true">01</span>{{ operationCopy()[0] }}</h2>
             @if (operations.hasValue() && operations.value().total > 0) {
+              <ng-container *ngTemplateOutlet="workspaceSearch; context:{scope:'operations', label:operationCopy()[0]}" />
               <a class="nd-btn nd-btn--soft nd-btn--sm" routerLink="/nextnotify" [queryParams]="operationFilters">{{ operationCopy()[5] }}</a>
             }
           </div>
@@ -86,9 +90,9 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
             <p class="workspace-op-empty" role="status">{{ operationCopy()[1] }}</p>
           } @else {
             <ul class="workspace-op-list">
-              @for (notice of operations.value().items; track notice.id) {
+              @for (notice of filteredOperations(); track notice.id) {
                 <li><span class="workspace-op-dot" aria-hidden="true"></span><strong>{{ notice.title }}</strong><small>{{ notice.source }}</small></li>
-              }
+              } @empty { <li>{{ workspaceCopy()[9] }}</li> }
             </ul>
           }
         </section>
@@ -99,6 +103,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
       <header class="section-head section-head--between">
         <h2 id="workspace-following-title"><span class="section-index" aria-hidden="true">02</span>{{ followCopy()[0] }}</h2>
         @if (canReadFollowing()) {
+          <ng-container *ngTemplateOutlet="workspaceSearch; context:{scope:'following', label:followCopy()[0]}" />
           <a class="nd-btn nd-btn--soft nd-btn--sm" routerLink="/nextvoice" [queryParams]="{view:'mine'}">{{ followCopy()[1] }}</a>
         }
       </header>
@@ -114,12 +119,12 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         <p class="workspace-op-empty" role="status">{{ followCopy()[5] }}</p>
       } @else {
         <ul class="workspace-op-list follow-list">
-          @for (record of following.value(); track record.id) {
+          @for (record of filteredFollowing(); track record.id) {
             <li><a routerLink="/nextvoice" [queryParams]="{view:'mine', feedback:record.id}">
               <span><strong>{{ record.title }}</strong><small>{{ record.trackingNumber }}</small></span>
               <span class="nd-badge nd-badge--info">{{ followStatus(record) }}</span>
             </a></li>
-          }
+          } @empty { <li>{{ workspaceCopy()[9] }}</li> }
         </ul>
       }
     </section>
@@ -129,13 +134,16 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
       <div class="section-head">
         <h2><span class="section-index" aria-hidden="true">03</span>{{ 'home.pinnedTitle' | t }}</h2>
         <span class="nd-badge nd-badge--primary">{{ catalog.pinnedModules().length }}</span>
+        @if (catalog.pinnedModules().length) {
+          <ng-container *ngTemplateOutlet="workspaceSearch; context:{scope:'pinned', label:('home.pinnedTitle' | t)}" />
+        }
       </div>
 
       @if (catalog.pinnedModules().length === 0) {
         <div class="nd-card nd-muted">{{ 'home.pinnedEmpty' | t }}</div>
       } @else {
         <div class="pinned-grid">
-          @for (mod of catalog.pinnedModules(); track mod.id) {
+          @for (mod of filteredPinned(); track mod.id) {
             <article class="nd-card nd-card--interactive mod-card workspace-module-card">
               <div class="card-row">
                 <div class="mod-identity">
@@ -162,7 +170,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
                 </a>
               </div>
             </article>
-          }
+          } @empty { <p class="nd-muted">{{ workspaceCopy()[9] }}</p> }
         </div>
       }
     </section>
@@ -171,11 +179,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
     <section class="nd-card workspace-panel workspace-section" id="workspace-tools">
       <header class="workspace-tools-title">
         <h2><span class="section-index" aria-hidden="true">04</span>{{ 'home.tab.modules' | t }}</h2>
-        <label class="workspace-search">
-          <span aria-hidden="true">⌕</span>
-          <input type="search" [attr.aria-label]="workspaceCopy()[7]" [placeholder]="workspaceCopy()[7]"
-            [value]="moduleQuery()" (input)="moduleQuery.set($any($event.target).value)">
-        </label>
+        <ng-container *ngTemplateOutlet="workspaceSearch; context:{scope:activeTab(), label:(('home.tab.' + activeTab()) | t)}" />
       </header>
       <div class="workspace-head">
         <div class="nd-tabs" role="tablist">
@@ -360,6 +364,13 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         </div>
       }
     </section>
+    <ng-template #workspaceSearch let-scope="scope" let-label="label">
+      <label class="workspace-search">
+        <span aria-hidden="true">⌕</span>
+        <input type="search" [attr.aria-label]="todayCopy()[5] + ': ' + label" [placeholder]="todayCopy()[5]"
+          [value]="searchFor(scope)" (input)="setSearch(scope, $any($event.target).value)">
+      </label>
+    </ng-template>
     </div>
   `,
   styleUrl: './workspace.page.scss'
@@ -431,7 +442,36 @@ export class HomePageComponent {
   }
 
   readonly activeTab = signal<HomeWorkspaceTab>('modules');
-  readonly moduleQuery = signal('');
+  readonly searches = signal<Record<SearchScope, string>>({operations:'',following:'',pinned:'',modules:'',health:'',services:''});
+  searchFor(scope:SearchScope):string { return this.searches()[scope]; }
+  setSearch(scope:SearchScope, value:string):void { this.searches.update(current => ({...current,[scope]:value})); }
+  readonly todayCopy = computed(() => WORKSPACE_TODAY_COPY[this.i18n.lang()]);
+  readonly todayDate = computed(() => new Date(this.portalApi.healthSnapshot()?.checkedAt ?? Date.now())
+    .toLocaleDateString(this.i18n.lang(),{day:'numeric',month:'long',weekday:'long'}));
+  readonly dailyStatus = computed(() => {
+    const lines = WORKSPACE_DAILY_LINES[this.i18n.lang()];
+    const count = this.operations.hasValue() ? this.operations.value().total : 0;
+    const follow = this.following.hasValue() ? this.following.value() : [];
+    const format = (n:number) => n.toLocaleString(this.i18n.lang());
+    const offline = this.offlineModules();
+    const awaiting = follow.filter(record=>record.status==='RESOLVED' && record.closureState==='REQUESTED').length;
+    if (offline.length) return {tone:'danger',text:this.todayCopy()[2]+' '+offline.join(', ')+'.'};
+    if (count >= 5) return {tone:'warning',text:lines[0].replace('{n}',format(count))};
+    if (awaiting) return {tone:'warning',text:lines[1].replace('{n}',format(awaiting))};
+    if (count) return {tone:'info',text:lines[2].replace('{n}',format(count))};
+    if (follow.length) return {tone:'info',text:lines[3].replace('{n}',format(follow.length))};
+    if (!this.portalApi.healthSnapshot() || !this.knownHealthCount()) return {tone:'neutral',text:this.todayCopy()[1]};
+    return {tone:'success',text:this.todayCopy()[3]};
+  });
+  readonly knownHealthCount = computed(() => this.catalog.authorizedHealthModules().filter(module => this.healthStatus(module) !== 'unknown').length);
+  readonly offlineModules = computed(() => this.catalog.authorizedHealthModules()
+    .filter(module => this.healthStatus(module) === 'offline').map(module => module.name));
+  readonly filteredOperations = computed(() => (this.operations.hasValue() ? this.operations.value().items : [])
+    .filter(record => this.matchesSearch('operations',record.title,record.source)));
+  readonly filteredFollowing = computed(() => (this.following.hasValue() ? this.following.value() : [])
+    .filter(record => this.matchesSearch('following',record.title,record.trackingNumber,this.followStatus(record))));
+  readonly filteredPinned = computed(() => this.catalog.pinnedModules()
+    .filter(module => this.matchesSearch('pinned',module.name,module.id,this.i18n.t(module.descKey))));
   readonly filterMode = signal<CatalogFilter>('active');
 
   readonly filteredModules = computed(() => {
@@ -439,25 +479,26 @@ export class HomePageComponent {
     return this.catalog.modules().filter((m) => {
       if (mode === 'active' && m.maturity === 'planned') return false;
       if (mode === 'planned' && m.maturity !== 'planned') return false;
-      return this.matchesSearch(m.name, m.id, this.i18n.t(m.descKey));
+      return this.matchesSearch('modules',m.name, m.id, this.i18n.t(m.descKey));
     });
   });
 
   readonly filteredHealth = computed(() => this.catalog.authorizedHealthModules().filter(module =>
-    this.matchesSearch(module.name, module.id)));
+    this.matchesSearch('health',module.name, module.id)));
   readonly filteredServices = computed(() => this.catalog.serviceLinks().filter(service =>
-    this.matchesSearch(service.label, service.id, service.category, service.url)));
+    this.matchesSearch('services',service.label, service.id, service.category, service.url)));
 
-  private matchesSearch(...values: string[]): boolean {
+  private matchesSearch(scope:SearchScope,...values: string[]): boolean {
     const lang = this.i18n.lang();
-    const query = this.moduleQuery().trim().toLocaleLowerCase(lang);
+    const query = this.searches()[scope].trim().toLocaleLowerCase(lang);
     return !query || values.some(value => value.toLocaleLowerCase(lang).includes(query));
   }
 
   constructor() {
     effect(onCleanup => {
-      if (this.activeTab() !== 'health' || !this.healthAuto() || !this.auth.authenticated()) return;
-      const timer = setInterval(() => this.refreshHealth(), 10_000);
+      const tab = this.activeTab();
+      if (!this.auth.authenticated() || (tab === 'health' && !this.healthAuto())) return;
+      const timer = setInterval(() => this.refreshHealth(), tab === 'health' ? 10_000 : 30_000);
       onCleanup(() => clearInterval(timer));
     });
   }
