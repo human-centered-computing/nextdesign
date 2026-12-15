@@ -202,7 +202,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
             role="tab"
             [attr.aria-selected]="activeTab() === 'health'"
             [class.nd-tab--active]="activeTab() === 'health'"
-            (click)="activeTab.set('health')"
+            (click)="openHealth()"
           >
             {{ 'home.tab.health' | t }}
             <span class="tab-count">{{ catalog.navModules().length }}/{{ catalog.configuredHealthModules().length }}</span>
@@ -323,7 +323,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
                 <strong>{{ mod.name }}</strong>
               </span>
               @if (online) {
-                <small>{{ 'home.online' | t }}</small>
+                <small class="nd-badge nd-badge--success health-online-label">{{ 'home.online' | t }}</small>
               } @else {
                 <span class="workspace-visually-hidden">{{ workspaceCopy()[5] }}</span>
               }
@@ -391,6 +391,11 @@ export class HomePageComponent {
         .some(value => value.toLocaleLowerCase(this.i18n.lang()).includes(query));
     });
   });
+
+  openHealth(): void {
+    this.activeTab.set('health');
+    void this.portalApi.refreshLiveModuleRegistry();
+  }
 
   refreshHealth(): void {
     this.catalog.refreshRegistry();

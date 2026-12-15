@@ -67,7 +67,7 @@ describe('personal NextLife home', () => {
     fixture.detectChanges();
     const root:HTMLElement=fixture.nativeElement;
     expect(root.querySelector('a.health-tile')?.getAttribute('href')).toBe('/nextlog');
-    expect(root.querySelector('a.health-tile')?.textContent).toContain('home.online');
+    expect(root.querySelector('a.health-tile .health-online-label.nd-badge--success')?.textContent).toContain('home.online');
     expect(root.querySelector('.health-tile--offline')?.textContent).toContain('NextOrg');
     expect(root.querySelector('.health-tile--offline a')).toBeNull();
     expect(root.querySelector('.health-grid')?.textContent).not.toContain('home.offline');
