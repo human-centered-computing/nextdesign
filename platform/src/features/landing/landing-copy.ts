@@ -1,4 +1,4 @@
-import { AppLanguage } from '../../core/i18n/i18n.service';
+import { AppLanguage } from '@platform/core/i18n/i18n.service';
 
 interface LandingCopy {
   nav: string[];
