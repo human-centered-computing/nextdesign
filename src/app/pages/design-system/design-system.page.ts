@@ -1,68 +1,46 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ThemeService } from '../../nextdesign/services/theme.service';
+import { NextDesignPageComponent } from '@platform/features/nextdesign/nextdesign-page.component';
+import { ThemeService, TWILIGHT_LABEL } from '../../nextdesign/services/theme.service';
 import { I18nService } from '../../nextdesign/services/i18n.service';
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
-import { PageHeaderComponent } from '../../nextdesign/components/page-header.component';
 import { StatusBadgeComponent } from '../../nextdesign/components/status-badge.component';
-import { SlideDrawerComponent } from '../../nextdesign/components/slide-drawer.component';
 
+
+const SETTINGS = {
+ tr:['Kişisel ayarlar','Hazır bir tasarımın ayrıntılarını kendine göre ayarla.','Gelişmiş ayarlar','Varsayılan görünüme dön','Geçerli görünüm varsayılana döner. Kaydettiğin profiller silinmez.','Vazgeç','Tema güncellendi.','Tema yenilenemedi.','Tema dosyaları'],
+ en:['Personal settings','Fine-tune a design to suit you.','Advanced settings','Restore default appearance','Your current appearance will reset. Saved profiles will stay.','Cancel','Theme refreshed.','Could not refresh theme.','Theme files'],
+ de:['Persönliche Einstellungen','Passe dein Design an.','Erweiterte Einstellungen','Standarddarstellung wiederherstellen','Gespeicherte Profile bleiben erhalten.','Abbrechen','Design aktualisiert.','Aktualisierung fehlgeschlagen.','Designdateien'],
+ ar:['الإعدادات الشخصية','اضبط تفاصيل التصميم حسب رغبتك.','إعدادات متقدمة','استعادة المظهر الافتراضي','ستبقى الملفات الشخصية المحفوظة.','إلغاء','تم تحديث السمة.','تعذر تحديث السمة.','ملفات السمة'],
+ ku:['Mîhengên kesane','Sêwirana xwe li gorî xwe eyar bike.','Mîhengên pêşketî','Xuyanga standard vegerîne','Profîlên tomarkirî dimînin.','Betal bike','Tema nû bû.','Tema nû nebû.','Pelên temayê'],
+ es:['Ajustes personales','Ajusta los detalles del diseño a tu gusto.','Ajustes avanzados','Restaurar aspecto predeterminado','Se conservarán los perfiles guardados.','Cancelar','Tema actualizado.','No se pudo actualizar el tema.','Archivos del tema'],
+ ja:['個人設定','デザインの詳細を自分好みに調整します。','詳細設定','既定の外観に戻す','保存済みのプロファイルは残ります。','キャンセル','テーマを更新しました。','テーマを更新できませんでした。','テーマファイル'],
+ 'zh-CN':['个人设置','按你的喜好调整设计细节。','高级设置','恢复默认外观','已保存的配置不会删除。','取消','主题已刷新。','无法刷新主题。','主题文件'],
+};
 @Component({
   selector: 'nd-design-system-page',
   standalone: true,
-  imports: [FormsModule, TranslatePipe, PageHeaderComponent, StatusBadgeComponent, SlideDrawerComponent],
+  imports: [NextDesignPageComponent, FormsModule, TranslatePipe, StatusBadgeComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
+  styles: [`
+    .personal-settings { display:grid; gap:1rem; margin-block:2rem; }
+    .settings-intro { padding:clamp(1rem,3vw,2rem); border-radius:var(--nd-radius-lg); background:var(--nd-surface); border:1px solid var(--nd-border); }
+    .settings-intro h2 { margin:0; color:var(--nd-text); font-size:clamp(1.35rem,2.5vw,1.85rem); }
+    .settings-intro p { margin:.35rem 0 0; color:var(--nd-text-secondary); }
+    .settings-more, .settings-files { background:var(--nd-surface); border:1px solid var(--nd-border); border-radius:var(--nd-radius-lg); padding:1rem; }
+    .settings-more summary { cursor:pointer; font-weight:700; }
+    .settings-tools, .export-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; margin-block:.8rem; }
+    .settings-tools p:empty { display:none; }
+    .settings-confirm { flex:1 0 100%; }
+    .settings-confirm p { margin:0 0 .55rem; }
+  `],
   template: `
-    <nd-page-header
-      [centered]="true"
-      [category]="'nav.section.analysis' | t"
-      title="NextDesign"
-      [subtitle]="'studio.subtitle' | t"
-      maturity="active-pilot"
-    >
-      <div actions class="studio-actions">
-        <button type="button" class="nd-btn nd-btn--soft" (click)="theme.applyRandomHarmony()">
-          ✦ {{ 'studio.harmonyBtn' | t }}
-        </button>
-        <button type="button" class="nd-btn nd-btn--ghost" (click)="theme.resetDefaults()">
-          ↺ {{ 'studio.reset' | t }}
-        </button>
-        <button type="button" class="nd-btn nd-btn--secondary" (click)="sampleDrawerOpen.set(true)">
-          {{ 'studio.drawerDemo' | t }}
-        </button>
-        <button type="button" class="nd-btn nd-btn--primary" (click)="copyActiveExport()">
-          {{ copied() ? ('studio.copied' | t) : ('studio.copySnippet' | t) }}
-        </button>
-      </div>
-    </nd-page-header>
-
-    <!-- Live NextDesign Theme Provider API Status -->
-    <section class="nd-card provider-bar">
-      <div class="provider-bar__meta">
-        <span
-          class="nd-badge"
-          [class.nd-badge--success]="theme.remoteThemeSource() === 'nextdesign-api'"
-          [class.nd-badge--info]="theme.remoteThemeSource() !== 'nextdesign-api'"
-        >
-          <span class="nd-dot" aria-hidden="true"></span>
-          {{ ('studio.provider.' + theme.remoteThemeSource()) | t }}
-        </span>
-        <strong class="provider-bar__title">{{ 'studio.providerTitle' | t }}</strong>
-        <code class="nd-mono nd-muted">{{ theme.remoteThemeEndpoint() }}</code>
-        <span class="nd-badge nd-badge--primary">v{{ theme.remoteThemeVersion() }}</span>
-        @if (theme.remoteThemeSyncedAt()) {
-          <span class="nd-mono nd-muted" style="font-size:11.5px">{{ theme.remoteThemeSyncedAt() }}</span>
-        }
-      </div>
-      <button
-        type="button"
-        class="nd-btn nd-btn--soft nd-btn--sm"
-        (click)="theme.syncFromNextDesign()"
-      >
-        ↻ {{ 'studio.providerSync' | t }}
-      </button>
-    </section>
-
+    <nl-nextdesign-page />
+    <section class="personal-settings" aria-labelledby="personal-settings-title">
+      <header class="settings-intro">
+        <h2 id="personal-settings-title">{{ labels()[0] }}</h2>
+        <p>{{ labels()[1] }}</p>
+      </header>
     <!-- Personal Saved Theme Profiles Bar -->
     <section class="nd-card profiles-card">
       <div class="profiles-head">
@@ -126,6 +104,7 @@ import { SlideDrawerComponent } from '../../nextdesign/components/slide-drawer.c
                 type="button"
                 class="preset-card"
                 [class.preset-card--active]="theme.brand() === preset.id"
+                [attr.aria-pressed]="theme.brand() === preset.id"
                 (click)="theme.setBrand(preset.id)"
               >
                 <span class="preset-swatches" aria-hidden="true">
@@ -135,7 +114,7 @@ import { SlideDrawerComponent } from '../../nextdesign/components/slide-drawer.c
                 </span>
                 <span class="preset-copy">
                   <strong>{{ preset.name }}</strong>
-                  <small>{{ ('studio.preset.' + preset.id) | t }}</small>
+                  <small>{{ presetDescription(preset.id, preset.institutionHint, ('studio.preset.' + preset.id) | t) }}</small>
                 </span>
               </button>
             }
@@ -214,6 +193,9 @@ import { SlideDrawerComponent } from '../../nextdesign/components/slide-drawer.c
             <div class="nd-tabs">
               <button type="button" class="nd-tab" [class.nd-tab--active]="theme.mode() === 'light'" (click)="theme.setMode('light')">
                 ☀ {{ 'topbar.mode.light' | t }}
+              </button>
+              <button type="button" class="nd-tab" [attr.aria-pressed]="theme.mode() === 'twilight'" [class.nd-tab--active]="theme.mode() === 'twilight'" (click)="theme.setMode('twilight')">
+                ◒ {{ twilightLabels[i18n.lang()] }}
               </button>
               <button type="button" class="nd-tab" [class.nd-tab--active]="theme.mode() === 'dark'" (click)="theme.setMode('dark')">
                 ☾ {{ 'topbar.mode.dark' | t }}
@@ -509,164 +491,73 @@ import { SlideDrawerComponent } from '../../nextdesign/components/slide-drawer.c
 
         <div class="control-block">
           <span class="nd-label">{{ 'studio.language' | t }}</span>
-          <div class="nd-tabs">
+          <select class="nd-select" [attr.aria-label]="'studio.language' | t" [ngModel]="i18n.lang()" (ngModelChange)="i18n.setLang($event)">
             @for (lang of i18n.languages; track lang.code) {
-              <button type="button" class="nd-tab" [class.nd-tab--active]="i18n.lang() === lang.code" (click)="i18n.setLang(lang.code)">
-                {{ lang.nativeName }} ({{ lang.dir.toUpperCase() }})
-              </button>
+              <option [value]="lang.code">{{ lang.nativeName }}</option>
             }
-          </div>
+          </select>
         </div>
       </section>
 
-      <!-- PANEL 4: Live Export & JSON Import -->
-      <section class="nd-card studio-panel">
-        <div class="panel-head">
-          <h2 class="panel-title">{{ 'studio.tokensTitle' | t }}</h2>
-          <div class="nd-tabs">
-            <button type="button" class="nd-tab" [class.nd-tab--active]="exportTab() === 'css'" (click)="exportTab.set('css')">theme.css</button>
-            <button type="button" class="nd-tab" [class.nd-tab--active]="exportTab() === 'json'" (click)="exportTab.set('json')">theme.json</button>
-          </div>
-        </div>
-
-        <div class="swatch-grid">
-          @for (tok of tokenSwatches; track tok.varName) {
-            <div class="swatch-item">
-              <span class="swatch-chip" [style.background]="'var(' + tok.varName + ')'"></span>
-              <div class="swatch-meta">
-                <strong>{{ tok.label }}</strong>
-                <code>{{ tok.varName }}</code>
-              </div>
-            </div>
-          }
-        </div>
-
-        <pre class="code-box"><code>{{ activeExportCode() }}</code></pre>
-
-        <div class="export-actions">
-          <button type="button" class="nd-btn nd-btn--soft nd-btn--sm" (click)="downloadExport('css')">
-            ↓ {{ 'studio.downloadCss' | t }}
-          </button>
-          <button type="button" class="nd-btn nd-btn--secondary nd-btn--sm" (click)="downloadExport('json')">
-            ↓ {{ 'studio.downloadJson' | t }}
-          </button>
-          <label class="nd-btn nd-btn--ghost nd-btn--sm" style="cursor:pointer;">
-            ↑ {{ 'studio.importJson' | t }}
-            <input type="file" accept=".json,application/json" style="display:none" (change)="onImportFile($event)" />
-          </label>
-        </div>
-
-        @if (importMessage()) {
-          <div class="nd-banner" [class.nd-banner--success]="importSuccess()" [class.nd-banner--warning]="!importSuccess()">
-            <span>{{ importMessage() }}</span>
+    </div>
+    <details class="settings-more">
+      <summary>{{ labels()[2] }}</summary>
+      <div class="settings-tools">
+        <button type="button" class="nd-btn nd-btn--soft" [disabled]="syncing()" (click)="refreshTheme()">{{ 'studio.providerSync' | t }}</button>
+        <button type="button" class="nd-btn nd-btn--ghost" (click)="resetPending.set(true)">{{ labels()[3] }}</button>
+        @if (resetPending()) {
+          <div class="settings-confirm">
+            <p>{{ labels()[4] }}</p>
+            <button type="button" class="nd-btn nd-btn--secondary" (click)="theme.resetDefaults(); resetPending.set(false)">{{ labels()[3] }}</button>
+            <button type="button" class="nd-btn nd-btn--ghost" (click)="resetPending.set(false)">{{ labels()[5] }}</button>
           </div>
         }
-      </section>
-    </div>
-
-    <!-- Reusable Component Gallery -->
-    <section class="nd-card gallery-section">
-      <h2 class="panel-title">{{ 'studio.componentsTitle' | t }}</h2>
-      <div class="gallery-grid">
-        <div class="gallery-block">
-          <h3>{{ 'studio.buttonsTitle' | t }}</h3>
-          <div class="demo-row">
-            <button type="button" class="nd-btn nd-btn--primary">Primary</button>
-            <button type="button" class="nd-btn nd-btn--soft">Soft</button>
-            <button type="button" class="nd-btn nd-btn--secondary">Secondary</button>
-            <button type="button" class="nd-btn nd-btn--ghost">Ghost</button>
-            <button type="button" class="nd-btn nd-btn--danger">Danger</button>
-          </div>
-        </div>
-
-        <div class="gallery-block">
-          <h3>{{ 'studio.badgesTitle' | t }}</h3>
-          <div class="demo-row">
-            <nd-status-badge maturity="active-pilot" />
-            <nd-status-badge maturity="prepared" />
-            <nd-status-badge maturity="workspace" />
-            <nd-status-badge maturity="planned" />
-          </div>
-        </div>
-
-        <div class="gallery-block">
-          <h3>{{ 'studio.formsTitle' | t }}</h3>
-          <div class="form-demo-grid">
-            <label class="nd-field">
-              <span class="nd-label">Institution Domain</span>
-              <input type="text" class="nd-input" [ngModel]="theme.institutionName()" (ngModelChange)="theme.setInstitutionName($event)" />
-            </label>
-            <label class="nd-field">
-              <span class="nd-label">Module Scope</span>
-              <select class="nd-select">
-                <option>NextVoice</option>
-                <option>NextOrg</option>
-                <option>NextDeveloper</option>
-              </select>
-            </label>
-          </div>
-        </div>
-
-        <div class="gallery-block">
-          <h3>{{ 'studio.bannersTitle' | t }}</h3>
-          <div class="banner-stack">
-            <div class="nd-banner nd-banner--success">
-              <span class="nd-banner__title">{{ 'status.healthy' | t }}:</span>
-              <span>@hcc/nextdesign-theme</span>
-            </div>
-            <div class="nd-banner nd-banner--warning">
-              <span class="nd-banner__title">NextApproval:</span>
-              <span>Human-only release gate</span>
-            </div>
-          </div>
-        </div>
+        <p role="status">{{ syncState() === null ? '' : labels()[syncState() ? 6 : 7] }}</p>
       </div>
-    </section>
-
-    <nd-slide-drawer
-      [open]="sampleDrawerOpen()"
-      [title]="'studio.drawerTitle' | t"
-      [subtitle]="'studio.drawerSub' | t"
-      (closed)="sampleDrawerOpen.set(false)"
-    >
-      <p class="nd-muted" style="margin-bottom: 14px;">{{ 'studio.drawerBody' | t }}</p>
-      <div class="nd-field">
-        <label class="nd-label">{{ 'studio.drawerField' | t }}</label>
-        <input class="nd-input" value="NextLife Shared Drawer Template" />
-      </div>
-      <div footer>
-        <button type="button" class="nd-btn nd-btn--secondary" (click)="sampleDrawerOpen.set(false)">
-          {{ 'studio.close' | t }}
-        </button>
-      </div>
-    </nd-slide-drawer>
+      <details class="settings-files">
+        <summary>{{ labels()[8] }}</summary>
+        <div class="export-actions">
+          <button type="button" class="nd-btn nd-btn--soft nd-btn--sm" (click)="downloadExport('css')">CSS</button>
+          <button type="button" class="nd-btn nd-btn--secondary nd-btn--sm" (click)="downloadExport('json')">JSON</button>
+          <label class="nd-field"><span>{{ 'studio.importJson' | t }}</span>
+            <input type="file" accept=".json,application/json" (change)="onImportFile($event)" />
+          </label>
+        </div>
+        @if (importMessage()) {
+          <p role="status">{{ importMessage() }}</p>
+        }
+      </details>
+    </details>
+  </section>
   `
 })
 export class DesignSystemPageComponent {
+  presetDescription(id: string, fallback: string, translated: string): string {
+    if (translated !== 'studio.preset.' + id) return translated;
+    return fallback;
+  }
+
   readonly theme = inject(ThemeService);
   readonly i18n = inject(I18nService);
+  readonly twilightLabels = TWILIGHT_LABEL;
 
-  readonly sampleDrawerOpen = signal<boolean>(false);
-  readonly copied = signal<boolean>(false);
-  readonly exportTab = signal<'css' | 'json'>('css');
+  readonly labels = computed(() => SETTINGS[this.i18n.lang()]);
+  readonly resetPending = signal(false);
+  readonly syncing = signal(false);
+  readonly syncState = signal<boolean | null>(null);
+  async refreshTheme(): Promise<void> {
+    if (this.syncing()) return;
+    this.syncing.set(true);
+    this.syncState.set(null);
+    try { this.syncState.set(await this.theme.syncFromNextDesign()); }
+    catch { this.syncState.set(false); }
+    finally { this.syncing.set(false); }
+  }
   readonly newProfileName = signal<string>('');
   readonly importMessage = signal<string>('');
   readonly importSuccess = signal<boolean>(true);
 
-  readonly activeExportCode = computed(() =>
-    this.exportTab() === 'css'
-      ? this.theme.getIntegrationSnippet()
-      : this.theme.getJsonManifest()
-  );
 
-  readonly tokenSwatches = [
-    { label: 'Primary', varName: '--nd-primary' },
-    { label: 'Sidebar', varName: '--nd-sidebar-bg' },
-    { label: 'Accent', varName: '--nd-sidebar-active-accent' },
-    { label: 'Star', varName: '--nd-star-color' },
-    { label: 'Surface', varName: '--nd-surface' },
-    { label: 'Canvas', varName: '--nd-bg' }
-  ];
 
   saveNewProfile(): void {
     const name = this.newProfileName().trim();
@@ -689,19 +580,6 @@ export class DesignSystemPageComponent {
     };
     reader.readAsText(file);
     input.value = '';
-  }
-
-  async copyActiveExport(): Promise<void> {
-    const snippet = this.activeExportCode();
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(snippet);
-      }
-    } catch {
-      // Clipboard may be restricted in non-HTTPS contexts
-    }
-    this.copied.set(true);
-    setTimeout(() => this.copied.set(false), 1800);
   }
 
   downloadExport(kind: 'css' | 'json'): void {

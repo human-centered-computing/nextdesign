@@ -9,6 +9,11 @@ interface GatewayResult{text:string;modelId:string;connectionId:string;requestId
 @Injectable({providedIn:'root'}) export class NextAIService {
  private readonly api=inject(ApiClient);private options(){return {context:new HttpContext().set(SKIP_GLOBAL_ERROR_TOAST,true)};}
  providers(){return this.api.get<AiProvider[]>('nextai/gateway/v1/providers',this.options()).pipe(map(items=>items.filter(p=>p.enabled&&p.local)));}
+ designDraft(prompt:string,providerId:string){
+  return this.api.post<GatewayResult>('nextai/gateway/v1/providers/'+encodeURIComponent(providerId)+'/generate',{
+   module:'NextAI',purpose:'chat',dataClassification:'CONFIDENTIAL',text:prompt,maxOutputTokens:512
+  },this.options());
+ }
  suggest(text:string,language:string,providerId:string){
   // CONFIDENTIAL forces server-side local-only policy even if an alias is later rebound.
   return this.api.post<GatewayResult>('nextai/gateway/v1/providers/'+encodeURIComponent(providerId)+'/generate',{
