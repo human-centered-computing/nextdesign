@@ -47,13 +47,13 @@ export const routes: Routes = [
     ...(!moduleId ? [{ path: 'nextsetup', data: { permission: 'nextlife.admin', title: 'NextSetup' }, loadComponent: () => import('./pages/nextsetup/nextsetup.page').then(m => m.NextSetupPageComponent) }] : []),
     ...(!moduleId ? [{ path: 'nextapi',
       canActivate: [() => window.location.hostname === 'nextlife.localhost' || inject(Router).createUrlTree(['/home/403'])],
-      data: { permission: 'nextlife.admin', title: 'NextAPI' },
+      data: { sharedWorkSurface: true, permission: 'nextlife.admin', title: 'NextAPI' },
       loadComponent: () => import('./pages/nextapi/nextapi.page').then(m => m.NextApiPage)
     }] : []),
     ...(!moduleId ? [{ path: 'nextapi/:module', canActivate: [(route: import('@angular/router').ActivatedRouteSnapshot) =>
       (window.location.hostname === 'nextlife.localhost' && NEXTAPI_CATALOG.some(m => m.name.toLowerCase() === route.paramMap.get('module'))) ||
       inject(Router).createUrlTree(['/home/403'])],
-      data: { permission: 'nextlife.admin', title: 'NextAPI' },
+      data: { sharedWorkSurface: true, permission: 'nextlife.admin', title: 'NextAPI' },
       loadComponent: () => import('./pages/nextapi/nextapi.page').then(m => m.NextApiPage)
     }] : []),
     ...(!moduleId ? [{ path: 'nextethics', pathMatch: 'full' as const,
