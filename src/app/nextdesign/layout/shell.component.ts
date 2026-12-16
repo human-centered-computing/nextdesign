@@ -49,6 +49,19 @@ export class ShellComponent {
   readonly identityAccountUrl = computed(() => nextIdAccountUrl(this.auth.authUrl(), this.auth.realm()));
 
   readonly currentPath = signal<string>('/home');
+  readonly sharedWorkSurface = signal(false);
+  readonly warmWorkSurface = computed(() => this.sharedWorkSurface()
+    && this.theme.mode() === 'light' && this.theme.brand() === 'nextlife'
+    && this.theme.bgPattern() === 'solid' && this.theme.visualFilter() === 'none'
+    && !this.theme.customBg() && !this.theme.customSurface());
+  private refreshWorkSurface(): void {
+    let route = this.router.routerState?.snapshot.root;
+    if (!route) return;
+    while (route.firstChild) route = route.firstChild;
+    this.sharedWorkSurface.set(route.data['sharedWorkSurface'] === true);
+  }
+
+
   readonly canReadMessages = computed(() => this.auth.authenticated() && this.auth.hasPermission('nextmessage.view'));
   readonly messageCopy = computed(() => WORKSPACE_CONSOLE_COPY[this.i18n.lang()] ?? WORKSPACE_CONSOLE_COPY.en);
   readonly sampleMessageMode = computed(() => {
@@ -202,11 +215,13 @@ export class ShellComponent {
 
   constructor() {
     this.currentPath.set(this.router.url || '/home');
+    this.refreshWorkSurface();
     void this.portalApi.bootstrap();
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((e) => {
         this.currentPath.set(e.urlAfterRedirects);
+        this.refreshWorkSurface();
         this.theme.setMobileSidebarOpen(false);
         this.profileMenuOpen.set(false);
       });

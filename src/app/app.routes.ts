@@ -23,9 +23,10 @@ const applicationRoutes: Routes = moduleRoutes.filter(route => route.path !== 'n
     : route.path === 'nextdeveloper' && localDeveloperWorkspace
       ? { ...route, loadComponent: () => import('./pages/nextdeveloper/nextdeveloper-workspace.page').then(m => m.NextDeveloperWorkspacePage) }
     : nativeIds.has(route.path ?? '') ? { path: route.path, data: route.data, component: NativeApplicationRedirect } : route
-);
+).map(route => route.component === NativeApplicationRedirect || route.path === 'nextmessage'
+  ? route : { ...route, data: { ...route.data, sharedWorkSurface: true } });
 const designRoute: Routes = !moduleId || moduleId === 'nextdesign' ? [{
-  path: 'nextdesign', data: { permission: 'nextdesign.view', title: 'NextDesign' },
+  path: 'nextdesign', data: { sharedWorkSurface: true, permission: 'nextdesign.view', title: 'NextDesign' },
   loadComponent: () => import('./pages/design-system/design-system.page').then(m => m.DesignSystemPageComponent)
 }] : [];
 
@@ -37,11 +38,11 @@ export const routes: Routes = [
   }]),
   { path: 'auth/callback', loadComponent: () => import('@platform/core/auth/login-callback.component').then(m => m.LoginCallbackComponent) },
   { path: '', component: ShellComponent, canActivate: [authGuard], canActivateChild: [permissionChildGuard], children: [
-    { path: 'home', loadComponent: () => import('./pages/home/home.page').then(m => m.HomePageComponent) },
+    { path: 'home', data: { sharedWorkSurface: true }, loadComponent: () => import('./pages/home/home.page').then(m => m.HomePageComponent) },
     { path: 'home/403', loadComponent: () => import('@platform/pages/forbidden/forbidden-page.component').then(m => m.ForbiddenPageComponent) },
     { path: 'home/500', loadComponent: () => import('@platform/pages/server-error/server-error-page.component').then(m => m.ServerErrorPageComponent) },
-    { path: 'module-results/:moduleId', data: { permission: 'nextresult.view' }, loadComponent: () => import('./pages/module-results/module-results.page').then(m => m.ModuleResultsPage) },
-    { path: 'module-contributions/:moduleId', loadComponent: () => import('./pages/module-contributions/module-contributions.page').then(m => m.ModuleContributionsPage) },
+    { path: 'module-results/:moduleId', data: { sharedWorkSurface: true, permission: 'nextresult.view' }, loadComponent: () => import('./pages/module-results/module-results.page').then(m => m.ModuleResultsPage) },
+    { path: 'module-contributions/:moduleId', data: { sharedWorkSurface: true }, loadComponent: () => import('./pages/module-contributions/module-contributions.page').then(m => m.ModuleContributionsPage) },
     ...(!moduleId ? [{ path: 'nextsetup', data: { permission: 'nextlife.admin', title: 'NextSetup' }, loadComponent: () => import('./pages/nextsetup/nextsetup.page').then(m => m.NextSetupPageComponent) }] : []),
     ...(!moduleId ? [{ path: 'nextethics', pathMatch: 'full' as const,
       canMatch: [async () => {
@@ -52,18 +53,18 @@ export const routes: Routes = [
       data: { permission: 'nextlife.admin', title: 'NextEthics', publicDirectoryOnly: true },
       loadComponent: () => import('./pages/nextethics/nextethics-directory.page').then(m => m.NextEthicsDirectoryPage)
     }] : []),
-    { path: 'nextethics', data: { permission: 'nextethics.view' }, loadComponent: () => import('./pages/nextethics/nextethics.page').then(m => m.NextEthicsPage) },
-    { path: 'nextshield', data: { permission: 'nextshield.view' }, loadComponent: () => import('./pages/nextshield/nextshield.page').then(m => m.NextShieldPage) },
-    { path: 'nextsupport/:moduleId', loadComponent: () => import('./pages/nextsupport/nextsupport.page').then(m => m.SupportPageComponent) },
+    { path: 'nextethics', data: { sharedWorkSurface: true, permission: 'nextethics.view' }, loadComponent: () => import('./pages/nextethics/nextethics.page').then(m => m.NextEthicsPage) },
+    { path: 'nextshield', data: { sharedWorkSurface: true, permission: 'nextshield.view' }, loadComponent: () => import('./pages/nextshield/nextshield.page').then(m => m.NextShieldPage) },
+    { path: 'nextsupport/:moduleId', data: { sharedWorkSurface: true }, loadComponent: () => import('./pages/nextsupport/nextsupport.page').then(m => m.SupportPageComponent) },
     ...(localDeveloperWorkspace ? [
-      { path: 'nextdeveloper/alt-calisma', data: { permission:'nextdeveloper.view', title:'NextDeveloper', projectWorkspace:true },
+      { path: 'nextdeveloper/alt-calisma', data: { sharedWorkSurface: true, permission:'nextdeveloper.view', title:'NextDeveloper', projectWorkspace:true },
         loadComponent: () => import('./pages/nextdeveloper/nextdeveloper-workspace.page').then(m=>m.NextDeveloperWorkspacePage) },
-      { path: 'nextdeveloper/alt-calisma/:stage', data: { permission:'nextdeveloper.view', title:'NextDeveloper', projectWorkspace:true },
+      { path: 'nextdeveloper/alt-calisma/:stage', data: { sharedWorkSurface: true, permission:'nextdeveloper.view', title:'NextDeveloper', projectWorkspace:true },
         loadComponent: () => import('./pages/nextdeveloper/nextdeveloper-workspace.page').then(m=>m.NextDeveloperWorkspacePage) }
     ] : []),
     { path: 'nextdeveloper/docs', data: { permission: 'nextdeveloper.view' }, loadComponent: () => import('./pages/developer-docs/developer-docs.page').then(m => m.DeveloperDocsPage) },
     { path: 'nextdeveloper/:moduleId', data: { permission: 'nextdeveloper.view' }, loadComponent: () => import('./pages/developer-docs/developer-docs.page').then(m => m.DeveloperDocsPage) },
-    { path: 'nextmonitor/storage', data: { permission: 'nextstorage.view', mode: 'nextmonitor', title: 'NextMonitor' }, loadComponent: () => import('./pages/nextstorage/storage.page').then(m => m.StoragePageComponent) },
+    { path: 'nextmonitor/storage', data: { sharedWorkSurface: true, permission: 'nextstorage.view', mode: 'nextmonitor', title: 'NextMonitor' }, loadComponent: () => import('./pages/nextstorage/storage.page').then(m => m.StoragePageComponent) },
     ...applicationRoutes, ...designRoute,
     ...applicationRoutes.map(route => ({ path: 'home/' + route.path, redirectTo: '/' + route.path, pathMatch: 'full' as const })),
     { path: 'support', redirectTo: '/nextsupport', pathMatch: 'full' }

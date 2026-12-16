@@ -112,3 +112,54 @@
   --bar-ink:var(--nd-topbar-text); --bar-surface:var(--nd-topbar-bg);
   --bar-line:var(--nd-topbar-border); --bar-chip:var(--nd-topbar-control-bg); --bar-wash:var(--nd-topbar-control-hover);
 }
+
+/* Module routes opt in inside the authenticated shell. Public and fallback routes never inherit this. */
+.nd-shell--module-work > .nd-workspace {
+  min-inline-size: 0;
+}
+.nd-shell--module-work > .nd-workspace > .nd-main {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding-inline: clamp(0.9rem, 2.5vw, 2.6rem);
+}
+.nd-shell--module-broad:not(.nd-shell--full-workspace) > .nd-workspace > .nd-main {
+  max-width: max(var(--nd-content-max-w, 1380px), 1600px);
+  --nd-workspace-inner-max: 100%;
+}
+.nd-shell--module-work > .nd-workspace > .nd-topbar {
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--nd-topbar-border) 70%, transparent);
+}
+/* Only the base light NextLife appearance gets the proposal's warm palette. */
+.nd-shell--module-warm > .nd-workspace {
+  --nd-work-cream: #f7f5ee;
+  --nd-work-paper: #fffdf6;
+  --nd-work-ink: #182841;
+  --nd-work-amber: #8a540e;
+  background-color: var(--nd-work-cream);
+}
+.nd-shell--module-warm > .nd-workspace > .nd-main {
+  --nd-bg: var(--nd-work-cream);
+  --nd-surface: var(--nd-work-paper);
+  --nd-surface-elevated: #fffdf8;
+  --nd-text: var(--nd-work-ink);
+  --nd-text-muted: #46536a;
+  --nd-border: #ded4c1;
+  --nd-border-strong: #927f5f;
+  color: var(--nd-work-ink);
+}
+.nd-shell--module-warm.nd-shell--horizon-default-top > .nd-workspace > .nd-topbar {
+  --bar-surface: var(--nd-work-paper);
+  --bar-ink: var(--nd-work-ink);
+  --bar-line: #e3d6bb;
+  --bar-chip: #f9f1df;
+  --bar-wash: #f5e7cc;
+  border-block-end: 1px solid var(--bar-line);
+}
+@media (forced-colors: active) {
+  .nd-shell--module-warm > .nd-workspace > .nd-main,
+  .nd-shell--module-warm.nd-shell--horizon-default-top > .nd-workspace > .nd-topbar {
+    color: CanvasText;
+    background: Canvas;
+  }
+  .nd-shell--module-work > .nd-workspace > .nd-topbar { box-shadow: none; }
+}
