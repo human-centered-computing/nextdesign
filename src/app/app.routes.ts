@@ -12,12 +12,15 @@ class NativeApplicationRedirect {
   constructor() { window.location.replace(window.location.pathname.replace(/\/$/, '') + '/' + window.location.search + window.location.hash); }
 }
 const nativeIds = new Set(['nextcode', 'nextdeveloper', 'nextcontribution', 'nextledger']);
+const localDeveloperWorkspace = window.location.hostname === 'nextlife.localhost' && !moduleId;
 const applicationRoutes: Routes = moduleRoutes.filter(route => route.path !== 'nextdesign').map(route =>
   route.path === 'nextroadmap'
     ? { ...route, loadComponent: () => import('./pages/nextroadmap/nextroadmap.page').then(m => m.NextRoadmapPageComponent) }
     : route.path === 'nextsupport' ? { ...route, loadComponent: () => import('./pages/nextsupport/nextsupport.page').then(m => m.SupportPageComponent) }
     : route.path === 'nextmonitor' ? { ...route, loadComponent: () => import('./pages/nextmonitor/monitor.page').then(m => m.NextMonitorPage) }
     : ['nextstorage','nextvote'].includes(route.path ?? '') ? { ...route, loadComponent: () => import('./pages/nextstorage/storage.page').then(m => m.StoragePageComponent) }
+    : route.path === 'nextdeveloper' && localDeveloperWorkspace
+      ? { ...route, loadComponent: () => import('./pages/nextdeveloper/nextdeveloper-workspace.page').then(m => m.NextDeveloperWorkspacePage) }
     : nativeIds.has(route.path ?? '') ? { path: route.path, data: route.data, component: NativeApplicationRedirect } : route
 );
 const designRoute: Routes = !moduleId || moduleId === 'nextdesign' ? [{
@@ -42,6 +45,12 @@ export const routes: Routes = [
     { path: 'nextethics', data: { permission: 'nextethics.view' }, loadComponent: () => import('./pages/nextethics/nextethics.page').then(m => m.NextEthicsPage) },
     { path: 'nextshield', data: { permission: 'nextshield.view' }, loadComponent: () => import('./pages/nextshield/nextshield.page').then(m => m.NextShieldPage) },
     { path: 'nextsupport/:moduleId', loadComponent: () => import('./pages/nextsupport/nextsupport.page').then(m => m.SupportPageComponent) },
+    ...(localDeveloperWorkspace ? [
+      { path: 'nextdeveloper/alt-calisma', data: { permission:'nextdeveloper.view', title:'NextDeveloper', projectWorkspace:true },
+        loadComponent: () => import('./pages/nextdeveloper/nextdeveloper-workspace.page').then(m=>m.NextDeveloperWorkspacePage) },
+      { path: 'nextdeveloper/alt-calisma/:stage', data: { permission:'nextdeveloper.view', title:'NextDeveloper', projectWorkspace:true },
+        loadComponent: () => import('./pages/nextdeveloper/nextdeveloper-workspace.page').then(m=>m.NextDeveloperWorkspacePage) }
+    ] : []),
     { path: 'nextdeveloper/docs', data: { permission: 'nextdeveloper.view' }, loadComponent: () => import('./pages/developer-docs/developer-docs.page').then(m => m.DeveloperDocsPage) },
     { path: 'nextdeveloper/:moduleId', data: { permission: 'nextdeveloper.view' }, loadComponent: () => import('./pages/developer-docs/developer-docs.page').then(m => m.DeveloperDocsPage) },
     { path: 'nextmonitor/storage', data: { permission: 'nextstorage.view', mode: 'nextmonitor', title: 'NextMonitor' }, loadComponent: () => import('./pages/nextstorage/storage.page').then(m => m.StoragePageComponent) },
