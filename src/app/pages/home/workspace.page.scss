@@ -1,6 +1,6 @@
 @use './workspace-layout' as shared;
 :host { display:block; container-type:inline-size; }
-.workspace-home { display:grid; gap:clamp(18px,3.2vw,36px); max-width:95rem; margin-inline:auto; color:var(--nd-text); }
+.workspace-home { display:grid; gap:clamp(18px,3.2vw,36px); max-width:var(--nd-workspace-inner-max,95rem); margin-inline:auto; color:var(--nd-text); }
 .workspace-arrival { position:relative; isolation:isolate; overflow:hidden; text-align:start; min-height:clamp(17rem,34vw,26rem); display:grid; align-items:center;
   padding:clamp(24px,5vw,66px); border-radius:32px; background:linear-gradient(135deg,var(--nd-surface),var(--nd-bg-subtle)); }
 .workspace-arrival .home-hero__body { margin:0; max-width:43rem; position:relative; z-index:1; }

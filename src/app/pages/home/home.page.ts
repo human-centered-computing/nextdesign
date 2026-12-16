@@ -315,6 +315,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         </div>
       } @else if (activeTab() === 'health') {
         <p class="nd-muted panel-note">{{ workspaceCopy()[8] }}</p>
+        @if (portalApi.healthSnapshot()?.docker) { <p class="nd-muted panel-note">Docker · {{ i18n.lang() === 'tr' ? 'Yerel konteyner durumu' : 'Local container status' }}</p> }
         <div class="health-grid nd-home-layout-cards">
           @for (mod of filteredHealth(); track mod.id) {
             @let status = healthStatus(mod);
@@ -324,12 +325,14 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
                 <strong>{{ mod.name }}</strong>
               </span>
               @if (status === 'online') {
-                <small class="nd-badge nd-badge--success health-online-label">{{ 'home.online' | t }}</small>
+                <small class="nd-badge nd-badge--success health-online-label">{{ portalApi.healthSnapshot()?.docker ? (i18n.lang() === 'tr' ? 'Çalışıyor' : 'Running') : ('home.online' | t) }}</small>
               } @else {
                 @if (status === 'offline') {
-                  <small class="nd-badge nd-badge--danger health-offline-label">{{ offlineHealth() }}</small>
+                  <small class="nd-badge nd-badge--danger health-offline-label">{{ portalApi.healthSnapshot()?.docker ? (i18n.lang() === 'tr' ? 'Durduruldu' : 'Stopped') : offlineHealth() }}</small>
+                } @else if (status === 'not-installed') {
+                  <small class="nd-badge">{{ i18n.lang() === 'tr' ? 'Kurulu değil' : 'Not installed' }}</small>
                 } @else {
-                  <span class="workspace-visually-hidden">{{ unknownHealth() }}</span>
+                  <small class="nd-badge">{{ unknownHealth() }}</small>
                 }
               }
             </ng-template>
@@ -338,7 +341,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
                 <ng-container *ngTemplateOutlet="healthContents" />
               </a>
             } @else {
-              <article class="health-tile" [class.health-tile--offline]="status === 'offline'" [class.health-tile--unknown]="status === 'unknown'">
+              <article class="health-tile" [class.health-tile--offline]="status === 'offline'" [class.health-tile--unknown]="status === 'unknown' || status === 'not-installed'">
                 <ng-container *ngTemplateOutlet="healthContents" />
               </article>
             }
@@ -446,11 +449,16 @@ export class HomePageComponent {
   readonly healthAuto = signal(true);
   private healthRead?: Promise<void>;
 
-  healthStatus(module: { id: string; enabledInNav?: boolean }): 'online' | 'offline' | 'unknown' {
+  healthStatus(module: { id: string; enabledInNav?: boolean }): 'online' | 'offline' | 'unknown' | 'not-installed' {
     const snapshot = this.portalApi.healthSnapshot();
     if (!snapshot) return 'unknown';
-    if (snapshot.ids.has(module.id.toLowerCase())) return 'online';
-    return module.enabledInNav === false ? 'unknown' : 'offline';
+    const id=module.id.toLowerCase();
+    if (snapshot.docker) {
+      const state=snapshot.docker[id];
+      return state==='running'?'online':state==='stopped'?'offline':state==='not-installed'?'not-installed':'unknown';
+    }
+    if (snapshot.ids.has(id)) return 'online';
+    return snapshot.localDockerUnavailable || module.enabledInNav === false ? 'unknown' : 'offline';
   }
 
   readonly activeTab = signal<HomeWorkspaceTab>('modules');

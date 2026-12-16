@@ -20,11 +20,13 @@ import { I18nService } from '../../nextdesign/services/i18n.service';
           </details>
         }
       </div>
+      <p><a [href]="docs()" target="_blank" rel="noopener noreferrer">{{tr() ? 'NextEthics · GitHub kaynağı' : 'NextEthics · GitHub source'}}</a></p>
     </section>`
 })
 export class NextEthicsRuleIndexComponent {
   private readonly i18n=inject(I18nService);
   readonly tr=computed(()=>this.i18n.lang()==='tr');
+  readonly docs=computed(()=>'https://github.com/human-centered-computing/nextethics/blob/main/'+(this.tr()?'README.tr.md':'README.md'));
   readonly categories=[
     {tr:'Ortak ilkeler ve yapay zekâ etiği',en:'Shared principles and AI ethics',items:[
       {tr:'İnsan merkezli ilkeler / Yapay zekâ yardımı: Yapay zekâ insan kararının yerini almaz. Bilinen sınırlar, kanıt ve belirsizlik görünür olmalıdır.',en:'Human-centered principles / AI assistance: AI does not replace human judgment. Disclose known limits, evidence and uncertainty.'},

@@ -1,3 +1,6 @@
+import { ModuleIconComponent } from './module-icon.component';
+import { NgTemplateOutlet } from '@angular/common';
+import { WorkspaceFocusService } from '../services/workspace-focus.service';
 import { nextIdAccountUrl } from '@platform/core/config/app-config';
 import { MESSAGE_PREVIEW, messagePreview } from '../services/message-preview';
 import { WORKSPACE_CONSOLE_COPY } from '../../pages/home/workspace.copy';
@@ -5,7 +8,7 @@ import { BrandWordmarkComponent } from '@platform/shared/ui/brand/brand-wordmark
 import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.service';
 import { NotificationDrawerComponent } from '@platform/features/nextnotify/notification-drawer.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Component, ElementRef, HostListener, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs/operators';
@@ -13,10 +16,23 @@ import { APPEARANCE_LABEL, ThemeService } from '../services/theme.service';
 import { I18nService } from '../services/i18n.service';
 import { ModuleCatalogService } from '../services/module-catalog.service';
 import { AuthSessionService } from '../services/auth-session.service';
-import { NextLifePortalApiService } from '../services/nextlife-portal-api.service';
+import { NextLifePortalApiService, sidebarModuleHealth } from '../services/nextlife-portal-api.service';
+import { searchKey } from '../services/search-normalization';
 import { TranslatePipe } from '../pipes/t.pipe';
 import { SlideDrawerComponent } from '../components/slide-drawer.component';
 
+const WORKSPACE_SIZE_COPY:Record<string,readonly [string,string,string]>={
+ en:['Focus on workspace','Exit focus view','Do not disturb is on · Press Esc to exit'],
+ tr:['Çalışma alanına odaklan','Odak görünümünden çık','Rahatsız etme açık · Esc ile çık'],
+ de:['Auf den Arbeitsbereich fokussieren','Fokusansicht verlassen','Nicht stören ist aktiv · Esc zum Beenden'],
+ ar:['التركيز على مساحة العمل','الخروج من وضع التركيز','عدم الإزعاج مفعّل · اضغط Esc للخروج'],
+ ku:['Li qada xebatê bisekine','Ji moda fokusê derkeve','Modê bêdeng çalak e · Bi Esc derkeve'],
+ es:['Centrarse en el área de trabajo','Salir del modo de concentración','No molestar activado · Sal con Esc'],
+ ja:['作業領域に集中する','集中表示を終了','通知を停止中 · Esc で終了'],
+ 'zh-CN':['专注于工作区','退出专注视图','请勿打扰已开启 · 按 Esc 退出'],
+ fr:['Se concentrer sur l’espace de travail','Quitter le mode concentration','Ne pas déranger est actif · Échap pour quitter'],
+ ru:['Сосредоточиться на рабочей области','Выйти из режима фокуса','Не беспокоить включено · Esc для выхода']
+};
 @Component({
   selector: 'nd-shell',
   standalone: true,
@@ -25,6 +41,8 @@ import { SlideDrawerComponent } from '../components/slide-drawer.component';
     RouterLink,
     RouterLinkActive,
     FormsModule,
+    NgTemplateOutlet,
+    ModuleIconComponent,
     TranslatePipe,
     SlideDrawerComponent,
     NotificationDrawerComponent,
@@ -60,8 +78,38 @@ export class ShellComponent {
     while (route.firstChild) route = route.firstChild;
     this.sharedWorkSurface.set(route.data['sharedWorkSurface'] === true);
   }
+  private readonly workspaceExpanded = signal(false);
+  private readonly developerFullscreenDismissed = signal(false);
+  private readonly developerWorkspace = computed(()=>this.isDeveloperWorkspace(this.currentPath()));
+  readonly fullWorkspace = computed(()=>this.developerWorkspace()? !this.developerFullscreenDismissed() : this.workspaceExpanded());
+  private isDeveloperWorkspace(url:string):boolean {
+    return /^\/nextdeveloper(?:\/|$)/.test(url.split(/[?#]/,1)[0]);
+  }
+  private setFullWorkspace(value:boolean):void {
+    if(this.developerWorkspace())this.developerFullscreenDismissed.set(!value);
+    else this.workspaceExpanded.set(value);
+  }
+  private readonly workspaceFocus=inject(WorkspaceFocusService);
+  readonly workspaceCopy=computed(()=>WORKSPACE_SIZE_COPY[this.i18n.lang()]??WORKSPACE_SIZE_COPY['en']);
+  readonly workspaceSizeLabel=computed(()=>this.workspaceCopy()[this.fullWorkspace()?1:0]);
+  readonly workspaceFocusNotice=computed(()=>this.workspaceCopy()[2]);
+  readonly workspaceFocusNoticeDismissed=signal(false);
+  readonly dismissFocusCopy=computed(()=>({
+    en:'Dismiss focus information',tr:'Odak bilgisini kapat',de:'Fokushinweis schließen',ar:'إغلاق معلومات التركيز',
+    ku:'Agahdariya fokusê bigire',es:'Cerrar aviso de concentración',ja:'集中モードの案内を閉じる',
+    'zh-CN':'关闭专注提示',fr:'Fermer l’information de concentration',ru:'Закрыть подсказку о фокусе'
+  } as Record<string,string>)[this.i18n.lang()]??'Dismiss focus information');
+  toggleFullWorkspace():void {
+    this.theme.setMobileSidebarOpen(false);
+    this.profileMenuOpen.set(false);
+    this.setFullWorkspace(!this.fullWorkspace());
+    requestAnimationFrame(()=>this.focusModeControl());
+  }
 
-
+  private focusModeControl():void {
+    const controls=(this.hostRef.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.nd-workspace-size__action');
+    Array.from(controls).find(button=>button.getClientRects().length>0)?.focus();
+  }
   readonly canReadMessages = computed(() => this.auth.authenticated() && this.auth.hasPermission('nextmessage.view'));
   readonly messageCopy = computed(() => WORKSPACE_CONSOLE_COPY[this.i18n.lang()] ?? WORKSPACE_CONSOLE_COPY.en);
   readonly sampleMessageMode = computed(() => {
@@ -72,12 +120,13 @@ export class ShellComponent {
   readonly messageDrawerOpen = signal(false);
 
   openMessages(): void {
-    if (!this.canReadMessages()) return;
+    if (this.fullWorkspace() || !this.canReadMessages()) return;
     this.activityDrawerOpen.set(false);
     this.messageDrawerOpen.set(true);
   }
 
   openNotifications(): void {
+    if(this.fullWorkspace())return;
     this.messageDrawerOpen.set(false);
     this.activityDrawerOpen.set(true);
   }
@@ -118,14 +167,14 @@ export class ShellComponent {
     return 'https://nextlife.harran.edu.tr/nextsupport?help=new' + (id ? '&module=' + encodeURIComponent(id) : '');
   });
 
-  readonly normalizedQuery = computed(() => this.sidebarQuery().trim().toLocaleLowerCase());
+  readonly normalizedQuery = computed(() => searchKey(this.sidebarQuery()));
 
   readonly showCoreHome = computed(() => {
     const q = this.normalizedQuery();
     if (!q) return true;
     return (
       'home'.includes(q) ||
-      this.i18n.t('nav.home').toLocaleLowerCase().includes(q)
+      searchKey(this.i18n.t('nav.home')).includes(q)
     );
   });
 
@@ -138,15 +187,10 @@ export class ShellComponent {
   });
 
   readonly showCoreDesign = computed(() => {
+    if (!this.catalog.confirmedActiveModules().has('nextdesign') || !this.auth.hasPermission('nextdesign.view')) return false;
     const q = this.normalizedQuery();
     if (!q) return true;
     return this.matchesQuery('NextDesign', 'nextdesign', 'ND', 'Analiz ve Sistem', q);
-  });
-
-  readonly showNextApi = computed(() => {
-    const q = this.normalizedQuery();
-    return window.location.hostname === 'nextlife.localhost' && this.auth.authenticated() && this.auth.hasPermission('nextlife.admin') && !(window as Window & { nextLifeConfig?: { moduleId?: string } }).nextLifeConfig?.moduleId &&
-      (!q || this.matchesQuery('NextAPI', 'nextapi', 'API', 'Developer API test', q));
   });
 
   readonly showCoreSetup = computed(() => {
@@ -156,9 +200,64 @@ export class ShellComponent {
       (!q || this.matchesQuery('NextSetup', 'nextsetup', 'NS', 'Setup kurulum', q));
   });
 
+  readonly showLocalAdminCatalog = computed(() => {
+    const standaloneModule = (window as Window & { nextLifeConfig?: { moduleId?: string } }).nextLifeConfig?.moduleId;
+    const local = ['nextlife.localhost', 'localhost', '127.0.0.1'].includes(window.location.hostname);
+    return local && !standaloneModule && this.auth.authenticated() && this.auth.hasPermission('nextlife.admin');
+  });
+
+  readonly showNextApi = computed(() => {
+    const q = this.normalizedQuery();
+    return window.location.hostname === 'nextlife.localhost' && this.showLocalAdminCatalog() &&
+      (!q || this.matchesQuery('NextAPI', 'nextapi', 'API', 'Developer API test', q));
+  });
+
+  readonly showNextEthics = computed(() => {
+    if (!this.auth.hasPermission('nextethics.view') &&
+       !(window.location.hostname==='nextlife.localhost'&&this.showLocalAdminCatalog())) return false;
+    const q = this.normalizedQuery();
+    return !q || this.matchesQuery('NextEthics','nextethics','ET','Etik ve Yönetişim Ethics Governance',q);
+  });
+
+  readonly localAdminGroups = computed(() => {
+    if (!this.showLocalAdminCatalog()) return [];
+    const q = this.normalizedQuery();
+    const registry = this.portalApi.healthSnapshot();
+    const groups = [
+      {id:'platform', tr:'Platform', en:'Platform', names:['NextLife','NextDesign','NextSupport','NextNotify']},
+      {id:'identity', tr:'Kimlik ve Yetki', en:'Identity & Access', names:['NextID','NextRole','NextLog']},
+      {id:'participation', tr:'Organizasyon ve Katılım', en:'Organization & Participation', names:['NextOrg','NextVoice','NextVote','NextResult','NextAgora']},
+      {id:'development', tr:'Proje ve Geliştirme', en:'Projects & Development', names:['NextProject','NextDeveloper','NextContribution','NextHuman']},
+      {id:'data', tr:'Veri ve Yapay Zekâ', en:'Data & AI', names:['NextAI','NextShield','NextStorage','NextLedger']}
+    ];
+    return groups.map(group => {
+      const label = this.i18n.lang() === 'tr' ? group.tr : group.en;
+      const items = group.names.filter(name => !q || this.matchesQuery(name,name.toLowerCase(),'',label,q)).flatMap(name => {
+        const id=name.toLowerCase();
+        const module=this.catalog.findById(id);
+        const running=registry?.ids.has(id) ?? false;
+        const health=sidebarModuleHealth(registry?.docker?.[id],running);
+        if(!health)return [];
+        const status=this.i18n.lang()==='tr'
+          ?(health==='running'?'Çalışıyor':health==='stopped'?'Durdu':'Durum doğrulanmadı')
+          :(health==='running'?'Running':health==='stopped'?'Stopped':'Status unverified');
+        const route=id==='nextshield' ? '/nextshield' : id==='nextlife' ? '/home' :
+          (running && module && this.auth.hasPermission(id+'.view')) ? module.route : '/nextsetup';
+        return [{id,name,health,status,route}];
+      });
+      return {id:group.id,label,items};
+    }).filter(group => group.items.length);
+  });
+
+  private readonly localAdminIds = new Set([
+    'nextlife','nextdesign','nextsupport','nextnotify','nextid','nextrole','nextlog',
+    'nextorg','nextvoice','nextvote','nextresult','nextagora','nextproject','nextdeveloper',
+    'nextcontribution','nexthuman','nextai','nextshield','nextstorage','nextledger'
+  ]);
+
   readonly filteredPinnedModules = computed(() => {
     const q = this.normalizedQuery();
-    const list = this.catalog.pinnedModules();
+    const list = this.catalog.pinnedModules().filter(mod => !this.showLocalAdminCatalog() || !this.localAdminIds.has(mod.id));
     if (!q) return list;
     return list.filter((m) =>
       this.matchesQuery(m.name, m.id, m.icon, this.i18n.t(m.sectionKey), q)
@@ -167,7 +266,9 @@ export class ShellComponent {
 
   readonly filteredNavSections = computed(() => {
     const q = this.normalizedQuery();
-    const sections = this.catalog.groupedNavSections();
+    const sections = this.catalog.groupedNavSections().map(section => ({...section,
+      items: section.items.filter(mod => !this.showLocalAdminCatalog() || !this.localAdminIds.has(mod.id))
+    })).filter(section => section.items.length > 0);
     if (!q) return sections;
     return sections
       .map((sec) => {
@@ -185,12 +286,15 @@ export class ShellComponent {
       this.showCoreHome() ||
       this.showCoreSupport() ||
       this.showCoreDesign() ||
-      this.showCoreSetup() || this.showNextApi() ||
+      this.showCoreSetup() ||
+      this.showNextApi() ||
+      this.showNextEthics() ||
+      this.localAdminGroups().length > 0 ||
       this.filteredPinnedModules().length > 0 ||
       this.filteredNavSections().length > 0
   );
 
-  private readonly nativeMenuModules = new Set(['nextcode', 'nextdeveloper', 'nextcontribution', 'nextledger']);
+  private readonly nativeMenuModules = new Set(window.location.hostname === 'nextlife.localhost' ? ['nextcode', 'nextledger'] : ['nextcode', 'nextdeveloper', 'nextledger']);
 
   moduleMenuHref(id: string, route: string): string {
     return this.nativeMenuModules.has(id) ? `/${id}/` : route;
@@ -210,10 +314,10 @@ export class ShellComponent {
     q: string
   ): boolean {
     return (
-      name.toLocaleLowerCase().includes(q) ||
-      id.toLocaleLowerCase().includes(q) ||
-      icon.toLocaleLowerCase().includes(q) ||
-      section.toLocaleLowerCase().includes(q)
+      searchKey(name).includes(q) ||
+      searchKey(id).includes(q) ||
+      searchKey(icon).includes(q) ||
+      searchKey(section).includes(q)
     );
   }
 
@@ -222,10 +326,18 @@ export class ShellComponent {
   constructor() {
     this.currentPath.set(this.router.url || '/home');
     this.refreshWorkSurface();
+    inject(DestroyRef).onDestroy(()=>this.workspaceFocus.active.set(false));
+    effect(()=>{
+      const focused=this.fullWorkspace();
+      this.workspaceFocus.active.set(focused);
+      if(focused){this.activityDrawerOpen.set(false);this.messageDrawerOpen.set(false);}
+      else this.workspaceFocusNoticeDismissed.set(false);
+    });
     void this.portalApi.bootstrap();
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((e) => {
+        if(!this.isDeveloperWorkspace(e.urlAfterRedirects))this.developerFullscreenDismissed.set(false);
         this.currentPath.set(e.urlAfterRedirects);
         this.refreshWorkSurface();
         this.theme.setMobileSidebarOpen(false);
@@ -269,6 +381,9 @@ export class ShellComponent {
   onEscapeKey(): void {
     if (this.profileMenuOpen()) {
       this.profileMenuOpen.set(false);
+    } else if(this.fullWorkspace()) {
+      this.setFullWorkspace(false);
+      requestAnimationFrame(()=>this.focusModeControl());
     }
   }
 

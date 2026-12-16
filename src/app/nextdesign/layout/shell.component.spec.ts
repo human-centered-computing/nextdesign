@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { searchKey } from '../services/search-normalization';
 import { ShellComponent } from './shell.component';
 import { ThemeService } from '../services/theme.service';
 import { I18nService } from '../services/i18n.service';
@@ -15,40 +16,38 @@ describe('module context across contribution and result pages',()=>{
  it('keeps the selected module when opening its contributions or results',()=>{
   const navigateByUrl=vi.fn();
   const routerEvents=new Subject();
-  const routeData: Record<string, unknown> = { sharedWorkSurface: true };
-  const mode=signal<'light'|'dark'|'high-contrast'>('light');
-  const customSurface=signal('');
   const messagePermission=signal(false);
+  const signedIn=signal(true);
   const admin=signal(false);
-  const authUrl=signal('http://nextlife.localhost/id/');
-  const realm=signal('nextlife');
+  const active=signal<ReadonlySet<string>>(new Set());
+  const authUrl=signal("http://nextlife.localhost/id/");
+  const realm=signal("nextlife");
   TestBed.configureTestingModule({imports:[ShellComponent],providers:[
-   {provide:Router,useValue:{url:'/nextai',events:routerEvents,navigateByUrl,routerState:{snapshot:{root:{firstChild:{data:routeData}}}}}},
-   {provide:ThemeService,useValue:{setMobileSidebarOpen:vi.fn(),mode,brand:signal('nextlife'),bgPattern:signal('solid'),visualFilter:signal('none'),customBg:signal(''),customSurface}},{provide:I18nService,useValue:{}},
-   {provide:ModuleCatalogService,useValue:{findById:(id:string)=>['nextai','nextvoice'].includes(id)?{id,name:id,route:'/'+id,icon:id==='nextvoice'?'VC':'AI',sectionKey:'nav.section.analysis'}:undefined}},
-   {provide:AuthSessionService,useValue:{authenticated:()=>true,authUrl,realm,hasPermission:(permission:string)=>permission==='nextlife.admin' ? admin() : permission==='nextmessage.view' && messagePermission()}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
+   {provide:Router,useValue:{url:'/nextai',events:routerEvents,navigateByUrl}},
+   {provide:ThemeService,useValue:{setMobileSidebarOpen:vi.fn()}},{provide:I18nService,useValue:{}},
+   {provide:ModuleCatalogService,useValue:{confirmedActiveModules:active,findById:(id:string)=>['nextai','nextvoice'].includes(id)?{id,name:id,route:'/'+id,icon:id==='nextvoice'?'VC':'AI',sectionKey:'nav.section.analysis'}:undefined}},
+   {provide:AuthSessionService,useValue:{authenticated:signedIn,authUrl,realm,hasPermission:(permission:string)=>["nextlife.admin","nextdesign.view"].includes(permission) ? admin() : permission==="nextmessage.view" && messagePermission()}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
    {provide:NextNotifyService,useValue:{unread:signal(0)}}
   ]}).overrideComponent(ShellComponent,{set:{template:'',imports:[]}});
   const shell=TestBed.createComponent(ShellComponent).componentInstance;
-  expect(shell.sharedWorkSurface()).toBe(true);
-  expect(shell.warmWorkSurface()).toBe(true);
-  mode.set('dark'); expect(shell.warmWorkSurface()).toBe(false);
-  mode.set('high-contrast'); expect(shell.warmWorkSurface()).toBe(false);
-  mode.set('light'); customSurface.set('#fff'); expect(shell.warmWorkSurface()).toBe(false);
-  customSurface.set(''); delete routeData['sharedWorkSurface'];
-  routerEvents.next(new NavigationEnd(1, '/home/403', '/home/403'));
-  expect(shell.sharedWorkSurface()).toBe(false);
-  expect(shell.warmWorkSurface()).toBe(false);
-  routeData['sharedWorkSurface']=true;
-  routerEvents.next(new NavigationEnd(2, '/nextproject', '/nextproject'));
-  expect(shell.warmWorkSurface()).toBe(true);
   expect(shell.identityAccountUrl()).toBe('http://nextlife.localhost/id/realms/nextlife/account/');
-  authUrl.set('https://nextid.harran.edu.tr');
-  realm.set('harranuniversity');
-  expect(shell.identityAccountUrl()).toBe('https://nextid.harran.edu.tr/realms/harranuniversity/account/');
+  for (const value of ['NextAPI', 'NEXTAPI', 'nextapi', '  NEXTAPİ  ', 'Nextapı']) {
+   shell.sidebarQuery.set(value);
+   expect(shell.normalizedQuery()).toBe('nextapi');
+  }
+  expect(searchKey('KİMLİK VE YETKİ')).toBe(searchKey('Kimlik ve Yetki'));
+  shell.sidebarQuery.set('');
+
   expect(shell.showCoreSetup()).toBe(false);
-  admin.set(true);
-  expect(shell.showCoreSetup()).toBe(true);
+  admin.set(true); expect(shell.showCoreSetup()).toBe(true);
+  expect(shell.showCoreDesign()).toBe(false);
+  active.set(new Set(['nextdesign'])); expect(shell.showCoreDesign()).toBe(true);
+  active.set(new Set()); expect(shell.showCoreDesign()).toBe(false);
+  signedIn.set(false); expect(shell.showCoreSetup()).toBe(false);
+  signedIn.set(true);
+  authUrl.set('https://nextid.example.test'); realm.set('institution-test');
+  expect(shell.identityAccountUrl()).toBe('https://nextid.example.test/realms/institution-test/account/');
+
   shell.currentPath.set('/module-contributions/nextai?project=example');expect(shell.activeModule()?.id).toBe('nextai');expect(shell.footerModuleId()).toBe('nextai');
   shell.currentPath.set('/module-results/nextvoice');expect(shell.activeModule()?.id).toBe('nextvoice');expect(shell.footerModuleId()).toBe('nextvoice');expect(shell.activeModule()?.icon).toBe('VC');
   expect(shell.documentationUrl()).toBe('https://nextlife.harran.edu.tr/nextsupport/nextvoice');
@@ -59,11 +58,17 @@ describe('module context across contribution and result pages',()=>{
   shell.currentPath.set('/home');expect(shell.footerModuleId()).toBe('nextlife');expect(shell.activeModule()?.icon).toBe('NL');
   shell.currentPath.set('/nextdesign');expect(shell.activeModule()?.icon).toBe('ND');
   shell.currentPath.set('/module-results/unknown');expect(shell.activeModule()).toBeNull();
-  for (const id of ['nextcode','nextdeveloper','nextcontribution','nextledger']) {
+  for (const id of ['nextcode','nextdeveloper','nextledger']) {
    expect(shell.moduleMenuHref(id,'/'+id)).toBe('/'+id+'/');
    const nativeClick=new MouseEvent('click',{cancelable:true});shell.navigateModuleMenu(nativeClick,id,'/'+id);expect(nativeClick.defaultPrevented).toBe(false);
   }
   expect(navigateByUrl).not.toHaveBeenCalled();
+  expect(shell.moduleMenuHref('nextcontribution','/nextcontribution')).toBe('/nextcontribution');
+  const contributionClick=new MouseEvent('click',{cancelable:true});
+  shell.navigateModuleMenu(contributionClick,'nextcontribution','/nextcontribution');
+  expect(contributionClick.defaultPrevented).toBe(true);
+  expect(navigateByUrl).toHaveBeenCalledWith('/nextcontribution');
+
   shell.openMessages();expect(shell.messageDrawerOpen()).toBe(false);
   messagePermission.set(true);
   shell.openNotifications();shell.openMessages();
@@ -72,6 +77,18 @@ describe('module context across contribution and result pages',()=>{
   shell.openNotifications();
   expect(shell.messageDrawerOpen()).toBe(false);
   expect(shell.activityDrawerOpen()).toBe(true);
+  const go=(url:string)=>routerEvents.next(new NavigationEnd(1,url,url));
+  go('/home');expect(shell.fullWorkspace()).toBe(false);
+  shell.toggleFullWorkspace();expect(shell.fullWorkspace()).toBe(true);
+  go('/nextai');expect(shell.fullWorkspace()).toBe(true);
+  shell.onEscapeKey();expect(shell.fullWorkspace()).toBe(false);
+  go('/nextdeveloper');expect(shell.fullWorkspace()).toBe(true);
+  go('/nextdeveloper/alt-calisma/analiz');expect(shell.fullWorkspace()).toBe(true);
+  shell.onEscapeKey();expect(shell.fullWorkspace()).toBe(false);
+  go('/nextdeveloper/alt-calisma/test');expect(shell.fullWorkspace()).toBe(false);
+  go('/home');expect(shell.fullWorkspace()).toBe(false);
+  go('/nextdeveloper');expect(shell.fullWorkspace()).toBe(true);
+
   const angularClick=new MouseEvent('click',{cancelable:true});shell.navigateModuleMenu(angularClick,'nextvoice','/nextvoice');expect(angularClick.defaultPrevented).toBe(true);expect(navigateByUrl).toHaveBeenCalledWith('/nextvoice');
  });
 });

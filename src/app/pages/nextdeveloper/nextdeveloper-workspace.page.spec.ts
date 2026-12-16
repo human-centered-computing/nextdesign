@@ -20,7 +20,7 @@ describe('NextDeveloper workspace',()=>{
     const fixture=TestBed.configureTestingModule({imports:[NextDeveloperWorkspacePage],providers:[
       provideRouter([]),provideHttpClient(),provideHttpClientTesting(),
       {provide:I18nService,useValue:{lang:signal('tr')}},
-      {provide:AuthSessionService,useValue:{hasPermission:(id:string)=>['nextproject.update','nextproject.view','nextai.view'].includes(id)}}
+      {provide:AuthSessionService,useValue:{hasPermission:(id:string)=>['nextproject.update','nextproject.view','nextai.view','nextai.create'].includes(id)}}
     ]}).createComponent(NextDeveloperWorkspacePage);
     const c=fixture.componentInstance;
     const http=TestBed.inject(HttpTestingController);
@@ -56,9 +56,19 @@ describe('NextDeveloper workspace',()=>{
     expect(c.project()?.stageVersion).toBe(1);
     await c.openTool('nextlog');
     expect(c.selectedTool()).toBeNull();
-    await c.openTool('nextai');
-    expect(c.toolState()).toBe('pending');
-    http.expectNone('/api/nextai/gateway/v1/providers');
+    const endpoint='/api/nextai/gateway/v1/providers';
+    const catalog=c.openTool('nextai');
+    http.expectOne({url:endpoint,method:'GET'}).flush([{id:'local-example',name:'Local example',modelId:'example',local:true,enabled:true}]);
+    await catalog;
+    expect(c.toolRows()[0].title).toBe('Local example');
+    http.expectNone(endpoint+'/local-example/generate');
+    const test=c.testProvider('local-example');
+    const generate=http.expectOne({url:endpoint+'/local-example/generate',method:'POST'});
+    expect(generate.request.body.text).toBe('7 + 5 sonucunu rakam olarak yaz');
+    expect(generate.request.body.dataClassification).toBe('PUBLIC');
+    generate.flush({text:'12'});
+    await test;
+    expect(c.demoResult()).toEqual({text:'12',matches:true});
     http.verify();
   });
 });

@@ -127,7 +127,7 @@ describe('personal NextLife home', () => {
     expect(root.querySelector('a.health-tile')).toBeNull();
     expect(root.querySelectorAll('.health-tile--offline')).toHaveLength(0);
     expect(root.querySelectorAll('.health-tile--unknown')).toHaveLength(2);
-    expect(root.querySelector('.health-tile--unknown small')).toBeNull();
+    expect(root.querySelector('.health-tile--unknown small')?.textContent?.trim()).toBe('Durum doğrulanamadı');
     fixture.componentInstance.openHealth();
     expect(refresh).toHaveBeenCalledTimes(1);
   });

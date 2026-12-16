@@ -13,7 +13,7 @@ const moduleId = (window as Window & { nextLifeConfig?: { moduleId?: string } })
 class NativeApplicationRedirect {
   constructor() { window.location.replace(window.location.pathname.replace(/\/$/, '') + '/' + window.location.search + window.location.hash); }
 }
-const nativeIds = new Set(['nextcode', 'nextdeveloper', 'nextcontribution', 'nextledger']);
+const nativeIds = new Set(['nextcode', 'nextdeveloper', 'nextledger']);
 const localDeveloperWorkspace = window.location.hostname === 'nextlife.localhost' && !moduleId;
 const applicationRoutes: Routes = moduleRoutes.filter(route => route.path !== 'nextdesign').map(route =>
   route.path === 'nextroadmap'
@@ -59,13 +59,23 @@ export const routes: Routes = [
     ...(!moduleId ? [{ path: 'nextethics', pathMatch: 'full' as const,
       canMatch: [async () => {
         if (window.location.hostname !== 'nextlife.localhost') return false;
-        const auth = inject(AuthService);
+        const auth=inject(AuthService);
         return await auth.initialize() && auth.hasPermission('nextlife.admin') && !auth.hasPermission('nextethics.view');
       }],
-      data: { permission: 'nextlife.admin', title: 'NextEthics', publicDirectoryOnly: true },
+      data: { permission:'nextlife.admin', title:'NextEthics', publicDirectoryOnly:true },
       loadComponent: () => import('./pages/nextethics/nextethics-directory.page').then(m => m.NextEthicsDirectoryPage)
     }] : []),
     { path: 'nextethics', data: { sharedWorkSurface: true, permission: 'nextethics.view' }, loadComponent: () => import('./pages/nextethics/nextethics.page').then(m => m.NextEthicsPage) },
+    ...(!moduleId ? [{ path: 'nextshield/manage', canActivate: [() => window.location.hostname === 'nextlife.localhost' || inject(Router).createUrlTree(['/home/403'])], data: { permission: 'nextlife.admin', title: 'NextShield' }, loadComponent: () => import('./pages/nextshield/nextshield-management.page').then(m => m.NextShieldManagementPage) }] : []),
+    ...(!moduleId ? [{ path: 'nextshield', pathMatch: 'full' as const,
+      canMatch: [async () => {
+        if (window.location.hostname !== 'nextlife.localhost') return false;
+        const auth = inject(AuthService);
+        return await auth.initialize() && auth.hasPermission('nextlife.admin') && !auth.hasPermission('nextshield.view');
+      }],
+      data: { permission: 'nextlife.admin', title: 'NextShield', statusOnly: true },
+      loadComponent: () => import('./pages/nextshield/nextshield-management.page').then(m => m.NextShieldManagementPage)
+    }] : []),
     { path: 'nextshield', data: { sharedWorkSurface: true, permission: 'nextshield.view' }, loadComponent: () => import('./pages/nextshield/nextshield.page').then(m => m.NextShieldPage) },
     { path: 'nextsupport/:moduleId', data: { sharedWorkSurface: true }, loadComponent: () => import('./pages/nextsupport/nextsupport.page').then(m => m.SupportPageComponent) },
     ...(localDeveloperWorkspace ? [
@@ -77,6 +87,13 @@ export const routes: Routes = [
     { path: 'nextdeveloper/docs', data: { permission: 'nextdeveloper.view' }, loadComponent: () => import('./pages/developer-docs/developer-docs.page').then(m => m.DeveloperDocsPage) },
     { path: 'nextdeveloper/:moduleId', data: { permission: 'nextdeveloper.view' }, loadComponent: () => import('./pages/developer-docs/developer-docs.page').then(m => m.DeveloperDocsPage) },
     { path: 'nextmonitor/storage', data: { sharedWorkSurface: true, permission: 'nextstorage.view', mode: 'nextmonitor', title: 'NextMonitor' }, loadComponent: () => import('./pages/nextstorage/storage.page').then(m => m.StoragePageComponent) },
+    ...(localDeveloperWorkspace ? [
+      { path: 'nextagora', pathMatch: 'full' as const, data: { permission:'nextagora.view', title:'NextAgora' },
+        loadComponent: () => import('./pages/nextagora/nextagora-discussion.page').then(m => m.NextAgoraDiscussionPage) },
+      { path: 'nextagora/discussions/human-centered-transformation-ai-software-development',
+        data: { permission:'nextagora.view', title:'NextAgora', discussionDetail:true },
+        loadComponent: () => import('./pages/nextagora/nextagora-discussion.page').then(m => m.NextAgoraDiscussionPage) }
+    ] : []),
     ...applicationRoutes, ...designRoute,
     ...applicationRoutes.map(route => ({ path: 'home/' + route.path, redirectTo: '/' + route.path, pathMatch: 'full' as const })),
     { path: 'support', redirectTo: '/nextsupport', pathMatch: 'full' }
