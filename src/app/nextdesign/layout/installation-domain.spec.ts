@@ -3,8 +3,8 @@ import { installationDomain } from '../../../../platform/src/features/landing/in
 
 describe('display-only NextLife host branding', () => {
   it('adds the local label only when the signed-in shell opts in', () => {
-    expect(installationDomain('nextlife.localhost', true)).toBe('Burası');
-    expect(installationDomain('NEXTLIFE.LOCALHOST.', true)).toBe('Burası');
+    expect(installationDomain('nextlife.localhost', true)).toBe('Developer');
+    expect(installationDomain('NEXTLIFE.LOCALHOST.', true)).toBe('Developer');
     expect(installationDomain('nextlife.localhost')).toBe('');
     expect(installationDomain('localhost', true)).toBe('');
     expect(installationDomain('127.0.0.1', true)).toBe('');
