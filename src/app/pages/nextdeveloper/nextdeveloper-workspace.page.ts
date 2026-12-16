@@ -43,6 +43,13 @@ export const DEVELOPER_STAGES = [
  .studio-overline{font-weight:800;font-size:.74rem;letter-spacing:.14em}.studio-overline span{display:inline-block;background:#25c2aa;border-radius:50%;width:.6rem;height:.6rem;margin-inline-end:.35rem}
  .studio-banner h1{margin:.2rem 0;font-size:clamp(1.7rem,4.3vw,3.4rem);letter-spacing:-.04em;line-height:1.13}
 .studio-banner--main h1{color:#f2fffe}
+ :host-context(.nd-shell--module-warm) .studio-banner--main {
+  background: radial-gradient(ellipse at 100% 0,#f0e3c9 0,transparent 70%),var(--nd-work-paper);
+  border-color:var(--nd-border);color:var(--nd-work-ink);
+ }
+ :host-context(.nd-shell--module-warm) .studio-banner--main::before{display:none}
+ :host-context(.nd-shell--module-warm) .studio-banner--main h1{color:var(--nd-work-ink)}
+ :host-context(.nd-shell--module-warm) .studio-overline span{background:var(--nd-work-amber)}
  .studio-lead{max-width:58ch;margin:.65rem 0;line-height:1.5}.studio-signal{grid-column:1/-1;font-size:.86rem;margin:.2rem 0 0}
  .studio-banner__actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.55rem}
  .studio-banner__actions .nd-btn{min-height:44px;display:inline-flex;align-items:center;gap:.45rem}

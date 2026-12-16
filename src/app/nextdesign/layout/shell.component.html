@@ -2,6 +2,9 @@
 
 <div
   class="nd-shell"
+  [class.nd-shell--module-work]="sharedWorkSurface()"
+  [class.nd-shell--module-broad]="sharedWorkSurface() && theme.containerWidth() === 'standard'"
+  [class.nd-shell--module-warm]="warmWorkSurface()"
   [class.nd-shell--horizon]="theme.mode() !== 'high-contrast'"
   [class.nd-shell--horizon-lagoon]="theme.brand() === 'nextlife'"
   [class.nd-shell--horizon-twilight]="theme.mode() === 'twilight'"
