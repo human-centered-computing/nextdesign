@@ -1,4 +1,4 @@
-import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
 import { SKIP_GLOBAL_ERROR_TOAST } from '@platform/core/http/api-error.interceptor';
@@ -102,7 +102,9 @@ export class NextShieldSyntheticComponent {
     } catch(error) {this.notice.set(this.message(error));} finally{this.running.set(false);}
   }
   private message(error:unknown){
-    const status=error instanceof HttpErrorResponse?error.status:0;
+    // Our HTTP interceptor rethrows a plain ApiProblem; raw HTTP errors also carry status.
+    const status=typeof error==='object'&&error!==null&&'status' in error&&typeof error.status==='number'
+      ?error.status:0;
     if(status===401||status===403)return this.tr()?'Bu test için yerel yönetici oturumu gerekir.':'This test requires a local administrator session.';
     if(status===422)return this.tr()?'Metin bu sentetik testin sözcük sınırına uymuyor veya maske etiketleri değişmiş.':'The text is outside this synthetic test’s vocabulary, or its mask tokens changed.';
     if(status===503||status===502||status===504)return this.tr()?'Yerel NextShield test API’si kullanılamıyor.':'The local NextShield test API is unavailable.';

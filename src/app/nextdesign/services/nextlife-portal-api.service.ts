@@ -193,13 +193,15 @@ export class NextLifePortalApiService {
 
   private async confirmNavigable(liveIds: ReadonlySet<string>): Promise<Set<string>> {
         const navigable = new Set(liveIds);
+        // The NextVoice workspace is available to any signed-in user. Its
+        // protected feedback endpoint is not an authority for menu visibility.
+        if (!this.auth.authenticated()) navigable.delete('nextvoice');
         // Liveness is public. For these independently authorized services a
         // protected HEAD check proves the current account can reach its API.
         await Promise.all([
           ['nextlog', 'nextlog/dashboard/summary'],
           ['nextsupport', 'nextsupport/dashboard'],
           ['nextorg', 'nextorg/units'],
-          ['nextvoice', 'nextvoice/feedback'],
           ['nextproject', 'nextproject/projects'],
           ['nextresult', 'nextresult/assessments'],
           ['nextnotify', 'nextnotify/count'],
