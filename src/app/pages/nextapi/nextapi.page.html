@@ -1,0 +1,172 @@
+<section class="api-page">
+  <header [class.api-module-header]="selectedModule()">
+    @if (selectedModule(); as module) {
+      <nav class="api-return" [attr.aria-label]="tr() ? 'API sayfası gezinmesi' : 'API page navigation'">
+        <a class="api-back-button" routerLink="/nextapi"><span aria-hidden="true">←</span>{{tr() ? 'NextAPI’ye dön' : 'Back to NextAPI'}}</a>
+      </nav>
+      <div class="api-title-row">
+        <div>
+          <p class="label">NextAPI / {{module.name}}</p>
+          <h1>{{module.name}} API</h1>
+        </div>
+        <a class="api-docs-link" [href]="sourceDocs()" target="_blank" rel="noopener noreferrer">{{tr() ? 'Kaynak dokümantasyon' : 'Source documentation'}}</a>
+      </div>
+    } @else {
+      <p class="label">NextLife / NextAPI</p>
+      <h1>NextAPI</h1>
+    }
+    @if (healthOperation(); as health) {
+      @let state = apiResults()[health.id];
+      <p class="health-now" [class.health-now--online]="state?.healthy"
+         [class.health-now--offline]="state?.outcome === 'unavailable' || state?.outcome === 'noResponse'" role="status">
+        {{checkInProgress() === health.id ? (tr() ? 'Sağlık kontrolü çalışıyor…' : 'Checking health…')
+            : !state ? (tr() ? 'Durum: henüz test edilmedi' : 'Status: not tested yet')
+            : state.healthy ? (tr() ? 'Çevrim içi' : 'Online')
+            : state.outcome === 'unavailable' || state.outcome === 'noResponse' ? (tr() ? 'Çevrim dışı' : 'Offline')
+            : (tr() ? 'Sağlık doğrulanamadı' : 'Health not verified')}}
+        @if (state?.status) { · HTTP {{state?.status}} }
+      </p>
+      <div class="api-return">
+        <button class="nd-btn" type="button" [disabled]="!!checkInProgress()" (click)="checkOperation(health.id)">
+          {{tr() ? 'Sağlığı yeniden kontrol et' : 'Recheck health'}}
+        </button>
+        @if (state?.outcome === 'unavailable') {
+          <small>{{tr() ? 'Bu test yalnız servis sağlığını ölçer; maskeleme ve geri yükleme isteği göndermez.' : 'This check measures availability only. It does not send masking or restoration requests.'}}</small>
+        }
+      </div>
+    }
+    <p>{{tr() ? 'API sözleşmeleri, yerel kontroller ve ayrı test kanıtları.' : 'API contracts, local checks and separate test evidence.'}}</p>
+  </header>
+
+  <article class="nd-card">
+    <h2>{{tr() ? 'API dizini ve test örnekleri' : 'API directory and test samples'}}</h2>
+    @if (!selectedModule()) {
+    <p>{{catalog.length}} {{tr() ? 'modül' : 'modules'}} · {{operationCount}} {{tr() ? 'doğrulanmış yol veya belgelenmiş işlem' : 'observed paths or documented operations'}}</p>
+    <label for="catalog-search">{{tr() ? 'Modül veya API yolu ara' : 'Search by module or API path'}}</label>
+    <input #search id="catalog-search" type="search" (input)="query.set(search.value)">
+    }
+    @if (!selectedModule()) {
+      <p class="module-directory-note">{{tr() ? 'Durum mevcut yerel API yanıtına göre gösterilir. “Çevrim dışı” bölümünde henüz doğrulanamayanlar ayrıca işaretlenir.' : 'Status reflects the current local API response. Unverified modules are marked separately in Offline.'}}</p>
+      <div class="buttons">
+        <button type="button" class="nd-btn" [disabled]="indexChecking()" (click)="checkIndex()">
+          {{indexChecking() ? (tr() ? 'Durum kontrol ediliyor…' : 'Checking status…') : (tr() ? 'Durumu yenile' : 'Refresh status')}}
+        </button>
+      </div>
+      @for (group of indexGroups(); track group.id) {
+        <section class="availability-group" [class.availability-group--online]="group.id === 'online'">
+          <h3>{{ group.id === 'online' ? (tr() ? 'Çevrim içi' : 'Online') : (tr() ? 'Çevrim dışı' : 'Offline') }} · {{group.modules.length}}</h3>
+          <div class="module-directory">
+          @for (module of group.modules; track module.name) {
+            @let availability = moduleAvailability(module.name);
+            <a class="module-tile" [routerLink]="['/nextapi', module.name.toLowerCase()]">
+              <span class="module-tile__icon" aria-hidden="true">{{module.name.slice(4,6).toUpperCase()}}</span>
+              <span><strong>{{module.name}}</strong><small>
+                {{module.operations.length ? module.operations.length + (tr() ? ' API işlemi' : ' API operations') : (tr() ? 'Sözleşme bekleniyor' : 'Contract pending')}}
+              </small>
+              <small class="module-tile__status" [class.module-tile__status--online]="availability === 'online'" [class.module-tile__status--offline]="availability === 'offline'">
+                {{availability === 'online' ? (tr() ? 'Çevrim içi' : 'Online') : availability === 'offline'
+                   ? (tr() ? 'Çevrim dışı' : 'Offline') : (tr() ? 'Durum doğrulanmadı' : 'Not verified')}}
+              </small></span>
+            </a>
+          } @empty { <p>{{tr() ? 'Bu grupta eşleşme yok.' : 'No matches in this group.'}}</p> }
+          </div>
+        </section>
+      }
+    } @else {
+    @for (module of visibleCatalog(); track module.name) {
+      <section class="api-module">
+        <h3>{{module.name}} · {{portalOperations(module).length}} {{tr() ? 'portal işlemi' : 'portal operations'}}</h3>
+        @if (module.name === 'NextAI') {
+          <nd-nextai-api-test [tr]="tr()" />
+        }
+        @if (selectedModule()?.name === 'NextShield') {
+          <p>{{tr() ? 'Yerel sağlık yolu ayrı, Java servis uçları ayrı test edilir. Java servisi mTLS istemci sertifikası gerektirir. POST istekleri application/x-www-form-urlencoded, yanıtlar düz metindir.' : 'The portal health route and Java service endpoints are tested separately. Java requires an mTLS client certificate. POST requests use application/x-www-form-urlencoded; responses are plain text.'}}</p>
+          <p>{{tr() ? 'Önce maskeleme çıktısını ve X-NextShield-Receipt başlığını alın. Geri yüklemede aynı maske kipini, orijinal ve maskelenmiş metni, işlenmiş metni ve bu makbuzu kullanın. Geçersiz istek 422, servis kullanılamazsa 503.' : 'Capture masked text and X-NextShield-Receipt from the mask response. Restore with the same mode, original and masked text, processed text, and the receipt. Invalid requests return 422; unavailable service returns 503.'}}</p>
+          <nd-nextshield-synthetic />
+          <details class="api-operation">
+            <summary>{{tr() ? 'Servis içi Java sözleşmesi (mTLS)' : 'Private Java service contract (mTLS)'}}</summary>
+            <p><code>GET /v1/health</code> · <code>POST /v1/mask</code> · <code>POST /v1/restore</code></p>
+            <p>{{tr() ? 'Bu adresler tarayıcıya açık değildir. Yukarıdaki form yerel test API’sini kullanır.' : 'These routes are not accessible from the browser. The form above uses the local test API.'}}</p>
+          </details>
+        }
+        @for (op of portalOperations(module); track op.id) {
+          @if (op.id === 'shield-observed') {
+            <div class="api-operation api-result-row">
+              <code>{{op.method}} {{op.path}}</code>
+              @let status = apiResults()[op.id];
+              <output role="status" class="api-result-code"
+                [class.api-result-code--ok]="status?.healthy"
+                [class.api-result-code--auth]="status?.status === 401 || status?.status === 403"
+                [class.api-result-code--error]="status?.outcome === 'unavailable' || status?.outcome === 'noResponse'">
+                {{status?.status ? 'HTTP ' + status?.status : '—'}}
+              </output>
+            </div>
+          } @else {
+          <details class="api-operation">
+            <summary><code>{{op.method}} {{op.path}}</code></summary>
+            @if (op.mode === 'route-check') {
+              <p>{{tr() ? 'Sabit adrese gerçek GET gönderilir; oturum ve aşağıdaki örnek çağrıya eklenmez.' : 'A real GET is sent to the fixed path, without session credentials or the sample below.'}}</p>
+            } @else if (op.mode === 'fixture-test') {
+              <p>{{tr() ? 'Çalışan yerel test API’si. Gerçek isteği göndermek için yukarıdaki Maskele ve Geri yükle düğmelerini kullanın.' : 'Live local test API. Use Mask and Restore above to send the real request.'}}</p>
+            } @else {
+              <p>{{tr() ? 'Belgelenmiş istek örneği. Bu ekrandan üretim isteği gönderilmez.' : 'Documented request sample. This page does not dispatch generation.'}}</p>
+            }
+            <label [for]="'sample-'+op.id">{{tr() ? 'Düzenlenebilir sentetik istek örneği' : 'Editable synthetic request sample'}}</label>
+            <textarea #draft [id]="'sample-'+op.id" maxlength="2000" rows="7" [value]="sampleFor(op)"
+              (input)="editOperation(op.id,draft.value)" spellcheck="false"></textarea>
+            <div class="buttons">
+              <button type="button" class="nd-btn" (click)="resetOperation(op.id)">{{tr() ? 'Örneği sıfırla' : 'Reset sample'}}</button>
+              @if (op.mode === 'route-check') {
+                <button type="button" class="nd-btn" [disabled]="!!checkInProgress()" (click)="checkOperation(op.id)">
+                  {{checkInProgress() === op.id ? (tr() ? 'Kontrol ediliyor…':'Checking…') : (tr() ? 'Yerel yolu test et' : 'Test local path')}}
+                </button>
+              }
+            </div>
+            @if (apiResults()[op.id]; as check) {
+              <p role="status"><code>GET {{check.path}}</code> · HTTP {{check.status ?? '—'}} · {{note(check.outcome)}}</p>
+            }
+          </details>
+          }
+        } @empty {
+          <p>{{tr() ? 'Bu modülün API sözleşmesi ve örneği henüz doğrulanmadı.' : 'This module has no verified contract or sample yet.'}}</p>
+        }
+      </section>
+    }
+    }
+  </article>
+
+  @if (!selectedModule()) {
+  <div class="api-grid">
+    <article class="nd-card">
+      <h2>NextAI · Gateway v1</h2>
+      <p><code>GET /api/nextai/gateway/v1/providers</code> · view</p>
+      <p><code>POST /api/nextai/gateway/v1/providers/&#123;id&#125;/generate</code> · create</p>
+      <p>{{tr() ? 'Üretim işlemi bu ekrandan gönderilmez. Aşağıdaki örnek yalnız tarayıcıda hazırlanır.' : 'This page does not dispatch generation requests. The example stays in the browser.'}}</p>
+      <label for="example-text">{{tr() ? 'Düzenlenebilir sentetik örnek' : 'Editable synthetic example'}}</label>
+      <textarea #entry id="example-text" rows="3" maxlength="500" [value]="sample()" (input)="updateSample(entry.value)"></textarea>
+      <button type="button" class="nd-btn" [disabled]="!samplePreview()" (click)="sampleChecked.set(true)">{{tr() ? 'İstek önizlemesini göster' : 'Show request preview'}}</button>
+      @if (sampleChecked() && samplePreview()) { <pre>{{samplePreview()}}</pre> }
+    </article>
+
+    <article class="nd-card">
+      <h2>NextShield</h2>
+      <p>{{tr() ? 'Kurumsal entegrasyon sözleşmesi taslak. İzole Java testi portal durumu değildir.' : 'Institutional integration remains a draft. The isolated Java test is not portal status.'}}</p>
+      <p><code>GET /v1/health</code> · <code>POST /v1/mask</code> · <code>POST /v1/restore</code></p>
+      <p>{{tr() ? 'Bu Java mTLS yolları portal uçları olarak sunulmaz.' : 'These Java mTLS paths are not exposed as portal endpoints.'}}</p>
+    </article>
+  </div>
+
+  <article class="nd-card">
+    <h2>{{tr() ? 'Gerçek yerel HTTP kontrolü' : 'Live local HTTP check'}}</h2>
+    <p>{{tr() ? 'Yalnız sabit GET adresleri. Oturum belirteci, örnek metin veya yanıt gövdesi işlenmez.' : 'Fixed GET paths only. No session token, example input or response body is processed.'}}</p>
+    <div class="buttons">
+      <button class="nd-btn" type="button" [disabled]="loading()" (click)="probe('providers')">NextAI · {{tr() ? 'Sağlayıcı listesi' : 'Providers'}}</button>
+      <button class="nd-btn" type="button" [disabled]="loading()" (click)="probe('aiHealth')">NextAI · {{tr() ? 'Sağlık' : 'Health'}}</button>
+      <button class="nd-btn" type="button" [disabled]="loading()" (click)="probe('shieldHealth')">NextShield · {{tr() ? 'Sağlık' : 'Health'}}</button>
+    </div>
+    @if (result(); as r) { <p role="status"><code>GET {{r.path}}</code> · {{r.status ?? '—'}} · {{note(r.outcome)}}</p> }
+  </article>
+
+  <p>{{tr() ? 'Makineye özel geçmiş test kayıtları bu arayüze eklenmedi.' : 'Machine-specific historical test records are not bundled in this interface.'}}</p>
+  }
+</section>

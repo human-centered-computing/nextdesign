@@ -84,7 +84,7 @@
 
     <nav class="nd-sidebar__nav" [attr.aria-label]="'nav.allModules' | t">
       <!-- Core Portal Links -->
-      @if (showCoreHome() || showCoreSupport() || showCoreDesign() || showCoreSetup()) {
+      @if (showCoreHome() || showCoreSupport() || showCoreDesign() || showCoreSetup() || showNextApi()) {
         <div class="nd-nav-group">
           @if (showCoreHome()) {
             <a
@@ -134,6 +134,12 @@
             >
               <span class="nd-nav-item__badge nd-nav-item__badge--accent" aria-hidden="true">ND</span>
               <span class="nd-nav-item__label">{{ 'nav.designStudio' | t }}</span>
+            </a>
+          }
+          @if (showNextApi()) {
+            <a routerLink="/nextapi" routerLinkActive="nd-nav-item--active" class="nd-nav-item" aria-label="NextAPI">
+              <span class="nd-nav-item__badge" aria-hidden="true">API</span>
+              <span class="nd-nav-item__label">NextAPI</span>
             </a>
           }
           @if (showCoreSetup()) {

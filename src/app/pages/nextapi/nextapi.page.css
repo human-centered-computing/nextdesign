@@ -1,0 +1,48 @@
+.api-page{display:grid;gap:1rem;max-width:78rem;margin:auto;padding:clamp(1rem,3vw,2.25rem)}
+.api-page>header p{max-width:54rem}.label{font-size:.86rem;text-transform:uppercase;letter-spacing:.09em}
+h1,h2{margin:.15rem 0}.api-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr))}
+article{min-width:0;padding:1rem}.buttons{display:flex;gap:.55rem;flex-wrap:wrap}code,td{overflow-wrap:anywhere}
+label,textarea{display:block}textarea{box-sizing:border-box;width:100%;margin:.35rem 0 .7rem;padding:.6rem;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:.45rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}.details{display:grid;grid-template-columns:max-content 1fr;gap:.35rem .8rem}.details dd{margin:0}
+.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:.48rem;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+
+#catalog-search{display:block;box-sizing:border-box;width:100%;padding:.55rem;margin:.35rem 0 1rem;border:1px solid currentColor;border-radius:.5rem;background:transparent;color:inherit;font:inherit}
+.api-module,.api-operation{border:1px solid var(--nd-border,#a8b1bb);border-radius:.55rem;padding:.65rem .8rem;margin:.5rem 0;min-width:0}
+.api-operation{margin:.7rem 0 .25rem}
+.api-module summary,.api-operation summary{cursor:pointer;overflow-wrap:anywhere;font-weight:650}
+.api-operation textarea{font-family:monospace;resize:vertical}
+
+.module-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.7rem}
+.module-tile{display:flex;align-items:center;gap:.75rem;padding:.85rem;border:1px solid var(--nd-border,#a8b1bb);border-radius:.75rem;color:inherit;text-decoration:none;background:var(--nd-surface,#fff)}
+.module-tile:hover,.module-tile:focus-visible{outline:2px solid var(--nd-accent,#08777a);outline-offset:2px}
+.module-tile__icon{display:grid;place-items:center;width:2.35rem;height:2.35rem;border-radius:.7rem;background:var(--nd-accent,#08777a);color:#fff;font-weight:750}
+.module-tile small{display:block;opacity:.8;margin-top:.12rem}
+.api-return{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+
+.health-now{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:.28rem .7rem;font-weight:650}
+.health-now--online{color:#14532d;background:#dcfce7}
+.health-now--offline{color:#991b1b;background:#fee2e2}
+
+
+.availability-group{margin-block:1.2rem 1.5rem}
+.availability-group h3{margin:0 0 .7rem;border-inline-start:4px solid #b84439;padding-inline-start:.6rem}
+.availability-group--online h3{border-color:#23834f}
+.module-tile__status{font-weight:650}
+.module-tile__status--online{color:#14532d;background:#dcfce7;width:fit-content;border-radius:.25rem;padding:0 .25rem}
+.module-tile__status--offline{color:#991b1b;background:#fee2e2;width:fit-content;border-radius:.25rem;padding:0 .25rem}
+
+.api-result-row{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:.6rem}
+.api-result-code{display:inline-block;padding:.25rem .65rem;border-radius:999px;border:1px solid currentColor;font:650 .85rem/1.35 system-ui,sans-serif}
+.api-result-code--ok{color:#14532d;background:#dcfce7}
+.api-result-code--auth{color:#713f12;background:#fef3c7}
+.api-result-code--error{color:#991b1b;background:#fee2e2}
+
+.api-back-button{display:inline-flex;align-items:center;gap:.55rem;min-height:44px;padding-inline:1rem;margin-bottom:.45rem;border-radius:.65rem;border:1px solid #08777a;background:#08777a;color:#fff;font-weight:700;text-decoration:none}
+.api-back-button:hover{background:#065d60;color:#fff}
+.api-back-button:focus-visible{outline:2px solid var(--nd-primary,#08777a);outline-offset:3px}
+[dir="rtl"] .api-back-button span{transform:scaleX(-1)}
+
+.api-module-header{padding:clamp(.85rem,2vw,1.35rem);border:1px solid var(--nd-border,#a8b1bb);border-radius:1rem;background:var(--nd-surface,#fff)}
+.api-title-row{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:.55rem 1rem;margin-block:.4rem .7rem}
+.api-title-row .label{margin:0;opacity:.8}
+.api-docs-link{display:inline-flex;align-items:center;min-height:36px;padding-inline:.6rem;text-underline-offset:.18em}

@@ -1,9 +1,10 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
-import { Routes } from '@angular/router';
+import { Router, Routes } from '@angular/router';
 import { ShellComponent } from './nextdesign/layout/shell.component';
 import { AuthService } from '@platform/core/auth/auth.service';
 import { authGuard } from '@platform/core/auth/auth.guard';
 import { permissionChildGuard } from '@platform/core/auth/permission.guard';
+import { NEXTAPI_CATALOG } from './pages/nextapi/nextapi.catalog';
 import { moduleRoutes } from '@platform/app.routes';
 
 const moduleId = (window as Window & { nextLifeConfig?: { moduleId?: string } }).nextLifeConfig?.moduleId;
@@ -43,6 +44,17 @@ export const routes: Routes = [
     { path: 'module-results/:moduleId', data: { permission: 'nextresult.view' }, loadComponent: () => import('./pages/module-results/module-results.page').then(m => m.ModuleResultsPage) },
     { path: 'module-contributions/:moduleId', loadComponent: () => import('./pages/module-contributions/module-contributions.page').then(m => m.ModuleContributionsPage) },
     ...(!moduleId ? [{ path: 'nextsetup', data: { permission: 'nextlife.admin', title: 'NextSetup' }, loadComponent: () => import('./pages/nextsetup/nextsetup.page').then(m => m.NextSetupPageComponent) }] : []),
+    ...(!moduleId ? [{ path: 'nextapi',
+      canActivate: [() => window.location.hostname === 'nextlife.localhost' || inject(Router).createUrlTree(['/home/403'])],
+      data: { permission: 'nextlife.admin', title: 'NextAPI' },
+      loadComponent: () => import('./pages/nextapi/nextapi.page').then(m => m.NextApiPage)
+    }] : []),
+    ...(!moduleId ? [{ path: 'nextapi/:module', canActivate: [(route: import('@angular/router').ActivatedRouteSnapshot) =>
+      (window.location.hostname === 'nextlife.localhost' && NEXTAPI_CATALOG.some(m => m.name.toLowerCase() === route.paramMap.get('module'))) ||
+      inject(Router).createUrlTree(['/home/403'])],
+      data: { permission: 'nextlife.admin', title: 'NextAPI' },
+      loadComponent: () => import('./pages/nextapi/nextapi.page').then(m => m.NextApiPage)
+    }] : []),
     ...(!moduleId ? [{ path: 'nextethics', pathMatch: 'full' as const,
       canMatch: [async () => {
         if (window.location.hostname !== 'nextlife.localhost') return false;

@@ -130,6 +130,12 @@ export class ShellComponent {
     return this.matchesQuery('NextDesign', 'nextdesign', 'ND', 'Analiz ve Sistem', q);
   });
 
+  readonly showNextApi = computed(() => {
+    const q = this.normalizedQuery();
+    return window.location.hostname === 'nextlife.localhost' && this.auth.authenticated() && this.auth.hasPermission('nextlife.admin') && !(window as Window & { nextLifeConfig?: { moduleId?: string } }).nextLifeConfig?.moduleId &&
+      (!q || this.matchesQuery('NextAPI', 'nextapi', 'API', 'Developer API test', q));
+  });
+
   readonly showCoreSetup = computed(() => {
     const q = this.normalizedQuery();
     const standaloneModule = (window as Window & { nextLifeConfig?: { moduleId?: string } }).nextLifeConfig?.moduleId;
@@ -166,7 +172,7 @@ export class ShellComponent {
       this.showCoreHome() ||
       this.showCoreSupport() ||
       this.showCoreDesign() ||
-      this.showCoreSetup() ||
+      this.showCoreSetup() || this.showNextApi() ||
       this.filteredPinnedModules().length > 0 ||
       this.filteredNavSections().length > 0
   );

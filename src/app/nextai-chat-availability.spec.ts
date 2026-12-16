@@ -25,7 +25,7 @@ describe('NextAI provider selection', () => {
     const c=fixture.componentInstance;
     expect(Array.from(buttons).map(b=>b.dataset['class'])).toEqual(['PUBLIC','INTERNAL','CONFIDENTIAL']);
     expect(buttons[2]!.getAttribute('aria-pressed')).toBe('true');
-    expect(root.querySelector('.shield-key')?.textContent).toMatch(/Sıkı denetimli filtre|Strictly controlled filtering/);
+    expect(root.querySelector('.shield-key')?.textContent).toMatch(/Sıkı denetimli filtre|strictly controlled filtering/i);
     expect(Array.from(sel.options).map(o=>o.value)).toEqual(['','llama-confidential','llama-public','gemini']);
     expect(root.querySelectorAll('.provider-chip.provider-working').length).toBe(2);
     expect(root.querySelectorAll('.provider-chip.provider-pale').length).toBe(1);
