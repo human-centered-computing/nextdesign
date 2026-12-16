@@ -1,6 +1,7 @@
 /** A display-only hint, never an institution identity or an authorization input. */
-export function installationDomain(hostname: string): string {
+export function installationDomain(hostname: string, includeLocalWorkspaceLabel = false): string {
   const host = hostname.toLowerCase().replace(/\.$/, '');
+  if (includeLocalWorkspaceLabel && host === 'nextlife.localhost') return 'Burası';
   if (!host.startsWith('nextlife.')) return '';
   const suffix = host.slice('nextlife.'.length);
   const labels = suffix.split('.');

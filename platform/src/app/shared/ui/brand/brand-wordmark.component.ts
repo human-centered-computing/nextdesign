@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { installationDomain } from '../../../../features/landing/installation-domain';
 
 @Component({
@@ -8,7 +8,7 @@ import { installationDomain } from '../../../../features/landing/installation-do
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <img src="/assets/logos/nextlife-mark.svg?v=three-centers" alt="" />
-    <bdi dir="ltr" [attr.title]="name"><span class="part-next">Next</span><span class="part-life">Life</span>@if (domain) {<span class="part-domain"> {{ domain }}</span>}</bdi>
+    <bdi dir="ltr" [attr.title]="name()"><span class="part-next">Next</span><span class="part-life">Life</span>@if (domain(); as label) {<span class="part-domain"> {{ label }}</span>}</bdi>
   `,
   styles: [`
     :host { display: inline-flex; align-items: center; gap: 0.42em; min-width: 0; max-width: 100%; font: 750 var(--nl-brand-size, clamp(1rem, 1.8vw, 1.35rem))/1.15 system-ui, sans-serif; letter-spacing: -0.028em; }
@@ -20,6 +20,8 @@ import { installationDomain } from '../../../../features/landing/installation-do
   `]
 })
 export class BrandWordmarkComponent {
-  readonly domain = installationDomain(inject(DOCUMENT).defaultView?.location.hostname ?? '');
-  readonly name = this.domain ? `NextLife ${this.domain}` : 'NextLife';
+  readonly signedInWorkspace = input(false);
+  private readonly hostname = inject(DOCUMENT).defaultView?.location.hostname ?? '';
+  readonly domain = computed(() => installationDomain(this.hostname, this.signedInWorkspace()));
+  readonly name = computed(() => this.domain() ? 'NextLife ' + this.domain() : 'NextLife');
 }
