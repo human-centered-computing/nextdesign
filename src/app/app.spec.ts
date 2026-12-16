@@ -104,3 +104,21 @@ describe('NextEthics local directory', () => {
     expect(matches.find(r=>r.data?.['publicDirectoryOnly'])?.data?.['permission']).toBe('nextlife.admin');
   });
 });
+
+describe('shared authenticated work surface', () => {
+  it('keeps the Work Area, NextDesign and NextAPI on the shared surface without changing public entry routes', () => {
+    const shell = routes.find(route => route.children);
+    expect(shell?.canActivate).toHaveLength(1);
+    expect(shell?.canActivateChild).toHaveLength(1);
+    for (const path of ['home', 'nextdesign', 'nextapi', 'nextapi/:module']) {
+      expect(shell?.children?.find(route => route.path === path)?.data?.['sharedWorkSurface']).toBe(true);
+    }
+    const api = shell?.children?.find(route => route.path === 'nextapi');
+    expect(api?.data?.['permission']).toBe('nextlife.admin');
+    expect(api?.canActivate).toHaveLength(1);
+    for (const path of ['', 'auth/callback', '**']) {
+      expect(routes.filter(route => route.path === path).every(route => route.data?.['sharedWorkSurface'] !== true)).toBe(true);
+    }
+    expect(shell?.children?.find(route => route.path === 'home/403')?.data?.['sharedWorkSurface']).not.toBe(true);
+  });
+});
