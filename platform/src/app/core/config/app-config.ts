@@ -21,6 +21,10 @@ export interface NextLifeAppConfig {
   };
 }
 
+export function nextIdAccountUrl(base: string, realm: string): string {
+  return base.replace(/\/+$/, '') + '/realms/' + encodeURIComponent(realm) + '/account/';
+}
+
 export const APP_CONFIG = new InjectionToken<NextLifeAppConfig>('NEXTLIFE_APP_CONFIG', {
   providedIn: 'root',
   factory: () => {

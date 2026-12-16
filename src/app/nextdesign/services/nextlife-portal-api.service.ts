@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 import { AuthSessionService, NextIdRuntimeAuthConfig } from './auth-session.service';
 import { ModuleCatalogService } from './module-catalog.service';
 import { ThemeService } from './theme.service';
@@ -155,7 +155,7 @@ export class NextLifePortalApiService {
   async refreshLiveModuleRegistry(): Promise<void> {
     try {
       const res = await firstValueFrom(
-        this.http.get<LiveModuleRegistryResponse>(`${this.apiBaseUrl()}/modules`)
+        this.http.get<LiveModuleRegistryResponse>(`${this.apiBaseUrl()}/modules`).pipe(timeout(5_000))
       );
       if (res && Array.isArray(res.modules) && typeof res.checkedAt === 'string' && Number.isFinite(Date.parse(res.checkedAt)) && res.modules.every(m => m && typeof m.id === 'string')) {
         const liveIds = new Set(res.modules.map((m) => m.id.toLowerCase()));
