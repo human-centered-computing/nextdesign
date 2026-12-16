@@ -1,0 +1,43 @@
+<section class="api-workspace">
+  <header>
+    <p class="label">NextLife / NextAPI</p>
+    <h1>{{ selected()?.name ?? 'NextAPI' }}</h1>
+    <p>{{ tr() ? 'API belgeleri, sentetik örnekler ve izinli yerel HTTP kontrolleri.' : 'API documentation, synthetic examples and allowlisted local HTTP checks.' }}</p>
+    <p>{{ tr() ? 'Örnekler gönderilmez. Kontroller oturum bilgisi kullanmaz; model veya maskeleme çalıştırmaz.' : 'Examples are not sent. Checks omit credentials and never run a model or masking operation.' }}</p>
+  </header>
+  @if (selectedId()) {
+    <a routerLink="/nextapi">{{ tr() ? 'NextAPI’ye dön' : 'Back to NextAPI' }}</a>
+    @if (selected(); as module) {
+      <p><a href="https://github.com/human-centered-computing/nextapi/blob/main/docs/catalog.md">{{ tr() ? 'API sözleşmesi ve kaynaklar' : 'API contracts and sources' }}</a></p>
+      @for (operation of module.operations; track operation.id) {
+        <article>
+          <h2><code>{{ operation.method }} {{ operation.path }}</code></h2>
+          <label [attr.for]="operation.id">{{ tr() ? 'Düzenlenebilir sentetik örnek' : 'Editable synthetic example' }}</label>
+          <textarea [id]="operation.id" [value]="sample(operation)" (input)="edit(operation.id,$any($event.target).value)" autocomplete="off" spellcheck="false" maxlength="4000"></textarea>
+          <button type="button" (click)="validate(operation)">{{ tr() ? 'JSON biçimini kontrol et' : 'Check JSON format' }}</button>
+          @if (validation()[operation.id] !== undefined) {
+            <p role="status">{{ validation()[operation.id] ? (tr() ? 'JSON biçimi geçerli; gönderilmedi.' : 'Valid JSON object; not sent.') : (tr() ? 'Geçerli bir JSON nesnesi girin.' : 'Enter a valid JSON object.') }}</p>
+          }
+          @if (canProbe(operation)) {
+            <button type="button" [disabled]="!!pending()" (click)="check(operation)">{{ tr() ? 'Yerel HTTP durumunu kontrol et' : 'Check local HTTP status' }}</button>
+            <p role="status">{{ status(operation.id) }}</p>
+          } @else {
+            <p>{{ tr() ? 'Bu işlem yalnız dokümantasyon amaçlıdır.' : 'This operation is documentation only.' }}</p>
+          }
+        </article>
+      } @empty {
+        <p>{{ tr() ? 'Bu modül için doğrulanmış sözleşme yok.' : 'No verified contract for this module.' }}</p>
+      }
+    } @else { <p>{{ tr() ? 'Modül bulunamadı.' : 'Module not found.' }}</p> }
+  } @else {
+    <label for="api-search">{{ tr() ? 'Modül veya API ara' : 'Search modules or APIs' }}</label>
+    <input id="api-search" type="search" [value]="query()" (input)="query.set($any($event.target).value)" />
+    <ul class="api-catalog">
+      @for (module of visible(); track module.name) {
+        <li><a [routerLink]="['/nextapi', module.name.toLowerCase()]">{{ module.name }}</a><span>{{ module.operations.length }} {{ tr() ? 'işlem' : 'operations' }}</span></li>
+      } @empty {
+        <li>{{ tr() ? 'Sonuç yok.' : 'No results.' }}</li>
+      }
+    </ul>
+  }
+</section>

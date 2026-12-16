@@ -44,6 +44,10 @@ export const routes: Routes = [
     { path: 'module-results/:moduleId', data: { sharedWorkSurface: true, permission: 'nextresult.view' }, loadComponent: () => import('./pages/module-results/module-results.page').then(m => m.ModuleResultsPage) },
     { path: 'module-contributions/:moduleId', data: { sharedWorkSurface: true }, loadComponent: () => import('./pages/module-contributions/module-contributions.page').then(m => m.ModuleContributionsPage) },
     ...(!moduleId ? [{ path: 'nextsetup', data: { permission: 'nextlife.admin', title: 'NextSetup' }, loadComponent: () => import('./pages/nextsetup/nextsetup.page').then(m => m.NextSetupPageComponent) }] : []),
+    ...(window.location.hostname === 'nextlife.localhost' && !moduleId ? ['nextapi', 'nextapi/:module'].map(path => ({
+      path, data: { sharedWorkSurface: true, permission: 'nextlife.admin', title: 'NextAPI' },
+      loadComponent: () => import('./pages/nextapi/nextapi.page').then(m => m.NextApiPage)
+    })) : []),
     ...(!moduleId ? [{ path: 'nextethics', pathMatch: 'full' as const,
       canMatch: [async () => {
         if (window.location.hostname !== 'nextlife.localhost') return false;
