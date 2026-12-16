@@ -1,6 +1,7 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { ShellComponent } from './nextdesign/layout/shell.component';
+import { AuthService } from '@platform/core/auth/auth.service';
 import { authGuard } from '@platform/core/auth/auth.guard';
 import { permissionChildGuard } from '@platform/core/auth/permission.guard';
 import { moduleRoutes } from '@platform/app.routes';
@@ -42,6 +43,15 @@ export const routes: Routes = [
     { path: 'module-results/:moduleId', data: { permission: 'nextresult.view' }, loadComponent: () => import('./pages/module-results/module-results.page').then(m => m.ModuleResultsPage) },
     { path: 'module-contributions/:moduleId', loadComponent: () => import('./pages/module-contributions/module-contributions.page').then(m => m.ModuleContributionsPage) },
     ...(!moduleId ? [{ path: 'nextsetup', data: { permission: 'nextlife.admin', title: 'NextSetup' }, loadComponent: () => import('./pages/nextsetup/nextsetup.page').then(m => m.NextSetupPageComponent) }] : []),
+    ...(!moduleId ? [{ path: 'nextethics', pathMatch: 'full' as const,
+      canMatch: [async () => {
+        if (window.location.hostname !== 'nextlife.localhost') return false;
+        const auth = inject(AuthService);
+        return await auth.initialize() && auth.hasPermission('nextlife.admin') && !auth.hasPermission('nextethics.view');
+      }],
+      data: { permission: 'nextlife.admin', title: 'NextEthics', publicDirectoryOnly: true },
+      loadComponent: () => import('./pages/nextethics/nextethics-directory.page').then(m => m.NextEthicsDirectoryPage)
+    }] : []),
     { path: 'nextethics', data: { permission: 'nextethics.view' }, loadComponent: () => import('./pages/nextethics/nextethics.page').then(m => m.NextEthicsPage) },
     { path: 'nextshield', data: { permission: 'nextshield.view' }, loadComponent: () => import('./pages/nextshield/nextshield.page').then(m => m.NextShieldPage) },
     { path: 'nextsupport/:moduleId', loadComponent: () => import('./pages/nextsupport/nextsupport.page').then(m => m.SupportPageComponent) },
