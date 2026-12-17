@@ -34,10 +34,12 @@ describe('NextAI chat',()=>{
   expect(f.nativeElement.querySelector('label[for="nexthumanai-data-class"]').textContent).toContain('classification');
   expect(combo.value).toBe('CONFIDENTIAL');
   expect(combo.getAttribute('data-class')).toBe('CONFIDENTIAL');
+  expect(combo.style.backgroundColor).toBe('rgb(220, 252, 231)');
   expect([...combo.options].map(option=>option.value)).toEqual(['PUBLIC','INTERNAL','CONFIDENTIAL']);
   combo.value='INTERNAL';combo.dispatchEvent(new Event('change'));f.detectChanges();await f.whenStable();
   expect(f.componentInstance.classification).toBe('INTERNAL');
   expect(combo.getAttribute('data-class')).toBe('INTERNAL');
+  expect(combo.style.backgroundColor).toBe('rgb(254, 243, 199)');
   f.componentInstance.busy.set(true);f.detectChanges();await f.whenStable();
   expect(combo.disabled).toBe(true);
   expect(api.post).not.toHaveBeenCalled();
