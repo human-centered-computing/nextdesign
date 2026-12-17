@@ -47,7 +47,7 @@ h2 span { width:.45rem; background:var(--accent); }
 .mock-body strong { font-size:clamp(.72rem,1.2vw,.94rem); }
 .mock-panel i { display:block; width:80%; height:.22rem; margin:.7rem 0; border-radius:1rem; background:var(--accent); opacity:.48; }
 .mock-panel i:nth-of-type(2) { width:58%; }
-.controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; margin: .8rem 0 0; padding:.9rem; border:1px solid var(--line); border-radius:1.15rem; background:var(--glass); }
+.controls { display:grid; grid-template-columns:minmax(0,1fr); gap:.85rem; margin: .8rem 0 0; padding:.9rem; border:1px solid var(--line); border-radius:1.15rem; background:var(--glass); }
 fieldset { min-width:0; padding:0; border:0; margin:0; }
 legend { padding:0; font-size:.79rem; font-weight:700; color:var(--muted); margin-block-end:.38rem; }
 .choices { display:flex; flex-wrap:wrap; align-items:stretch; gap:.32rem; }
@@ -56,7 +56,7 @@ legend { padding:0; font-size:.79rem; font-weight:700; color:var(--muted); margi
 .choices input { margin:0; accent-color:var(--accent); flex:none; }
 .choices span { color:var(--accent); }
 @media(max-width:850px) { .studio { grid-template-columns:minmax(0,1fr); min-height:auto; } .studio-atmosphere svg { object-fit:cover; } }
-@media(max-width:460px) { .controls { grid-template-columns:minmax(0,1fr); } .choices label { flex:1 1 0; } }
+@media(max-width:460px) { .choices label { flex:1 1 0; } }
 @media(forced-colors:active) { .choices label:has(input:checked) { border:2px solid Highlight; } }
 
 /* The miniature shell follows any selected palette, not just the four new presets. */
