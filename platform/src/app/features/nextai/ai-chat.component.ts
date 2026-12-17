@@ -85,7 +85,11 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
     @if(localTestResult(); as result){<p role="status"><strong>{{result}}</strong></p>}
   </div>
  }
- <form (ngSubmit)="send()"><label [attr.for]="messageId()">{{t('message')}}</label><textarea [id]="messageId()" name="message" [(ngModel)]="text" rows="4" maxlength="10000" [disabled]="busy()" required></textarea><div class="footer"><small>{{t('review')}}</small><button type="submit" [disabled]="busy()||loading()||!text.trim()||!canSend()">{{t('send')}}</button></div></form>
+ <form (ngSubmit)="send()"><label [attr.for]="messageId()">{{t('message')}}</label><textarea [id]="messageId()" name="message" [(ngModel)]="text" rows="4" maxlength="10000" [disabled]="busy()"
+   [style.background-color]="compact()?classificationTone().background:null"
+   [style.color]="compact()?classificationTone().ink:null"
+   [style.border-color]="compact()?classificationTone().ink:null"
+   [style.--nd-composer-focus]="compact()?classificationTone().ink:null" required></textarea><div class="footer"><small>{{t('review')}}</small><button type="submit" [disabled]="busy()||loading()||!text.trim()||!canSend()">{{t('send')}}</button></div></form>
 </section>`,styles:[`
 .privacy-controls,.privacy-key{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
 .privacy-controls{margin:.7rem 0 .8rem}
@@ -107,6 +111,7 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
   background:var(--nd-surface-elevated,var(--nd-surface));border-color:var(--nd-border);color:var(--nd-text);
 }
 .chat--compact :is(button,select){min-height:44px}
+.chat--compact textarea:focus-visible{outline:2px solid var(--nd-composer-focus,var(--nd-primary));outline-offset:2px}
 .chat--compact form button[type=submit]{background:var(--nd-primary);color:var(--nd-primary-contrast);border-color:var(--nd-primary)}
 .chat--compact .messages article{background:var(--nd-bg-subtle);border-radius:var(--nd-radius-md)}
 .chat--compact .messages .user{border-inline-start-color:var(--nd-primary)}

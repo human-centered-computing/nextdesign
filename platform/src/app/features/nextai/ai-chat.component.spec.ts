@@ -31,15 +31,18 @@ describe('NextAI chat',()=>{
   f.componentRef.setInput('compact',true);
   f.detectChanges();await f.whenStable();
   const combo=f.nativeElement.querySelector('#nexthumanai-data-class') as HTMLSelectElement;
+  const message=f.nativeElement.querySelector('#nexthumanai-message') as HTMLTextAreaElement;
   expect(f.nativeElement.querySelector('label[for="nexthumanai-data-class"]').textContent).toContain('classification');
   expect(combo.value).toBe('CONFIDENTIAL');
   expect(combo.getAttribute('data-class')).toBe('CONFIDENTIAL');
   expect(combo.style.backgroundColor).toBe('rgb(220, 252, 231)');
+  expect(message.style.backgroundColor).toBe(combo.style.backgroundColor);
   expect([...combo.options].map(option=>option.value)).toEqual(['PUBLIC','INTERNAL','CONFIDENTIAL']);
   combo.value='INTERNAL';combo.dispatchEvent(new Event('change'));f.detectChanges();await f.whenStable();
   expect(f.componentInstance.classification).toBe('INTERNAL');
   expect(combo.getAttribute('data-class')).toBe('INTERNAL');
   expect(combo.style.backgroundColor).toBe('rgb(254, 243, 199)');
+  expect(message.style.backgroundColor).toBe(combo.style.backgroundColor);
   f.componentInstance.busy.set(true);f.detectChanges();await f.whenStable();
   expect(combo.disabled).toBe(true);
   expect(api.post).not.toHaveBeenCalled();
