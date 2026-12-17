@@ -12,6 +12,12 @@ interface Result { text:string; modelId:string; connectionId:string; fallbackUse
   requiresHumanReview:boolean; verified:boolean; executedActions:unknown[] }
 type Classification='PUBLIC'|'INTERNAL'|'CONFIDENTIAL';
 const levels=['PUBLIC','INTERNAL','CONFIDENTIAL','RESTRICTED'];
+export function nextAiExampleClassification(route:Route):Classification|null {
+  const value=route.classification || (route.publicOnly?'PUBLIC':'INTERNAL');
+  if(value!=='PUBLIC'&&value!=='INTERNAL'&&value!=='CONFIDENTIAL')return null;
+  if((route.publicOnly&&value!=='PUBLIC')||(value==='CONFIDENTIAL'&&!route.local))return null;
+  return value;
+}
 export function allowsNextAiAgent(route:Route,profile:string,request:Classification):boolean {
   const min=levels.indexOf(profile);
   if(min<0||min===3)return false;
@@ -226,7 +232,10 @@ export class NextAiApiTestComponent implements OnInit {
    const body=JSON.stringify({dataClassification:this.classification(),text},null,2);
    return `curl -sS -X POST "${origin}/api/nextai/agents/${id}/generate" \\\n  -H "Authorization: Bearer $NEXTAI_TOKEN" \\\n  -H "Content-Type: application/json" \\\n  -d '${body.replace(/'/g,"'\\''")}'`;
   }
-  const body=JSON.stringify({module:'ExternalApp',purpose:'chat',dataClassification:'INTERNAL',text:this.tr()?'Kısa bir özet hazırla.':'Prepare a short summary.',maxOutputTokens:512},null,2);
+  const route=this.choices().find(choice=>choice.id===id)?.route;
+  const dataClassification=route?nextAiExampleClassification(route):null;
+  if(!dataClassification)return '';
+  const body=JSON.stringify({module:'ExternalApp',purpose:'chat',dataClassification,text:this.tr()?'Kısa bir özet hazırla.':'Prepare a short summary.',maxOutputTokens:512},null,2);
   return `curl -sS -X POST "${origin}/api/nextai/gateway/v1/providers/${id}/generate" \\\n  -H "Authorization: Bearer $NEXTAI_TOKEN" \\\n  -H "Content-Type: application/json" \\\n  -d '${body.replace(/'/g,"'\\''")}'`;
  });
  copyCurl(){

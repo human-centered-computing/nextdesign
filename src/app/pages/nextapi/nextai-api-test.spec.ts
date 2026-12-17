@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allowsNextAiAgent, validNextAiId, validNextAiResult } from './nextai-api-test.component';
+import { allowsNextAiAgent, nextAiExampleClassification, validNextAiId, validNextAiResult } from './nextai-api-test.component';
 
 describe('NextAI API live form',()=>{
  const route={id:'llama-confidential',name:'Qwen',enabled:true,local:true,modelId:'qwen',connectionId:'strict',classification:'CONFIDENTIAL'};
@@ -17,6 +17,15 @@ describe('NextAI API live form',()=>{
   expect(allowsNextAiAgent({...route,local:false},'CONFIDENTIAL','PUBLIC')).toBe(false);
   expect(allowsNextAiAgent({...route,classification:'PUBLIC',publicOnly:true},'PUBLIC','CONFIDENTIAL')).toBe(false);
   expect(allowsNextAiAgent(route,'RESTRICTED','CONFIDENTIAL')).toBe(false);
+ });
+ it('copies only policy-compatible example classifications',()=>{
+  expect(nextAiExampleClassification(route)).toBe('CONFIDENTIAL');
+  expect(nextAiExampleClassification({...route,classification:undefined,publicOnly:true})).toBe('PUBLIC');
+  expect(nextAiExampleClassification({...route,classification:'PUBLIC'})).toBe('PUBLIC');
+  expect(nextAiExampleClassification({...route,classification:undefined})).toBe('INTERNAL');
+  expect(nextAiExampleClassification({...route,local:false})).toBeNull();
+  expect(nextAiExampleClassification({...route,publicOnly:true})).toBeNull();
+  expect(nextAiExampleClassification({...route,classification:'RESTRICTED'})).toBeNull();
  });
  it('renders agent output only as a draft with no executed actions',()=>{
   expect(validNextAiResult({...response,text:'A draft'},route,true)).toBe(true);

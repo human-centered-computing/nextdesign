@@ -201,7 +201,7 @@ export class NextLifePortalApiService {
         await Promise.all([
           ['nextlog', 'nextlog/dashboard/summary'],
           ['nextsupport', 'nextsupport/dashboard'],
-          ['nextorg', 'nextorg/units'],
+          ['nextorg', 'nextorg/institutions'],
           ['nextproject', 'nextproject/projects'],
           ['nextresult', 'nextresult/assessments'],
           ['nextnotify', 'nextnotify/count'],
