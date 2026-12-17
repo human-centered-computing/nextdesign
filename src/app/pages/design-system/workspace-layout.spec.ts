@@ -9,11 +9,13 @@ import { I18nService } from '@platform/core/i18n/i18n.service';
 import { ThemeService } from '../../nextdesign/services/theme.service';
 
 describe('NextDesign Home layout editor', () => {
+  const lang = signal<'tr' | 'ar'>('tr');
   beforeEach(() => {
+    lang.set('tr');
     localStorage.removeItem('nd_theme_preferences_v3');
     TestBed.configureTestingModule({imports:[NextDesignPageComponent],providers:[
       provideRouter([]),
-      {provide:I18nService,useValue:{language:signal('tr')}},
+      {provide:I18nService,useValue:{language:lang}},
       {provide:AuthService,useValue:{hasPermission:()=>false}},
       {provide:NextAIService,useValue:{}},
     ]});
@@ -39,6 +41,50 @@ describe('NextDesign Home layout editor', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     openHome.click();
     expect(navigate).toHaveBeenCalledWith('/home');
+  });
+
+  it('moves the actual workspace menu immediately and persists the choice without applying the pending theme', () => {
+    const fixture = TestBed.createComponent(NextDesignPageComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const theme = TestBed.inject(ThemeService);
+    fixture.componentInstance.tryMode('dark');
+    root.querySelector<HTMLInputElement>('input[name="sidebar-position"][value="right"]')!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.home-preview')!.classList.contains('panel-right')).toBe(true);
+    expect(theme.sidebarPosition()).toBe('end');
+    expect(theme.mode()).toBe('light');
+    expect(document.documentElement.getAttribute('data-nd-sidebar-pos')).toBe('end');
+    expect(JSON.parse(localStorage.getItem('nd_theme_preferences_v3')!).sidebarPosition).toBe('end');
+    root.querySelector<HTMLInputElement>('input[name="sidebar-position"][value="left"]')!.click();
+    fixture.detectChanges();
+    expect(theme.sidebarPosition()).toBe('start');
+    lang.set('ar');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.side()).toBe('right');
+    root.querySelector<HTMLInputElement>('input[name="sidebar-position"][value="left"]')!.click();
+    fixture.detectChanges();
+    expect(theme.sidebarPosition()).toBe('end');
+    expect(fixture.componentInstance.side()).toBe('left');
+  });
+
+  it('saves the shared panel side independently of the navigation menu', () => {
+    const fixture = TestBed.createComponent(NextDesignPageComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const theme = TestBed.inject(ThemeService);
+    expect(theme.sharedPanelSide()).toBe('right');
+    root.querySelector<HTMLInputElement>('input[name="shared-panel-side"][value="left"]')!.click();
+    fixture.detectChanges();
+    expect(theme.sharedPanelSide()).toBe('left');
+    expect(theme.sidebarPosition()).toBe('start');
+    const saved = JSON.parse(localStorage.getItem('nd_theme_preferences_v3')!);
+    expect([saved.sidebarPosition, saved.sharedPanelSide]).toEqual(['start','left']);
+    root.querySelector<HTMLInputElement>('input[name="sidebar-position"][value="right"]')!.click();
+    fixture.detectChanges();
+    expect(theme.sharedPanelSide()).toBe('left');
+    theme.resetDefaults();
+    expect(theme.sharedPanelSide()).toBe('right');
   });
 
   it('keeps an AI proposal and appearance change separate from direct layout selection', () => {

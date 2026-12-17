@@ -13,6 +13,8 @@
   [class.nd-shell--horizon-default-top]="theme.topbarStyle() === 'glass'"
   [class.nd-shell--full-workspace]="fullWorkspace()"
   [class.nd-shell--collapsed]="theme.sidebarCollapsed()"
+  [class.nd-shell--menu-right]="menuOnRight()"
+  [class.nd-shell--panel-left]="theme.sharedPanelSide() === 'left'"
   [class.nd-shell--mobile-open]="theme.mobileSidebarOpen()"
 >
   @if (theme.mobileSidebarOpen()) {
@@ -267,7 +269,7 @@
         <button
           type="button"
           class="nd-btn nd-btn--ghost nd-btn--icon nd-mobile-menu-btn"
-          (click)="theme.toggleMobileSidebar()"
+          (click)="toggleMobileMenu()"
           [attr.aria-label]="'nav.openMenu' | t"
         >
           <span aria-hidden="true"><svg class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h10M5 17h14"/></svg></span>
@@ -285,7 +287,7 @@
         @if (canOpenHumanAi()) {
           <button id="nexthumanai-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--icon nd-humanai-toggle"
             aria-label="NextHumanAI" title="NextHumanAI" aria-controls="nexthumanai-panel"
-            [attr.aria-expanded]="humanAiOpen()" (click)="toggleHumanAi()">
+            [attr.aria-expanded]="humanAiOpen()" (click)="toggleHumanAi($event)">
             <svg aria-hidden="true" class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3ZM19 14v6m-3-3h6M5 3v4M3 5h4"/></svg>
           </button>
         }
@@ -428,6 +430,35 @@
 
     <!-- Main Content Viewport -->
     <main id="nd-main-content" class="nd-main" tabindex="-1">
+      @if (canOpenHumanAi() || (!fullWorkspace() && auth.authenticated())) {
+        <details class="nd-work-area-tools">
+          <summary id="nd-workspace-tools-toggle" class="nd-btn nd-btn--ghost nd-btn--sm">
+            <svg aria-hidden="true" class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="var(--nd-surface)"/><circle cx="16" cy="12" r="2" fill="var(--nd-surface)"/><circle cx="10" cy="17" r="2" fill="var(--nd-surface)"/></svg>
+            {{ workspaceToolsLabel() }}
+          </summary>
+          <div class="nd-work-area-panels" role="group" aria-labelledby="nd-workspace-tools-toggle">
+          @if (canOpenHumanAi()) {
+            <button id="nexthumanai-main-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--sm nd-humanai-toggle"
+              aria-controls="nexthumanai-panel" [attr.aria-expanded]="humanAiOpen()" (click)="toggleHumanAi($event)">
+              <svg aria-hidden="true" class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg>
+              NextHumanAI
+            </button>
+          }
+          @if (!fullWorkspace() && auth.authenticated()) {
+            <button type="button" class="nd-btn nd-btn--ghost nd-btn--sm" aria-haspopup="dialog" aria-controls="workspace-notices"
+              [attr.aria-expanded]="activityDrawerOpen()" (click)="activityDrawerOpen() ? activityDrawerOpen.set(false) : openNotifications()">
+              {{ 'topbar.notifications' | t }}
+            </button>
+          }
+          @if (!fullWorkspace() && canReadMessages()) {
+            <button type="button" class="nd-btn nd-btn--ghost nd-btn--sm" aria-haspopup="dialog" aria-controls="workspace-messages"
+              [attr.aria-expanded]="messageDrawerOpen()" (click)="messageDrawerOpen() ? messageDrawerOpen.set(false) : openMessages()">
+              {{ messageCopy()[1] }}
+            </button>
+          }
+          </div>
+        </details>
+      }
       <router-outlet />
     </main>
 
@@ -509,8 +540,10 @@
 </div>
 
 <!-- Activity & Notices Slide Drawer -->
-<nd-slide-drawer
+<nd-slide-drawer id="workspace-notices"
   [open]="!fullWorkspace() && activityDrawerOpen()"
+  [side]="theme.sharedPanelSide()"
+  [menuInset]="sharedPanelMenuInset()"
   [title]="'topbar.notifications' | t"
   [subtitle]="catalog.institution()"
   (closed)="activityDrawerOpen.set(false)"
@@ -522,6 +555,8 @@
 @if (canReadMessages()) {
   <nd-slide-drawer id="workspace-messages"
     [open]="!fullWorkspace() && messageDrawerOpen()"
+    [side]="theme.sharedPanelSide()"
+    [menuInset]="sharedPanelMenuInset()"
     [title]="messageCopy()[1]"
     [subtitle]="catalog.institution()"
     [closeLabel]="messageCopy()[2]"

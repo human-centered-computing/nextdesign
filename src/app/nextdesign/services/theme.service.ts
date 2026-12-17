@@ -12,6 +12,7 @@ export type NdWorkspaceLayout = typeof WORKSPACE_LAYOUTS[number];
 export type NdDensity = 'comfortable' | 'compact';
 export type NdSidebarStyle = 'dark' | 'brand' | 'light';
 export type NdSidebarPosition = 'start' | 'end';
+export type NdPanelSide = 'left' | 'right';
 export type NdTopbarStyle = 'glass' | 'solid' | 'tinted';
 export type NdBgPattern = 'solid' | 'dots' | 'grid' | 'mesh';
 export type NdVisualFilter = 'none' | 'warm' | 'grayscale' | 'crisp';
@@ -54,6 +55,7 @@ export interface CustomThemeConfig {
   density: NdDensity;
   sidebarStyle: NdSidebarStyle;
   sidebarPosition: NdSidebarPosition;
+  sharedPanelSide: NdPanelSide;
   topbarStyle: NdTopbarStyle;
   bgPattern: NdBgPattern;
   visualFilter: NdVisualFilter;
@@ -99,6 +101,7 @@ const DEFAULT_CONFIG: CustomThemeConfig = {
   density: 'comfortable',
   sidebarStyle: 'dark',
   sidebarPosition: 'start',
+  sharedPanelSide: 'right',
   topbarStyle: 'glass',
   bgPattern: 'solid',
   visualFilter: 'none',
@@ -208,6 +211,7 @@ export class ThemeService {
   readonly density = signal<NdDensity>(DEFAULT_CONFIG.density);
   readonly sidebarStyle = signal<NdSidebarStyle>(DEFAULT_CONFIG.sidebarStyle);
   readonly sidebarPosition = signal<NdSidebarPosition>(DEFAULT_CONFIG.sidebarPosition);
+  readonly sharedPanelSide = signal<NdPanelSide>(DEFAULT_CONFIG.sharedPanelSide);
   readonly topbarStyle = signal<NdTopbarStyle>(DEFAULT_CONFIG.topbarStyle);
   readonly bgPattern = signal<NdBgPattern>(DEFAULT_CONFIG.bgPattern);
   readonly visualFilter = signal<NdVisualFilter>(DEFAULT_CONFIG.visualFilter);
@@ -344,6 +348,7 @@ export class ThemeService {
       density: this.density(),
       sidebarStyle: this.sidebarStyle(),
       sidebarPosition: this.sidebarPosition(),
+      sharedPanelSide: this.sharedPanelSide(),
       topbarStyle: this.topbarStyle(),
       bgPattern: this.bgPattern(),
       visualFilter: this.visualFilter(),
@@ -380,6 +385,7 @@ export class ThemeService {
     if (p.density) this.density.set(p.density);
     if (p.sidebarStyle) this.sidebarStyle.set(p.sidebarStyle);
     if (p.sidebarPosition) this.sidebarPosition.set(p.sidebarPosition);
+    if (p.sharedPanelSide) this.setSharedPanelSide(p.sharedPanelSide);
     if (p.topbarStyle) this.topbarStyle.set(p.topbarStyle);
     if (p.bgPattern) this.bgPattern.set(p.bgPattern);
     if (p.visualFilter) this.visualFilter.set(p.visualFilter);
@@ -489,6 +495,10 @@ export class ThemeService {
 
   setSidebarPosition(pos: NdSidebarPosition): void {
     this.sidebarPosition.set(pos);
+  }
+
+  setSharedPanelSide(side: NdPanelSide): void {
+    if (side === 'left' || side === 'right') this.sharedPanelSide.set(side);
   }
 
   setTopbarStyle(style: NdTopbarStyle): void {

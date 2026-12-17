@@ -168,3 +168,5 @@ legend { padding:0; font-size:.79rem; font-weight:700; color:var(--muted); margi
 }
 
 @include shared.workspace(460px, 7.1rem);
+
+.panel-pick-hint{margin:0 0 .45rem;font-size:.84rem}

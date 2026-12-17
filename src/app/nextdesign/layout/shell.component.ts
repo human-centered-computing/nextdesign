@@ -71,6 +71,11 @@ export class ShellComponent {
   readonly currentPath = signal<string>('/home');
   readonly canOpenHumanAi = computed(() => this.auth.authenticated() &&
     (this.auth.hasPermission('nextai.view') || this.auth.hasPermission('nextai.create')));
+  readonly menuOnRight = computed(() => (this.theme.sidebarPosition() === 'end') !== (this.i18n.dir() === 'rtl'));
+  readonly sharedPanelMenuInset = computed(() => {
+    if (this.fullWorkspace() || (this.theme.sharedPanelSide() === 'right') !== this.menuOnRight()) return null;
+    return this.theme.sidebarCollapsed() ? 'collapsed' : 'expanded';
+  });
   readonly humanAiOpen = signal(typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1150px)').matches);
   readonly humanAiActivated = signal(this.humanAiOpen());
   readonly humanAiWorkspace = computed(() => {
@@ -93,6 +98,10 @@ export class ShellComponent {
       ? { title: module && module.id !== 'nextlife' ? module.name : 'Çalışma Alanım', hint: 'Bir soruyla başla veya sıradaki adımı birlikte düşün.' }
       : { title: module && module.id !== 'nextlife' ? module.name : 'My Workspace', hint: 'Start with a question or think through the next step together.' };
   });
+  readonly workspaceToolsLabel = computed(() => ({
+    tr: 'Araçlar', en: 'Tools', de: 'Werkzeuge', ar: 'الأدوات', ku: 'Amûr', es: 'Herramientas',
+    ja: 'ツール', 'zh-CN': '工具', fr: 'Outils', ru: 'Инструменты'
+  })[this.i18n.lang()] ?? 'Tools');
   readonly humanAiContextLabel = computed(() => this.i18n.lang() === 'tr' ? 'Bağlam' : 'Context');
   readonly humanAiPrivacyNote = computed(() => this.i18n.lang() === 'tr'
     ? 'Açık ekrandan veri otomatik alınmaz. Burada yazdıkların, sen gönderdiğinde işlenir.'
@@ -100,20 +109,37 @@ export class ShellComponent {
 
   readonly humanAiClose = computed(() => this.i18n.lang() === 'tr' ? 'NextHumanAI panelini kapat' : 'Close NextHumanAI panel');
 
-  toggleHumanAi(): void {
+  private humanAiTrigger: HTMLElement | null = null;
+
+  toggleHumanAi(event?: Event): void {
     if (!this.canOpenHumanAi()) return;
     if (this.humanAiOpen()) {
       this.closeHumanAi();
       return;
     }
+    this.humanAiTrigger = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+    this.theme.setMobileSidebarOpen(false);
     this.humanAiActivated.set(true);
     this.humanAiOpen.set(true);
     requestAnimationFrame(() => (this.hostRef.nativeElement as HTMLElement).querySelector<HTMLElement>('#nexthumanai-heading')?.focus());
   }
 
+  toggleMobileMenu(): void {
+    if (!this.theme.mobileSidebarOpen()) this.humanAiOpen.set(false);
+    this.theme.toggleMobileSidebar();
+  }
+
   closeHumanAi(): void {
     this.humanAiOpen.set(false);
-    requestAnimationFrame(() => (this.hostRef.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#nexthumanai-toggle')?.focus());
+    requestAnimationFrame(() => {
+      const host: HTMLElement = this.hostRef.nativeElement;
+      const trigger = this.humanAiTrigger;
+      if (trigger?.isConnected && trigger.getClientRects().length) {
+        trigger.focus();
+      } else {
+        host.querySelector<HTMLElement>('#nd-workspace-tools-toggle')?.focus();
+      }
+    });
   }
 
   showHumanAiConnectionSettings(): void {
@@ -174,12 +200,14 @@ export class ShellComponent {
 
   openMessages(): void {
     if (this.fullWorkspace() || !this.canReadMessages()) return;
+    this.theme.setMobileSidebarOpen(false);
     this.activityDrawerOpen.set(false);
     this.messageDrawerOpen.set(true);
   }
 
   openNotifications(): void {
     if(this.fullWorkspace())return;
+    this.theme.setMobileSidebarOpen(false);
     this.messageDrawerOpen.set(false);
     this.activityDrawerOpen.set(true);
   }

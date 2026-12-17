@@ -1,6 +1,6 @@
 import { WORKSPACE_CONSOLE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_NAMES } from '../../../../../src/app/pages/home/workspace.copy';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, DestroyRef } from '@angular/core';
-import { NdBrandPreset, NdColorMode, NdWorkspaceLayout, ThemeService, TWILIGHT_LABEL, WORKSPACE_LAYOUTS } from '../../../../../src/app/nextdesign/services/theme.service';
+import { NdBrandPreset, NdColorMode, NdPanelSide, NdWorkspaceLayout, ThemeService, TWILIGHT_LABEL, WORKSPACE_LAYOUTS } from '../../../../../src/app/nextdesign/services/theme.service';
 import { makeDesignPrompt, parseDesignPatch, suggestDesignPatch } from './design-exchange';
 import { Router, RouterLink } from '@angular/router';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -52,15 +52,25 @@ const DESCRIPTION_PREVIEW = {
  'zh-CN':['预览我的描述','试试「单栏，菜单在右侧，暮光」。'],
 };
 const OPEN_HOME = {tr:'Çalışma Alanım’ı aç',en:'Open My Workspace',de:'Meinen Arbeitsbereich öffnen',ar:'افتح مساحة عملي',ku:'Qada Karê Min veke',es:'Abrir Mi espacio de trabajo',ja:'マイワークスペースを開く','zh-CN':'打开我的工作区'} as const;
+const COMMON_PANEL = {
+  tr:['Ortak panel konumu','NextHumanAI, Bildirimler ve Mesajlar bu tarafı kullanır.'],
+  en:['Shared panel position','NextHumanAI, Notifications and Messages use this side.'],
+  de:['Position des gemeinsamen Panels','NextHumanAI, Benachrichtigungen und Nachrichten verwenden diese Seite.'],
+  ar:['موضع اللوحة المشتركة','يستخدم NextHumanAI والإشعارات والرسائل هذا الجانب.'],
+  ku:['Cihê panela hevpar','NextHumanAI, agahdarî û peyam vê aliyê bi kar tînin.'],
+  es:['Posición del panel compartido','NextHumanAI, las notificaciones y los mensajes usan este lado.'],
+  ja:['共通パネルの位置','NextHumanAI、通知、メッセージがこの側に表示されます。'],
+  'zh-CN':['共享面板位置','NextHumanAI、通知和消息显示在这一侧。'],
+} as const;
 const COPY = {
-  tr: ['Çalışma alanın, senin düzenin.', 'Paneli ve görünümü dene. Bir yerleşim seçtiğinde Çalışma Alanım hemen güncellenir.', 'Çalışma alanına dön', 'Canlı önizleme', 'Panel konumu', 'Sol', 'Sağ', 'Görünüm', 'Gündüz', 'Gece', 'Çalışma alanı', 'Panel'],
-  en: ['Your workspace, your way.', 'Try the panel and appearance. Choosing a layout updates My Workspace immediately.', 'Back to workspace', 'Live preview', 'Panel position', 'Left', 'Right', 'Appearance', 'Light', 'Dark', 'Workspace', 'Panel'],
-  de: ['Dein Arbeitsbereich, dein Layout.', 'Teste Panel und Darstellung. Das Layout wird sofort auf deinen Arbeitsbereich angewendet.', 'Zum Arbeitsbereich', 'Live-Vorschau', 'Panelposition', 'Links', 'Rechts', 'Darstellung', 'Hell', 'Dunkel', 'Arbeitsbereich', 'Panel'],
-  ar: ['مساحة عملك، بتنسيقك.', 'جرّب اللوحة والمظهر. يطبّق اختيار التنسيق فورًا على مساحة عملك.', 'العودة إلى مساحة العمل', 'معاينة مباشرة', 'موضع اللوحة', 'يسار', 'يمين', 'المظهر', 'فاتح', 'داكن', 'مساحة العمل', 'اللوحة'],
-  ku: ['Qada te ya kar, li gorî te.', 'Panel û xuyangê biceribîne. Rêkûpêka hilbijartî tavilê di qada karê te de tê sepandin.', 'Vegere qada kar', 'Pêşdîtina zindî', 'Cihê panelê', 'Çep', 'Rast', 'Xuyang', 'Ronî', 'Tarî', 'Qada kar', 'Panel'],
-  es: ['Tu espacio de trabajo, a tu manera.', 'Prueba el panel y la apariencia. El diseño elegido cambia tu espacio de trabajo al instante.', 'Volver al espacio de trabajo', 'Vista previa en directo', 'Posición del panel', 'Izquierda', 'Derecha', 'Aspecto', 'Claro', 'Oscuro', 'Espacio de trabajo', 'Panel'],
-  'zh-CN': ['你的工作区，由你决定。', '试试面板和外观。选择布局后，工作区会立即更新。', '返回工作区', '实时预览', '面板位置', '左侧', '右侧', '外观', '浅色', '深色', '工作区', '面板'],
-  ja: ['自分らしいワークスペース。', 'パネルと外観を試せます。レイアウトを選ぶとワークスペースにすぐ反映されます。', 'ワークスペースに戻る', 'ライブプレビュー', 'パネルの位置', '左', '右', '外観', 'ライト', 'ダーク', 'ワークスペース', 'パネル'],
+  tr: ['Çalışma alanın, senin düzenin.', 'Paneli ve görünümü dene. Bir yerleşim seçtiğinde Çalışma Alanım hemen güncellenir.', 'Çalışma alanına dön', 'Canlı önizleme', 'Menü konumu', 'Sol', 'Sağ', 'Görünüm', 'Gündüz', 'Gece', 'Çalışma alanı', 'Panel'],
+  en: ['Your workspace, your way.', 'Try the panel and appearance. Choosing a layout updates My Workspace immediately.', 'Back to workspace', 'Live preview', 'Menu position', 'Left', 'Right', 'Appearance', 'Light', 'Dark', 'Workspace', 'Panel'],
+  de: ['Dein Arbeitsbereich, dein Layout.', 'Teste Panel und Darstellung. Das Layout wird sofort auf deinen Arbeitsbereich angewendet.', 'Zum Arbeitsbereich', 'Live-Vorschau', 'Menüposition', 'Links', 'Rechts', 'Darstellung', 'Hell', 'Dunkel', 'Arbeitsbereich', 'Panel'],
+  ar: ['مساحة عملك، بتنسيقك.', 'جرّب اللوحة والمظهر. يطبّق اختيار التنسيق فورًا على مساحة عملك.', 'العودة إلى مساحة العمل', 'معاينة مباشرة', 'موضع القائمة', 'يسار', 'يمين', 'المظهر', 'فاتح', 'داكن', 'مساحة العمل', 'اللوحة'],
+  ku: ['Qada te ya kar, li gorî te.', 'Panel û xuyangê biceribîne. Rêkûpêka hilbijartî tavilê di qada karê te de tê sepandin.', 'Vegere qada kar', 'Pêşdîtina zindî', 'Cihê menuyê', 'Çep', 'Rast', 'Xuyang', 'Ronî', 'Tarî', 'Qada kar', 'Panel'],
+  es: ['Tu espacio de trabajo, a tu manera.', 'Prueba el panel y la apariencia. El diseño elegido cambia tu espacio de trabajo al instante.', 'Volver al espacio de trabajo', 'Vista previa en directo', 'Posición del menú', 'Izquierda', 'Derecha', 'Aspecto', 'Claro', 'Oscuro', 'Espacio de trabajo', 'Panel'],
+  'zh-CN': ['你的工作区，由你决定。', '试试面板和外观。选择布局后，工作区会立即更新。', '返回工作区', '实时预览', '菜单位置', '左侧', '右侧', '外观', '浅色', '深色', '工作区', '面板'],
+  ja: ['自分らしいワークスペース。', 'パネルと外観を試せます。レイアウトを選ぶとワークスペースにすぐ反映されます。', 'ワークスペースに戻る', 'ライブプレビュー', 'メニューの位置', '左', '右', '外観', 'ライト', 'ダーク', 'ワークスペース', 'パネル'],
 };
 const GALLERY = {
   tr: ['Çalışma alanı tasarımları', 'Yerleşim, seçtiğin anda Çalışma Alanım’a uygulanır. Renk ve görünüm ayrı ayarlanır.', 'Ufuk', 'Açık ve dengeli', 'Atölye', 'İki kanatlı, geniş çalışma alanı', 'Okuma Odası', 'Tek sütun, sakin odak', 'Kontrol Masası', 'Bilgi önde, sıkı düzen', 'Meydan', 'Ortak merkez, kartlardan oluşan çevre'],
@@ -134,8 +144,15 @@ const DESIGN_ASSISTANT = {
         <div class="controls">
           <fieldset><legend>{{ copy()[4] }}</legend>
             <div class="choices">
-              <label><input type="radio" name="preview-panel" [checked]="side() === 'left'" (change)="trySide('left')"><span aria-hidden="true">◧</span>{{ copy()[5] }}</label>
-              <label><input type="radio" name="preview-panel" [checked]="side() === 'right'" (change)="trySide('right')"><span aria-hidden="true">◨</span>{{ copy()[6] }}</label>
+              <label><input type="radio" name="sidebar-position" value="left" [checked]="side() === 'left'" (change)="chooseSide('left')"><span aria-hidden="true">◧</span>{{ copy()[5] }}</label>
+              <label><input type="radio" name="sidebar-position" value="right" [checked]="side() === 'right'" (change)="chooseSide('right')"><span aria-hidden="true">◨</span>{{ copy()[6] }}</label>
+            </div>
+          </fieldset>
+          <fieldset aria-describedby="shared-panel-hint"><legend>{{ commonPanelCopy()[0] }}</legend>
+            <p class="panel-pick-hint" id="shared-panel-hint">{{ commonPanelCopy()[1] }}</p>
+            <div class="choices">
+              <label><input type="radio" name="shared-panel-side" value="left" [checked]="sharedPanelSide() === 'left'" (change)="choosePanelSide('left')"><span aria-hidden="true">◧</span>{{ copy()[5] }}</label>
+              <label><input type="radio" name="shared-panel-side" value="right" [checked]="sharedPanelSide() === 'right'" (change)="choosePanelSide('right')"><span aria-hidden="true">◨</span>{{ copy()[6] }}</label>
             </div>
           </fieldset>
           <fieldset><legend>{{ copy()[7] }}</legend>
@@ -284,6 +301,15 @@ export class NextDesignPageComponent {
   readonly applied = signal(false);
   readonly paletteHue = computed(() => this.previewBrand() === 'custom' ? this.design.customPrimary() : this.design.brandPresets.find(preset => preset.id === this.previewBrand())?.swatchPrimary ?? '#087f86');
   readonly applyCopy = computed(() => APPLY[this.i18n.language()]);
+  readonly commonPanelCopy = computed(() => COMMON_PANEL[this.i18n.language()]);
+  readonly sharedPanelSide = computed(() => this.design.sharedPanelSide());
+
+  choosePanelSide(side: NdPanelSide): void {
+    this.design.setSharedPanelSide(side);
+    this.design.saveCurrentPreferences();
+    this.applied.set(true);
+  }
+
   private readonly rtl = computed(() => this.i18n.language() === 'ar');
   private readonly currentSide = computed(() => (this.design.sidebarPosition() === 'end') !== this.rtl() ? 'right' : 'left');
   readonly side = computed(() => this.draftSide() ?? this.currentSide());
@@ -296,7 +322,15 @@ export class NextDesignPageComponent {
     this.design.saveCurrentPreferences();
     this.layoutApplied.set(true);
   }
-  trySide(side: 'left' | 'right'): void { this.applied.set(false); this.draftSide.set(side === this.currentSide() ? null : side); }
+  chooseSide(side: 'left' | 'right'): void {
+    this.draftSide.set(null);
+    this.applyMenuSide(side);
+    this.design.saveCurrentPreferences();
+    this.applied.set(true);
+  }
+  private applyMenuSide(side: 'left' | 'right'): void {
+    this.design.setSidebarPosition((side === 'right') !== this.rtl() ? 'end' : 'start');
+  }
   tryMode(mode: NdColorMode): void { this.applied.set(false); this.draftMode.set(mode === this.design.mode() ? null : mode); }
 
   async preparePrompt(value: string): Promise<void> {
@@ -340,7 +374,7 @@ export class NextDesignPageComponent {
     const side = this.draftSide();
     const mode = this.draftMode();
     if (this.draftLayout()) this.design.setWorkspaceLayout(this.layout());
-    if (side) this.design.setSidebarPosition((side === 'right') !== this.rtl() ? 'end' : 'start');
+    if (side) this.applyMenuSide(side);
     if (mode) this.design.setMode(mode);
     const brand = this.draftBrand();
     if (brand) this.design.setBrand(brand);

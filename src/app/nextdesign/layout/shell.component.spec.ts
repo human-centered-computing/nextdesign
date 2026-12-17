@@ -20,13 +20,16 @@ describe('module context across contribution and result pages',()=>{
   const aiPermission=signal(false);
   const signedIn=signal(true);
   const lang=signal<"tr" | "en">("tr");
+  const menu=signal<"start"|"end">("start");
+  const panel=signal<"left"|"right">("right");
+  const collapsed=signal(false);
   const admin=signal(false);
   const active=signal<ReadonlySet<string>>(new Set());
   const authUrl=signal("http://nextlife.localhost/id/");
   const realm=signal("nextlife");
   TestBed.configureTestingModule({imports:[ShellComponent],providers:[
    {provide:Router,useValue:{url:'/nextai',events:routerEvents,navigateByUrl}},
-   {provide:ThemeService,useValue:{setMobileSidebarOpen:vi.fn()}},{provide:I18nService,useValue:{lang}},
+   {provide:ThemeService,useValue:{setMobileSidebarOpen:vi.fn(),sidebarPosition:menu,sharedPanelSide:panel,sidebarCollapsed:collapsed}},{provide:I18nService,useValue:{lang,dir:()=> "ltr"}},
    {provide:ModuleCatalogService,useValue:{confirmedActiveModules:active,findById:(id:string)=>['nextai','nextvoice'].includes(id)?{id,name:id,route:'/'+id,icon:id==='nextvoice'?'VC':'AI',sectionKey:'nav.section.analysis'}:undefined}},
    {provide:AuthSessionService,useValue:{authenticated:signedIn,authUrl,realm,hasPermission:(permission:string)=>["nextlife.admin","nextdesign.view"].includes(permission) ? admin() : permission==="nextmessage.view" ? messagePermission() : permission==="nextai.view" && aiPermission()}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
    {provide:NextNotifyService,useValue:{unread:signal(0)}}
@@ -52,6 +55,15 @@ describe('module context across contribution and result pages',()=>{
   expect(shell.humanAiWorkspace().title).toBe('Kitap Yazma');
   lang.set('en');
   expect(shell.humanAiWorkspace().title).toBe('Book Writing');
+  expect(shell.sharedPanelMenuInset()).toBeNull();
+  menu.set('end');
+  expect(shell.sharedPanelMenuInset()).toBe('expanded');
+  collapsed.set(true);
+  expect(shell.sharedPanelMenuInset()).toBe('collapsed');
+  panel.set('left');
+  expect(shell.sharedPanelMenuInset()).toBeNull();
+  menu.set('start');
+  expect(shell.sharedPanelMenuInset()).toBe('collapsed');
   expect(shell.humanAiOpen()).toBe(true);
   shell.closeHumanAi();
   expect(shell.humanAiOpen()).toBe(false);

@@ -990,11 +990,11 @@
 }
 
 /* Personalization: Sidebar Position (Start / End) */
-:root[data-nd-sidebar-pos="end"] .nd-shell {
+:root[data-nd-sidebar-pos="end"] .nd-shell:not(.nd-shell--full-workspace) {
   grid-template-columns: minmax(0, 1fr) var(--nd-sidebar-w);
 }
 
-:root[data-nd-sidebar-pos="end"] .nd-shell--collapsed {
+:root[data-nd-sidebar-pos="end"] .nd-shell--collapsed:not(.nd-shell--full-workspace) {
   grid-template-columns: minmax(0, 1fr) var(--nd-sidebar-collapsed-w);
 }
 
@@ -1054,8 +1054,8 @@
 @media (max-width: 960px) {
   .nd-shell,
   .nd-shell--collapsed,
-  :root[data-nd-sidebar-pos="end"] .nd-shell,
-  :root[data-nd-sidebar-pos="end"] .nd-shell--collapsed {
+  :root[data-nd-sidebar-pos="end"] .nd-shell:not(.nd-shell--full-workspace),
+  :root[data-nd-sidebar-pos="end"] .nd-shell--collapsed:not(.nd-shell--full-workspace) {
     grid-template-columns: 1fr;
   }
 
@@ -1105,7 +1105,19 @@
     transform: translateX(105%);
   }
 
-  .nd-shell--mobile-open .nd-sidebar {
+  :root[data-nd-sidebar-pos="end"] .nd-sidebar {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    transform: translateX(105%);
+  }
+
+  :root[dir="rtl"][data-nd-sidebar-pos="end"] .nd-sidebar {
+    transform: translateX(-105%);
+  }
+
+  :root .nd-shell--mobile-open .nd-sidebar,
+  :root[data-nd-sidebar-pos="end"] .nd-shell--mobile-open .nd-sidebar,
+  :root[dir="rtl"][data-nd-sidebar-pos="end"] .nd-shell--mobile-open .nd-sidebar {
     transform: translateX(0);
   }
 
