@@ -14,6 +14,18 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
 <section class="chat" [class.chat--compact]="compact()" [attr.aria-labelledby]="headingId()">
  <header class="chat-header"><div><span class="chat-eyebrow">NEXTAI</span><h2 [id]="headingId()">{{t('heading')}}</h2><p>{{t('intro')}}</p></div><button type="button" (click)="clear()" [disabled]="busy()||!messages().length">{{t('new')}}</button></header>
  <div class="chat-routing">
+ @if(compact()){
+   <label class="privacy-label" for="nexthumanai-data-class">{{t('classification')}}</label>
+   <div class="privacy-controls privacy-controls--menu">
+     <select id="nexthumanai-data-class" class="classification-select" [attr.data-class]="classification"
+       [ngModel]="classification" (ngModelChange)="changeClassification($event)" [disabled]="busy()||messages().length>0">
+       <option value="PUBLIC">{{t('public')}}</option>
+       <option value="INTERNAL">{{t('internal')}}</option>
+       <option value="CONFIDENTIAL">{{t('confidential')}}</option>
+     </select>
+   </div>
+   <p class="shield-key" [attr.data-mode]="classification" aria-live="polite">{{shieldPolicyLabel()}}</p>
+ } @else {
  <div class="privacy-label">{{t('classification')}}</div>
  <div class="privacy-controls">
    <div class="privacy-key" role="group" [attr.aria-label]="t('classification')">
@@ -23,6 +35,7 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
    </div>
    <span class="shield-key" [attr.data-mode]="classification" aria-live="polite">{{shieldPolicyLabel()}}</span>
  </div>
+ }
  <div class="controls"><label>{{t('provider')}}<select [ngModel]="providerId" (ngModelChange)="selectProvider($event)" [class.provider-select-active]="selectedProvider()?.enabled" [class.provider-select-inactive]="!!selectedProvider()&&!selectedProvider()?.enabled" [disabled]="loading()||busy()||testingLocal()||messages().length>0"><option value="">{{t('choose')}}</option>@for(p of providerOptions();track p.id){<option [value]="p.id" [class.provider-opt-active]="p.enabled" [class.provider-opt-inactive]="!p.enabled">{{optionLabel(p)}}</option>}</select></label>
   @if(!compact() && providerOptions().length){
    <div class="provider-grid" role="group" [attr.aria-label]="t('provider')">
@@ -111,6 +124,14 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
 .chat-routing .privacy-controls{margin:.45rem 0 .9rem}
 .chat-routing .controls{margin:0}
 .chat-routing .privacy-key button{min-height:36px}
+ .chat-routing .privacy-controls--menu{display:block;margin:.25rem 0}
+ .chat--compact .classification-select{width:100%;min-height:44px;font-weight:700}
+ .chat--compact .classification-select[data-class="PUBLIC"]{background:#fee2e2;color:#991b1b;border-color:#991b1b}
+ .chat--compact .classification-select[data-class="INTERNAL"]{background:#fef3c7;color:#713f12;border-color:#713f12}
+ .chat--compact .classification-select[data-class="CONFIDENTIAL"]{background:#dcfce7;color:#14532d;border-color:#14532d}
+ .chat--compact .classification-select option{background:var(--nd-surface,Canvas);color:var(--nd-text,CanvasText)}
+ .chat--compact .chat-routing .shield-key{margin:.3rem 0 .65rem;padding-inline:0}
+ @media(forced-colors:active){.chat--compact .classification-select[data-class]{background:Canvas;color:CanvasText;border-color:CanvasText}}
 .chat-routing select{min-height:44px}
 .chat-routing select.provider-select-active{color:#14532d;border-color:#15803d;background:#f0fdf4;font-weight:700}
 .chat-routing select.provider-select-inactive{color:#94a3b8;border-color:#cbd5e1;background:#f8fafc}

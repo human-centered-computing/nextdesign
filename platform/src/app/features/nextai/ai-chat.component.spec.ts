@@ -19,12 +19,28 @@ describe('NextAI chat',()=>{
    const f=TestBed.createComponent(AiChatComponent);
    f.componentRef.setInput('compact',compact);f.detectChanges();
    expect(f.componentInstance.providerId).toBe('');
-   expect([...f.nativeElement.querySelectorAll('select option')].map((el:HTMLOptionElement)=>el.value)).toEqual(compact?['','local-llm']:['','local-llm','disabled']);
+   expect([...f.nativeElement.querySelectorAll('.controls select option')].map((el:HTMLOptionElement)=>el.value)).toEqual(compact?['','local-llm']:['','local-llm','disabled']);
    f.componentInstance.selectProvider('disabled');expect(f.componentInstance.providerId).toBe(compact?'':'disabled');
    f.componentInstance.providerId='disabled';f.componentInstance.text='Synthetic';f.componentInstance.send();
    expect(api.post).not.toHaveBeenCalled();
    f.destroy();
   }
+ });
+ it('uses a labeled colored classification combobox only in the compact panel',async()=>{
+  const f=TestBed.createComponent(AiChatComponent);
+  f.componentRef.setInput('compact',true);
+  f.detectChanges();await f.whenStable();
+  const combo=f.nativeElement.querySelector('#nexthumanai-data-class') as HTMLSelectElement;
+  expect(f.nativeElement.querySelector('label[for="nexthumanai-data-class"]').textContent).toContain('classification');
+  expect(combo.value).toBe('CONFIDENTIAL');
+  expect(combo.getAttribute('data-class')).toBe('CONFIDENTIAL');
+  expect([...combo.options].map(option=>option.value)).toEqual(['PUBLIC','INTERNAL','CONFIDENTIAL']);
+  combo.value='INTERNAL';combo.dispatchEvent(new Event('change'));f.detectChanges();await f.whenStable();
+  expect(f.componentInstance.classification).toBe('INTERNAL');
+  expect(combo.getAttribute('data-class')).toBe('INTERNAL');
+  f.componentInstance.busy.set(true);f.detectChanges();await f.whenStable();
+  expect(combo.disabled).toBe(true);
+  expect(api.post).not.toHaveBeenCalled();
  });
  it('sends conversation context and displays escaped plain text with provenance',()=>{const f=setup(),c=f.componentInstance;c.text='Hello';c.send();c.text='What did I say?';c.send();expect(api.post.mock.calls[1][1].text).toContain('Hello');expect(api.post.mock.calls[1][1].text).toContain('assistant');expect(c.messages()).toHaveLength(4);f.detectChanges();expect(f.nativeElement.textContent).toContain('request-1');});
  it('prevents duplicate sends while waiting',()=>{const c=setup().componentInstance;api.post.mockReturnValue(new Subject());c.text='Hello';c.send();c.send();c.clear();expect(api.post).toHaveBeenCalledTimes(1);expect(c.busy()).toBe(true);});
