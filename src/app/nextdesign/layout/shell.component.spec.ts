@@ -65,6 +65,12 @@ describe('module context across contribution and result pages',()=>{
   menu.set('start');
   expect(shell.sharedPanelMenuInset()).toBe('collapsed');
   expect(shell.humanAiOpen()).toBe(true);
+  shell.toggleTools();
+  expect(shell.toolsOpen()).toBe(true);
+  expect(shell.humanAiOpen()).toBe(false);
+  shell.toggleHumanAi();
+  expect(shell.toolsOpen()).toBe(false);
+  expect(shell.humanAiOpen()).toBe(true);
   shell.closeHumanAi();
   expect(shell.humanAiOpen()).toBe(false);
   expect(shell.humanAiActivated()).toBe(true);

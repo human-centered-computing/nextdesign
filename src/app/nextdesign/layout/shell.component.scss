@@ -244,22 +244,27 @@
   --nd-humanai-offset:0px;--nd-humanai-menu-width:var(--nd-sidebar-w);
 }
 .nd-shell--collapsed > .nd-workspace{--nd-humanai-menu-width:var(--nd-sidebar-collapsed-w)}
-.nd-work-area-tools{max-inline-size:100%;margin-block-end:.65rem;text-align:right}
-.nd-shell--panel-left .nd-work-area-tools{text-align:left}
-.nd-work-area-tools summary{
-  cursor:pointer;list-style:none;display:inline-flex;align-items:center;
-  min-height:44px;gap:.45rem;border:1px solid var(--nd-border,currentColor)
+.nd-work-area-header{max-inline-size:100%;margin-block-end:.65rem}
+.nd-work-area-module{
+  margin:0;padding-block:.45rem;font-size:1.05rem;font-weight:750;
+  overflow-wrap:anywhere;
 }
-.nd-work-area-tools summary::-webkit-details-marker{display:none}
-.nd-work-area-tools summary::after{
-  content:"";inline-size:.43em;block-size:.43em;margin-inline-start:.35em;
-  border-inline-end:1px solid currentColor;border-block-end:1px solid currentColor;
-  transform:rotate(45deg) translateY(-2px)
+.nd-work-area-tools{
+  display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+  border-block-end:1px solid var(--nd-border,currentColor);padding-block:.2rem .5rem;
 }
-.nd-work-area-tools[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
-.nd-work-area-panels{display:flex;justify-content:right;align-items:center;flex-wrap:wrap;gap:.4rem;margin-block-start:.35rem}
-.nd-shell--panel-left .nd-work-area-panels{justify-content:left}
-.nd-work-area-panels .nd-btn{min-height:44px;gap:.4rem}
+.nd-work-area-tools:dir(ltr),.nd-shell--panel-left .nd-work-area-tools:dir(rtl){flex-direction:row}
+.nd-work-area-tools:dir(rtl),.nd-shell--panel-left .nd-work-area-tools:dir(ltr){flex-direction:row-reverse}
+.nd-work-area-caption{font-size:.86rem;font-weight:700}
+.nd-work-area-tools button{
+  display:inline-flex;align-items:center;min-height:44px;gap:.45rem;
+  border:1px solid var(--nd-border,currentColor)
+}
+.nd-work-area-panels{display:grid;gap:.5rem;margin-block-start:.7rem}
+.nd-work-area-panels .nd-btn{
+  min-height:44px;justify-content:flex-start;padding-inline:.75rem;
+  border:1px solid var(--nd-border,currentColor);
+}
 .nd-humanai-toggle{flex:none}
 .nd-humanai-toggle[aria-expanded='true']{
   background:var(--nd-bg-subtle,Canvas);

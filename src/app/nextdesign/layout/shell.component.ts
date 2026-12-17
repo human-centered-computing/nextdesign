@@ -102,6 +102,31 @@ export class ShellComponent {
     tr: 'Araçlar', en: 'Tools', de: 'Werkzeuge', ar: 'الأدوات', ku: 'Amûr', es: 'Herramientas',
     ja: 'ツール', 'zh-CN': '工具', fr: 'Outils', ru: 'Инструменты'
   })[this.i18n.lang()] ?? 'Tools');
+  readonly toolsOpen = signal(false);
+  private toolsTrigger: HTMLElement | null = null;
+
+  toggleTools(event?: Event): void {
+    if (!this.auth.authenticated()) return;
+    if (this.toolsOpen()) {
+      this.closeTools();
+      return;
+    }
+    this.toolsTrigger = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+    this.theme.setMobileSidebarOpen(false);
+    this.humanAiOpen.set(false);
+    this.toolsOpen.set(true);
+    requestAnimationFrame(() => (this.hostRef.nativeElement as HTMLElement).querySelector<HTMLElement>('#workspace-tools-heading')?.focus());
+  }
+
+  closeTools(): void {
+    this.toolsOpen.set(false);
+    requestAnimationFrame(() => {
+      const trigger = this.toolsTrigger;
+      if (trigger?.isConnected && trigger.getClientRects().length) trigger.focus();
+      else (this.hostRef.nativeElement as HTMLElement).querySelector<HTMLElement>('#nd-workspace-tools-toggle')?.focus();
+    });
+  }
+
   readonly humanAiContextLabel = computed(() => this.i18n.lang() === 'tr' ? 'Bağlam' : 'Context');
   readonly humanAiPrivacyNote = computed(() => this.i18n.lang() === 'tr'
     ? 'Açık ekrandan veri otomatik alınmaz. Burada yazdıkların, sen gönderdiğinde işlenir.'
@@ -119,13 +144,17 @@ export class ShellComponent {
     }
     this.humanAiTrigger = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
     this.theme.setMobileSidebarOpen(false);
+    this.toolsOpen.set(false);
     this.humanAiActivated.set(true);
     this.humanAiOpen.set(true);
     requestAnimationFrame(() => (this.hostRef.nativeElement as HTMLElement).querySelector<HTMLElement>('#nexthumanai-heading')?.focus());
   }
 
   toggleMobileMenu(): void {
-    if (!this.theme.mobileSidebarOpen()) this.humanAiOpen.set(false);
+    if (!this.theme.mobileSidebarOpen()) {
+      this.humanAiOpen.set(false);
+      this.toolsOpen.set(false);
+    }
     this.theme.toggleMobileSidebar();
   }
 
@@ -462,6 +491,8 @@ export class ShellComponent {
   onEscapeKey(): void {
     if (this.profileMenuOpen()) {
       this.profileMenuOpen.set(false);
+    } else if (this.toolsOpen() && this.hostRef.nativeElement.querySelector('#workspace-tools-panel')?.contains(document.activeElement)) {
+      this.closeTools();
     } else if(this.humanAiOpen() && this.hostRef.nativeElement.querySelector('#nexthumanai-panel')?.contains(document.activeElement)) {
       this.closeHumanAi();
     } else if(this.fullWorkspace()) {
