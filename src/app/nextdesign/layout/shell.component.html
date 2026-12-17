@@ -451,11 +451,13 @@
                 <a class="nd-btn nd-btn--ghost nd-btn--sm" [routerLink]="section.route" [fragment]="section.fragment">{{ section.label }}</a>
               }
             </nav>
-          <button id="nd-workspace-tools-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--sm nd-humanai-toggle"
-            aria-controls="workspace-tools-panel" [attr.aria-expanded]="toolsOpen()" (click)="toggleTools($event)">
-            <ng-container [ngTemplateOutlet]="workspaceToolsIcon" />
-            {{ workspaceToolsLabel() }}
-          </button>
+            @if (showWorkspaceToolsButton()) {
+              <button id="nd-workspace-tools-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--sm nd-humanai-toggle"
+                aria-controls="workspace-tools-panel" [attr.aria-expanded]="toolsOpen()" (click)="toggleTools($event)">
+                <ng-container [ngTemplateOutlet]="workspaceToolsIcon" />
+                {{ workspaceToolsLabel() }}
+              </button>
+            }
           </div>
         </header>
       }

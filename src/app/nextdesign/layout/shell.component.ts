@@ -89,6 +89,8 @@ export class ShellComponent {
   readonly identityAccountUrl = computed(() => nextIdAccountUrl(this.auth.authUrl(), this.auth.realm()));
 
   readonly currentPath = signal<string>('/home');
+  readonly showWorkspaceToolsButton = computed(() =>
+    this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '') === '/home');
   readonly canOpenHumanAi = computed(() => this.auth.authenticated() &&
     (this.auth.hasPermission('nextai.view') || this.auth.hasPermission('nextai.create')));
   readonly menuOnRight = computed(() => (this.theme.sidebarPosition() === 'end') !== (this.i18n.dir() === 'rtl'));
@@ -143,7 +145,7 @@ export class ShellComponent {
     requestAnimationFrame(() => {
       const trigger = this.toolsTrigger;
       if (trigger?.isConnected && trigger.getClientRects().length) trigger.focus();
-      else (this.hostRef.nativeElement as HTMLElement).querySelector<HTMLElement>('#nd-workspace-tools-toggle')?.focus();
+      else this.focusWorkspacePanelToggle('#workspace-tools-top-toggle');
     });
   }
 
@@ -181,14 +183,23 @@ export class ShellComponent {
   closeHumanAi(): void {
     this.humanAiOpen.set(false);
     requestAnimationFrame(() => {
-      const host: HTMLElement = this.hostRef.nativeElement;
       const trigger = this.humanAiTrigger;
       if (trigger?.isConnected && trigger.getClientRects().length) {
         trigger.focus();
       } else {
-        host.querySelector<HTMLElement>('#nd-workspace-tools-toggle')?.focus();
+        this.focusWorkspacePanelToggle('#nexthumanai-toggle');
       }
     });
+  }
+
+  private focusWorkspacePanelToggle(topbarSelector: string): void {
+    const host = this.hostRef.nativeElement as HTMLElement;
+    for (const selector of ['#nd-workspace-tools-toggle', topbarSelector, '#nd-main-content']) {
+      const button = host.querySelector<HTMLElement>(selector);
+      if (!button?.getClientRects().length) continue;
+      button.focus();
+      break;
+    }
   }
 
   showHumanAiConnectionSettings(): void {

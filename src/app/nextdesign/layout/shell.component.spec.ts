@@ -102,7 +102,11 @@ describe('module context across contribution and result pages',()=>{
   shell.currentPath.set('/nextsupport/nextai?help=guide');expect(shell.documentationUrl()).toBe('https://nextlife.harran.edu.tr/nextsupport/nextai');
   shell.currentPath.set('/nextsupport/unknown');expect(shell.documentationUrl()).toBe('https://nextlife.harran.edu.tr/nextsupport');
   shell.currentPath.set('/home');expect(shell.footerModuleId()).toBe('nextlife');expect(shell.activeModule()?.icon).toBe('NL');
-  shell.currentPath.set('/nextdesign');expect(shell.activeModule()?.icon).toBe('ND');
+  expect(shell.showWorkspaceToolsButton()).toBe(true);
+  shell.currentPath.set('/home/?view=menu#workspace-tools');expect(shell.showWorkspaceToolsButton()).toBe(true);
+  shell.currentPath.set('/home/403');expect(shell.showWorkspaceToolsButton()).toBe(false);
+  shell.currentPath.set('/nextagora');expect(shell.showWorkspaceToolsButton()).toBe(false);
+  shell.currentPath.set('/nextdesign');expect(shell.activeModule()?.icon).toBe('ND');expect(shell.showWorkspaceToolsButton()).toBe(false);
   shell.currentPath.set('/module-results/unknown');expect(shell.activeModule()).toBeNull();
   for (const id of ['nextcode','nextdeveloper','nextledger']) {
    expect(shell.moduleMenuHref(id,'/'+id)).toBe('/'+id+'/');
