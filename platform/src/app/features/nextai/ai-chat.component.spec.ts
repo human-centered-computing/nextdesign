@@ -13,7 +13,19 @@ describe('NextAI chat',()=>{
  const result={text:'Hello',modelId:'qwen',connectionId:'local',requestId:'request-1',requiresHumanReview:true,verified:false,executedActions:[]};
  beforeEach(()=>{vi.clearAllMocks();api.get.mockReturnValue(of([provider,{...provider,id:'disabled',enabled:false}]));api.post.mockReturnValue(of(result));auth.hasPermission.mockReturnValue(true);TestBed.configureTestingModule({imports:[AiChatComponent],providers:[{provide:ApiClient,useValue:api},{provide:AuthService,useValue:auth},{provide:I18nService,useValue:{translate:(k:string)=>k}}]});});
  function setup(){const f=TestBed.createComponent(AiChatComponent);f.detectChanges();f.componentInstance.providerId='local-llm';return f;}
- it('requires explicit provider choice and shows disabled providers without sending',()=>{const f=TestBed.createComponent(AiChatComponent);f.detectChanges();expect(f.componentInstance.providerId).toBe('');expect(f.componentInstance.providers().map(p=>p.id)).toEqual(['local-llm','disabled']);f.componentInstance.providerId='disabled';f.componentInstance.text='Synthetic';f.componentInstance.send();expect(api.post).not.toHaveBeenCalled();});
+ it('hides disabled entries only in the compact NextHumanAI panel',()=>{
+  api.get.mockReturnValue(of([provider, {...provider,id:'disabled',name:'Unavailable endpoint',enabled:false}]));
+  for(const compact of [false,true]){
+   const f=TestBed.createComponent(AiChatComponent);
+   f.componentRef.setInput('compact',compact);f.detectChanges();
+   expect(f.componentInstance.providerId).toBe('');
+   expect([...f.nativeElement.querySelectorAll('select option')].map((el:HTMLOptionElement)=>el.value)).toEqual(compact?['','local-llm']:['','local-llm','disabled']);
+   f.componentInstance.selectProvider('disabled');expect(f.componentInstance.providerId).toBe(compact?'':'disabled');
+   f.componentInstance.providerId='disabled';f.componentInstance.text='Synthetic';f.componentInstance.send();
+   expect(api.post).not.toHaveBeenCalled();
+   f.destroy();
+  }
+ });
  it('sends conversation context and displays escaped plain text with provenance',()=>{const f=setup(),c=f.componentInstance;c.text='Hello';c.send();c.text='What did I say?';c.send();expect(api.post.mock.calls[1][1].text).toContain('Hello');expect(api.post.mock.calls[1][1].text).toContain('assistant');expect(c.messages()).toHaveLength(4);f.detectChanges();expect(f.nativeElement.textContent).toContain('request-1');});
  it('prevents duplicate sends while waiting',()=>{const c=setup().componentInstance;api.post.mockReturnValue(new Subject());c.text='Hello';c.send();c.send();c.clear();expect(api.post).toHaveBeenCalledTimes(1);expect(c.busy()).toBe(true);});
  it('preserves the message and history on service failure for retry',()=>{const c=setup().componentInstance;api.post.mockReturnValue(throwError(()=>new HttpErrorResponse({status:503})));c.text='Keep me';c.send();expect(c.text).toBe('Keep me');expect(c.messages()).toEqual([]);expect(c.error()).toContain('unavailable');});

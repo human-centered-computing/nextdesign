@@ -42,7 +42,7 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
  @if(!loading()&&!selectedProvider()&&classification!=='PUBLIC'&&providers().some(hasActivePublicOnly)&&!compatibleEnabledCount()){
    <p role="status">{{documentLanguageIsTurkish()?'Etkin yerel model yalnızca herkese açık veriyle kullanılabilir. Denemek için “Herkese açık” seçin.':'The active local model accepts public data only. Choose “Public” to try it.'}}</p>
  }
- @if(!loading()&&!providers().length){<p role="status">{{t('emptyProviders')}}</p><button type="button" (click)="load()">{{t('reload')}}</button>}
+ @if(!loading()&&(compact()?!providerOptions().length:!providers().length)){<p role="status">{{t('emptyProviders')}}</p><button type="button" (click)="load()">{{t('reload')}}</button>}
  @if(selectedProvider() && !selectedProvider()?.enabled){<p role="status">{{t('unavailable')}}</p><button type="button" (click)="openConnectionSettings()">{{connectionSettingsLabel()}}</button>}
  @if(selectedProvider(); as p){@if(p.enabled && !isCompatible(p)){<p role="status">{{incompatibilityMessage(p)}}</p>}}
  @if(classification==='CONFIDENTIAL'&&!selectedProvider()&&!compatibleEnabledCount()&&!publicLocal()){<p role="status">{{t('localRequired')}}</p>}
@@ -177,6 +177,7 @@ export class AiChatComponent implements OnInit {
  providerOptions(){
   const groups=new Map<string,ChatProvider[]>();
   for(const item of this.providers()){
+   if(this.compact()&&!item.enabled)continue;
    const key=this.providerDisplayName(item).toLocaleLowerCase();
    const list=groups.get(key);
    if(list)list.push(item);else groups.set(key,[item]);
@@ -189,7 +190,7 @@ export class AiChatComponent implements OnInit {
      ??variants[0];
    if(best)picked.push(best);
   }
-  return [...picked.filter(p=>p.enabled),...picked.filter(p=>!p.enabled)];
+  return this.compact()?picked:[...picked.filter(p=>p.enabled),...picked.filter(p=>!p.enabled)];
  }
  selectedProvider(){return this.providers().find(p=>p.id===this.providerId);}
  isCompatible(provider:ChatProvider,classification=this.classification){
@@ -213,7 +214,7 @@ export class AiChatComponent implements OnInit {
   return this.t('localRequired');
  }
  selectProvider(id:string){
-  this.providerId=id;
+  this.providerId=!this.compact()||this.providers().some(p=>p.id===id&&p.enabled)?id:'';
   this.localTestResult.set('');
   this.error.set('');
   const p=this.selectedProvider();
@@ -232,9 +233,9 @@ export class AiChatComponent implements OnInit {
   const current=this.selectedProvider();
   if(current){
    const key=this.providerDisplayName(current).toLocaleLowerCase();
-   const match=this.providers().find(v=>this.providerDisplayName(v).toLocaleLowerCase()===key&&v.enabled&&this.isCompatible(v,value))
-     ??this.providers().find(v=>this.providerDisplayName(v).toLocaleLowerCase()===key&&this.isCompatible(v,value));
-   if(match)this.providerId=match.id;
+   const match=this.providers().find(v=>this.providerDisplayName(v).toLocaleLowerCase()===key&&v.enabled&&this.isCompatible(v,value));
+   const fallback=this.compact()?undefined:this.providers().find(v=>this.providerDisplayName(v).toLocaleLowerCase()===key&&this.isCompatible(v,value));
+   if(match||fallback)this.providerId=(match??fallback)!.id;
   }
   this.localTestResult.set('');
   this.error.set('');
@@ -262,7 +263,7 @@ export class AiChatComponent implements OnInit {
 
  private options(){return {context:new HttpContext().set(SKIP_GLOBAL_ERROR_TOAST,true)};}
  ngOnInit(){this.load();}
- load(){this.loading.set(true);this.error.set('');this.api.get<ChatProvider[]>('nextai/gateway/v1/providers',this.options()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:items=>{this.providers.set(items);this.loading.set(false);},error:()=>{this.loading.set(false);this.error.set(this.t('loadError'));}});}
+ load(){this.loading.set(true);this.error.set('');this.api.get<ChatProvider[]>('nextai/gateway/v1/providers',this.options()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:items=>{this.providers.set(items);if(this.compact()&&this.providerId&&!items.some(p=>p.id===this.providerId&&p.enabled))this.providerId='';this.loading.set(false);},error:()=>{this.loading.set(false);this.error.set(this.t('loadError'));}});}
  clear(){if(this.busy())return;this.messages.set([]);this.text='';this.providerId='';this.classification='CONFIDENTIAL';this.error.set('');this.localTestResult.set('');}
  send(){
   const selected=this.selectedProvider();
