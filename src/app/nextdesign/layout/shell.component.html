@@ -14,7 +14,6 @@
   [class.nd-shell--full-workspace]="fullWorkspace()"
   [class.nd-shell--collapsed]="theme.sidebarCollapsed()"
   [class.nd-shell--menu-right]="menuOnRight()"
-  [class.nd-shell--panel-left]="activeDockSide() === 'left'"
   [class.nd-shell--tools-left]="theme.panelSide('tools') === 'left'"
   [class.nd-shell--mobile-open]="theme.mobileSidebarOpen()"
 >
@@ -263,7 +262,7 @@
   </aside>
 
   <!-- Main Workspace Column -->
-  <div class="nd-workspace" [class.nd-workspace--humanai]="(canOpenHumanAi() && humanAiOpen()) || (auth.authenticated() && toolsOpen())">
+  <div class="nd-workspace" [class.nd-docks-left]="panelSideActive('left')" [class.nd-docks-right]="panelSideActive('right')">
     <!-- Clean 3-Column Sticky Topbar with Centered NextLife Logo -->
     <header class="nd-topbar nd-topbar--centered" role="banner">
       <div class="nd-topbar__start">
@@ -288,14 +287,14 @@
         @if (auth.authenticated()) {
           <button id="workspace-tools-top-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--icon nd-humanai-toggle"
             [attr.aria-label]="workspaceToolsLabel()" [title]="workspaceToolsLabel()" aria-controls="workspace-tools-panel"
-            [attr.aria-expanded]="toolsOpen()" (click)="toggleTools($event)">
+            [attr.aria-expanded]="panelVisible('tools')" (click)="toggleTools($event)">
             <ng-container [ngTemplateOutlet]="workspaceToolsIcon" />
           </button>
         }
         @if (canOpenHumanAi()) {
           <button id="nexthumanai-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--icon nd-humanai-toggle"
             aria-label="NextHumanAI" title="NextHumanAI" aria-controls="nexthumanai-panel"
-            [attr.aria-expanded]="humanAiOpen()" (click)="toggleHumanAi($event)">
+            [attr.aria-expanded]="panelVisible('humanAi')" (click)="toggleHumanAi($event)">
             <svg aria-hidden="true" class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3ZM19 14v6m-3-3h6M5 3v4M3 5h4"/></svg>
           </button>
         }
@@ -332,7 +331,10 @@
         <button
           type="button"
           class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm nd-notify-btn"
-          (click)="openNotifications()"
+          id="workspace-notifications-toggle"
+          (click)="openNotifications($event)"
+          aria-controls="workspace-notices"
+          [attr.aria-expanded]="panelVisible('notifications')"
           [attr.aria-label]="'topbar.notifications' | t"
           [title]="'topbar.notifications' | t"
         >
@@ -344,10 +346,10 @@
           <button
             type="button"
             class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm nd-notify-btn nd-message-btn"
-            (click)="openMessages()"
-            aria-haspopup="dialog"
+            id="workspace-messages-toggle"
+            (click)="openMessages($event)"
             aria-controls="workspace-messages"
-            [attr.aria-expanded]="messageDrawerOpen()"
+            [attr.aria-expanded]="panelVisible('messages')"
             [attr.aria-label]="messageCopy()[1]"
             [title]="sampleMessageMode() ? sampleMessageCopy()[2] : messageCopy()[1]"
           >
@@ -454,7 +456,7 @@
             </nav>
             @if (showWorkspaceToolsButton()) {
               <button id="nd-workspace-tools-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--sm nd-humanai-toggle"
-                aria-controls="workspace-tools-panel" [attr.aria-expanded]="toolsOpen()" (click)="toggleTools($event)">
+                aria-controls="workspace-tools-panel" [attr.aria-expanded]="panelVisible('tools')" (click)="toggleTools($event)">
                 <ng-container [ngTemplateOutlet]="workspaceToolsIcon" />
                 {{ workspaceToolsLabel() }}
               </button>
@@ -466,21 +468,31 @@
     </main>
 
     @if (auth.authenticated()) {
-      <aside id="workspace-tools-panel" class="nd-humanai-panel nd-tools-panel" aria-labelledby="workspace-tools-heading" [hidden]="!toolsOpen()">
-        <header class="nd-humanai-panel__header">
-          <h2 id="workspace-tools-heading" tabindex="-1"><ng-container [ngTemplateOutlet]="workspaceToolsIcon" /> {{ workspaceToolsLabel() }}</h2>
-          <button type="button" class="nd-btn nd-btn--ghost nd-btn--icon"
-            [attr.aria-label]="i18n.lang() === 'tr' ? 'Araçlar panelini kapat' : 'Close Tools panel'" (click)="closeTools()">×</button>
-        </header>
-        <div class="nd-work-area-panels">
+      <aside id="workspace-tools-panel" class="nd-workspace-dock nd-workspace-dock--tools" aria-labelledby="workspace-tools-heading"
+        [attr.data-panel-side]="theme.panelSide('tools')" [style.--nd-panel-index]="panelIndex('tools')"
+        [style.--nd-panel-count]="panelCount('tools')" [hidden]="!panelVisible('tools')">
+        <ng-container [ngTemplateOutlet]="workspacePanelHeader" [ngTemplateOutletContext]="{id:'tools', heading:'workspace-tools-heading', title:workspaceToolsLabel()}" />
+        <div class="nd-dock-body nd-tools-list">
           @if (canOpenHumanAi()) {
-            <button type="button" class="nd-btn nd-btn--ghost" aria-controls="nexthumanai-panel" (click)="toggleHumanAi($event)">NextHumanAI</button>
+            <button type="button" class="nd-dock-action" aria-controls="nexthumanai-panel"
+              [attr.aria-expanded]="panelVisible('humanAi')" (click)="toggleHumanAi($event)">
+              <ng-container [ngTemplateOutlet]="workspacePanelIcon" [ngTemplateOutletContext]="{$implicit:'humanAi'}" />
+              <span><strong>NextHumanAI</strong><small>{{ panelDescription('humanAi') }}</small></span>
+            </button>
           }
           @if (!fullWorkspace()) {
-            <button type="button" class="nd-btn nd-btn--ghost" aria-haspopup="dialog" aria-controls="workspace-notices" (click)="openNotifications()">{{ 'topbar.notifications' | t }}</button>
+            <button type="button" class="nd-dock-action" aria-controls="workspace-notices"
+              [attr.aria-expanded]="panelVisible('notifications')" (click)="openNotifications($event)">
+              <ng-container [ngTemplateOutlet]="workspacePanelIcon" [ngTemplateOutletContext]="{$implicit:'notifications'}" />
+              <span><strong>{{ 'topbar.notifications' | t }}</strong><small>{{ panelDescription('notifications') }}</small></span>
+            </button>
           }
           @if (!fullWorkspace() && canReadMessages()) {
-            <button type="button" class="nd-btn nd-btn--ghost" aria-haspopup="dialog" aria-controls="workspace-messages" (click)="openMessages()">{{ messageCopy()[1] }}</button>
+            <button type="button" class="nd-dock-action" aria-controls="workspace-messages"
+              [attr.aria-expanded]="panelVisible('messages')" (click)="openMessages($event)">
+              <ng-container [ngTemplateOutlet]="workspacePanelIcon" [ngTemplateOutletContext]="{$implicit:'messages'}" />
+              <span><strong>{{ messageCopy()[1] }}</strong><small>{{ panelDescription('messages') }}</small></span>
+            </button>
           }
           @if (fullWorkspace() && !canOpenHumanAi()) {
             <p>{{ i18n.lang() === 'tr' ? 'Diğer araçlar için tam ekran görünümünden çık.' : 'Leave full screen to access the other tools.' }}</p>
@@ -490,27 +502,52 @@
     }
 
     @if (canOpenHumanAi()) {
-      <aside id="nexthumanai-panel" class="nd-humanai-panel" aria-labelledby="nexthumanai-heading"
-        [hidden]="!humanAiOpen()">
-        <header class="nd-humanai-panel__header">
-          <h2 id="nexthumanai-heading" tabindex="-1">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor"
-              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/>
-            </svg>
-            NextHumanAI
-          </h2>
-          <button type="button" class="nd-btn nd-btn--ghost nd-btn--icon"
-            [attr.aria-label]="humanAiClose()" [title]="humanAiClose()" (click)="closeHumanAi()">×</button>
-        </header>
-        <div class="nd-humanai-panel__context">
-          <p class="nd-humanai-panel__context-label">{{ humanAiContextLabel() }}: <bdi>{{ humanAiWorkspace().title }}</bdi></p>
-          <p class="nd-humanai-panel__hint">{{ humanAiWorkspace().hint }}</p>
-          <p class="nd-humanai-panel__note">{{ humanAiPrivacyNote() }}</p>
+      <aside id="nexthumanai-panel" class="nd-workspace-dock nd-workspace-dock--humanAi" aria-labelledby="nexthumanai-heading"
+        [attr.data-panel-side]="theme.panelSide('humanAi')" [style.--nd-panel-index]="panelIndex('humanAi')"
+        [style.--nd-panel-count]="panelCount('humanAi')" [hidden]="!panelVisible('humanAi')">
+        <ng-container [ngTemplateOutlet]="workspacePanelHeader" [ngTemplateOutletContext]="{id:'humanAi', heading:'nexthumanai-heading', title:'NextHumanAI'}" />
+        <div class="nd-dock-body">
+          <div class="nd-dock-context">
+            <strong>{{ humanAiContextLabel() }}: <bdi>{{ humanAiWorkspace().title }}</bdi></strong>
+            <p>{{ humanAiWorkspace().hint }}</p>
+            <small>{{ humanAiPrivacyNote() }}</small>
+          </div>
+          @if (humanAiActivated()) {
+            <app-ai-chat [compact]="true" (configureConnection)="showHumanAiConnectionSettings()" />
+          }
         </div>
-        @if (humanAiActivated()) {
-          <app-ai-chat [compact]="true" (configureConnection)="showHumanAiConnectionSettings()" />
-        }
+      </aside>
+    }
+
+    @if (auth.authenticated() && !fullWorkspace()) {
+      <aside id="workspace-notices" class="nd-workspace-dock nd-workspace-dock--notifications" aria-labelledby="workspace-notifications-heading"
+        [attr.data-panel-side]="theme.panelSide('notifications')" [style.--nd-panel-index]="panelIndex('notifications')"
+        [style.--nd-panel-count]="panelCount('notifications')" [hidden]="!panelVisible('notifications')">
+        <ng-container [ngTemplateOutlet]="workspacePanelHeader" [ngTemplateOutletContext]="{id:'notifications', heading:'workspace-notifications-heading', title:('topbar.notifications' | t)}" />
+        <div class="nd-dock-body">
+          @if (activityDrawerOpen()) { <nl-notification-drawer /> }
+        </div>
+      </aside>
+    }
+
+    @if (canReadMessages() && !fullWorkspace()) {
+      <aside id="workspace-messages" class="nd-workspace-dock nd-workspace-dock--messages" aria-labelledby="workspace-messages-heading"
+        [attr.data-panel-side]="theme.panelSide('messages')" [style.--nd-panel-index]="panelIndex('messages')"
+        [style.--nd-panel-count]="panelCount('messages')" [hidden]="!panelVisible('messages')">
+        <ng-container [ngTemplateOutlet]="workspacePanelHeader" [ngTemplateOutletContext]="{id:'messages', heading:'workspace-messages-heading', title:messageCopy()[1]}" />
+        <div class="nd-dock-body">
+          <div class="nd-message-status" role="status">
+            <ng-container [ngTemplateOutlet]="workspacePanelIcon" [ngTemplateOutletContext]="{$implicit:'messages'}" />
+            @if (sampleMessageMode()) {
+              <span class="nd-unwired-module">{{ sampleMessageCopy()[2] }}</span>
+              <h3>{{ sampleMessageCopy()[3] }}</h3>
+              <p>{{ sampleMessageCopy()[4] }}</p>
+            } @else {
+              <h3>{{ messageCopy()[1] }}</h3>
+              <p>{{ messageCopy()[3] }}</p>
+            }
+          </div>
+        </div>
       </aside>
     }
 
@@ -566,38 +603,31 @@
   </div>
 </div>
 
-<!-- Activity & Notices Slide Drawer -->
-<nd-slide-drawer id="workspace-notices"
-  [open]="!fullWorkspace() && activityDrawerOpen()"
-  [side]="theme.panelSide('notifications')"
-  [menuInset]="sharedPanelMenuInset(theme.panelSide('notifications'))"
-  [title]="'topbar.notifications' | t"
-  [subtitle]="catalog.institution()"
-  (closed)="activityDrawerOpen.set(false)"
->
-  @if(!fullWorkspace() && activityDrawerOpen()){<nl-notification-drawer />}
-</nd-slide-drawer>
+<ng-template #workspacePanelHeader let-id="id" let-heading="heading" let-title="title">
+  <header class="nd-dock-header">
+    <div class="nd-dock-heading">
+      <span class="nd-dock-mark"><ng-container [ngTemplateOutlet]="workspacePanelIcon" [ngTemplateOutletContext]="{$implicit:id}" /></span>
+      <div><h2 [id]="heading" tabindex="-1">{{ title }}</h2><p>{{ panelDescription(id) }}</p></div>
+    </div>
+    <button type="button" class="nd-btn nd-btn--ghost nd-btn--icon nd-dock-close"
+      [attr.aria-label]="id === 'humanAi' ? humanAiClose() : (i18n.lang() === 'tr' ? title + ' panelini kapat' : 'Close ' + title + ' panel')"
+      (click)="id === 'tools' ? closeTools() : (id === 'humanAi' ? closeHumanAi() : closeInfoPanel(id))">×</button>
+  </header>
+</ng-template>
 
-
-@if (canReadMessages()) {
-  <nd-slide-drawer id="workspace-messages"
-    [open]="!fullWorkspace() && messageDrawerOpen()"
-    [side]="theme.panelSide('messages')"
-    [menuInset]="sharedPanelMenuInset(theme.panelSide('messages'))"
-    [title]="messageCopy()[1]"
-    [subtitle]="catalog.institution()"
-    [closeLabel]="messageCopy()[2]"
-    (closed)="messageDrawerOpen.set(false)"
-  >
-    @if (sampleMessageMode()) {
-      <span class="nd-unwired-module" [attr.aria-label]="sampleMessageCopy()[2]" [title]="sampleMessageCopy()[2]">NextMessage</span>
-      <h3>{{ sampleMessageCopy()[3] }}</h3>
-      <p>{{ sampleMessageCopy()[4] }}</p>
-    } @else {
-      <p role="status">{{ messageCopy()[3] }}</p>
-    }
-  </nd-slide-drawer>
-}
+<ng-template #workspacePanelIcon let-id>
+  @if (id === 'tools') {
+    <ng-container [ngTemplateOutlet]="workspaceToolsIcon" />
+  } @else {
+    <svg class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      @switch (id) {
+        @case ('humanAi') { <path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/> }
+        @case ('notifications') { <path d="M18 9a6 6 0 0 0-12 0c0 6-2 7-2 7h16s-2-1-2-7m-8 10a2 2 0 0 0 4 0"/> }
+        @default { <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/> }
+      }
+    </svg>
+  }
+</ng-template>
 
 <ng-template #workspaceToolsIcon>
   <svg aria-hidden="true" class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">

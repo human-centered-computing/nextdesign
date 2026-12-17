@@ -13,14 +13,13 @@ import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inje
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs/operators';
-import { APPEARANCE_LABEL, ThemeService } from '../services/theme.service';
+import { APPEARANCE_LABEL, NdPanelSide, NdWorkspacePanelId, ThemeService, WORKSPACE_PANEL_IDS } from '../services/theme.service';
 import { I18nService } from '../services/i18n.service';
 import { ModuleCatalogService } from '../services/module-catalog.service';
 import { AuthSessionService } from '../services/auth-session.service';
 import { NextLifePortalApiService, sidebarModuleHealth } from '../services/nextlife-portal-api.service';
 import { searchKey } from '../services/search-normalization';
 import { TranslatePipe } from '../pipes/t.pipe';
-import { SlideDrawerComponent } from '../components/slide-drawer.component';
 
 const WORKSPACE_SIZE_COPY:Record<string,readonly [string,string,string]>={
  en:['Focus on workspace','Exit focus view','Do not disturb is on · Press Esc to exit'],
@@ -65,7 +64,6 @@ const WORKSPACE_SECTIONS: Readonly<Record<string, readonly WorkspaceSection[]>> 
     NgTemplateOutlet,
     ModuleIconComponent,
     TranslatePipe,
-    SlideDrawerComponent,
     NotificationDrawerComponent,
     MatTooltipModule,
     BrandWordmarkComponent,
@@ -94,12 +92,45 @@ export class ShellComponent {
   readonly canOpenHumanAi = computed(() => this.auth.authenticated() &&
     (this.auth.hasPermission('nextai.view') || this.auth.hasPermission('nextai.create')));
   readonly menuOnRight = computed(() => (this.theme.sidebarPosition() === 'end') !== (this.i18n.dir() === 'rtl'));
-  readonly activeDockSide = computed(() =>
-    this.theme.panelSide(this.toolsOpen() ? 'tools' : 'humanAi'));
+  private readonly compactPanelMedia = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 960px)') : null;
+  readonly compactPanels = signal(this.compactPanelMedia?.matches ?? false);
+  readonly preferredPanel = signal<NdWorkspacePanelId>('humanAi');
+
+  private readonly shownPanels = computed(() => {
+    if (!this.auth.authenticated()) return [];
+    const available = WORKSPACE_PANEL_IDS.filter((id) =>
+      id === 'tools' ? this.toolsOpen()
+      : id === 'humanAi' ? this.canOpenHumanAi() && this.humanAiOpen()
+      : id === 'notifications' ? !this.fullWorkspace() && this.activityDrawerOpen()
+      : !this.fullWorkspace() && this.canReadMessages() && this.messageDrawerOpen());
+    return this.compactPanels() && available.length
+      ? [available.find(id => id === this.preferredPanel()) ?? available[0]] : available;
+  });
+
+  panelVisible(id: NdWorkspacePanelId): boolean { return this.shownPanels().includes(id); }
+  private panelsOn(side: NdPanelSide) { return this.shownPanels().filter(id => this.theme.panelSide(id) === side); }
+  panelSideActive(side: NdPanelSide): boolean { return this.panelsOn(side).length > 0; }
+  panelIndex(id: NdWorkspacePanelId): number { return Math.max(this.panelsOn(this.theme.panelSide(id)).indexOf(id), 0); }
+  panelCount(id: NdWorkspacePanelId): number { return Math.max(this.panelsOn(this.theme.panelSide(id)).length, 1); }
 
   sharedPanelMenuInset(side = this.theme.sharedPanelSide()): 'expanded' | 'collapsed' | null {
     if (this.fullWorkspace() || (side === 'right') !== this.menuOnRight()) return null;
     return this.theme.sidebarCollapsed() ? 'collapsed' : 'expanded';
+  }
+
+  panelDescription(id: NdWorkspacePanelId): string {
+    const descriptions = this.i18n.lang() === 'tr' ? {
+      tools: 'Çalışırken ihtiyaç duyduğun panelleri aç.',
+      humanAi: 'Soru sor, bir fikri aç veya taslağını gözden geçir.',
+      notifications: 'Yeni bildirimleri ve dikkat gerektiren durumları takip et.',
+      messages: 'Konuşmalarını ve mesaj durumunu buradan takip et.',
+    } : {
+      tools: 'Open the panels you need while you work.',
+      humanAi: 'Ask a question, explore an idea or review a draft.',
+      notifications: 'Follow new alerts and updates that need your attention.',
+      messages: 'Find your conversations and check the status of messages.',
+    };
+    return descriptions[id];
   }
 
   readonly humanAiOpen = signal(typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1150px)').matches);
@@ -133,13 +164,13 @@ export class ShellComponent {
 
   toggleTools(event?: Event): void {
     if (!this.auth.authenticated()) return;
-    if (this.toolsOpen()) {
+    if (this.panelVisible('tools')) {
       this.closeTools();
       return;
     }
     this.toolsTrigger = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
     this.theme.setMobileSidebarOpen(false);
-    this.humanAiOpen.set(false);
+    this.preferredPanel.set('tools');
     this.toolsOpen.set(true);
     requestAnimationFrame(() => (this.hostRef.nativeElement as HTMLElement).querySelector<HTMLElement>('#workspace-tools-heading')?.focus());
   }
@@ -164,13 +195,13 @@ export class ShellComponent {
 
   toggleHumanAi(event?: Event): void {
     if (!this.canOpenHumanAi()) return;
-    if (this.humanAiOpen()) {
+    if (this.panelVisible('humanAi')) {
       this.closeHumanAi();
       return;
     }
     this.humanAiTrigger = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
     this.theme.setMobileSidebarOpen(false);
-    this.toolsOpen.set(false);
+    this.preferredPanel.set('humanAi');
     this.humanAiActivated.set(true);
     this.humanAiOpen.set(true);
     requestAnimationFrame(() => (this.hostRef.nativeElement as HTMLElement).querySelector<HTMLElement>('#nexthumanai-heading')?.focus());
@@ -180,6 +211,8 @@ export class ShellComponent {
     if (!this.theme.mobileSidebarOpen()) {
       this.humanAiOpen.set(false);
       this.toolsOpen.set(false);
+      this.activityDrawerOpen.set(false);
+      this.messageDrawerOpen.set(false);
     }
     this.theme.toggleMobileSidebar();
   }
@@ -262,18 +295,34 @@ export class ShellComponent {
   readonly sampleMessageCopy = computed(() => MESSAGE_PREVIEW[this.i18n.lang()] ?? MESSAGE_PREVIEW.en);
   readonly messageDrawerOpen = signal(false);
 
-  openMessages(): void {
+  private readonly infoPanelTriggers: Partial<Record<'notifications' | 'messages', HTMLElement>> = {};
+
+  openMessages(event?: Event): void {
     if (this.fullWorkspace() || !this.canReadMessages()) return;
-    this.theme.setMobileSidebarOpen(false);
-    this.activityDrawerOpen.set(false);
-    this.messageDrawerOpen.set(true);
+    this.toggleInfoPanel('messages', event);
   }
 
-  openNotifications(): void {
-    if(this.fullWorkspace())return;
+  openNotifications(event?: Event): void {
+    if (this.fullWorkspace() || !this.auth.authenticated()) return;
+    this.toggleInfoPanel('notifications', event);
+  }
+
+  private toggleInfoPanel(id: 'notifications' | 'messages', event?: Event): void {
+    if (this.panelVisible(id)) { this.closeInfoPanel(id); return; }
+    if (event?.currentTarget instanceof HTMLElement) this.infoPanelTriggers[id] = event.currentTarget;
     this.theme.setMobileSidebarOpen(false);
-    this.messageDrawerOpen.set(false);
-    this.activityDrawerOpen.set(true);
+    this.preferredPanel.set(id);
+    (id === 'messages' ? this.messageDrawerOpen : this.activityDrawerOpen).set(true);
+    requestAnimationFrame(() => (this.hostRef.nativeElement as HTMLElement).querySelector<HTMLElement>('#workspace-' + id + '-heading')?.focus());
+  }
+
+  closeInfoPanel(id: 'notifications' | 'messages'): void {
+    (id === 'messages' ? this.messageDrawerOpen : this.activityDrawerOpen).set(false);
+    requestAnimationFrame(() => {
+      const trigger = this.infoPanelTriggers[id];
+      if (trigger?.isConnected && trigger.getClientRects().length) trigger.focus();
+      else this.focusWorkspacePanelToggle('#workspace-' + id + '-toggle');
+    });
   }
 
   readonly activityDrawerOpen = signal<boolean>(false);
@@ -481,7 +530,12 @@ export class ShellComponent {
   constructor() {
     this.currentPath.set(this.router.url || '/home');
     this.refreshWorkSurface();
-    inject(DestroyRef).onDestroy(()=>this.workspaceFocus.active.set(false));
+    const updatePanelViewport = (event: MediaQueryListEvent) => this.compactPanels.set(event.matches);
+    this.compactPanelMedia?.addEventListener('change', updatePanelViewport);
+    inject(DestroyRef).onDestroy(() => {
+      this.compactPanelMedia?.removeEventListener('change', updatePanelViewport);
+      this.workspaceFocus.active.set(false);
+    });
     effect(()=>{
       const focused=this.fullWorkspace();
       this.workspaceFocus.active.set(focused);
@@ -540,6 +594,10 @@ export class ShellComponent {
       this.closeTools();
     } else if(this.humanAiOpen() && this.hostRef.nativeElement.querySelector('#nexthumanai-panel')?.contains(document.activeElement)) {
       this.closeHumanAi();
+    } else if ((this.hostRef.nativeElement as HTMLElement).querySelector('#workspace-notices')?.contains(document.activeElement)) {
+      this.closeInfoPanel('notifications');
+    } else if ((this.hostRef.nativeElement as HTMLElement).querySelector('#workspace-messages')?.contains(document.activeElement)) {
+      this.closeInfoPanel('messages');
     } else if(this.fullWorkspace()) {
       this.setFullWorkspace(false);
       requestAnimationFrame(()=>this.focusModeControl());

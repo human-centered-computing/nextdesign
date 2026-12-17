@@ -83,7 +83,21 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
 :host{display:block}.chat{border:1px solid var(--border-color,#d1d5db);border-radius:16px;padding:1.5rem;margin-block:1rem 2rem;background:var(--surface-color,#fff)}header,.footer{display:flex;justify-content:space-between;align-items:center;gap:1rem}h2{margin:0}header p,.hint,small{opacity:.75}.controls{display:flex;flex-wrap:wrap;gap:1rem;margin-block:1rem}.controls label{width:100%;min-width:0}.controls select{width:100%;box-sizing:border-box}label{display:block;font-weight:600}select,textarea,button{font:inherit;color:inherit;border:1px solid #9ca3af;border-radius:8px;padding:.65rem;background:var(--surface-color,#fff)}select{display:block;margin-top:.4rem;max-width:100%}textarea{display:block;width:100%;box-sizing:border-box;resize:vertical;margin-block:.5rem}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}.messages{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:1rem;padding-block:1rem}article{padding:1rem;border-radius:12px;background:var(--background-color,#f3f4f6);max-width:95%;overflow-wrap:anywhere}.user{border-inline-start:3px solid #2563eb}.content{white-space:pre-wrap;margin-block:.5rem}small{overflow-wrap:anywhere}.error{color:#b91c1c}@media(max-width:600px){.chat{padding:1rem}header,.footer{align-items:flex-start;flex-direction:column}.controls,select{width:100%}}
 
 .chat-header{margin-bottom:1.15rem}
-.chat--compact{padding:.65rem;margin:0;border:none}
+.chat--compact{padding:0;margin:0;border:0;background:transparent}
+.chat--compact .chat-eyebrow{display:none}
+.chat--compact .chat-header{margin-block-end:.6rem}
+.chat--compact .chat-header p{display:none}
+.chat--compact .chat-routing{border-radius:var(--nd-radius-md)}
+.chat--compact :is(select,textarea,.chat-header button){
+  background:var(--nd-surface-elevated,var(--nd-surface));border-color:var(--nd-border);color:var(--nd-text);
+}
+.chat--compact :is(button,select){min-height:44px}
+.chat--compact form button[type=submit]{background:var(--nd-primary);color:var(--nd-primary-contrast);border-color:var(--nd-primary)}
+.chat--compact .messages article{background:var(--nd-bg-subtle);border-radius:var(--nd-radius-md)}
+.chat--compact .messages .user{border-inline-start-color:var(--nd-primary)}
+.chat--compact .privacy-key button{min-height:36px}
+.chat--compact .footer small{color:var(--nd-text-muted);opacity:1}
+
 .chat--compact .chat-routing{padding:.65rem}
 .chat--compact .chat-header{gap:.55rem;align-items:flex-start}
 .chat--compact .chat-header h2{font-size:1.08rem}
