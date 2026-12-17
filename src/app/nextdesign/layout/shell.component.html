@@ -429,7 +429,7 @@
     }
 
     <!-- Main Content Viewport -->
-    <main id="nd-main-content" class="nd-main" tabindex="-1">
+    <main id="nd-main-content" class="nd-main" tabindex="-1" [attr.aria-label]="'nav.home' | t">
       @if (canOpenHumanAi() || (!fullWorkspace() && auth.authenticated())) {
         <details class="nd-work-area-tools">
           <summary id="nd-workspace-tools-toggle" class="nd-btn nd-btn--ghost nd-btn--sm">
