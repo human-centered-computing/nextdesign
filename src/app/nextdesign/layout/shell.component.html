@@ -285,14 +285,14 @@
       <!-- Global Controls: Language Combobox + Notices + NextID Entry -->
       <div class="nd-topbar__end">
         @if (auth.authenticated()) {
-          <button id="workspace-tools-top-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--icon nd-humanai-toggle"
+          <button id="workspace-tools-top-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--icon nd-panel-toggle"
             [attr.aria-label]="workspaceToolsLabel()" [title]="workspaceToolsLabel()" aria-controls="workspace-tools-panel"
             [attr.aria-expanded]="panelVisible('tools')" (click)="toggleTools($event)">
             <ng-container [ngTemplateOutlet]="workspaceToolsIcon" />
           </button>
         }
         @if (canOpenHumanAi()) {
-          <button id="nexthumanai-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--icon nd-humanai-toggle"
+          <button id="nexthumanai-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--icon nd-panel-toggle"
             aria-label="NextHumanAI" title="NextHumanAI" aria-controls="nexthumanai-panel"
             [attr.aria-expanded]="panelVisible('humanAi')" (click)="toggleHumanAi($event)">
             <svg aria-hidden="true" class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3ZM19 14v6m-3-3h6M5 3v4M3 5h4"/></svg>
@@ -330,7 +330,7 @@
 
         <button
           type="button"
-          class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm nd-notify-btn"
+          class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm nd-notify-btn nd-panel-toggle"
           id="workspace-notifications-toggle"
           (click)="openNotifications($event)"
           aria-controls="workspace-notices"
@@ -345,7 +345,7 @@
         @if (canReadMessages()) {
           <button
             type="button"
-            class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm nd-notify-btn nd-message-btn"
+            class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm nd-notify-btn nd-message-btn nd-panel-toggle"
             id="workspace-messages-toggle"
             (click)="openMessages($event)"
             aria-controls="workspace-messages"
@@ -465,7 +465,7 @@
               }
             </nav>
             @if (showWorkspaceToolsButton()) {
-              <button id="nd-workspace-tools-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--sm nd-humanai-toggle"
+              <button id="nd-workspace-tools-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--sm nd-panel-toggle"
                 aria-controls="workspace-tools-panel" [attr.aria-expanded]="panelVisible('tools')" (click)="toggleTools($event)">
                 <ng-container [ngTemplateOutlet]="workspaceToolsIcon" />
                 {{ workspaceToolsLabel() }}

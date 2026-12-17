@@ -276,10 +276,10 @@
   display:inline-flex;align-items:center;min-height:44px;gap:.45rem;
   border:1px solid var(--nd-border,currentColor)
 }
-.nd-humanai-toggle{flex:none}
-.nd-humanai-toggle[aria-expanded='true']{
-  background:var(--nd-bg-subtle,Canvas);
-  color:var(--nd-primary,#08777a);
+.nd-panel-toggle{flex:none}
+.nd-panel-toggle[aria-expanded='true']{
+  background:var(--nd-primary-soft,var(--nd-bg-subtle,Canvas));
+  color:var(--nd-primary);
   box-shadow:inset 0 0 0 1px currentColor;
 }
 .nd-workspace-dock[hidden]{display:none}
