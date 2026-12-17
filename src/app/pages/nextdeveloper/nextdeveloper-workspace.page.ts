@@ -167,16 +167,18 @@ export class NextDeveloperWorkspacePage {
  readonly canTestAI=computed(()=>this.auth.hasPermission('nextai.create'));
  readonly demoPrompt='7 + 5 sonucunu rakam olarak yaz';
  async testProvider(routeId:string){
+  const route=this.toolRows().find(row=>row.routeId===routeId&&row.enabled);
   if(this.selectedTool()?.id!=='nextai'||!this.canTestAI()||this.demoState()==='running'||
-   !this.toolRows().some(row=>row.routeId===routeId&&row.enabled))return;
+   !route?.testClassification||!route.connectionId||!route.detail)return;
   const revision=this.toolRevision;
   this.demoResult.set(null);this.demoState.set('running');
   try{
-   const response=await firstValueFrom(this.http.post<{text?:unknown}>(PROVIDER_CATALOG+'/'+encodeURIComponent(routeId)+'/generate',{
-    module:'NextDeveloper',purpose:'User-triggered synthetic provider test',dataClassification:'PUBLIC',text:this.demoPrompt,maxOutputTokens:32
+   const response=await firstValueFrom(this.http.post<{text?:unknown;modelId?:unknown;connectionId?:unknown;fallbackUsed?:boolean}>(PROVIDER_CATALOG+'/'+encodeURIComponent(routeId)+'/generate',{
+    module:'NextDeveloper',purpose:'User-triggered synthetic provider test',dataClassification:route.testClassification,text:this.demoPrompt,maxOutputTokens:32
    },this.req()).pipe(timeout(25000)));
    if(revision!==this.toolRevision)return;
-   if(typeof response?.text!=='string'||!response.text.trim())throw new Error('invalid_generation_result');
+   if(typeof response?.text!=='string'||!response.text.trim()||response.modelId!==route.detail||
+      response.connectionId!==route.connectionId||response.fallbackUsed!==false)throw new Error('invalid_generation_result');
    const answer=response.text.trim();
    this.demoResult.set({text:answer.slice(0,1000),matches:answer==='12'});this.demoState.set('idle');
   }catch{

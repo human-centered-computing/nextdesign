@@ -220,7 +220,7 @@
                 @for(row of toolRows();track $index){
                   <li><strong>{{row.title}}</strong> @if(row.detail){ · {{row.detail}} }
                     @if(row.enabled!==undefined){ · {{row.enabled?(tr()?'Katalogda etkin':'Enabled in catalog'):(tr()?'Devre dışı':'Disabled')}} }
-                    @if(row.routeId && row.enabled && canTestAI()){
+                    @if(row.routeId && row.enabled && row.connectionId && row.testClassification && canTestAI()){
                       <button type="button" class="nd-btn nd-btn--soft" [disabled]="demoState()==='running'" (click)="testProvider(row.routeId)">{{tr()?'Sentetik testi gönder':'Send synthetic test'}}</button>
                     }
                   </li>
@@ -228,7 +228,7 @@
               </ul>
             }
             @if(tool.id==='nextai' && canTestAI() && toolState()==='ready'){
-              <p class="meta">{{tr()?'Test yalnız şu açık örneği gönderir:':'The test sends only this public example:'}} {{demoPrompt}}</p>
+              <p class="meta">{{tr()?'Test, seçili modelin veri sınıfıyla yalnız şu örneği gönderir:':'The test sends only this example using the data class of the selected model:'}} {{demoPrompt}}</p>
               @if(demoState()==='running'){<p role="status">{{tr()?'Model yanıtı bekleniyor…':'Waiting for the model…'}}</p>}
               @if(demoState()==='failed'){<p role="status">{{tr()?'Model yanıtı doğrulanamadı.':'No model response could be verified.'}}</p>}
               @if(demoResult();as result){<p role="status">{{result.text}} · {{result.matches?(tr()?'Beklenen sonuç':'Expected result'):(tr()?'Beklenen sonuç: 12':'Expected result: 12')}}</p>}
