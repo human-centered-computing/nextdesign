@@ -1,4 +1,4 @@
-import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom, timeout } from 'rxjs';
@@ -15,6 +15,10 @@ export interface RoadmapAnalysisReference {
 }
 
 export const ROADMAP_ANALYSIS_URL='/api/nextdeveloper/roadmap/analysis-references';
+export function roadmapAnalysisFailure(error:unknown):'auth'|'unavailable' {
+  const status=typeof error==='object'&&error!==null&&'status' in error?error.status:undefined;
+  return status===401||status===403?'auth':'unavailable';
+}
 export function verifiedRoadmapReferences(value:unknown):RoadmapAnalysisReference[] | null {
   if(!Array.isArray(value)||value.length>50)return null;
   const refs=new Map<string,RoadmapAnalysisReference>();
@@ -71,6 +75,6 @@ export class RoadmapAnalysisReferencesComponent {
     const data=verifiedRoadmapReferences(raw);
     if(!data){this.state.set('unavailable');return;}
     this.rows.set(data);this.state.set('ready');
-  }catch(e){const status=e instanceof HttpErrorResponse?e.status:0;this.state.set(status===401||status===403?'auth':'unavailable');}
+  }catch(error){this.state.set(roadmapAnalysisFailure(error));}
  }
 }
