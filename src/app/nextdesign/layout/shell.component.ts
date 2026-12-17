@@ -34,6 +34,26 @@ const WORKSPACE_SIZE_COPY:Record<string,readonly [string,string,string]>={
  fr:['Se concentrer sur l’espace de travail','Quitter le mode concentration','Ne pas déranger est actif · Échap pour quitter'],
  ru:['Сосредоточиться на рабочей области','Выйти из режима фокуса','Не беспокоить включено · Esc для выхода']
 };
+type WorkspaceSection = { path: string; fragment?: string; permission: string; tr: string; en: string };
+const WORKSPACE_SECTIONS: Readonly<Record<string, readonly WorkspaceSection[]>> = {
+  nextdesign: [
+    { path: 'nextdesign', fragment: 'preview-title', permission: 'nextdesign.view', tr: 'Yerleşim ve önizleme', en: 'Layout and preview' },
+    { path: 'nextdesign', fragment: 'design-assistant-title', permission: 'nextdesign.view', tr: 'Tasarım asistanı', en: 'Design assistant' },
+  ],
+  nextai: [
+    { path: 'nextai', fragment: 'nextai-connection-settings', permission: 'nextai.view', tr: 'Bağlantı ayarları', en: 'Connection settings' },
+  ],
+  nextagora: [
+    { path: 'nextagora/discussions/human-centered-transformation-ai-software-development', permission: 'nextagora.view', tr: 'Araştırma tartışması', en: 'Research discussion' },
+  ],
+  nextdeveloper: [
+    { path: 'nextdeveloper/alt-calisma', permission: 'nextdeveloper.view', tr: 'Proje çalışma alanı', en: 'Project workspace' },
+    { path: 'nextdeveloper/docs', permission: 'nextdeveloper.view', tr: 'Geliştirici belgeleri', en: 'Developer guides' },
+  ],
+  nextmonitor: [
+    { path: 'nextmonitor/storage', permission: 'nextstorage.view', tr: 'Depolama durumu', en: 'Storage status' },
+  ],
+};
 @Component({
   selector: 'nd-shell',
   standalone: true,
@@ -252,6 +272,16 @@ export class ShellComponent {
     return this.catalog.findById(seg) ?? (seg === 'nextdesign'
       ? { id: 'nextdesign', name: 'NextDesign', route: '/nextdesign', icon: 'ND', sectionKey: 'nav.section.analysis' }
       : null);
+  });
+
+  readonly workspaceSections = computed(() => {
+    const module = this.activeModule();
+    if (!module || !this.auth.authenticated()) return [];
+    const lang = this.i18n.lang() === 'tr' ? 'tr' : 'en';
+    const configured = this.router.config?.find(route => route.component === ShellComponent)?.children ?? [];
+    return (WORKSPACE_SECTIONS[module.id] ?? [])
+      .filter(item => configured.some(route => route.path === item.path) && this.auth.hasPermission(item.permission))
+      .map(item => ({ route: '/' + item.path, fragment: item.fragment, label: item[lang] }));
   });
 
   readonly footerModuleId = computed(() => {

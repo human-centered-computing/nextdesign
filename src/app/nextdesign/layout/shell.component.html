@@ -102,7 +102,7 @@
               routerLinkActive="nd-nav-item--active"
               class="nd-nav-item"
               [matTooltip]="theme.sidebarCollapsed() ? ('nav.home' | t) : ('nav.hint.home' | t)"
-              [attr.aria-label]="'nav.home' | t"
+              [attr.aria-label]="'status.workspace' | t"
               matTooltipPosition="after" matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350"
             >
               <span class="nd-nav-item__badge nd-nav-item__badge--home" aria-hidden="true"><nd-module-icon module="nextlife" /></span>
@@ -436,12 +436,21 @@
     }
 
     <!-- Main Content Viewport -->
-    <main id="nd-main-content" class="nd-main" tabindex="-1" [attr.aria-label]="'nav.home' | t">
+    <main id="nd-main-content" class="nd-main" tabindex="-1" [attr.aria-label]="'status.workspace' | t">
       @if (auth.authenticated()) {
         <header class="nd-work-area-header">
           <p class="nd-work-area-module"><bdi>{{ activeModule()?.name || 'NextLife' }}</bdi></p>
-          <div class="nd-work-area-tools" role="group" [attr.aria-label]="'nav.home' | t">
-            <span class="nd-work-area-caption">{{ 'nav.home' | t }}</span>
+          <div class="nd-work-area-tools" role="group" [attr.aria-label]="'status.workspace' | t">
+            <nav class="nd-module-work-menu" [attr.aria-label]="'status.workspace' | t">
+              <span class="nd-work-area-caption">{{ 'status.workspace' | t }}</span>
+              @if (activeModule(); as module) {
+                <a class="nd-btn nd-btn--ghost nd-btn--sm" [attr.href]="moduleMenuHref(module.id, module.route)"
+                  (click)="navigateModuleMenu($event, module.id, module.route)">{{ i18n.lang() === 'tr' ? 'Genel Bakış' : 'Overview' }}</a>
+              }
+              @for (section of workspaceSections(); track section.route + (section.fragment || '')) {
+                <a class="nd-btn nd-btn--ghost nd-btn--sm" [routerLink]="section.route" [fragment]="section.fragment">{{ section.label }}</a>
+              }
+            </nav>
           <button id="nd-workspace-tools-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--sm nd-humanai-toggle"
             aria-controls="workspace-tools-panel" [attr.aria-expanded]="toolsOpen()" (click)="toggleTools($event)">
             <ng-container [ngTemplateOutlet]="workspaceToolsIcon" />
