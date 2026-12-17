@@ -94,10 +94,14 @@ export class ShellComponent {
   readonly canOpenHumanAi = computed(() => this.auth.authenticated() &&
     (this.auth.hasPermission('nextai.view') || this.auth.hasPermission('nextai.create')));
   readonly menuOnRight = computed(() => (this.theme.sidebarPosition() === 'end') !== (this.i18n.dir() === 'rtl'));
-  readonly sharedPanelMenuInset = computed(() => {
-    if (this.fullWorkspace() || (this.theme.sharedPanelSide() === 'right') !== this.menuOnRight()) return null;
+  readonly activeDockSide = computed(() =>
+    this.theme.panelSide(this.toolsOpen() ? 'tools' : 'humanAi'));
+
+  sharedPanelMenuInset(side = this.theme.sharedPanelSide()): 'expanded' | 'collapsed' | null {
+    if (this.fullWorkspace() || (side === 'right') !== this.menuOnRight()) return null;
     return this.theme.sidebarCollapsed() ? 'collapsed' : 'expanded';
-  });
+  }
+
   readonly humanAiOpen = signal(typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1150px)').matches);
   readonly humanAiActivated = signal(this.humanAiOpen());
   readonly humanAiWorkspace = computed(() => {

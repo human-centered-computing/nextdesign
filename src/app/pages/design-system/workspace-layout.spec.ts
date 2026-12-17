@@ -87,6 +87,32 @@ describe('NextDesign Home layout editor', () => {
     expect(theme.sharedPanelSide()).toBe('right');
   });
 
+  it('previews, persists and clears each panel override separately', () => {
+    const f=TestBed.createComponent(NextDesignPageComponent);
+    f.detectChanges();
+    const root=f.nativeElement as HTMLElement;
+    const theme=TestBed.inject(ThemeService);
+    const set=(id:string,value:string)=>{
+      const select=root.querySelector<HTMLSelectElement>('#position-'+id)!;
+      select.value=value; select.dispatchEvent(new Event('change')); f.detectChanges();
+    };
+    set('tools','left');
+    expect(theme.panelSide('tools')).toBe('left');
+    expect(theme.panelSide('humanAi')).toBe('right');
+    const preview=root.querySelector('.placement-preview')!;
+    expect(preview.classList.contains('dock-right')).toBe(false);
+    set('messages','left');
+    set('notifications','right');
+    const saved=JSON.parse(localStorage.getItem('nd_theme_preferences_v3')!);
+    expect(saved.panelSides).toEqual({tools:'left',messages:'left',notifications:'right'});
+    expect(preview.classList.contains('dock-right')).toBe(true);
+    set('tools','default');
+    expect(theme.panelSide('tools')).toBe('right');
+    expect(theme.panelSide('messages')).toBe('left');
+    theme.resetDefaults();
+    expect(theme.panelSides()).toEqual({});
+  });
+
   it('keeps an AI proposal and appearance change separate from direct layout selection', () => {
     const f=TestBed.createComponent(NextDesignPageComponent);
     f.detectChanges();

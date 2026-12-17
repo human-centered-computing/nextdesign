@@ -14,7 +14,8 @@
   [class.nd-shell--full-workspace]="fullWorkspace()"
   [class.nd-shell--collapsed]="theme.sidebarCollapsed()"
   [class.nd-shell--menu-right]="menuOnRight()"
-  [class.nd-shell--panel-left]="theme.sharedPanelSide() === 'left'"
+  [class.nd-shell--panel-left]="activeDockSide() === 'left'"
+  [class.nd-shell--tools-left]="theme.panelSide('tools') === 'left'"
   [class.nd-shell--mobile-open]="theme.mobileSidebarOpen()"
 >
   @if (theme.mobileSidebarOpen()) {
@@ -568,8 +569,8 @@
 <!-- Activity & Notices Slide Drawer -->
 <nd-slide-drawer id="workspace-notices"
   [open]="!fullWorkspace() && activityDrawerOpen()"
-  [side]="theme.sharedPanelSide()"
-  [menuInset]="sharedPanelMenuInset()"
+  [side]="theme.panelSide('notifications')"
+  [menuInset]="sharedPanelMenuInset(theme.panelSide('notifications'))"
   [title]="'topbar.notifications' | t"
   [subtitle]="catalog.institution()"
   (closed)="activityDrawerOpen.set(false)"
@@ -581,8 +582,8 @@
 @if (canReadMessages()) {
   <nd-slide-drawer id="workspace-messages"
     [open]="!fullWorkspace() && messageDrawerOpen()"
-    [side]="theme.sharedPanelSide()"
-    [menuInset]="sharedPanelMenuInset()"
+    [side]="theme.panelSide('messages')"
+    [menuInset]="sharedPanelMenuInset(theme.panelSide('messages'))"
     [title]="messageCopy()[1]"
     [subtitle]="catalog.institution()"
     [closeLabel]="messageCopy()[2]"

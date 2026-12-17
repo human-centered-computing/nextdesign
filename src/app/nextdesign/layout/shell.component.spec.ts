@@ -23,13 +23,14 @@ describe('module context across contribution and result pages',()=>{
   const menu=signal<"start"|"end">("start");
   const panel=signal<"left"|"right">("right");
   const collapsed=signal(false);
+  const toolsPanel=signal<"left"|"right">("left");
   const admin=signal(false);
   const active=signal<ReadonlySet<string>>(new Set());
   const authUrl=signal("http://nextlife.localhost/id/");
   const realm=signal("nextlife");
   TestBed.configureTestingModule({imports:[ShellComponent],providers:[
    {provide:Router,useValue:{url:'/nextai',events:routerEvents,navigateByUrl}},
-   {provide:ThemeService,useValue:{setMobileSidebarOpen:vi.fn(),sidebarPosition:menu,sharedPanelSide:panel,sidebarCollapsed:collapsed}},{provide:I18nService,useValue:{lang,dir:()=> "ltr"}},
+   {provide:ThemeService,useValue:{setMobileSidebarOpen:vi.fn(),sidebarPosition:menu,sharedPanelSide:panel,sidebarCollapsed:collapsed,panelSide:(id:string)=>id==="tools"?toolsPanel():panel()}},{provide:I18nService,useValue:{lang,dir:()=> "ltr"}},
    {provide:ModuleCatalogService,useValue:{confirmedActiveModules:active,findById:(id:string)=>['nextai','nextvoice'].includes(id)?{id,name:id,route:'/'+id,icon:id==='nextvoice'?'VC':'AI',sectionKey:'nav.section.analysis'}:undefined}},
    {provide:AuthSessionService,useValue:{authenticated:signedIn,authUrl,realm,hasPermission:(permission:string)=>["nextlife.admin","nextdesign.view"].includes(permission) ? admin() : permission==="nextmessage.view" ? messagePermission() : permission==="nextai.view" && aiPermission()}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
    {provide:NextNotifyService,useValue:{unread:signal(0)}}
@@ -65,12 +66,15 @@ describe('module context across contribution and result pages',()=>{
   menu.set('start');
   expect(shell.sharedPanelMenuInset()).toBe('collapsed');
   expect(shell.humanAiOpen()).toBe(true);
+  panel.set('right');
   shell.toggleTools();
   expect(shell.toolsOpen()).toBe(true);
+  expect(shell.activeDockSide()).toBe('left');
   expect(shell.humanAiOpen()).toBe(false);
   shell.toggleHumanAi();
   expect(shell.toolsOpen()).toBe(false);
   expect(shell.humanAiOpen()).toBe(true);
+  expect(shell.activeDockSide()).toBe('right');
   shell.closeHumanAi();
   expect(shell.humanAiOpen()).toBe(false);
   expect(shell.humanAiActivated()).toBe(true);

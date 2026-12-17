@@ -1,6 +1,6 @@
 import { WORKSPACE_CONSOLE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_NAMES } from '../../../../../src/app/pages/home/workspace.copy';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, DestroyRef } from '@angular/core';
-import { NdBrandPreset, NdColorMode, NdPanelSide, NdWorkspaceLayout, ThemeService, TWILIGHT_LABEL, WORKSPACE_LAYOUTS } from '../../../../../src/app/nextdesign/services/theme.service';
+import { NdBrandPreset, NdColorMode, NdPanelSide, NdWorkspaceLayout, NdWorkspacePanelId, ThemeService, TWILIGHT_LABEL, WORKSPACE_LAYOUTS, WORKSPACE_PANEL_IDS } from '../../../../../src/app/nextdesign/services/theme.service';
 import { makeDesignPrompt, parseDesignPatch, suggestDesignPatch } from './design-exchange';
 import { Router, RouterLink } from '@angular/router';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -53,14 +53,14 @@ const DESCRIPTION_PREVIEW = {
 };
 const OPEN_HOME = {tr:'Çalışma Alanım’ı aç',en:'Open My Workspace',de:'Meinen Arbeitsbereich öffnen',ar:'افتح مساحة عملي',ku:'Qada Karê Min veke',es:'Abrir Mi espacio de trabajo',ja:'マイワークスペースを開く','zh-CN':'打开我的工作区'} as const;
 const COMMON_PANEL = {
-  tr:['Ortak panel konumu','NextHumanAI, Bildirimler ve Mesajlar bu tarafı kullanır.'],
-  en:['Shared panel position','NextHumanAI, Notifications and Messages use this side.'],
-  de:['Position des gemeinsamen Panels','NextHumanAI, Benachrichtigungen und Nachrichten verwenden diese Seite.'],
-  ar:['موضع اللوحة المشتركة','يستخدم NextHumanAI والإشعارات والرسائل هذا الجانب.'],
-  ku:['Cihê panela hevpar','NextHumanAI, agahdarî û peyam vê aliyê bi kar tînin.'],
-  es:['Posición del panel compartido','NextHumanAI, las notificaciones y los mensajes usan este lado.'],
-  ja:['共通パネルの位置','NextHumanAI、通知、メッセージがこの側に表示されます。'],
-  'zh-CN':['共享面板位置','NextHumanAI、通知和消息显示在这一侧。'],
+  tr:['Ortak panel konumu','Ayrı konum seçilmeyen paneller bu tarafı kullanır.','Panel bazında konum','Varsayılan','Araçlar','NextHumanAI','Bildirimler','Mesajlar','Önizlenecek panel'],
+  en:['Shared panel position','Panels without an override use this side.','Individual panel positions','Default','Tools','NextHumanAI','Notifications','Messages','Preview panel'],
+  de:['Gemeinsame Panelposition','Panels ohne eigene Einstellung verwenden diese Seite.','Einzelne Panelpositionen','Standard','Werkzeuge','NextHumanAI','Benachrichtigungen','Nachrichten','Vorschau'],
+  ar:['موضع اللوحات الافتراضي','تستخدم هذه الجهة اللوحات التي لا تملك إعداداً خاصاً.','موضع كل لوحة','الافتراضي','الأدوات','NextHumanAI','الإشعارات','الرسائل','معاينة لوحة'],
+  ku:['Cihê panela hevpar','Panelên bê mîhengên taybet vê aliyê bi kar tînin.','Cihê her panelê','Berêxwe','Amûr','NextHumanAI','Agahdarî','Peyam','Pêşdîtina panelê'],
+  es:['Posición común','Los paneles sin ajuste propio usan este lado.','Posición de cada panel','Predeterminado','Herramientas','NextHumanAI','Notificaciones','Mensajes','Vista previa del panel'],
+  ja:['共通パネルの位置','個別設定のないパネルにはこの位置が適用されます。','パネルごとの位置','既定','ツール','NextHumanAI','通知','メッセージ','プレビューするパネル'],
+  'zh-CN':['共享面板位置','未单独设置的面板使用这一侧。','各面板位置','默认','工具','NextHumanAI','通知','消息','预览面板'],
 } as const;
 const COPY = {
   tr: ['Çalışma alanın, senin düzenin.', 'Paneli ve görünümü dene. Bir yerleşim seçtiğinde Çalışma Alanım hemen güncellenir.', 'Çalışma alanına dön', 'Canlı önizleme', 'Menü konumu', 'Sol', 'Sağ', 'Görünüm', 'Gündüz', 'Gece', 'Çalışma alanı', 'Panel'],
@@ -119,11 +119,12 @@ const DESIGN_ASSISTANT = {
       <section class="bench" aria-labelledby="preview-title">
         <div class="stage">
           <h2 id="preview-title" tabindex="-1"><span aria-hidden="true"></span>{{ copy()[3] }}: {{ workspaceName() }}</h2>
-          <div class="mock home-preview" [attr.data-home-layout]="layout()" [class.panel-right]="side() === 'right'">
+          <div class="mock home-preview placement-preview" [attr.data-home-layout]="layout()" [class.panel-right]="side() === 'right'" [class.dock-right]="previewDockSide() === 'right'">
             <div class="mock-top"><strong>NextLife <span aria-hidden="true">/</span> {{ workspaceName() }}</strong></div>
             <div class="mock-body">
-              <div class="mock-panel"><strong>{{ copy()[11] }}</strong><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
-              <div class="mock-work">
+              <div class="mock-panel" dir="auto"><strong>{{ copy()[4] }}</strong><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
+              <div class="mock-dock" dir="auto"><strong>{{ panelName(previewPanel()) }}</strong><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
+              <div class="mock-work" dir="auto">
                 <p class="mock-entry">{{ homeLabels()[0] }}</p>
                 <div class="mock-personal nd-home-layout-work">
                   <div class="mock-section"><b aria-hidden="true">01</b><strong>{{ homeLabels()[1] }}</strong><small>{{ homeLabels()[5] }}</small></div>
@@ -154,6 +155,25 @@ const DESIGN_ASSISTANT = {
               <label><input type="radio" name="shared-panel-side" value="left" [checked]="sharedPanelSide() === 'left'" (change)="choosePanelSide('left')"><span aria-hidden="true">◧</span>{{ copy()[5] }}</label>
               <label><input type="radio" name="shared-panel-side" value="right" [checked]="sharedPanelSide() === 'right'" (change)="choosePanelSide('right')"><span aria-hidden="true">◨</span>{{ copy()[6] }}</label>
             </div>
+          </fieldset>
+          <fieldset class="panel-placement-settings">
+            <legend>{{ commonPanelCopy()[2] }}</legend>
+            @for (id of panelIds; track id) {
+              <label class="panel-placement-option" [attr.for]="'position-' + id">
+                <span>{{ panelName(id) }}</span>
+                <select [id]="'position-' + id" [value]="panelOverride(id)" (focus)="previewPanel.set(id)" (change)="setPanelOverride(id,$event)">
+                  <option value="default">{{ commonPanelCopy()[3] }}</option>
+                  <option value="left">{{ copy()[5] }}</option>
+                  <option value="right">{{ copy()[6] }}</option>
+                </select>
+              </label>
+            }
+            <label class="panel-placement-option panel-preview-picker" for="preview-panel-choice">
+              <span>{{ commonPanelCopy()[8] }}</span>
+              <select id="preview-panel-choice" [value]="previewPanel()" (change)="selectPanelPreview($event)">
+                @for (id of panelIds; track id) { <option [value]="id">{{ panelName(id) }}</option> }
+              </select>
+            </label>
           </fieldset>
           <fieldset><legend>{{ copy()[7] }}</legend>
             <div class="choices">
@@ -301,6 +321,33 @@ export class NextDesignPageComponent {
   readonly applied = signal(false);
   readonly paletteHue = computed(() => this.previewBrand() === 'custom' ? this.design.customPrimary() : this.design.brandPresets.find(preset => preset.id === this.previewBrand())?.swatchPrimary ?? '#087f86');
   readonly applyCopy = computed(() => APPLY[this.i18n.language()]);
+  readonly panelIds = WORKSPACE_PANEL_IDS;
+  readonly previewPanel = signal<NdWorkspacePanelId>('tools');
+  readonly previewDockSide = computed(() => this.design.panelSide(this.previewPanel()));
+
+  panelName(id: NdWorkspacePanelId): string {
+    return this.commonPanelCopy()[4 + WORKSPACE_PANEL_IDS.indexOf(id)];
+  }
+
+  panelOverride(id: NdWorkspacePanelId): NdPanelSide | 'default' {
+    return this.design.panelSides()[id] ?? 'default';
+  }
+
+  selectPanelPreview(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    const id = WORKSPACE_PANEL_IDS.find((candidate) => candidate === value);
+    if (id) this.previewPanel.set(id);
+  }
+
+  setPanelOverride(id: NdWorkspacePanelId, event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    if (value !== 'default' && value !== 'left' && value !== 'right') return;
+    this.design.setPanelSide(id, value);
+    this.design.saveCurrentPreferences();
+    this.previewPanel.set(id);
+    this.applied.set(true);
+  }
+
   readonly commonPanelCopy = computed(() => COMMON_PANEL[this.i18n.language()]);
   readonly sharedPanelSide = computed(() => this.design.sharedPanelSide());
 
