@@ -19,13 +19,14 @@ describe('module context across contribution and result pages',()=>{
   const messagePermission=signal(false);
   const aiPermission=signal(false);
   const signedIn=signal(true);
+  const lang=signal<"tr" | "en">("tr");
   const admin=signal(false);
   const active=signal<ReadonlySet<string>>(new Set());
   const authUrl=signal("http://nextlife.localhost/id/");
   const realm=signal("nextlife");
   TestBed.configureTestingModule({imports:[ShellComponent],providers:[
    {provide:Router,useValue:{url:'/nextai',events:routerEvents,navigateByUrl}},
-   {provide:ThemeService,useValue:{setMobileSidebarOpen:vi.fn()}},{provide:I18nService,useValue:{}},
+   {provide:ThemeService,useValue:{setMobileSidebarOpen:vi.fn()}},{provide:I18nService,useValue:{lang}},
    {provide:ModuleCatalogService,useValue:{confirmedActiveModules:active,findById:(id:string)=>['nextai','nextvoice'].includes(id)?{id,name:id,route:'/'+id,icon:id==='nextvoice'?'VC':'AI',sectionKey:'nav.section.analysis'}:undefined}},
    {provide:AuthSessionService,useValue:{authenticated:signedIn,authUrl,realm,hasPermission:(permission:string)=>["nextlife.admin","nextdesign.view"].includes(permission) ? admin() : permission==="nextmessage.view" ? messagePermission() : permission==="nextai.view" && aiPermission()}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
    {provide:NextNotifyService,useValue:{unread:signal(0)}}
@@ -40,6 +41,17 @@ describe('module context across contribution and result pages',()=>{
   expect(shell.humanAiOpen()).toBe(true);
   expect(shell.humanAiActivated()).toBe(true);
   shell.currentPath.set('/nextvoice');
+  expect(shell.humanAiOpen()).toBe(true);
+  expect(shell.humanAiWorkspace().title).toBe('nextvoice');
+  shell.currentPath.set('/nextagora/discussions/example?private=not-shared');
+  expect(shell.humanAiWorkspace().title).toBe('Tartışmalar');
+  expect(JSON.stringify(shell.humanAiWorkspace())).not.toContain('not-shared');
+  shell.currentPath.set('/nextagora/human-centered-universe/read/?draft=not-shared');
+  expect(shell.humanAiWorkspace().title).toBe('Kitap Okuma');
+  shell.currentPath.set('/nextagora/human-centered-universe/write');
+  expect(shell.humanAiWorkspace().title).toBe('Kitap Yazma');
+  lang.set('en');
+  expect(shell.humanAiWorkspace().title).toBe('Book Writing');
   expect(shell.humanAiOpen()).toBe(true);
   shell.closeHumanAi();
   expect(shell.humanAiOpen()).toBe(false);

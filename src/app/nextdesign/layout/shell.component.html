@@ -435,11 +435,21 @@
       <aside id="nexthumanai-panel" class="nd-humanai-panel" aria-labelledby="nexthumanai-heading"
         [hidden]="!humanAiOpen()">
         <header class="nd-humanai-panel__header">
-          <h2 id="nexthumanai-heading" tabindex="-1">NextHumanAI</h2>
+          <h2 id="nexthumanai-heading" tabindex="-1">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor"
+              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/>
+            </svg>
+            NextHumanAI
+          </h2>
           <button type="button" class="nd-btn nd-btn--ghost nd-btn--icon"
             [attr.aria-label]="humanAiClose()" [title]="humanAiClose()" (click)="closeHumanAi()">×</button>
         </header>
-        <p class="nd-humanai-panel__note">{{humanAiWorkspace()}}</p>
+        <div class="nd-humanai-panel__context">
+          <p class="nd-humanai-panel__context-label">{{ humanAiContextLabel() }}: <bdi>{{ humanAiWorkspace().title }}</bdi></p>
+          <p class="nd-humanai-panel__hint">{{ humanAiWorkspace().hint }}</p>
+          <p class="nd-humanai-panel__note">{{ humanAiPrivacyNote() }}</p>
+        </div>
         @if (humanAiActivated()) {
           <app-ai-chat [compact]="true" (configureConnection)="showHumanAiConnectionSettings()" />
         }

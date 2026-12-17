@@ -73,9 +73,31 @@ export class ShellComponent {
     (this.auth.hasPermission('nextai.view') || this.auth.hasPermission('nextai.create')));
   readonly humanAiOpen = signal(typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1150px)').matches);
   readonly humanAiActivated = signal(this.humanAiOpen());
-  readonly humanAiWorkspace = computed(() =>
-    this.i18n.lang() === 'tr' ? 'Yalnızca burada yazdığın metin, sen gönderince paylaşılır.' :
-      'Only the text you enter here is shared, when you send it.');
+  readonly humanAiWorkspace = computed(() => {
+    const path = this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '');
+    const turkish = this.i18n.lang() === 'tr';
+    if (path === '/nextagora/human-centered-universe/read') {
+      return turkish ? { title: 'Kitap Okuma', hint: 'Bir bölüm hakkında soru sor. Okuduğun sayfa kendiliğinden paylaşılmaz.' }
+        : { title: 'Book Reading', hint: 'Ask about a chapter. The page you are reading is not shared automatically.' };
+    }
+    if (path === '/nextagora/human-centered-universe/write') {
+      return turkish ? { title: 'Kitap Yazma', hint: 'Tür, ton veya uzunluğu birkaç soruyla belirle. Özgün metnin değişmez.' }
+        : { title: 'Book Writing', hint: 'Explore genre, tone or length with a few questions. Your original text stays unchanged.' };
+    }
+    if (path === '/nextagora' || path.startsWith('/nextagora/discussions/')) {
+      return turkish ? { title: 'Tartışmalar', hint: 'Görüşünün gerekçesini netleştir veya başka bir bakıştan soru üret.' }
+        : { title: 'Discussions', hint: 'Clarify the reasoning behind your view or frame a question from another perspective.' };
+    }
+    const module = this.activeModule();
+    return turkish
+      ? { title: module && module.id !== 'nextlife' ? module.name : 'Çalışma Alanım', hint: 'Bir soruyla başla veya sıradaki adımı birlikte düşün.' }
+      : { title: module && module.id !== 'nextlife' ? module.name : 'My Workspace', hint: 'Start with a question or think through the next step together.' };
+  });
+  readonly humanAiContextLabel = computed(() => this.i18n.lang() === 'tr' ? 'Bağlam' : 'Context');
+  readonly humanAiPrivacyNote = computed(() => this.i18n.lang() === 'tr'
+    ? 'Açık ekrandan veri otomatik alınmaz. Burada yazdıkların, sen gönderdiğinde işlenir.'
+    : 'Nothing is taken automatically from the current screen. Text you enter here is processed when you send it.');
+
   readonly humanAiClose = computed(() => this.i18n.lang() === 'tr' ? 'NextHumanAI panelini kapat' : 'Close NextHumanAI panel');
 
   toggleHumanAi(): void {
