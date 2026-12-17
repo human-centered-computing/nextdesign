@@ -16,7 +16,7 @@ import { NextVoiceService, type FeedbackSummary } from '@platform/features/nextv
 import { I18nService as PlatformI18nService } from '@platform/core/i18n/i18n.service';
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
 
-import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_DAILY_LINES, WORKSPACE_CONSOLE_COPY, WORKSPACE_NAMES, WORKSPACE_LIVE_LINES } from './workspace.copy';
+import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_DAILY_LINES, WORKSPACE_CONSOLE_COPY, WORKSPACE_LIVE_LINES } from './workspace.copy';
 
 type CatalogFilter = 'active' | 'planned' | 'all';
 type SearchScope = 'operations' | 'following' | 'pinned' | 'directory';
@@ -29,16 +29,6 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="workspace-home" [attr.data-home-layout]="design.workspaceLayout()">
-    <div class="workspace-topline">
-      <p class="workspace-kicker">{{ workspaceName() }} <span aria-hidden="true">/</span> {{ todayDate() }}</p>
-      <div class="workspace-topline__actions">
-        @if (authorizedRoutes().has('/nextdesign')) {
-          <a routerLink="/nextdesign" class="nd-btn nd-btn--ghost">
-            <span aria-hidden="true">◈</span> {{ consoleCopy()[9] }}
-          </a>
-        }
-      </div>
-    </div>
     <section class="nd-card home-hero workspace-arrival" [attr.data-entry-tone]="dailyStatus().tone" aria-labelledby="workspace-entry-title">
       <div class="home-hero__body">
         <h1 class="home-hero__title workspace-day-line" id="workspace-entry-title"
@@ -388,7 +378,6 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
   styleUrl: './workspace.page.scss'
 })
 export class HomePageComponent {
-  readonly workspaceName = computed(() => WORKSPACE_NAMES[this.i18n.lang()]);
   readonly design = inject(ThemeService);
   readonly catalog = inject(ModuleCatalogService);
   readonly i18n = inject(I18nService);
@@ -466,8 +455,6 @@ export class HomePageComponent {
   searchFor(scope:SearchScope):string { return this.searches()[scope]; }
   setSearch(scope:SearchScope, value:string):void { this.searches.update(current => ({...current,[scope]:value})); }
   readonly todayCopy = computed(() => WORKSPACE_TODAY_COPY[this.i18n.lang()]);
-  readonly todayDate = computed(() => new Date(this.portalApi.healthSnapshot()?.checkedAt ?? Date.now())
-    .toLocaleDateString(this.i18n.lang(),{day:'numeric',month:'long',weekday:'long'}));
   private readonly routeParams = toSignal(inject(ActivatedRoute).queryParamMap);
   readonly sampleMessageMode = computed(() => {
     const mode = this.routeParams()?.get('messagePreview');

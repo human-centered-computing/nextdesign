@@ -22,7 +22,8 @@ describe('personal NextLife home', () => {
     const theme = TestBed.inject(ThemeService);
     f.detectChanges();
     const page = f.nativeElement.querySelector('.workspace-home');
-    expect(page.querySelector('.workspace-kicker').textContent).toContain('Çalışma Alanım');
+    expect(page.querySelector('[aria-labelledby=workspace-entry-title]')).toBeTruthy();
+    expect(page.querySelector('.workspace-topline')).toBeNull();
     const work = page.querySelector('.nd-home-layout-work');
     const directory = page.querySelector('#workspace-tools');
     for (const id of ['atelier', 'reading', 'control', 'forum', 'horizon'] as const) {

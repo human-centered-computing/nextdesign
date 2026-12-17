@@ -441,12 +441,22 @@
     <!-- Main Content Viewport -->
     <main id="nd-main-content" class="nd-main" tabindex="-1" [attr.aria-label]="'status.workspace' | t">
       @if (auth.authenticated()) {
-        <header class="nd-work-area-header">
-          <p class="nd-work-area-module"><bdi>{{ activeModule()?.name || 'NextLife' }}</bdi></p>
+        <header class="nd-work-area-header" [class.nd-work-area-header--module]="!showWorkspaceToolsButton()">
+          <div class="nd-work-area-identity">
+            <p class="nd-work-area-module"><bdi>{{ showWorkspaceToolsButton() ? homeWorkspaceName() : (activeModule()?.name || 'NextLife') }}</bdi>@if (!showWorkspaceToolsButton()) {<span aria-hidden="true">:</span>}</p>
+            @if (showWorkspaceToolsButton()) {
+              <span class="nd-work-area-date">{{ homeDate() }}</span>
+            }
+          </div>
           <div class="nd-work-area-tools" role="group" [attr.aria-label]="'status.workspace' | t">
             <nav class="nd-module-work-menu" [attr.aria-label]="'status.workspace' | t">
-              <span class="nd-work-area-caption">{{ 'status.workspace' | t }}</span>
-              @if (activeModule(); as module) {
+              @if (showWorkspaceToolsButton()) {
+                <a routerLink="/home" fragment="workspace-following" class="nd-btn nd-btn--ghost nd-btn--sm">{{ i18n.lang() === 'tr' ? 'Takip ettiklerin' : 'Following' }}</a>
+                <a routerLink="/home" fragment="workspace-tools" class="nd-btn nd-btn--ghost nd-btn--sm">{{ messageCopy()[0] }}</a>
+                @if (showCoreDesign()) {
+                  <a routerLink="/nextdesign" class="nd-btn nd-btn--ghost nd-btn--sm"><span aria-hidden="true">◈</span> {{ messageCopy()[9] }}</a>
+                }
+              } @else if (activeModule(); as module) {
                 <a class="nd-btn nd-btn--ghost nd-btn--sm" [attr.href]="moduleMenuHref(module.id, module.route)"
                   (click)="navigateModuleMenu($event, module.id, module.route)">{{ i18n.lang() === 'tr' ? 'Genel Bakış' : 'Overview' }}</a>
               }

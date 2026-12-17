@@ -4,7 +4,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { WorkspaceFocusService } from '../services/workspace-focus.service';
 import { nextIdAccountUrl } from '@platform/core/config/app-config';
 import { MESSAGE_PREVIEW, messagePreview } from '../services/message-preview';
-import { WORKSPACE_CONSOLE_COPY } from '../../pages/home/workspace.copy';
+import { WORKSPACE_CONSOLE_COPY, WORKSPACE_NAMES } from '../../pages/home/workspace.copy';
 import { BrandWordmarkComponent } from '@platform/shared/ui/brand/brand-wordmark.component';
 import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.service';
 import { NotificationDrawerComponent } from '@platform/features/nextnotify/notification-drawer.component';
@@ -89,6 +89,10 @@ export class ShellComponent {
   readonly currentPath = signal<string>('/home');
   readonly showWorkspaceToolsButton = computed(() =>
     this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '') === '/home');
+  readonly homeWorkspaceName = computed(() => WORKSPACE_NAMES[this.i18n.lang()] ?? WORKSPACE_NAMES.en);
+  readonly homeDate = computed(() => new Date(this.portalApi.healthSnapshot()?.checkedAt ?? Date.now())
+    .toLocaleDateString(this.i18n.lang(), { day: 'numeric', month: 'long', weekday: 'long' }));
+
   readonly canOpenHumanAi = computed(() => this.auth.authenticated() &&
     (this.auth.hasPermission('nextai.view') || this.auth.hasPermission('nextai.create')));
   readonly menuOnRight = computed(() => (this.theme.sidebarPosition() === 'end') !== (this.i18n.dir() === 'rtl'));
