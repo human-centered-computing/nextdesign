@@ -47,7 +47,7 @@ h2 span { width:.45rem; background:var(--accent); }
 .mock-body strong { font-size:clamp(.72rem,1.2vw,.94rem); }
 .mock-panel i { display:block; width:80%; height:.22rem; margin:.7rem 0; border-radius:1rem; background:var(--accent); opacity:.48; }
 .mock-panel i:nth-of-type(2) { width:58%; }
-.controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; margin: .8rem 0 0; padding:.9rem; border:1px solid var(--line); border-radius:1.15rem; background:var(--glass); }
+.controls { display:grid; grid-template-columns:minmax(0,1fr); gap:.85rem; margin: .8rem 0 0; padding:.9rem; border:1px solid var(--line); border-radius:1.15rem; background:var(--glass); }
 fieldset { min-width:0; padding:0; border:0; margin:0; }
 legend { padding:0; font-size:.79rem; font-weight:700; color:var(--muted); margin-block-end:.38rem; }
 .choices { display:flex; flex-wrap:wrap; align-items:stretch; gap:.32rem; }
@@ -56,7 +56,7 @@ legend { padding:0; font-size:.79rem; font-weight:700; color:var(--muted); margi
 .choices input { margin:0; accent-color:var(--accent); flex:none; }
 .choices span { color:var(--accent); }
 @media(max-width:850px) { .studio { grid-template-columns:minmax(0,1fr); min-height:auto; } .studio-atmosphere svg { object-fit:cover; } }
-@media(max-width:460px) { .controls { grid-template-columns:minmax(0,1fr); } .choices label { flex:1 1 0; } }
+@media(max-width:460px) { .choices label { flex:1 1 0; } }
 @media(forced-colors:active) { .choices label:has(input:checked) { border:2px solid Highlight; } }
 
 /* The miniature shell follows any selected palette, not just the four new presets. */
@@ -168,3 +168,31 @@ legend { padding:0; font-size:.79rem; font-weight:700; color:var(--muted); margi
 }
 
 @include shared.workspace(460px, 7.1rem);
+
+.panel-pick-hint{margin:0 0 .45rem;font-size:.84rem}
+
+.panel-placement-settings{display:grid;gap:.42rem}
+.panel-placement-option{display:flex;justify-content:space-between;align-items:center;gap:.6rem;font-size:.85rem;font-weight:650}
+.panel-placement-option select{
+  max-inline-size:50%;min-height:2.75rem;padding:.25rem .5rem;border-radius:.5rem;
+  color:var(--nd-text,CanvasText);background:var(--nd-surface,Canvas);border:1px solid var(--nd-border,currentColor);
+}
+.panel-preview-picker{border-block-start:1px solid var(--nd-border,currentColor);padding-block-start:.35rem;margin-block-start:.15rem}
+.placement-preview.home-preview .mock-body:dir(ltr),.placement-preview.home-preview .mock-body:dir(rtl){
+  direction:ltr;flex-direction:row;
+}
+.placement-preview .mock-panel{order:-2}
+.placement-preview.panel-right .mock-panel{order:2}
+.placement-preview .mock-dock{order:-1}
+.placement-preview.dock-right .mock-dock{order:1}
+.placement-preview .mock-work{order:0}
+.mock-dock{
+  min-width:0;flex:0 1 clamp(3rem,19%,10rem);border-radius:.65rem;padding:clamp(.35rem,.8vw,.75rem);
+  overflow-wrap:anywhere;border:1px solid var(--nd-border,currentColor);
+  color:var(--nd-text,CanvasText);background:var(--nd-surface,Canvas);
+}
+.mock-dock i{display:block;width:85%;height:.3rem;border-radius:1rem;background:currentColor;opacity:.2;margin:.65rem 0}
+@media(max-width:500px){
+  .placement-preview.home-preview .mock-panel{display:block;flex:0 1 18%}
+  .mock-dock{flex:0 1 22%;font-size:.72rem}
+}

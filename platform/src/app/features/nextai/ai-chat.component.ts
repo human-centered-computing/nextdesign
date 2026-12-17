@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, inject, output, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -11,9 +11,23 @@ export interface ChatProvider { id:string; name:string; enabled:boolean; local:b
 interface ChatResult { text:string; modelId:string; connectionId:string; requestId:string; requiresHumanReview:boolean; verified:boolean; fallbackUsed?:boolean; executedActions:unknown[]; }
 interface Message { role:'user'|'assistant'; text:string; modelId?:string; requestId?:string; }
 @Component({selector:'app-ai-chat',standalone:true,imports:[FormsModule],template:`
-<section class="chat" aria-labelledby="chat-heading">
- <header class="chat-header"><div><span class="chat-eyebrow">NEXTAI</span><h2 id="chat-heading">{{t('heading')}}</h2><p>{{t('intro')}}</p></div><button type="button" (click)="clear()" [disabled]="busy()||!messages().length">{{t('new')}}</button></header>
+<section class="chat" [class.chat--compact]="compact()" [attr.aria-labelledby]="headingId()">
+ <header class="chat-header"><div><span class="chat-eyebrow">NEXTAI</span><h2 [id]="headingId()">{{t('heading')}}</h2><p>{{t('intro')}}</p></div><button type="button" (click)="clear()" [disabled]="busy()||!messages().length">{{t('new')}}</button></header>
  <div class="chat-routing">
+ @if(compact()){
+   <label class="privacy-label" for="nexthumanai-data-class">{{t('classification')}}</label>
+   <div class="privacy-controls privacy-controls--menu">
+     <select id="nexthumanai-data-class" class="classification-select" [attr.data-class]="classification"
+       [style.background-color]="classificationTone().background" [style.color]="classificationTone().ink"
+       [style.border-color]="classificationTone().ink"
+       [ngModel]="classification" (ngModelChange)="changeClassification($event)" [disabled]="busy()||messages().length>0">
+       <option value="PUBLIC">{{t('public')}}</option>
+       <option value="INTERNAL">{{t('internal')}}</option>
+       <option value="CONFIDENTIAL">{{t('confidential')}}</option>
+     </select>
+   </div>
+   <p class="shield-key" [attr.data-mode]="classification" aria-live="polite">{{shieldPolicyLabel()}}</p>
+ } @else {
  <div class="privacy-label">{{t('classification')}}</div>
  <div class="privacy-controls">
    <div class="privacy-key" role="group" [attr.aria-label]="t('classification')">
@@ -23,8 +37,9 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
    </div>
    <span class="shield-key" [attr.data-mode]="classification" aria-live="polite">{{shieldPolicyLabel()}}</span>
  </div>
+ }
  <div class="controls"><label>{{t('provider')}}<select [ngModel]="providerId" (ngModelChange)="selectProvider($event)" [class.provider-select-active]="selectedProvider()?.enabled" [class.provider-select-inactive]="!!selectedProvider()&&!selectedProvider()?.enabled" [disabled]="loading()||busy()||testingLocal()||messages().length>0"><option value="">{{t('choose')}}</option>@for(p of providerOptions();track p.id){<option [value]="p.id" [class.provider-opt-active]="p.enabled" [class.provider-opt-inactive]="!p.enabled">{{optionLabel(p)}}</option>}</select></label>
-  @if(providerOptions().length){
+  @if(!compact() && providerOptions().length){
    <div class="provider-grid" role="group" [attr.aria-label]="t('provider')">
     @for(p of providerOptions();track p.id){
      <button type="button" class="provider-chip" [class.provider-working]="p.enabled" [class.provider-pale]="!p.enabled" [class.provider-selected]="providerId===p.id" [attr.aria-pressed]="providerId===p.id" [disabled]="loading()||busy()||testingLocal()||messages().length>0" (click)="selectProvider(p.id)">
@@ -42,7 +57,7 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
  @if(!loading()&&!selectedProvider()&&classification!=='PUBLIC'&&providers().some(hasActivePublicOnly)&&!compatibleEnabledCount()){
    <p role="status">{{documentLanguageIsTurkish()?'Etkin yerel model yalnızca herkese açık veriyle kullanılabilir. Denemek için “Herkese açık” seçin.':'The active local model accepts public data only. Choose “Public” to try it.'}}</p>
  }
- @if(!loading()&&!providers().length){<p role="status">{{t('emptyProviders')}}</p><button type="button" (click)="load()">{{t('reload')}}</button>}
+ @if(!loading()&&(compact()?!providerOptions().length:!providers().length)){<p role="status">{{t('emptyProviders')}}</p><button type="button" (click)="load()">{{t('reload')}}</button>}
  @if(selectedProvider() && !selectedProvider()?.enabled){<p role="status">{{t('unavailable')}}</p><button type="button" (click)="openConnectionSettings()">{{connectionSettingsLabel()}}</button>}
  @if(selectedProvider(); as p){@if(p.enabled && !isCompatible(p)){<p role="status">{{incompatibilityMessage(p)}}</p>}}
  @if(classification==='CONFIDENTIAL'&&!selectedProvider()&&!compatibleEnabledCount()&&!publicLocal()){<p role="status">{{t('localRequired')}}</p>}
@@ -53,7 +68,7 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
  </div>
  @if(busy()){<p role="status">{{t('waiting')}}</p>}
  @if(error()){<p role="alert" class="error">{{error()}}</p>}
- @if(!messages().length){
+ @if(!compact() && !messages().length){
   <div class="test-example">
     <div><strong>{{t('testExample')}}</strong><p>{{t('testPrompt')}}</p><small>{{t('testExpected')}}</small></div>
     <div class="test-actions">
@@ -70,7 +85,11 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
     @if(localTestResult(); as result){<p role="status"><strong>{{result}}</strong></p>}
   </div>
  }
- <form (ngSubmit)="send()"><label for="nextai-message">{{t('message')}}</label><textarea id="nextai-message" name="message" [(ngModel)]="text" rows="4" maxlength="10000" [disabled]="busy()" required></textarea><div class="footer"><small>{{t('review')}}</small><button type="submit" [disabled]="busy()||loading()||!text.trim()||!canSend()">{{t('send')}}</button></div></form>
+ <form (ngSubmit)="send()"><label [attr.for]="messageId()">{{t('message')}}</label><textarea [id]="messageId()" name="message" [(ngModel)]="text" rows="4" maxlength="10000" [disabled]="busy()"
+   [style.background-color]="compact()?classificationTone().background:null"
+   [style.color]="compact()?classificationTone().ink:null"
+   [style.border-color]="compact()?classificationTone().ink:null"
+   [style.--nd-composer-focus]="compact()?classificationTone().ink:null" required></textarea><div class="footer"><small>{{t('review')}}</small><button type="submit" [disabled]="busy()||loading()||!text.trim()||!canSend()">{{t('send')}}</button></div></form>
 </section>`,styles:[`
 .privacy-controls,.privacy-key{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
 .privacy-controls{margin:.7rem 0 .8rem}
@@ -83,12 +102,39 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
 :host{display:block}.chat{border:1px solid var(--border-color,#d1d5db);border-radius:16px;padding:1.5rem;margin-block:1rem 2rem;background:var(--surface-color,#fff)}header,.footer{display:flex;justify-content:space-between;align-items:center;gap:1rem}h2{margin:0}header p,.hint,small{opacity:.75}.controls{display:flex;flex-wrap:wrap;gap:1rem;margin-block:1rem}.controls label{width:100%;min-width:0}.controls select{width:100%;box-sizing:border-box}label{display:block;font-weight:600}select,textarea,button{font:inherit;color:inherit;border:1px solid #9ca3af;border-radius:8px;padding:.65rem;background:var(--surface-color,#fff)}select{display:block;margin-top:.4rem;max-width:100%}textarea{display:block;width:100%;box-sizing:border-box;resize:vertical;margin-block:.5rem}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}.messages{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:1rem;padding-block:1rem}article{padding:1rem;border-radius:12px;background:var(--background-color,#f3f4f6);max-width:95%;overflow-wrap:anywhere}.user{border-inline-start:3px solid #2563eb}.content{white-space:pre-wrap;margin-block:.5rem}small{overflow-wrap:anywhere}.error{color:#b91c1c}@media(max-width:600px){.chat{padding:1rem}header,.footer{align-items:flex-start;flex-direction:column}.controls,select{width:100%}}
 
 .chat-header{margin-bottom:1.15rem}
+.chat--compact{padding:0;margin:0;border:0;background:transparent}
+.chat--compact .chat-eyebrow{display:none}
+.chat--compact .chat-header{margin-block-end:.6rem}
+.chat--compact .chat-header p{display:none}
+.chat--compact .chat-routing{border-radius:var(--nd-radius-md)}
+.chat--compact :is(select,textarea,.chat-header button){
+  background:var(--nd-surface-elevated,var(--nd-surface));border-color:var(--nd-border);color:var(--nd-text);
+}
+.chat--compact :is(button,select){min-height:44px}
+.chat--compact textarea:focus-visible{outline:2px solid var(--nd-composer-focus,var(--nd-primary));outline-offset:2px}
+.chat--compact form button[type=submit]{background:var(--nd-primary);color:var(--nd-primary-contrast);border-color:var(--nd-primary)}
+.chat--compact .messages article{background:var(--nd-bg-subtle);border-radius:var(--nd-radius-md)}
+.chat--compact .messages .user{border-inline-start-color:var(--nd-primary)}
+.chat--compact .privacy-key button{min-height:36px}
+.chat--compact .footer small{color:var(--nd-text-muted);opacity:1}
+
+.chat--compact .chat-routing{padding:.65rem}
+.chat--compact .chat-header{gap:.55rem;align-items:flex-start}
+.chat--compact .chat-header h2{font-size:1.08rem}
+.chat--compact .chat-header p{font-size:.83rem;margin:.25rem 0}
+.chat--compact .messages{max-height:35dvh}
+.chat--compact .footer{flex-wrap:wrap}
+
 .chat-eyebrow{display:inline-block;margin-bottom:.25rem;font-size:.73rem;letter-spacing:.13em;font-weight:800;color:var(--nd-primary,#08777a)}
 .chat-routing{padding:1rem 1.05rem;border:1px solid var(--nd-border,#d1d5db);border-radius:.85rem;background:var(--nd-bg-subtle,var(--nd-surface,#fff))}
 .privacy-label{font-size:.86rem;font-weight:750}
 .chat-routing .privacy-controls{margin:.45rem 0 .9rem}
 .chat-routing .controls{margin:0}
 .chat-routing .privacy-key button{min-height:36px}
+ .chat-routing .privacy-controls--menu{display:block;margin:.25rem 0}
+ .chat--compact .classification-select{width:100%;min-height:44px;font-weight:700}
+ .chat--compact .classification-select option{background:var(--nd-surface,Canvas);color:var(--nd-text,CanvasText)}
+ .chat--compact .chat-routing .shield-key{margin:.3rem 0 .65rem;padding-inline:0}
 .chat-routing select{min-height:44px}
 .chat-routing select.provider-select-active{color:#14532d;border-color:#15803d;background:#f0fdf4;font-weight:700}
 .chat-routing select.provider-select-inactive{color:#94a3b8;border-color:#cbd5e1;background:#f8fafc}
@@ -115,6 +161,9 @@ export class AiChatComponent implements OnInit {
  private readonly api=inject(ApiClient);private readonly auth=inject(AuthService);private readonly destroyRef=inject(DestroyRef);
  readonly i18n=inject(I18nService);readonly providers=signal<ChatProvider[]>([]);readonly messages=signal<Message[]>([]);
  readonly configureConnection=output<string>();
+ readonly compact=input(false);
+ readonly headingId=computed(()=>this.compact()?'nexthumanai-chat-heading':'chat-heading');
+ readonly messageId=computed(()=>this.compact()?'nexthumanai-message':'nextai-message');
  readonly publicLocal=computed(()=>this.providers().find(p=>p.enabled&&p.local&&p.publicOnly===true));
  readonly testingLocal=signal(false);
  readonly localTestResult=signal('');
@@ -144,6 +193,11 @@ export class AiChatComponent implements OnInit {
  }
  readonly loading=signal(false);readonly busy=signal(false);readonly error=signal('');
  providerId='';classification='CONFIDENTIAL';text='';
+ classificationTone(){
+  return this.classification==='PUBLIC'?{background:'#fee2e2',ink:'#991b1b'}
+    :this.classification==='INTERNAL'?{background:'#fef3c7',ink:'#713f12'}
+    :{background:'#dcfce7',ink:'#14532d'};
+ }
  t(key:string){return this.i18n.translate('ai.chat.'+key);}canCreate(){return this.auth.hasPermission('nextai.create');}
  readonly hasActivePublicOnly=(provider:ChatProvider)=>provider.enabled&&provider.publicOnly===true;
  readonly isEnabledProvider=(provider:ChatProvider)=>provider.enabled;
@@ -152,6 +206,7 @@ export class AiChatComponent implements OnInit {
  providerOptions(){
   const groups=new Map<string,ChatProvider[]>();
   for(const item of this.providers()){
+   if(this.compact()&&!item.enabled)continue;
    const key=this.providerDisplayName(item).toLocaleLowerCase();
    const list=groups.get(key);
    if(list)list.push(item);else groups.set(key,[item]);
@@ -164,7 +219,7 @@ export class AiChatComponent implements OnInit {
      ??variants[0];
    if(best)picked.push(best);
   }
-  return [...picked.filter(p=>p.enabled),...picked.filter(p=>!p.enabled)];
+  return this.compact()?picked:[...picked.filter(p=>p.enabled),...picked.filter(p=>!p.enabled)];
  }
  selectedProvider(){return this.providers().find(p=>p.id===this.providerId);}
  isCompatible(provider:ChatProvider,classification=this.classification){
@@ -188,7 +243,7 @@ export class AiChatComponent implements OnInit {
   return this.t('localRequired');
  }
  selectProvider(id:string){
-  this.providerId=id;
+  this.providerId=!this.compact()||this.providers().some(p=>p.id===id&&p.enabled)?id:'';
   this.localTestResult.set('');
   this.error.set('');
   const p=this.selectedProvider();
@@ -207,9 +262,9 @@ export class AiChatComponent implements OnInit {
   const current=this.selectedProvider();
   if(current){
    const key=this.providerDisplayName(current).toLocaleLowerCase();
-   const match=this.providers().find(v=>this.providerDisplayName(v).toLocaleLowerCase()===key&&v.enabled&&this.isCompatible(v,value))
-     ??this.providers().find(v=>this.providerDisplayName(v).toLocaleLowerCase()===key&&this.isCompatible(v,value));
-   if(match)this.providerId=match.id;
+   const match=this.providers().find(v=>this.providerDisplayName(v).toLocaleLowerCase()===key&&v.enabled&&this.isCompatible(v,value));
+   const fallback=this.compact()?undefined:this.providers().find(v=>this.providerDisplayName(v).toLocaleLowerCase()===key&&this.isCompatible(v,value));
+   if(match||fallback)this.providerId=(match??fallback)!.id;
   }
   this.localTestResult.set('');
   this.error.set('');
@@ -237,7 +292,7 @@ export class AiChatComponent implements OnInit {
 
  private options(){return {context:new HttpContext().set(SKIP_GLOBAL_ERROR_TOAST,true)};}
  ngOnInit(){this.load();}
- load(){this.loading.set(true);this.error.set('');this.api.get<ChatProvider[]>('nextai/gateway/v1/providers',this.options()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:items=>{this.providers.set(items);this.loading.set(false);},error:()=>{this.loading.set(false);this.error.set(this.t('loadError'));}});}
+ load(){this.loading.set(true);this.error.set('');this.api.get<ChatProvider[]>('nextai/gateway/v1/providers',this.options()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:items=>{this.providers.set(items);if(this.compact()&&this.providerId&&!items.some(p=>p.id===this.providerId&&p.enabled))this.providerId='';this.loading.set(false);},error:()=>{this.loading.set(false);this.error.set(this.t('loadError'));}});}
  clear(){if(this.busy())return;this.messages.set([]);this.text='';this.providerId='';this.classification='CONFIDENTIAL';this.error.set('');this.localTestResult.set('');}
  send(){
   const selected=this.selectedProvider();

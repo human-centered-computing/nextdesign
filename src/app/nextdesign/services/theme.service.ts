@@ -12,6 +12,10 @@ export type NdWorkspaceLayout = typeof WORKSPACE_LAYOUTS[number];
 export type NdDensity = 'comfortable' | 'compact';
 export type NdSidebarStyle = 'dark' | 'brand' | 'light';
 export type NdSidebarPosition = 'start' | 'end';
+export type NdPanelSide = 'left' | 'right';
+export const WORKSPACE_PANEL_IDS = ['tools', 'humanAi', 'notifications', 'messages'] as const;
+export type NdWorkspacePanelId = typeof WORKSPACE_PANEL_IDS[number];
+export type NdPanelOverrides = Partial<Record<NdWorkspacePanelId, NdPanelSide>>;
 export type NdTopbarStyle = 'glass' | 'solid' | 'tinted';
 export type NdBgPattern = 'solid' | 'dots' | 'grid' | 'mesh';
 export type NdVisualFilter = 'none' | 'warm' | 'grayscale' | 'crisp';
@@ -54,6 +58,8 @@ export interface CustomThemeConfig {
   density: NdDensity;
   sidebarStyle: NdSidebarStyle;
   sidebarPosition: NdSidebarPosition;
+  sharedPanelSide: NdPanelSide;
+  panelSides: NdPanelOverrides;
   topbarStyle: NdTopbarStyle;
   bgPattern: NdBgPattern;
   visualFilter: NdVisualFilter;
@@ -99,6 +105,8 @@ const DEFAULT_CONFIG: CustomThemeConfig = {
   density: 'comfortable',
   sidebarStyle: 'dark',
   sidebarPosition: 'start',
+  sharedPanelSide: 'right',
+  panelSides: {},
   topbarStyle: 'glass',
   bgPattern: 'solid',
   visualFilter: 'none',
@@ -208,6 +216,8 @@ export class ThemeService {
   readonly density = signal<NdDensity>(DEFAULT_CONFIG.density);
   readonly sidebarStyle = signal<NdSidebarStyle>(DEFAULT_CONFIG.sidebarStyle);
   readonly sidebarPosition = signal<NdSidebarPosition>(DEFAULT_CONFIG.sidebarPosition);
+  readonly sharedPanelSide = signal<NdPanelSide>(DEFAULT_CONFIG.sharedPanelSide);
+  readonly panelSides = signal<NdPanelOverrides>({});
   readonly topbarStyle = signal<NdTopbarStyle>(DEFAULT_CONFIG.topbarStyle);
   readonly bgPattern = signal<NdBgPattern>(DEFAULT_CONFIG.bgPattern);
   readonly visualFilter = signal<NdVisualFilter>(DEFAULT_CONFIG.visualFilter);
@@ -344,6 +354,8 @@ export class ThemeService {
       density: this.density(),
       sidebarStyle: this.sidebarStyle(),
       sidebarPosition: this.sidebarPosition(),
+      sharedPanelSide: this.sharedPanelSide(),
+      panelSides: { ...this.panelSides() },
       topbarStyle: this.topbarStyle(),
       bgPattern: this.bgPattern(),
       visualFilter: this.visualFilter(),
@@ -380,6 +392,15 @@ export class ThemeService {
     if (p.density) this.density.set(p.density);
     if (p.sidebarStyle) this.sidebarStyle.set(p.sidebarStyle);
     if (p.sidebarPosition) this.sidebarPosition.set(p.sidebarPosition);
+    if (p.sharedPanelSide) this.setSharedPanelSide(p.sharedPanelSide);
+    if (p.panelSides !== undefined) {
+      const clean: NdPanelOverrides = {};
+      for (const id of WORKSPACE_PANEL_IDS) {
+        const side = p.panelSides?.[id];
+        if (side === 'left' || side === 'right') clean[id] = side;
+      }
+      this.panelSides.set(clean);
+    }
     if (p.topbarStyle) this.topbarStyle.set(p.topbarStyle);
     if (p.bgPattern) this.bgPattern.set(p.bgPattern);
     if (p.visualFilter) this.visualFilter.set(p.visualFilter);
@@ -489,6 +510,24 @@ export class ThemeService {
 
   setSidebarPosition(pos: NdSidebarPosition): void {
     this.sidebarPosition.set(pos);
+  }
+
+  setSharedPanelSide(side: NdPanelSide): void {
+    if (side === 'left' || side === 'right') this.sharedPanelSide.set(side);
+  }
+
+  panelSide(id: NdWorkspacePanelId): NdPanelSide {
+    return this.panelSides()[id] ?? this.sharedPanelSide();
+  }
+
+  setPanelSide(id: NdWorkspacePanelId, side: NdPanelSide | 'default'): void {
+    if (!WORKSPACE_PANEL_IDS.includes(id)) return;
+    this.panelSides.update((existing) => {
+      const next = { ...existing };
+      if (side === 'default') delete next[id];
+      else if (side === 'left' || side === 'right') next[id] = side;
+      return next;
+    });
   }
 
   setTopbarStyle(style: NdTopbarStyle): void {

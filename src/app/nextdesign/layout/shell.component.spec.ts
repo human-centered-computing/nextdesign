@@ -17,20 +17,77 @@ describe('module context across contribution and result pages',()=>{
   const navigateByUrl=vi.fn();
   const routerEvents=new Subject();
   const messagePermission=signal(false);
+  const aiPermission=signal(false);
   const signedIn=signal(true);
+  const lang=signal<"tr" | "en">("tr");
+  const menu=signal<"start"|"end">("start");
+  const panel=signal<"left"|"right">("right");
+  const collapsed=signal(false);
+  const toolsPanel=signal<"left"|"right">("left");
   const admin=signal(false);
   const active=signal<ReadonlySet<string>>(new Set());
   const authUrl=signal("http://nextlife.localhost/id/");
   const realm=signal("nextlife");
   TestBed.configureTestingModule({imports:[ShellComponent],providers:[
    {provide:Router,useValue:{url:'/nextai',events:routerEvents,navigateByUrl}},
-   {provide:ThemeService,useValue:{setMobileSidebarOpen:vi.fn()}},{provide:I18nService,useValue:{}},
+   {provide:ThemeService,useValue:{setMobileSidebarOpen:vi.fn(),sidebarPosition:menu,sharedPanelSide:panel,sidebarCollapsed:collapsed,panelSide:(id:string)=>id==="tools"?toolsPanel():panel()}},{provide:I18nService,useValue:{lang,dir:()=> "ltr"}},
    {provide:ModuleCatalogService,useValue:{confirmedActiveModules:active,findById:(id:string)=>['nextai','nextvoice'].includes(id)?{id,name:id,route:'/'+id,icon:id==='nextvoice'?'VC':'AI',sectionKey:'nav.section.analysis'}:undefined}},
-   {provide:AuthSessionService,useValue:{authenticated:signedIn,authUrl,realm,hasPermission:(permission:string)=>["nextlife.admin","nextdesign.view"].includes(permission) ? admin() : permission==="nextmessage.view" && messagePermission()}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
+   {provide:AuthSessionService,useValue:{authenticated:signedIn,authUrl,realm,hasPermission:(permission:string)=>["nextlife.admin","nextdesign.view"].includes(permission) ? admin() : permission==="nextmessage.view" ? messagePermission() : permission==="nextai.view" && aiPermission()}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
    {provide:NextNotifyService,useValue:{unread:signal(0)}}
   ]}).overrideComponent(ShellComponent,{set:{template:'',imports:[]}});
   const shell=TestBed.createComponent(ShellComponent).componentInstance;
   expect(shell.identityAccountUrl()).toBe('http://nextlife.localhost/id/realms/nextlife/account/');
+  shell.humanAiOpen.set(false);
+  shell.toggleHumanAi();
+  expect(shell.humanAiOpen()).toBe(false);
+  aiPermission.set(true);
+  shell.toggleHumanAi();
+  expect(shell.humanAiOpen()).toBe(true);
+  expect(shell.humanAiActivated()).toBe(true);
+  shell.currentPath.set('/nextvoice');
+  expect(shell.humanAiOpen()).toBe(true);
+  expect(shell.humanAiWorkspace().title).toBe('nextvoice');
+  shell.currentPath.set('/nextagora/discussions/example?private=not-shared');
+  expect(shell.humanAiWorkspace().title).toBe('Tartışmalar');
+  expect(JSON.stringify(shell.humanAiWorkspace())).not.toContain('not-shared');
+  shell.currentPath.set('/nextagora/human-centered-universe/read/?draft=not-shared');
+  expect(shell.humanAiWorkspace().title).toBe('Kitap Okuma');
+  shell.currentPath.set('/nextagora/human-centered-universe/write');
+  expect(shell.humanAiWorkspace().title).toBe('Kitap Yazma');
+  lang.set('en');
+  expect(shell.humanAiWorkspace().title).toBe('Book Writing');
+  expect(shell.sharedPanelMenuInset()).toBeNull();
+  menu.set('end');
+  expect(shell.sharedPanelMenuInset()).toBe('expanded');
+  collapsed.set(true);
+  expect(shell.sharedPanelMenuInset()).toBe('collapsed');
+  panel.set('left');
+  expect(shell.sharedPanelMenuInset()).toBeNull();
+  menu.set('start');
+  expect(shell.sharedPanelMenuInset()).toBe('collapsed');
+  expect(shell.humanAiOpen()).toBe(true);
+  panel.set('right');
+  shell.toggleTools();
+  expect(shell.toolsOpen()).toBe(true);
+  expect(shell.panelSideActive('left')).toBe(true);
+  expect(shell.humanAiOpen()).toBe(true);
+  expect(shell.panelSideActive('right')).toBe(true);
+  toolsPanel.set('right');
+  expect(shell.panelIndex('tools')).toBe(0);
+  expect(shell.panelIndex('humanAi')).toBe(1);
+  expect(shell.panelCount('humanAi')).toBe(2);
+  shell.compactPanels.set(true);
+  expect(shell.panelVisible('tools')).toBe(true);
+  expect(shell.panelVisible('humanAi')).toBe(false);
+  shell.compactPanels.set(false);
+  shell.closeTools();
+  expect(shell.humanAiOpen()).toBe(true);
+  shell.closeHumanAi();
+  expect(shell.humanAiOpen()).toBe(false);
+  expect(shell.humanAiActivated()).toBe(true);
+  signedIn.set(false);
+  expect(shell.canOpenHumanAi()).toBe(false);
+  signedIn.set(true);
   for (const value of ['NextAPI', 'NEXTAPI', 'nextapi', '  NEXTAPİ  ', 'Nextapı']) {
    shell.sidebarQuery.set(value);
    expect(shell.normalizedQuery()).toBe('nextapi');
@@ -56,7 +113,11 @@ describe('module context across contribution and result pages',()=>{
   shell.currentPath.set('/nextsupport/nextai?help=guide');expect(shell.documentationUrl()).toBe('https://nextlife.harran.edu.tr/nextsupport/nextai');
   shell.currentPath.set('/nextsupport/unknown');expect(shell.documentationUrl()).toBe('https://nextlife.harran.edu.tr/nextsupport');
   shell.currentPath.set('/home');expect(shell.footerModuleId()).toBe('nextlife');expect(shell.activeModule()?.icon).toBe('NL');
-  shell.currentPath.set('/nextdesign');expect(shell.activeModule()?.icon).toBe('ND');
+  expect(shell.showWorkspaceToolsButton()).toBe(true);
+  shell.currentPath.set('/home/?view=menu#workspace-tools');expect(shell.showWorkspaceToolsButton()).toBe(true);
+  shell.currentPath.set('/home/403');expect(shell.showWorkspaceToolsButton()).toBe(false);
+  shell.currentPath.set('/nextagora');expect(shell.showWorkspaceToolsButton()).toBe(false);
+  shell.currentPath.set('/nextdesign');expect(shell.activeModule()?.icon).toBe('ND');expect(shell.showWorkspaceToolsButton()).toBe(false);
   shell.currentPath.set('/module-results/unknown');expect(shell.activeModule()).toBeNull();
   for (const id of ['nextcode','nextdeveloper','nextledger']) {
    expect(shell.moduleMenuHref(id,'/'+id)).toBe('/'+id+'/');
@@ -72,11 +133,12 @@ describe('module context across contribution and result pages',()=>{
   shell.openMessages();expect(shell.messageDrawerOpen()).toBe(false);
   messagePermission.set(true);
   shell.openNotifications();shell.openMessages();
-  expect(shell.activityDrawerOpen()).toBe(false);
+  expect(shell.activityDrawerOpen()).toBe(true);
   expect(shell.messageDrawerOpen()).toBe(true);
   shell.openNotifications();
-  expect(shell.messageDrawerOpen()).toBe(false);
-  expect(shell.activityDrawerOpen()).toBe(true);
+  expect(shell.messageDrawerOpen()).toBe(true);
+  expect(shell.activityDrawerOpen()).toBe(false);
+  shell.openNotifications();
   const go=(url:string)=>routerEvents.next(new NavigationEnd(1,url,url));
   go('/home');expect(shell.fullWorkspace()).toBe(false);
   shell.toggleFullWorkspace();expect(shell.fullWorkspace()).toBe(true);
