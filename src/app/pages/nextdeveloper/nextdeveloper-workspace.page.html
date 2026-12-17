@@ -10,7 +10,7 @@
         <button type="button" class="nd-btn nd-btn--soft studio-tools-toggle" #toolsToggle
           [attr.aria-expanded]="toolsOpen()" [attr.aria-controls]="toolsOpen() ? 'studio-tools-panel' : null"
           aria-keyshortcuts="Alt+Shift+A" (click)="toggleToolsPanel()">
-          <span aria-hidden="true">NS</span>
+          <nd-module-icon module="nextsetup" />
           {{tr() ? 'Araçlar' : 'Tools'}} <kbd aria-hidden="true">Alt+⇧+A</kbd>
         </button>
       }
@@ -103,7 +103,14 @@
       }
       @case(1){
         <ng-container [ngTemplateOutlet]="intentEditor" />
-
+        @if(analysisReference(); as record){
+          <p><strong>{{record.module}}</strong> · {{tr() ? 'İnsan onaylı analiz kaydı' : 'Human-approved analysis reference'}} · <time [attr.datetime]="record.decidedAt">{{record.decidedAt.slice(0,10)}}</time></p>
+        } @else if(analysisReferenceMissing()){
+          <p role="status">{{tr() ? 'Bu analiz bağlantısı bu oturum için doğrulanamadı.' : 'This analysis link could not be verified for this session.'}}</p>
+        }
+        <label for="nextdeveloper-criteria">{{tr() ? 'Kabul ölçütleri' : 'Acceptance criteria'}}</label>
+        <textarea id="nextdeveloper-criteria" #criteriaInput rows="3" maxlength="2000" [value]="criteria()" (input)="criteria.set(criteriaInput.value)"></textarea>
+        <h3>{{tr() ? 'Analiz kaynakları' : 'Analysis sources'}}</h3>
         <p class="meta">{{tr() ? 'API kontrolü yalnız yetkili kaynakları okur. Metinler NextAI’ye otomatik gönderilmez.' : 'The API check reads only authorized sources. No source text goes to NextAI automatically.'}}</p>
         <button type="button" class="nd-btn nd-btn--soft" [disabled]="checkingSources()" (click)="checkSources()">
           {{checkingSources() ? (tr() ? 'Kontrol ediliyor…' : 'Checking…') : (tr() ? 'Kaynak API’lerini kontrol et' : 'Check source APIs')}}
@@ -136,7 +143,7 @@
       @case(3){
         @if(entry().trim()){ <p class="request-preview">{{entry()}}</p> }
         <p class="meta">{{tr() ? 'Bu ekrandaki metin kendiliğinden gönderilmez.' : 'This screen does not automatically submit your text.'}}</p>
-        <button type="button" class="nd-btn nd-btn--soft" (click)="openTool('nextai')">{{tr() ? 'NextAI bağlantısı' : 'NextAI integration'}}</button>
+        <button type="button" class="nd-btn nd-btn--soft" (click)="openTool('nextai')">{{tr() ? 'NextAI modellerini göster' : 'Show NextAI models'}}</button>
       }
       @case(4){
         <label for="nextdeveloper-test">{{tr()?'Test senaryosu ve beklenen sonuç':'Test case and expected result'}}</label>
@@ -177,7 +184,7 @@
       </div>
       <div class="tool-grid" [class.tool-grid--frequent]="!showAllTools() && !toolQuery()" id="nextdeveloper-studio-tools">
         @for(tool of filteredTools();track tool.name){
-          <button type="button" class="tool-card" [attr.aria-pressed]="selectedTool()?.id===tool.id" (click)="openTool(tool.id)"><span aria-hidden="true">{{tool.name.slice(0,2)}}</span><span><strong>{{tool.name}}</strong><small>{{tr()?tool.tr:tool.en}}</small></span></button>
+          <button type="button" class="tool-card" [attr.aria-pressed]="selectedTool()?.id===tool.id" (click)="openTool(tool.id)"><nd-module-icon [module]="tool.id" /><span><strong>{{tool.name}}</strong><small>{{tr()?tool.tr:tool.en}}</small></span></button>
         } @empty { <p>{{tr()?'Eşleşen yetkili araç yok.':'No authorized tools match.'}}</p> }
       </div>
       @if(!toolQuery() && visibleTools().length>4){
@@ -191,6 +198,14 @@
             @if(tool.url){<button type="button" class="nd-btn nd-btn--soft" [disabled]="toolState()==='checking'" (click)="openTool(tool.id)">{{tr()?'Yenile':'Refresh'}}</button>}
             <button type="button" class="nd-btn nd-btn--soft" (click)="closeTool()">{{tr()?'Kapat':'Close'}}</button>
           </div>
+          @if(tool.id==='nextapi'){
+            <p class="meta">{{tr()?'Belgelenen sözleşmeler. Bu liste çalışma durumunu göstermez.':'Documented contracts. This list does not indicate live availability.'}}</p>
+            @for(module of apiContracts;track module.name){
+              <details><summary>{{module.name}}</summary>
+                @for(operation of module.operations;track operation.id){<p><code>{{operation.method}} {{operation.path}}</code></p>}
+              </details>
+            }
+          } @else {
             <p role="status">
               @switch(toolState()){
                 @case('checking'){ {{tr()?'API yanıtı bekleniyor…':'Waiting for the API…'}} }
@@ -205,12 +220,21 @@
                 @for(row of toolRows();track $index){
                   <li><strong>{{row.title}}</strong> @if(row.detail){ · {{row.detail}} }
                     @if(row.enabled!==undefined){ · {{row.enabled?(tr()?'Katalogda etkin':'Enabled in catalog'):(tr()?'Devre dışı':'Disabled')}} }
-
+                    @if(row.routeId && row.enabled && row.connectionId && row.testClassification && canTestAI()){
+                      <button type="button" class="nd-btn nd-btn--soft" [disabled]="demoState()==='running'" (click)="testProvider(row.routeId)">{{tr()?'Sentetik testi gönder':'Send synthetic test'}}</button>
+                    }
                   </li>
                 }
               </ul>
             }
-
+            @if(tool.id==='nextai' && canTestAI() && toolState()==='ready'){
+              <p class="meta">{{tr()?'Test, seçili modelin veri sınıfıyla yalnız şu örneği gönderir:':'The test sends only this example using the data class of the selected model:'}} {{demoPrompt}}</p>
+              @if(demoState()==='running'){<p role="status">{{tr()?'Model yanıtı bekleniyor…':'Waiting for the model…'}}</p>}
+              @if(demoState()==='failed'){<p role="status">{{tr()?'Model yanıtı doğrulanamadı.':'No model response could be verified.'}}</p>}
+              @if(demoResult();as result){<p role="status">{{result.text}} · {{result.matches?(tr()?'Beklenen sonuç':'Expected result'):(tr()?'Beklenen sonuç: 12':'Expected result: 12')}}</p>}
+            }
+            @if(tool.id==='nextshield' && toolState()==='ready'){<nd-nextshield-synthetic />}
+          }
         </div>
       }
     </aside>

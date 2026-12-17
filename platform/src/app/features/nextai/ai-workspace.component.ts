@@ -9,11 +9,11 @@ import { I18nService } from '../../core/i18n/i18n.service';
 interface Route {id:string;name:string;modelId:string;connectionId:string;enabled:boolean;local:boolean;}
 interface Dashboard {providers:number;models:number;connections:number;agents:number;enabledRoutes:number;routes:Route[];generationEnabled:boolean;}
 interface Settings {localMaskingEnabled?:boolean;generationEnabled:boolean;externalEnabled:boolean;maxInputCharacters:number;maxOutputTokens:number;}
-interface Agent {name:string;instructions:string;routeId:string;dataClassification:string;maxOutputTokens:number;enabled:boolean;}
+interface Agent {name:string;instructions:string;routeId:string;fallbackRouteIds?:string[];dataClassification:string;maxOutputTokens:number;enabled:boolean;}
 interface Event {requestId:string;checkedAt:string;module:string;modelId:string;connectionId:string;success:boolean;fallbackUsed:boolean;latencyMs:number;inputCharacters:number;outputCharacters:number;code:string;}
 interface Usage {requests:number;successes:number;failures:number;latencyMs:number;inputCharacters:number;outputCharacters:number;since:string;recent:Event[];}
 interface UsageResponse {usage:Usage;persisted:boolean;billingVerified:boolean;scope:string;}
-interface Result {text:string;modelId:string;connectionId:string;requestId:string;requiresHumanReview:boolean;verified:boolean;executedActions:unknown[];}
+interface Result {text:string;modelId:string;connectionId:string;requestId:string;fallbackUsed?:boolean;requiresHumanReview:boolean;verified:boolean;executedActions:unknown[];}
 @Component({selector:'app-ai-workspace',standalone:true,imports:[FormsModule,DatePipe,DecimalPipe],changeDetection:ChangeDetectionStrategy.Eager,
 template:`
 <section [attr.aria-label]="t(section)">
@@ -25,7 +25,7 @@ template:`
   <div class="metrics">@for(key of countKeys;track key){<article><span>{{t(key)}}</span><strong>{{count(d,key)}}</strong></article>}</div>
   <p>{{d.generationEnabled?t('generationActive'):t('generationPaused')}}</p><p>{{t('readinessHint')}}</p>
   <div class="table-wrap"><table><thead><tr><th>{{t('route')}}</th><th>{{t('model')}}</th><th>{{t('connection')}}</th><th>{{t('status')}}</th></tr></thead><tbody>
-  @for(r of d.routes;track r.id){<tr><td>{{r.name}}<small>{{r.id}}</small></td><td>{{r.modelId}}</td><td>{{r.connectionId}}<small>{{r.local?t('local'):t('external')}}</small></td><td>{{r.enabled?t('ready'):t('unavailable')}}</td></tr>}
+  @for(r of d.routes;track r.id){<tr [class.route-working]="r.enabled" [class.route-pale]="!r.enabled"><td>{{r.name}}<small>{{r.id}}</small></td><td>{{r.modelId}}</td><td>{{r.connectionId}}<small>{{r.local?t('local'):t('external')}}</small></td><td><span class="route-badge">{{r.enabled?t('ready'):t('unavailable')}}</span></td></tr>}
   @empty{<tr><td colspan="4">{{t('empty')}}</td></tr>}</tbody></table></div>
  }
  @if(section==='Usage'&&usage();as u){
@@ -49,7 +49,7 @@ template:`
  }
  @if(section==='Agents'){
   <p>{{t('agentsHint')}}</p><div class="columns"><div>
-   @for(entry of agentEntries();track entry[0]){<button type="button" class="record" [disabled]="busy()" (click)="selectAgent(entry[0],entry[1])"><strong>{{entry[1].name}}</strong><small>{{entry[0]}} · {{entry[1].routeId}} · {{entry[1].enabled?t('enabled'):t('disabled')}}</small></button>}
+   @for(entry of agentEntries();track entry[0]){<button type="button" class="record" [disabled]="busy()" (click)="selectAgent(entry[0],entry[1])"><strong>{{entry[1].name}}</strong><small>{{entry[0]}} · {{entry[1].routeId}}@if(entry[1].fallbackRouteIds?.length){ (+{{entry[1].fallbackRouteIds?.length}} {{tr()?'yedek':'fallback'}})} · {{entry[1].enabled?t('enabled'):t('disabled')}}</small></button>}
    @empty{<p>{{t('empty')}}</p>}
    @if(canManage()){<button type="button" [disabled]="busy()" (click)="newAgent()">{{t('newAgent')}}</button>}
   </div><div>
@@ -57,7 +57,29 @@ template:`
     <label>{{t('id')}}<input name="agentId" [(ngModel)]="agentId" [readOnly]="editing" required maxlength="64" placeholder="analyst-ai" [attr.aria-invalid]="agentSubmitted()&&!validAgentId()" aria-describedby="agent-id-help"></label><small id="agent-id-help">{{t('agentIdHint')}}</small>
     <label>{{t('name')}}<input name="agentName" [(ngModel)]="agent.name" required maxlength="100"></label>
     <label>{{t('instructions')}}<textarea name="instructions" [(ngModel)]="agent.instructions" required maxlength="2000" rows="6"></textarea></label>
-    <label>{{t('route')}}<select name="route" [(ngModel)]="agent.routeId" required><option value="">{{t('choose')}}</option>@for(r of routes();track r.id){<option [value]="r.id">{{r.name}} · {{r.enabled?t('ready'):t('unavailable')}}</option>}</select></label>
+    <label>{{t('route')}}<select name="route" [(ngModel)]="agent.routeId" (ngModelChange)="pruneFallbacks()" required><option value="">{{t('choose')}}</option>@for(r of routes();track r.id){<option [value]="r.id">{{r.name}} · {{r.enabled?t('ready'):t('unavailable')}}</option>}</select></label>
+    <div class="fallbacks">
+     <span class="fallback-title">{{tr()?'Yedek yapay zekalar (sırayla — yanıt vermezse diğerine geçer)':'Fallback AIs (in order — switches if unavailable)'}}</span>
+     @for(fb of agent.fallbackRouteIds??[];track fb;let idx=$index){
+      <div class="fallback-row">
+       <span>{{idx+2}}. {{routeLabel(fb)}}</span>
+       <div class="fallback-btns">
+        <button type="button" [disabled]="idx===0" (click)="moveFallback(idx,-1)">↑</button>
+        <button type="button" [disabled]="idx===(agent.fallbackRouteIds?.length??0)-1" (click)="moveFallback(idx,1)">↓</button>
+        <button type="button" (click)="removeFallback(idx)">{{tr()?'Kaldır':'Remove'}}</button>
+       </div>
+      </div>
+     } @empty {<small>{{tr()?'Henüz yedek yapay zeka eklenmedi.':'No fallback AIs added yet.'}}</small>}
+     @if((agent.fallbackRouteIds?.length??0)<5){
+      <div class="fallback-add">
+       <select name="fallbackCandidate" [(ngModel)]="fallbackCandidate">
+        <option value="">{{tr()?'Yedek yapay zeka seç…':'Select a fallback AI…'}}</option>
+        @for(r of availableFallbacks();track r.id){<option [value]="r.id">{{r.name}} · {{r.enabled?t('ready'):t('unavailable')}}</option>}
+       </select>
+       <button type="button" [disabled]="!fallbackCandidate" (click)="addFallback()">{{tr()?'+ Yedek ekle':'+ Add fallback'}}</button>
+      </div>
+     }
+    </div>
     <label>{{t('classification')}}<select name="classification" [(ngModel)]="agent.dataClassification"><option value="PUBLIC">{{t('public')}}</option><option value="INTERNAL">{{t('internal')}}</option><option value="CONFIDENTIAL">{{t('confidential')}}</option></select></label>
     <label>{{t('maxOutput')}}<input type="number" name="agentOutput" [(ngModel)]="agent.maxOutputTokens" required min="1" max="8192" step="1"></label>
     <label class="check"><input type="checkbox" name="agentEnabled" [(ngModel)]="agent.enabled">{{t('enabled')}}</label>
@@ -72,13 +94,13 @@ template:`
     <button type="button" [disabled]="busy()||!canCreate()||!savedAgent?.enabled||!input.trim()||dirty()" (click)="runAgent()">{{t('run')}}</button>
     @if(dirty()){<p>{{t('saveFirst')}}</p>}
     @if(busy()){<p role="status">{{t('working')}}</p>}
-    @if(result();as r){<p class="output">{{r.text}}</p><small>{{r.modelId}} · {{r.connectionId}} · {{r.requestId}}</small><p>{{t('review')}}</p>}
+    @if(result();as r){<p class="output">{{r.text}}</p><small>{{r.modelId}} · {{r.connectionId}}@if(r.fallbackUsed){ · {{tr()?'Yedek model kullanıldı':'Fallback used'}}} · {{r.requestId}}</small><p>{{t('review')}}</p>}
    </section>}
   </div></div>
  }
  }
 </section>`,styles:[`
-.toolbar{display:flex;justify-content:space-between;align-items:center;gap:1rem}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin:1rem 0}.metrics article{padding:1rem;border:1px solid var(--border-color,#ddd);border-radius:8px}.metrics strong{display:block;font-size:1.6rem;margin-top:.4rem}.columns{display:grid;grid-template-columns:1fr 2fr;gap:1.5rem}button{font:inherit;padding:.6rem .9rem;border:1px solid #9ca3af;border-radius:6px;background:var(--surface-color,#fff);color:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:default}.record{display:block;width:100%;text-align:start;margin:.6rem 0}small{display:block;font-size:.875rem;overflow-wrap:anywhere}label{display:flex;flex-direction:column;gap:.4rem;margin:.85rem 0}.check{flex-direction:row;align-items:center}input,textarea,select{font:inherit;padding:.6rem;border:1px solid #9ca3af;border-radius:5px;background:var(--surface-color,#fff);color:inherit;max-width:100%;box-sizing:border-box}textarea{width:100%}fieldset{border:0;padding:0;min-width:0}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:start}th,td{padding:.8rem;border-bottom:1px solid var(--border-color,#ddd);text-align:start;vertical-align:top}.error{color:var(--color-danger,#b91c1c)}.output{white-space:pre-wrap;overflow-wrap:anywhere}.test{margin-top:1.5rem;border-top:1px solid var(--border-color,#ddd)}@media(max-width:750px){.columns{grid-template-columns:1fr}}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:1rem}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin:1rem 0}.metrics article{padding:1rem;border:1px solid var(--border-color,#ddd);border-radius:8px}.metrics strong{display:block;font-size:1.6rem;margin-top:.4rem}.columns{display:grid;grid-template-columns:1fr 2fr;gap:1.5rem}button{font:inherit;padding:.6rem .9rem;border:1px solid #9ca3af;border-radius:6px;background:var(--surface-color,#fff);color:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:default}.record{display:block;width:100%;text-align:start;margin:.6rem 0}small{display:block;font-size:.875rem;overflow-wrap:anywhere}label{display:flex;flex-direction:column;gap:.4rem;margin:.85rem 0}.check{flex-direction:row;align-items:center}input,textarea,select{font:inherit;padding:.6rem;border:1px solid #9ca3af;border-radius:5px;background:var(--surface-color,#fff);color:inherit;max-width:100%;box-sizing:border-box}textarea{width:100%}fieldset{border:0;padding:0;min-width:0}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:start}th,td{padding:.8rem;border-bottom:1px solid var(--border-color,#ddd);text-align:start;vertical-align:top}tr.route-working{color:#14532d;font-weight:650}tr.route-working .route-badge{display:inline-block;padding:.15rem .5rem;border-radius:999px;background:#dcfce7;border:1px solid #15803d;color:#14532d;font-weight:700}tr.route-pale{color:#94a3b8;opacity:.55}tr.route-pale .route-badge{display:inline-block;padding:.15rem .5rem;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;color:#94a3b8}.error{color:var(--color-danger,#b91c1c)}.output{white-space:pre-wrap;overflow-wrap:anywhere}.test{margin-top:1.5rem;border-top:1px solid var(--border-color,#ddd)}.fallbacks{margin:.85rem 0;padding:.7rem;border:1px solid var(--border-color,#ddd);border-radius:8px;display:flex;flex-direction:column;gap:.45rem}.fallback-title{font-weight:600;font-size:.9rem}.fallback-row,.fallback-add{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.fallback-row{padding:.35rem .55rem;border:1px solid var(--border-color,#ddd);border-radius:6px}.fallback-btns{display:flex;gap:.3rem}.fallback-btns button{padding:.25rem .5rem;font-size:.82rem}.fallback-add select{flex:1;min-width:180px}@media(max-width:750px){.columns{grid-template-columns:1fr}}
 `]})
 export class AiWorkspaceComponent implements OnChanges {
  @Input() section='Dashboard';
@@ -86,8 +108,15 @@ export class AiWorkspaceComponent implements OnChanges {
  readonly agentSubmitted=signal(false);readonly loading=signal(false);readonly busy=signal(false);readonly error=signal('');readonly notice=signal('');
  readonly dashboard=signal<Dashboard|null>(null);readonly usage=signal<UsageResponse|null>(null);readonly agents=signal<Record<string,Agent>>({});readonly routes=signal<Route[]>([]);readonly result=signal<Result|null>(null);
  readonly countKeys=['providers','models','connections','agents','enabledRoutes'] as const;
- settings:Settings|null=null;agent=this.emptyAgent();agentId='';editing=false;savedAgent:Agent|null=null;input='';private loadedSection='';
+ settings:Settings|null=null;agent=this.emptyAgent();agentId='';editing=false;savedAgent:Agent|null=null;input='';fallbackCandidate='';private loadedSection='';
  t(key:string){return this.i18n.translate('ai.workspace.'+key);}
+ tr(){return this.i18n.language()==='tr';}
+ routeLabel(id:string){const r=this.routes().find(x=>x.id===id);return r?r.name:id;}
+ availableFallbacks(){const used=new Set([this.agent.routeId,...(this.agent.fallbackRouteIds??[])]);return this.routes().filter(r=>!used.has(r.id));}
+ addFallback(){if(!this.fallbackCandidate)return;const list=[...(this.agent.fallbackRouteIds??[])];if(list.length<5&&this.fallbackCandidate!==this.agent.routeId&&!list.includes(this.fallbackCandidate)){list.push(this.fallbackCandidate);this.agent.fallbackRouteIds=list;}this.fallbackCandidate='';}
+ removeFallback(idx:number){const list=[...(this.agent.fallbackRouteIds??[])];list.splice(idx,1);this.agent.fallbackRouteIds=list;}
+ moveFallback(idx:number,delta:number){const list=[...(this.agent.fallbackRouteIds??[])];const target=idx+delta;if(target<0||target>=list.length)return;[list[idx],list[target]]=[list[target],list[idx]];this.agent.fallbackRouteIds=list;}
+ pruneFallbacks(){this.agent.fallbackRouteIds=(this.agent.fallbackRouteIds??[]).filter(id=>id!==this.agent.routeId);}
  canManage(){return this.auth.hasPermission('nextai.manage');}canCreate(){return this.auth.hasPermission('nextai.create');}
  count(d:Dashboard,key:typeof this.countKeys[number]){return d[key];}
  ngOnChanges(){this.newAgent();this.load();}
@@ -98,9 +127,9 @@ export class AiWorkspaceComponent implements OnChanges {
   this.api.get<Dashboard|UsageResponse|Settings>('nextai/'+section.toLowerCase()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:r=>{if(section==='Dashboard')this.dashboard.set(r as Dashboard);if(section==='Usage')this.usage.set(r as UsageResponse);if(section==='Settings')this.settings={...r as Settings};done();},error:fail});
  }
  agentEntries(){return Object.entries(this.agents());}
- emptyAgent():Agent{return {name:'',instructions:'',routeId:'',dataClassification:'PUBLIC',maxOutputTokens:2048,enabled:false};}
- newAgent(){this.agentSubmitted.set(false);this.error.set('');this.agentId='';this.editing=false;this.agent=this.emptyAgent();this.savedAgent=null;this.input='';this.result.set(null);this.notice.set('');}
- selectAgent(id:string,agent:Agent){this.newAgent();this.agentId=id;this.editing=true;this.agent={...agent};this.savedAgent={...agent};}
+ emptyAgent():Agent{return {name:'',instructions:'',routeId:'',fallbackRouteIds:[],dataClassification:'PUBLIC',maxOutputTokens:2048,enabled:false};}
+ newAgent(){this.agentSubmitted.set(false);this.error.set('');this.agentId='';this.editing=false;this.agent=this.emptyAgent();this.savedAgent=null;this.input='';this.fallbackCandidate='';this.result.set(null);this.notice.set('');}
+ selectAgent(id:string,agent:Agent){this.newAgent();this.agentId=id;this.editing=true;const copy={...agent,fallbackRouteIds:[...(agent.fallbackRouteIds??[])]};this.agent=copy;this.savedAgent={...copy,fallbackRouteIds:[...copy.fallbackRouteIds]};}
  dirty(){return !this.savedAgent||JSON.stringify(this.agent)!==JSON.stringify(this.savedAgent);}
  validAgentId(){return /^[a-z0-9][a-z0-9-]{0,63}$/.test(this.agentId);}
  agentValidationErrors(){const errors:string[]=[];

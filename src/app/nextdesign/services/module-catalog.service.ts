@@ -229,6 +229,7 @@ export class ModuleCatalogService implements OnDestroy {
   readonly pendingCounts = signal<Record<string, number>>({});
   readonly roleScope = signal<RoleScopeId>('admin');
   readonly offlineIds = signal<string[]>([]);
+  readonly confirmedActiveModules = signal<ReadonlySet<string>>(new Set());
   readonly autoPoll = signal<boolean>(false);
   readonly lastCheckedAt = signal<string>(this.formatTime(new Date()));
   readonly loaded = signal<boolean>(false);
@@ -295,8 +296,7 @@ export class ModuleCatalogService implements OnDestroy {
     const signedIn = this.auth.authenticated();
 
     const visible = this.configuredHealthModules().filter((m) => {
-      // Operators must be able to inspect health even if the registry is degraded.
-      if (offline.has(m.id) && m.id !== 'nextmonitor') return false;
+      if (offline.has(m.id) || !this.confirmedActiveModules().has(m.id)) return false;
       if (!signedIn && !PUBLIC_WHEN_SIGNED_OUT.has(m.id)) return false;
       return this.auth.hasPermission(m.id === 'nextvoice' || m.id === 'nextvoiceresponse' ? undefined : m.permission || `${m.id}.view`) && (allowed ? allowed.has(m.id) : true);
     });

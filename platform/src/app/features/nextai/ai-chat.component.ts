@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -7,17 +7,45 @@ import { SKIP_GLOBAL_ERROR_TOAST } from '../../core/http/api-error.interceptor';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 
-export interface ChatProvider { id:string; name:string; enabled:boolean; local:boolean; }
-interface ChatResult { text:string; modelId:string; connectionId:string; requestId:string; requiresHumanReview:boolean; verified:boolean; executedActions:unknown[]; }
+export interface ChatProvider { id:string; name:string; enabled:boolean; local:boolean; publicOnly?:boolean; classification?:string; connectionId?:string; modelId?:string; }
+interface ChatResult { text:string; modelId:string; connectionId:string; requestId:string; requiresHumanReview:boolean; verified:boolean; fallbackUsed?:boolean; executedActions:unknown[]; }
 interface Message { role:'user'|'assistant'; text:string; modelId?:string; requestId?:string; }
 @Component({selector:'app-ai-chat',standalone:true,imports:[FormsModule],template:`
 <section class="chat" aria-labelledby="chat-heading">
- <header><div><h2 id="chat-heading">{{t('heading')}}</h2><p>{{t('intro')}}</p></div><button type="button" (click)="clear()" [disabled]="busy()||!messages().length">{{t('new')}}</button></header>
- <div class="controls"><label>{{t('provider')}}<select [(ngModel)]="providerId" [disabled]="loading()||busy()||messages().length>0"><option value="">{{t('choose')}}</option>@for(p of providers();track p.id){<option [value]="p.id">{{p.name}} · {{t(p.local?'local':'external')}}</option>}</select></label>
- <label>{{t('classification')}}<select [(ngModel)]="classification" [disabled]="busy()||messages().length>0"><option value="PUBLIC">{{t('public')}}</option><option value="INTERNAL">{{t('internal')}}</option>@if(selectedProvider()?.local){<option value="CONFIDENTIAL">{{t('confidential')}}</option>}</select></label></div>
- <p class="hint">{{t('privacy')}}</p>
+ <header class="chat-header"><div><span class="chat-eyebrow">NEXTAI</span><h2 id="chat-heading">{{t('heading')}}</h2><p>{{t('intro')}}</p></div><button type="button" (click)="clear()" [disabled]="busy()||!messages().length">{{t('new')}}</button></header>
+ <div class="chat-routing">
+ <div class="privacy-label">{{t('classification')}}</div>
+ <div class="privacy-controls">
+   <div class="privacy-key" role="group" [attr.aria-label]="t('classification')">
+     <button type="button" class="privacy-public" data-class="PUBLIC" [attr.aria-pressed]="classification==='PUBLIC'" [disabled]="busy()||messages().length>0" (click)="changeClassification('PUBLIC')">{{t('public')}}</button>
+     <button type="button" class="privacy-internal" data-class="INTERNAL" [attr.aria-pressed]="classification==='INTERNAL'" [disabled]="busy()||messages().length>0" (click)="changeClassification('INTERNAL')">{{t('internal')}}</button>
+     <button type="button" class="privacy-confidential" data-class="CONFIDENTIAL" [attr.aria-pressed]="classification==='CONFIDENTIAL'" [disabled]="busy()||messages().length>0" (click)="changeClassification('CONFIDENTIAL')">{{t('confidential')}}</button>
+   </div>
+   <span class="shield-key" [attr.data-mode]="classification" aria-live="polite">{{shieldPolicyLabel()}}</span>
+ </div>
+ <div class="controls"><label>{{t('provider')}}<select [ngModel]="providerId" (ngModelChange)="selectProvider($event)" [class.provider-select-active]="selectedProvider()?.enabled" [class.provider-select-inactive]="!!selectedProvider()&&!selectedProvider()?.enabled" [disabled]="loading()||busy()||testingLocal()||messages().length>0"><option value="">{{t('choose')}}</option>@for(p of providerOptions();track p.id){<option [value]="p.id" [class.provider-opt-active]="p.enabled" [class.provider-opt-inactive]="!p.enabled">{{optionLabel(p)}}</option>}</select></label>
+  @if(providerOptions().length){
+   <div class="provider-grid" role="group" [attr.aria-label]="t('provider')">
+    @for(p of providerOptions();track p.id){
+     <button type="button" class="provider-chip" [class.provider-working]="p.enabled" [class.provider-pale]="!p.enabled" [class.provider-selected]="providerId===p.id" [attr.aria-pressed]="providerId===p.id" [disabled]="loading()||busy()||testingLocal()||messages().length>0" (click)="selectProvider(p.id)">
+      <span class="provider-dot" aria-hidden="true"></span>
+      <span class="provider-chip-name">{{providerDisplayName(p)}}</span>
+      <small class="provider-chip-meta">{{t(p.local?'local':'external')}}</small>
+     </button>
+    }
+   </div>
+  }
+ </div>
+ </div>
+ <details class="privacy-details"><summary>{{documentLanguageIsTurkish()?'Konuşma ve veri akışı':'Conversation and data flow'}}</summary><p class="hint">{{t('privacy')}}</p></details>
  @if(loading()){<p role="status">{{t('loading')}}</p>}
+ @if(!loading()&&!selectedProvider()&&classification!=='PUBLIC'&&providers().some(hasActivePublicOnly)&&!compatibleEnabledCount()){
+   <p role="status">{{documentLanguageIsTurkish()?'Etkin yerel model yalnızca herkese açık veriyle kullanılabilir. Denemek için “Herkese açık” seçin.':'The active local model accepts public data only. Choose “Public” to try it.'}}</p>
+ }
  @if(!loading()&&!providers().length){<p role="status">{{t('emptyProviders')}}</p><button type="button" (click)="load()">{{t('reload')}}</button>}
+ @if(selectedProvider() && !selectedProvider()?.enabled){<p role="status">{{t('unavailable')}}</p><button type="button" (click)="openConnectionSettings()">{{connectionSettingsLabel()}}</button>}
+ @if(selectedProvider(); as p){@if(p.enabled && !isCompatible(p)){<p role="status">{{incompatibilityMessage(p)}}</p>}}
+ @if(classification==='CONFIDENTIAL'&&!selectedProvider()&&!compatibleEnabledCount()&&!publicLocal()){<p role="status">{{t('localRequired')}}</p>}
  @if(!canCreate()){<p role="status">{{t('permission')}}</p>}
  <div class="messages" role="log" [attr.aria-label]="t('history')" aria-live="polite" [attr.aria-busy]="busy()">
  @for(m of messages();track $index){<article [class.user]="m.role==='user'"><strong>{{t(m.role)}}</strong><div class="content" dir="auto">{{m.text}}</div>@if(m.modelId){<small>{{m.modelId}} · {{m.requestId}}</small>}</article>}
@@ -25,31 +53,206 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
  </div>
  @if(busy()){<p role="status">{{t('waiting')}}</p>}
  @if(error()){<p role="alert" class="error">{{error()}}</p>}
- <form (ngSubmit)="send()"><label for="nextai-message">{{t('message')}}</label><textarea id="nextai-message" name="message" [(ngModel)]="text" rows="4" maxlength="10000" [disabled]="busy()" required></textarea><div class="footer"><small>{{t('review')}}</small><button type="submit" [disabled]="busy()||loading()||!text.trim()||!selectedProvider()||!canCreate()">{{t('send')}}</button></div></form>
+ @if(!messages().length){
+  <div class="test-example">
+    <div><strong>{{t('testExample')}}</strong><p>{{t('testPrompt')}}</p><small>{{t('testExpected')}}</small></div>
+    <div class="test-actions">
+      @if(canCreate()){
+        @if(!selectedProvider() && publicLocal() && classification!=='PUBLIC' && safePublicSelection()){
+          <button type="button" class="local-test" (click)="choosePublicLocal()">{{documentLanguageIsTurkish()?'Herkese açık yerel modeli seç':'Select the public local model'}}</button>
+        }
+        @if(selectedProvider()?.enabled && isCompatible(selectedProvider()!)){
+          <button type="button" class="local-test" [disabled]="testingLocal()" (click)="testLocalExample()">{{documentLanguageIsTurkish()?'Seçili modeli test et':'Test selected model'}}</button>
+        }
+      }
+    </div>
+    @if(testingLocal()){<p role="status">{{documentLanguageIsTurkish()?'Yerel model yanıtı bekleniyor…':'Waiting for the local model…'}}</p>}
+    @if(localTestResult(); as result){<p role="status"><strong>{{result}}</strong></p>}
+  </div>
+ }
+ <form (ngSubmit)="send()"><label for="nextai-message">{{t('message')}}</label><textarea id="nextai-message" name="message" [(ngModel)]="text" rows="4" maxlength="10000" [disabled]="busy()" required></textarea><div class="footer"><small>{{t('review')}}</small><button type="submit" [disabled]="busy()||loading()||!text.trim()||!canSend()">{{t('send')}}</button></div></form>
 </section>`,styles:[`
-:host{display:block}.chat{border:1px solid var(--border-color,#d1d5db);border-radius:16px;padding:1.5rem;margin-block:1rem 2rem;background:var(--surface-color,#fff)}header,.footer{display:flex;justify-content:space-between;align-items:center;gap:1rem}h2{margin:0}header p,.hint,small{opacity:.75}.controls{display:flex;flex-wrap:wrap;gap:1rem;margin-block:1rem}label{display:block;font-weight:600}select,textarea,button{font:inherit;color:inherit;border:1px solid #9ca3af;border-radius:8px;padding:.65rem;background:var(--surface-color,#fff)}select{display:block;margin-top:.4rem;max-width:100%}textarea{display:block;width:100%;box-sizing:border-box;resize:vertical;margin-block:.5rem}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}.messages{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:1rem;padding-block:1rem}article{padding:1rem;border-radius:12px;background:var(--background-color,#f3f4f6);max-width:95%;overflow-wrap:anywhere}.user{border-inline-start:3px solid #2563eb}.content{white-space:pre-wrap;margin-block:.5rem}small{overflow-wrap:anywhere}.error{color:#b91c1c}@media(max-width:600px){.chat{padding:1rem}header,.footer{align-items:flex-start;flex-direction:column}.controls,select{width:100%}}
+.privacy-controls,.privacy-key{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.privacy-controls{margin:.7rem 0 .8rem}
+.privacy-key button{border:1px solid currentColor;border-radius:999px;padding:.2rem .65rem;font-size:.82rem;font-weight:650}
+.privacy-key button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:2px}
+.privacy-key .privacy-public{color:#991b1b;background:#fee2e2}
+.privacy-key .privacy-internal{color:#713f12;background:#fef3c7}
+.privacy-key .privacy-confidential{color:#14532d;background:#dcfce7}
+.test-example{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.65rem;padding:.8rem 1rem;border:1px solid var(--border-color,#d1d5db);border-radius:10px;margin-block:.7rem 1rem}.test-example p{margin:.25rem 0}.test-actions{display:flex;gap:.45rem;flex-wrap:wrap}.local-test{border-color:var(--nd-primary,#08777a);color:var(--nd-primary,#08777a);font-weight:750}.shield-key{color:var(--nd-text,#334155);font-size:.85rem;padding:.25rem .5rem}
+:host{display:block}.chat{border:1px solid var(--border-color,#d1d5db);border-radius:16px;padding:1.5rem;margin-block:1rem 2rem;background:var(--surface-color,#fff)}header,.footer{display:flex;justify-content:space-between;align-items:center;gap:1rem}h2{margin:0}header p,.hint,small{opacity:.75}.controls{display:flex;flex-wrap:wrap;gap:1rem;margin-block:1rem}.controls label{width:100%;min-width:0}.controls select{width:100%;box-sizing:border-box}label{display:block;font-weight:600}select,textarea,button{font:inherit;color:inherit;border:1px solid #9ca3af;border-radius:8px;padding:.65rem;background:var(--surface-color,#fff)}select{display:block;margin-top:.4rem;max-width:100%}textarea{display:block;width:100%;box-sizing:border-box;resize:vertical;margin-block:.5rem}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}.messages{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:1rem;padding-block:1rem}article{padding:1rem;border-radius:12px;background:var(--background-color,#f3f4f6);max-width:95%;overflow-wrap:anywhere}.user{border-inline-start:3px solid #2563eb}.content{white-space:pre-wrap;margin-block:.5rem}small{overflow-wrap:anywhere}.error{color:#b91c1c}@media(max-width:600px){.chat{padding:1rem}header,.footer{align-items:flex-start;flex-direction:column}.controls,select{width:100%}}
+
+.chat-header{margin-bottom:1.15rem}
+.chat-eyebrow{display:inline-block;margin-bottom:.25rem;font-size:.73rem;letter-spacing:.13em;font-weight:800;color:var(--nd-primary,#08777a)}
+.chat-routing{padding:1rem 1.05rem;border:1px solid var(--nd-border,#d1d5db);border-radius:.85rem;background:var(--nd-bg-subtle,var(--nd-surface,#fff))}
+.privacy-label{font-size:.86rem;font-weight:750}
+.chat-routing .privacy-controls{margin:.45rem 0 .9rem}
+.chat-routing .controls{margin:0}
+.chat-routing .privacy-key button{min-height:36px}
+.chat-routing select{min-height:44px}
+.chat-routing select.provider-select-active{color:#14532d;border-color:#15803d;background:#f0fdf4;font-weight:700}
+.chat-routing select.provider-select-inactive{color:#94a3b8;border-color:#cbd5e1;background:#f8fafc}
+option.provider-opt-active{color:#14532d;font-weight:700}
+option.provider-opt-inactive{color:#94a3b8}
+.provider-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.5rem;width:100%;margin-top:.35rem}
+.provider-chip{display:flex;flex-direction:column;align-items:flex-start;gap:.18rem;text-align:start;padding:.55rem .75rem;border-radius:10px;transition:opacity .15s,border-color .15s,background-color .15s}
+.provider-chip-name{display:flex;align-items:center;gap:.35rem;font-size:.88rem;line-height:1.25}
+.provider-chip-meta{font-size:.75rem;opacity:.88}
+.provider-dot{display:inline-block;width:8px;height:8px;border-radius:999px;background:currentColor;margin-bottom:.1rem}
+.provider-chip.provider-working{color:#14532d;background:#f0fdf4;border:1.5px solid #15803d;font-weight:700}
+.provider-chip.provider-working:hover:not(:disabled){background:#dcfce7}
+.provider-chip.provider-working.provider-selected{background:#dcfce7;border-color:#14532d;outline:2px solid #14532d;outline-offset:1px}
+.provider-chip.provider-pale{color:#94a3b8;background:#f8fafc;border:1px dashed #cbd5e1;opacity:.55;font-weight:500}
+.provider-chip.provider-pale:hover:not(:disabled){opacity:.78}
+.provider-chip.provider-pale.provider-selected{opacity:.88;outline:2px solid #94a3b8;outline-offset:1px}
+.privacy-details{margin:.7rem 0 .45rem;font-size:.85rem}
+.privacy-details summary{cursor:pointer;color:var(--nd-primary,#08777a)}
+.messages:empty{display:none}
+.test-example{margin-block:.55rem 1rem;background:var(--nd-surface,#fff)}
+.test-example [role=status]{flex-basis:100%;margin:0}
 `]})
 export class AiChatComponent implements OnInit {
  private readonly api=inject(ApiClient);private readonly auth=inject(AuthService);private readonly destroyRef=inject(DestroyRef);
  readonly i18n=inject(I18nService);readonly providers=signal<ChatProvider[]>([]);readonly messages=signal<Message[]>([]);
+ readonly configureConnection=output<string>();
+ readonly publicLocal=computed(()=>this.providers().find(p=>p.enabled&&p.local&&p.publicOnly===true));
+ readonly testingLocal=signal(false);
+ readonly localTestResult=signal('');
+ safePublicSelection(){return !this.text.trim()||this.text.trim()===this.t('testPrompt');}
+ choosePublicLocal(){
+  const provider=this.publicLocal();
+  if(!provider||!this.safePublicSelection()||this.busy()||this.messages().length)return;
+  this.changeClassification('PUBLIC');this.providerId=provider.id;
+ }
+ testLocalExample(){
+  const provider=this.selectedProvider();
+  if(!provider||!provider.enabled||!this.isCompatible(provider)||!this.canCreate()||this.testingLocal())return;
+  this.testingLocal.set(true);this.localTestResult.set('');
+  this.api.post<ChatResult>('nextai/gateway/v1/providers/'+encodeURIComponent(provider.id)+'/synthetic-test',{},this.options())
+   .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    next:result=>{
+     this.testingLocal.set(false);
+     const matching=result?.modelId===provider.modelId&&result?.connectionId===provider.connectionId&&result?.fallbackUsed===false;
+     if(matching&&result.text?.trim()==='12')this.localTestResult.set(provider.name+' · '+(this.documentLanguageIsTurkish()?'12 · Test geçti':'12 · Test passed'));
+     else this.localTestResult.set(provider.name+' · '+(this.documentLanguageIsTurkish()?'Test sonucu doğrulanmadı.':'Test result unverified.'));
+    },
+    error:()=>{
+     this.testingLocal.set(false);
+     this.localTestResult.set(provider.name+' · '+(this.documentLanguageIsTurkish()?'Seçili model test edilemedi.':'Could not test the selected model.'));
+    }
+   });
+ }
  readonly loading=signal(false);readonly busy=signal(false);readonly error=signal('');
- providerId='';classification='INTERNAL';text='';
+ providerId='';classification='CONFIDENTIAL';text='';
  t(key:string){return this.i18n.translate('ai.chat.'+key);}canCreate(){return this.auth.hasPermission('nextai.create');}
+ readonly hasActivePublicOnly=(provider:ChatProvider)=>provider.enabled&&provider.publicOnly===true;
+ readonly isEnabledProvider=(provider:ChatProvider)=>provider.enabled;
+ documentLanguageIsTurkish(){return document.documentElement.lang==='tr';}
+ providerDisplayName(p:ChatProvider){return p.name.replace(/\s*·\s*NextShield\b/gi,'').trim();}
+ providerOptions(){
+  const groups=new Map<string,ChatProvider[]>();
+  for(const item of this.providers()){
+   const key=this.providerDisplayName(item).toLocaleLowerCase();
+   const list=groups.get(key);
+   if(list)list.push(item);else groups.set(key,[item]);
+  }
+  const picked:ChatProvider[]=[];
+  for(const variants of groups.values()){
+   const best=variants.find(v=>v.enabled&&this.isCompatible(v))
+     ??variants.find(v=>this.isCompatible(v))
+     ??variants.find(v=>v.enabled)
+     ??variants[0];
+   if(best)picked.push(best);
+  }
+  return [...picked.filter(p=>p.enabled),...picked.filter(p=>!p.enabled)];
+ }
  selectedProvider(){return this.providers().find(p=>p.id===this.providerId);}
+ isCompatible(provider:ChatProvider,classification=this.classification){
+  if(provider.classification&&provider.classification!==classification)return false;
+  if(provider.publicOnly&&classification!=='PUBLIC')return false;
+  if(classification==='CONFIDENTIAL'&&!provider.local)return false;
+  return true;
+ }
+ compatibleEnabledCount(){return this.providers().filter(p=>p.enabled&&this.isCompatible(p)).length;}
+ optionLabel(p:ChatProvider){
+  return `${this.providerDisplayName(p)} · ${this.t(p.local?'local':'external')} · ${this.i18n.translate(p.enabled?'ai.workspace.ready':'ai.management.disabled')}`;
+ }
+ incompatibilityMessage(p:ChatProvider){
+  const tr=this.documentLanguageIsTurkish();
+  if(p.publicOnly||p.classification==='PUBLIC')return tr
+    ?'Seçili model yalnızca herkese açık veriyle kullanılabilir. Devam etmek için “Herkese açık” veri sınıfını seçin.'
+    :'The selected model accepts public data only. Choose “Public” to continue.';
+  if(p.classification==='CONFIDENTIAL')return tr
+    ?'Seçili model yalnızca Kişisel Veriler (Gizli) veri sınıfıyla kullanılabilir.'
+    :'The selected model requires Personal Data (Confidential) classification.';
+  return this.t('localRequired');
+ }
+ selectProvider(id:string){
+  this.providerId=id;
+  this.localTestResult.set('');
+  this.error.set('');
+  const p=this.selectedProvider();
+  if(!p||this.busy()||this.messages().length)return;
+  if(p.classification==='CONFIDENTIAL'&&this.classification!=='CONFIDENTIAL'){
+   this.classification='CONFIDENTIAL';
+  }else if(p.enabled&&(p.publicOnly||p.classification==='PUBLIC')&&this.classification!=='PUBLIC'&&this.safePublicSelection()){
+   this.classification='PUBLIC';
+  }else if(p.enabled&&!p.local&&this.classification==='CONFIDENTIAL'&&this.safePublicSelection()){
+   this.classification='INTERNAL';
+  }
+ }
+ changeClassification(value:string){
+  if(this.busy()||this.messages().length||!['PUBLIC','INTERNAL','CONFIDENTIAL'].includes(value))return;
+  this.classification=value;
+  const current=this.selectedProvider();
+  if(current){
+   const key=this.providerDisplayName(current).toLocaleLowerCase();
+   const match=this.providers().find(v=>this.providerDisplayName(v).toLocaleLowerCase()===key&&v.enabled&&this.isCompatible(v,value))
+     ??this.providers().find(v=>this.providerDisplayName(v).toLocaleLowerCase()===key&&this.isCompatible(v,value));
+   if(match)this.providerId=match.id;
+  }
+  this.localTestResult.set('');
+  this.error.set('');
+ }
+
+ canSend(){const p=this.selectedProvider();return this.canCreate()&&!!p?.enabled&&this.isCompatible(p);}
+ shieldPolicyLabel(){
+  const isTurkish=document.documentElement.lang==='tr';
+  if(this.classification==='CONFIDENTIAL')return isTurkish
+    ?'NextShield · Sıkı mod: dışarı gönderilmez, sıkı denetimli filtre.'
+    :'NextShield · Strict mode: no external routing, strictly controlled filtering.';
+  if(this.classification==='INTERNAL')return isTurkish
+    ?'NextShield · Normal mod: kurum verileri için standart filtre.'
+    :'NextShield · Normal mode: standard filter for institutional data.';
+  return isTurkish
+    ?'NextShield · Kapalı: herkese açık veri, filtre uygulanmaz.'
+    :'NextShield · Off: public data, no filtering applied.';
+ }
+ connectionSettingsLabel(){return document.documentElement.lang==='tr'?'Bağlantı ayarlarına git':'Go to connection settings';}
+ openConnectionSettings(){
+  const connectionId=this.selectedProvider()?.connectionId;
+  if(connectionId)this.configureConnection.emit(connectionId);
+  document.getElementById('nextai-connection-settings')?.scrollIntoView({block:'start'});
+ }
+
  private options(){return {context:new HttpContext().set(SKIP_GLOBAL_ERROR_TOAST,true)};}
  ngOnInit(){this.load();}
- load(){this.loading.set(true);this.error.set('');this.api.get<ChatProvider[]>('nextai/gateway/v1/providers',this.options()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:items=>{this.providers.set(items.filter(p=>p.enabled));this.loading.set(false);},error:()=>{this.loading.set(false);this.error.set(this.t('loadError'));}});}
- clear(){if(this.busy())return;this.messages.set([]);this.text='';this.error.set('');}
+ load(){this.loading.set(true);this.error.set('');this.api.get<ChatProvider[]>('nextai/gateway/v1/providers',this.options()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:items=>{this.providers.set(items);this.loading.set(false);},error:()=>{this.loading.set(false);this.error.set(this.t('loadError'));}});}
+ clear(){if(this.busy())return;this.messages.set([]);this.text='';this.providerId='';this.classification='CONFIDENTIAL';this.error.set('');this.localTestResult.set('');}
  send(){
-  if(this.busy()||this.loading()||!this.canCreate()||!this.selectedProvider()||!this.text.trim())return;
-  if(this.classification==='CONFIDENTIAL'&&!this.selectedProvider()?.local){this.error.set(this.t('localRequired'));return;}
+  const selected=this.selectedProvider();
+  if(this.busy()||this.loading()||!this.canCreate()||!selected||!this.text.trim())return;
+  if(!selected.enabled){this.error.set(this.t('unavailable'));return;}
+  if(this.classification==='CONFIDENTIAL'&&!selected.local){this.error.set(this.t('localRequired'));return;}
+  if(!this.isCompatible(selected)){this.error.set(this.incompatibilityMessage(selected));return;}
   const message:Message={role:'user',text:this.text.trim()};
   const history=[...this.messages(),message];
-  const prompt='Continue this conversation. Reply in the language of the latest user message. Conversation (JSON):\n'+JSON.stringify(history.map(m=>({role:m.role,content:m.text})));
+  const synthetic=this.classification==='PUBLIC'&&this.selectedProvider()?.publicOnly===true&&history.length===1&&message.text===this.t('testPrompt');
+  const prompt=synthetic?'7 + 5 sonucunu rakam olarak yaz':'Continue this conversation. Reply in the language of the latest user message. Conversation (JSON):\n'+JSON.stringify(history.map(m=>({role:m.role,content:m.text})));
   // Leave space for the gateway and subscription bridge wrappers; never silently drop history.
   if(prompt.length>12000){this.error.set(this.t('limit'));return;}
   this.busy.set(true);this.error.set('');
-  this.api.post<ChatResult>('nextai/gateway/v1/providers/'+encodeURIComponent(this.providerId)+'/generate',{module:'NextAI',purpose:'chat',dataClassification:this.classification,text:prompt,maxOutputTokens:2048},this.options()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:result=>{
+  this.api.post<ChatResult>('nextai/gateway/v1/providers/'+encodeURIComponent(this.providerId)+'/generate',{module:'NextAI',purpose:synthetic?'synthetic_integer_check':'chat',dataClassification:this.classification,text:prompt,maxOutputTokens:2048},this.options()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:result=>{
    this.busy.set(false);
    if(!result.text?.trim()||result.requiresHumanReview!==true||result.verified!==false||!Array.isArray(result.executedActions)||result.executedActions.length){this.error.set(this.t('failed'));return;}
    this.messages.set([...history,{role:'assistant',text:result.text,modelId:result.modelId,requestId:result.requestId}]);this.text='';

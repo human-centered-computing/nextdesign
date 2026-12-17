@@ -6,8 +6,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom, timeout } from 'rxjs';
 import { SKIP_GLOBAL_ERROR_TOAST } from '@platform/core/http/api-error.interceptor';
 import { AuthSessionService } from '../../nextdesign/services/auth-session.service';
+import { ROADMAP_ANALYSIS_URL, verifiedRoadmapReferences, type RoadmapAnalysisReference } from '../nextroadmap/roadmap-analysis-references.component';
+import { ModuleIconComponent } from '../../nextdesign/layout/module-icon.component';
+import { NextShieldSyntheticComponent } from '../nextshield/nextshield-synthetic.component';
+import { NEXTAPI_CATALOG } from '../nextapi/nextapi.catalog';
 import { searchKey } from '../../nextdesign/services/search-normalization';
-import { SUPPORT_GUIDES, PROJECTS_API, studioRows, type StudioRow } from './studio-tools';
+import { PROVIDER_CATALOG, SUPPORT_GUIDES, PROJECTS_API, studioRows, type StudioRow } from './studio-tools';
 import { I18nService } from '../../nextdesign/services/i18n.service';
 
 const STAGE_IDS = ['REQUEST','ANALYSIS','DESIGN','DEVELOPMENT','TEST','HUMAN_REVIEW','RELEASE'] as const;
@@ -32,7 +36,7 @@ export const DEVELOPER_STAGES = [
 ] as const;
 
 @Component({
- selector:'nd-nextdeveloper-workspace',standalone:true,imports:[RouterLink,NgTemplateOutlet],
+ selector:'nd-nextdeveloper-workspace',standalone:true,imports:[RouterLink,NgTemplateOutlet,NextShieldSyntheticComponent,ModuleIconComponent],
  changeDetection:ChangeDetectionStrategy.OnPush,
  templateUrl:'./nextdeveloper-workspace.page.html',
  styles:[`
@@ -107,14 +111,14 @@ export class NextDeveloperWorkspacePage {
  readonly tr=computed(()=>this.i18n.lang()==='tr');
  readonly stages=DEVELOPER_STAGES;
  readonly tools:readonly {id:string;name:string;permissions:readonly string[];tr:string;en:string;url?:string}[]=[
-  {id:'nextai',name:'NextAI',permissions:['nextai.view'],tr:'Sağlayıcılar ve modeller',en:'Providers and models'},
+  {id:'nextai',name:'NextAI',url:PROVIDER_CATALOG,permissions:['nextai.view'],tr:'Sağlayıcılar ve modeller',en:'Providers and models'},
   {id:'nextdesign',name:'NextDesign',url:'/api/nextdesign/theme',permissions:['nextdesign.view'],tr:'Arayüz ve tema',en:'Interface and theme'},
   {id:'nextproject',name:'NextProject',url:PROJECTS_API,permissions:['nextproject.view'],tr:'Proje ve kayıtlı aşama',en:'Project and saved stage'},
   {id:'nextsupport',name:'NextSupport',url:SUPPORT_GUIDES,permissions:['nextsupport.view','nextlife.admin'],tr:'Destek rehberleri',en:'Support guides'},
-  {id:'nextshield',name:'NextShield',permissions:['nextshield.view','nextlife.admin'],tr:'Sentetik veri testi',en:'Synthetic data test'},
+  {id:'nextshield',name:'NextShield',url:'/api/nextshield/health',permissions:['nextshield.view','nextlife.admin'],tr:'Sentetik veri testi',en:'Synthetic data test'},
   {id:'nextapi',name:'NextAPI',permissions:['nextlife.admin'],tr:'API sözleşmeleri',en:'API contracts'},
   {id:'nextethics',name:'NextEthics',permissions:['nextethics.view','nextlife.admin'],tr:'Kural ve insan incelemesi',en:'Rules and human review'},
-  {id:'nextroadmap',name:'NextRoadmap',permissions:['nextroadmap.view'],tr:'Yetkili, insan onaylı analiz kayıtları',en:'Authorized, human-approved analysis references'},
+  {id:'nextroadmap',name:'NextRoadmap',url:ROADMAP_ANALYSIS_URL,permissions:['nextroadmap.view'],tr:'Yetkili, insan onaylı analiz kayıtları',en:'Authorized, human-approved analysis references'},
   {id:'nextcode',name:'NextCode',permissions:['nextcode.view','nextlife.admin'],tr:'Kod ve depo işlemleri',en:'Code and repositories'},
   {id:'nextlog',name:'NextLog',permissions:['nextlog.view','nextlife.admin'],tr:'Projeye bağlı test kanıtları',en:'Project-linked test evidence'},
   {id:'nextvoice',name:'NextVoice',permissions:['nextvoice.view','nextlife.admin'],tr:'Projeye bağlı geri bildirim',en:'Project-linked feedback'},
@@ -158,19 +162,44 @@ export class NextDeveloperWorkspacePage {
  readonly selectedTool=signal<(typeof this.tools)[number]|null>(null);
  readonly toolState=signal<'checking'|'ready'|'auth'|'unavailable'|'pending'>('pending');
  readonly toolRows=signal<StudioRow[]>([]);
+ readonly demoResult=signal<{text:string;matches:boolean}|null>(null);
+ readonly demoState=signal<'idle'|'running'|'failed'>('idle');
+ readonly canTestAI=computed(()=>this.auth.hasPermission('nextai.create'));
+ readonly demoPrompt='7 + 5 sonucunu rakam olarak yaz';
+ async testProvider(routeId:string){
+  const route=this.toolRows().find(row=>row.routeId===routeId&&row.enabled);
+  if(this.selectedTool()?.id!=='nextai'||!this.canTestAI()||this.demoState()==='running'||
+   !route?.testClassification||!route.connectionId||!route.detail)return;
+  const revision=this.toolRevision;
+  this.demoResult.set(null);this.demoState.set('running');
+  try{
+   const response=await firstValueFrom(this.http.post<{text?:unknown;modelId?:unknown;connectionId?:unknown;fallbackUsed?:boolean}>(PROVIDER_CATALOG+'/'+encodeURIComponent(routeId)+'/generate',{
+    module:'NextDeveloper',purpose:'User-triggered synthetic provider test',dataClassification:route.testClassification,text:this.demoPrompt,maxOutputTokens:32
+   },this.req()).pipe(timeout(25000)));
+   if(revision!==this.toolRevision)return;
+   if(typeof response?.text!=='string'||!response.text.trim()||response.modelId!==route.detail||
+      response.connectionId!==route.connectionId||response.fallbackUsed!==false)throw new Error('invalid_generation_result');
+   const answer=response.text.trim();
+   this.demoResult.set({text:answer.slice(0,1000),matches:answer==='12'});this.demoState.set('idle');
+  }catch{
+   if(revision===this.toolRevision)this.demoState.set('failed');
+  }
+ }
+ readonly apiContracts=NEXTAPI_CATALOG.filter(module=>module.operations.length);
  private toolRevision=0;
  async openTool(id:string){
   const tool=this.visibleTools().find(item=>item.id===id);
   if(!tool)return;
   this.toolsOpen.set(true);
   const revision=++this.toolRevision;
-  this.selectedTool.set(tool);this.toolRows.set([]);
+  this.selectedTool.set(tool);this.toolRows.set([]);this.demoResult.set(null);this.demoState.set('idle');
   if(!tool.url){this.toolState.set('pending');return;}
   this.toolState.set('checking');
   try{
    const response=await firstValueFrom(this.http.get<unknown>(tool.url,this.req()).pipe(timeout(7000)));
    if(revision!==this.toolRevision)return;
-   const rows=studioRows(id,response);
+   const data=id==='nextroadmap'?verifiedRoadmapReferences(response):response;
+   const rows=studioRows(id,data);
    if(rows===null)throw new Error('invalid_tool_result');
    this.toolRows.set(rows);this.toolState.set('ready');
   }catch(error){
@@ -225,6 +254,8 @@ export class NextDeveloperWorkspacePage {
    {name:'NextVoice',tr:'NextProject API’sindeki projeye bağlı geri bildirim sayısı',en:'Project-linked feedback count from the NextProject API'},
    {name:'NextDocs',tr:'Projeye bağlı belgeler (bağlantı bekliyor)',en:'Project-linked documents (integration pending)'}
  ] as const;
+ readonly analysisReference=signal<RoadmapAnalysisReference|null>(null);
+ readonly analysisReferenceMissing=signal(false);
  constructor(){
   void this.loadSummary();
   if(this.altWorkspace&&this.route){
@@ -236,6 +267,14 @@ export class NextDeveloperWorkspacePage {
    });
   }
   void this.loadProjects();
+  const ref=this.route?.snapshot.queryParamMap.get('analysisRef');
+  if(ref&&/^nd-analysis-[a-f0-9]{64}$/.test(ref)){this.step(1);void this.loadAnalysisReference(ref);}
+ }
+ private async loadAnalysisReference(ref:string){
+  try{
+   const row=verifiedRoadmapReferences(await firstValueFrom(this.http.get<unknown>(ROADMAP_ANALYSIS_URL,this.req()).pipe(timeout(6000))))?.find(item=>item.referenceId===ref);
+   if(row)this.analysisReference.set(row);else this.analysisReferenceMissing.set(true);
+  }catch{this.analysisReferenceMissing.set(true);}
  }
  step(n:number){
    if(n<0||n>=this.stages.length)return;

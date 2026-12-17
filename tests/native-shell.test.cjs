@@ -97,7 +97,7 @@ test('shared footer keeps the approved credit, NextLife mark, localized links an
 test('Angular shell keeps module identity above the menu and contribution links out of the topbar',()=>{
   const html=readFileSync('src/app/nextdesign/layout/shell.component.html','utf8');
   const sidebarBrand=html.slice(html.indexOf('<div class="nd-sidebar__brand">'),html.indexOf('@if (theme.showSidebarSearch())'));
-  assert.match(sidebarBrand,/nd-active-app-brand/);assert.match(sidebarBrand,/nd-active-app-badge/);assert.match(sidebarBrand,/activeModule\(\)\?\.icon/);assert.doesNotMatch(html,/nd-sidebar__community|nd-sidebar__footer/);
+  assert.match(sidebarBrand,/nd-active-app-brand/);assert.match(sidebarBrand,/nd-active-app-badge/);assert.match(sidebarBrand,/<nd-module-icon\s+\[module\]="activeModule\(\)\?\.id \|\| 'nextlife'"/);assert.doesNotMatch(html,/nd-sidebar__community|nd-sidebar__footer/);
   assert.doesNotMatch(html,/nd-topbar__contributions/);
   assert.match(html,/nd-mobile-menu-btn/);
   assert.match(readFileSync('src/index.html','utf8'),/rel="icon" type="image\/svg\+xml" href="assets\/logos\/nextlife-mark\.svg\?v=three-centers"/);
