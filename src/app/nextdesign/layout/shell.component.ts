@@ -89,6 +89,7 @@ export class ShellComponent {
   readonly currentPath = signal<string>('/home');
   readonly showWorkspaceToolsButton = computed(() =>
     this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '') === '/home');
+  readonly canDesignWorkspace = computed(() => this.catalog.navModules().some(module => module.route === '/nextdesign'));
   readonly homeWorkspaceName = computed(() => WORKSPACE_NAMES[this.i18n.lang()] ?? WORKSPACE_NAMES.en);
   readonly homeDate = computed(() => new Date(this.portalApi.healthSnapshot()?.checkedAt ?? Date.now())
     .toLocaleDateString(this.i18n.lang(), { day: 'numeric', month: 'long', weekday: 'long' }));

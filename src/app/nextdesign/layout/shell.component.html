@@ -452,8 +452,8 @@
             <nav class="nd-module-work-menu" [attr.aria-label]="'status.workspace' | t">
               @if (showWorkspaceToolsButton()) {
                 <a routerLink="/home" fragment="workspace-following" class="nd-btn nd-btn--ghost nd-btn--sm">{{ i18n.lang() === 'tr' ? 'Takip ettiklerin' : 'Following' }}</a>
-                <a routerLink="/home" fragment="workspace-tools" class="nd-btn nd-btn--ghost nd-btn--sm">{{ messageCopy()[0] }}</a>
-                @if (showCoreDesign()) {
+                <a routerLink="/home" fragment="workspace-tools" class="nd-btn nd-btn--ghost nd-btn--sm">{{ 'home.tab.modules' | t }}</a>
+                @if (canDesignWorkspace()) {
                   <a routerLink="/nextdesign" class="nd-btn nd-btn--ghost nd-btn--sm"><span aria-hidden="true">◈</span> {{ messageCopy()[9] }}</a>
                 }
               } @else if (activeModule(); as module) {

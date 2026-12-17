@@ -285,10 +285,10 @@
 .nd-workspace-dock[hidden]{display:none}
 .nd-workspace-dock{
   --dock-mark:var(--nd-primary);
-  --dock-slot:calc((100dvh - var(--nd-topbar-h,4rem) - var(--nd-dock-gap)) / var(--nd-panel-count,1));
+  --nd-dock-slot:calc((100dvh - var(--nd-topbar-h,4rem) - var(--nd-dock-gap)) / var(--nd-panel-count,1));
   position:fixed;z-index:31;box-sizing:border-box;
   inset-block-start:calc(var(--nd-topbar-h,4rem) + var(--nd-dock-gap) + var(--nd-dock-slot) * var(--nd-panel-index,0));
-  block-size:calc(var(--dock-slot) - var(--nd-dock-gap));
+  block-size:calc(var(--nd-dock-slot) - var(--nd-dock-gap));
   width:var(--nd-dock-width);max-width:calc(100vw - 2 * var(--nd-dock-gap));
   border:1px solid var(--nd-border);border-radius:var(--nd-radius-lg);
   box-shadow:var(--nd-shadow-lg);background:var(--nd-surface);
