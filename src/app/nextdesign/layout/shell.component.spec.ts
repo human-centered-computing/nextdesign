@@ -17,6 +17,7 @@ describe('module context across contribution and result pages',()=>{
   const navigateByUrl=vi.fn();
   const routerEvents=new Subject();
   const messagePermission=signal(false);
+  const aiPermission=signal(false);
   const signedIn=signal(true);
   const admin=signal(false);
   const active=signal<ReadonlySet<string>>(new Set());
@@ -26,11 +27,26 @@ describe('module context across contribution and result pages',()=>{
    {provide:Router,useValue:{url:'/nextai',events:routerEvents,navigateByUrl}},
    {provide:ThemeService,useValue:{setMobileSidebarOpen:vi.fn()}},{provide:I18nService,useValue:{}},
    {provide:ModuleCatalogService,useValue:{confirmedActiveModules:active,findById:(id:string)=>['nextai','nextvoice'].includes(id)?{id,name:id,route:'/'+id,icon:id==='nextvoice'?'VC':'AI',sectionKey:'nav.section.analysis'}:undefined}},
-   {provide:AuthSessionService,useValue:{authenticated:signedIn,authUrl,realm,hasPermission:(permission:string)=>["nextlife.admin","nextdesign.view"].includes(permission) ? admin() : permission==="nextmessage.view" && messagePermission()}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
+   {provide:AuthSessionService,useValue:{authenticated:signedIn,authUrl,realm,hasPermission:(permission:string)=>["nextlife.admin","nextdesign.view"].includes(permission) ? admin() : permission==="nextmessage.view" ? messagePermission() : permission==="nextai.view" && aiPermission()}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
    {provide:NextNotifyService,useValue:{unread:signal(0)}}
   ]}).overrideComponent(ShellComponent,{set:{template:'',imports:[]}});
   const shell=TestBed.createComponent(ShellComponent).componentInstance;
   expect(shell.identityAccountUrl()).toBe('http://nextlife.localhost/id/realms/nextlife/account/');
+  shell.humanAiOpen.set(false);
+  shell.toggleHumanAi();
+  expect(shell.humanAiOpen()).toBe(false);
+  aiPermission.set(true);
+  shell.toggleHumanAi();
+  expect(shell.humanAiOpen()).toBe(true);
+  expect(shell.humanAiActivated()).toBe(true);
+  shell.currentPath.set('/nextvoice');
+  expect(shell.humanAiOpen()).toBe(true);
+  shell.closeHumanAi();
+  expect(shell.humanAiOpen()).toBe(false);
+  expect(shell.humanAiActivated()).toBe(true);
+  signedIn.set(false);
+  expect(shell.canOpenHumanAi()).toBe(false);
+  signedIn.set(true);
   for (const value of ['NextAPI', 'NEXTAPI', 'nextapi', '  NEXTAPİ  ', 'Nextapı']) {
    shell.sidebarQuery.set(value);
    expect(shell.normalizedQuery()).toBe('nextapi');

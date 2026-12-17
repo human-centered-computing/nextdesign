@@ -260,7 +260,7 @@
   </aside>
 
   <!-- Main Workspace Column -->
-  <div class="nd-workspace">
+  <div class="nd-workspace" [class.nd-workspace--humanai]="canOpenHumanAi() && humanAiOpen()">
     <!-- Clean 3-Column Sticky Topbar with Centered NextLife Logo -->
     <header class="nd-topbar nd-topbar--centered" role="banner">
       <div class="nd-topbar__start">
@@ -282,6 +282,14 @@
 
       <!-- Global Controls: Language Combobox + Notices + NextID Entry -->
       <div class="nd-topbar__end">
+        @if (canOpenHumanAi()) {
+          <button id="nexthumanai-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--icon nd-humanai-toggle"
+            aria-label="NextHumanAI" title="NextHumanAI" aria-controls="nexthumanai-panel"
+            [attr.aria-expanded]="humanAiOpen()" (click)="toggleHumanAi()">
+            <svg aria-hidden="true" class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3ZM19 14v6m-3-3h6M5 3v4M3 5h4"/></svg>
+          </button>
+        }
+
         <label class="nd-lang-combobox">
           <span aria-hidden="true"><svg class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.6" ry="8"/><path d="M4 12h16"/></svg></span>
           <select
@@ -422,6 +430,21 @@
     <main id="nd-main-content" class="nd-main" tabindex="-1">
       <router-outlet />
     </main>
+
+    @if (canOpenHumanAi()) {
+      <aside id="nexthumanai-panel" class="nd-humanai-panel" aria-labelledby="nexthumanai-heading"
+        [hidden]="!humanAiOpen()">
+        <header class="nd-humanai-panel__header">
+          <h2 id="nexthumanai-heading" tabindex="-1">NextHumanAI</h2>
+          <button type="button" class="nd-btn nd-btn--ghost nd-btn--icon"
+            [attr.aria-label]="humanAiClose()" [title]="humanAiClose()" (click)="closeHumanAi()">×</button>
+        </header>
+        <p class="nd-humanai-panel__note">{{humanAiWorkspace()}}</p>
+        @if (humanAiActivated()) {
+          <app-ai-chat [compact]="true" (configureConnection)="showHumanAiConnectionSettings()" />
+        }
+      </aside>
+    }
 
     @if (theme.showFooter()) {
       <footer class="nd-footer nd-footer--standard" aria-label="NextLife">

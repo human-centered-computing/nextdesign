@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, inject, output, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -11,8 +11,8 @@ export interface ChatProvider { id:string; name:string; enabled:boolean; local:b
 interface ChatResult { text:string; modelId:string; connectionId:string; requestId:string; requiresHumanReview:boolean; verified:boolean; fallbackUsed?:boolean; executedActions:unknown[]; }
 interface Message { role:'user'|'assistant'; text:string; modelId?:string; requestId?:string; }
 @Component({selector:'app-ai-chat',standalone:true,imports:[FormsModule],template:`
-<section class="chat" aria-labelledby="chat-heading">
- <header class="chat-header"><div><span class="chat-eyebrow">NEXTAI</span><h2 id="chat-heading">{{t('heading')}}</h2><p>{{t('intro')}}</p></div><button type="button" (click)="clear()" [disabled]="busy()||!messages().length">{{t('new')}}</button></header>
+<section class="chat" [class.chat--compact]="compact()" [attr.aria-labelledby]="headingId()">
+ <header class="chat-header"><div><span class="chat-eyebrow">NEXTAI</span><h2 [id]="headingId()">{{t('heading')}}</h2><p>{{t('intro')}}</p></div><button type="button" (click)="clear()" [disabled]="busy()||!messages().length">{{t('new')}}</button></header>
  <div class="chat-routing">
  <div class="privacy-label">{{t('classification')}}</div>
  <div class="privacy-controls">
@@ -24,7 +24,7 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
    <span class="shield-key" [attr.data-mode]="classification" aria-live="polite">{{shieldPolicyLabel()}}</span>
  </div>
  <div class="controls"><label>{{t('provider')}}<select [ngModel]="providerId" (ngModelChange)="selectProvider($event)" [class.provider-select-active]="selectedProvider()?.enabled" [class.provider-select-inactive]="!!selectedProvider()&&!selectedProvider()?.enabled" [disabled]="loading()||busy()||testingLocal()||messages().length>0"><option value="">{{t('choose')}}</option>@for(p of providerOptions();track p.id){<option [value]="p.id" [class.provider-opt-active]="p.enabled" [class.provider-opt-inactive]="!p.enabled">{{optionLabel(p)}}</option>}</select></label>
-  @if(providerOptions().length){
+  @if(!compact() && providerOptions().length){
    <div class="provider-grid" role="group" [attr.aria-label]="t('provider')">
     @for(p of providerOptions();track p.id){
      <button type="button" class="provider-chip" [class.provider-working]="p.enabled" [class.provider-pale]="!p.enabled" [class.provider-selected]="providerId===p.id" [attr.aria-pressed]="providerId===p.id" [disabled]="loading()||busy()||testingLocal()||messages().length>0" (click)="selectProvider(p.id)">
@@ -53,7 +53,7 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
  </div>
  @if(busy()){<p role="status">{{t('waiting')}}</p>}
  @if(error()){<p role="alert" class="error">{{error()}}</p>}
- @if(!messages().length){
+ @if(!compact() && !messages().length){
   <div class="test-example">
     <div><strong>{{t('testExample')}}</strong><p>{{t('testPrompt')}}</p><small>{{t('testExpected')}}</small></div>
     <div class="test-actions">
@@ -70,7 +70,7 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
     @if(localTestResult(); as result){<p role="status"><strong>{{result}}</strong></p>}
   </div>
  }
- <form (ngSubmit)="send()"><label for="nextai-message">{{t('message')}}</label><textarea id="nextai-message" name="message" [(ngModel)]="text" rows="4" maxlength="10000" [disabled]="busy()" required></textarea><div class="footer"><small>{{t('review')}}</small><button type="submit" [disabled]="busy()||loading()||!text.trim()||!canSend()">{{t('send')}}</button></div></form>
+ <form (ngSubmit)="send()"><label [attr.for]="messageId()">{{t('message')}}</label><textarea [id]="messageId()" name="message" [(ngModel)]="text" rows="4" maxlength="10000" [disabled]="busy()" required></textarea><div class="footer"><small>{{t('review')}}</small><button type="submit" [disabled]="busy()||loading()||!text.trim()||!canSend()">{{t('send')}}</button></div></form>
 </section>`,styles:[`
 .privacy-controls,.privacy-key{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
 .privacy-controls{margin:.7rem 0 .8rem}
@@ -83,6 +83,14 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
 :host{display:block}.chat{border:1px solid var(--border-color,#d1d5db);border-radius:16px;padding:1.5rem;margin-block:1rem 2rem;background:var(--surface-color,#fff)}header,.footer{display:flex;justify-content:space-between;align-items:center;gap:1rem}h2{margin:0}header p,.hint,small{opacity:.75}.controls{display:flex;flex-wrap:wrap;gap:1rem;margin-block:1rem}.controls label{width:100%;min-width:0}.controls select{width:100%;box-sizing:border-box}label{display:block;font-weight:600}select,textarea,button{font:inherit;color:inherit;border:1px solid #9ca3af;border-radius:8px;padding:.65rem;background:var(--surface-color,#fff)}select{display:block;margin-top:.4rem;max-width:100%}textarea{display:block;width:100%;box-sizing:border-box;resize:vertical;margin-block:.5rem}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}.messages{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:1rem;padding-block:1rem}article{padding:1rem;border-radius:12px;background:var(--background-color,#f3f4f6);max-width:95%;overflow-wrap:anywhere}.user{border-inline-start:3px solid #2563eb}.content{white-space:pre-wrap;margin-block:.5rem}small{overflow-wrap:anywhere}.error{color:#b91c1c}@media(max-width:600px){.chat{padding:1rem}header,.footer{align-items:flex-start;flex-direction:column}.controls,select{width:100%}}
 
 .chat-header{margin-bottom:1.15rem}
+.chat--compact{padding:.65rem;margin:0;border:none}
+.chat--compact .chat-routing{padding:.65rem}
+.chat--compact .chat-header{gap:.55rem;align-items:flex-start}
+.chat--compact .chat-header h2{font-size:1.08rem}
+.chat--compact .chat-header p{font-size:.83rem;margin:.25rem 0}
+.chat--compact .messages{max-height:35dvh}
+.chat--compact .footer{flex-wrap:wrap}
+
 .chat-eyebrow{display:inline-block;margin-bottom:.25rem;font-size:.73rem;letter-spacing:.13em;font-weight:800;color:var(--nd-primary,#08777a)}
 .chat-routing{padding:1rem 1.05rem;border:1px solid var(--nd-border,#d1d5db);border-radius:.85rem;background:var(--nd-bg-subtle,var(--nd-surface,#fff))}
 .privacy-label{font-size:.86rem;font-weight:750}
@@ -115,6 +123,9 @@ export class AiChatComponent implements OnInit {
  private readonly api=inject(ApiClient);private readonly auth=inject(AuthService);private readonly destroyRef=inject(DestroyRef);
  readonly i18n=inject(I18nService);readonly providers=signal<ChatProvider[]>([]);readonly messages=signal<Message[]>([]);
  readonly configureConnection=output<string>();
+ readonly compact=input(false);
+ readonly headingId=computed(()=>this.compact()?'nexthumanai-chat-heading':'chat-heading');
+ readonly messageId=computed(()=>this.compact()?'nexthumanai-message':'nextai-message');
  readonly publicLocal=computed(()=>this.providers().find(p=>p.enabled&&p.local&&p.publicOnly===true));
  readonly testingLocal=signal(false);
  readonly localTestResult=signal('');

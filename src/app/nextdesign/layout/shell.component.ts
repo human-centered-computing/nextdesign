@@ -1,3 +1,4 @@
+import { AiChatComponent } from '@platform/features/nextai/ai-chat.component';
 import { ModuleIconComponent } from './module-icon.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { WorkspaceFocusService } from '../services/workspace-focus.service';
@@ -47,7 +48,8 @@ const WORKSPACE_SIZE_COPY:Record<string,readonly [string,string,string]>={
     SlideDrawerComponent,
     NotificationDrawerComponent,
     MatTooltipModule,
-    BrandWordmarkComponent
+    BrandWordmarkComponent,
+    AiChatComponent
   ],
   templateUrl: './shell.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -67,6 +69,35 @@ export class ShellComponent {
   readonly identityAccountUrl = computed(() => nextIdAccountUrl(this.auth.authUrl(), this.auth.realm()));
 
   readonly currentPath = signal<string>('/home');
+  readonly canOpenHumanAi = computed(() => this.auth.authenticated() &&
+    (this.auth.hasPermission('nextai.view') || this.auth.hasPermission('nextai.create')));
+  readonly humanAiOpen = signal(typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1150px)').matches);
+  readonly humanAiActivated = signal(this.humanAiOpen());
+  readonly humanAiWorkspace = computed(() =>
+    this.i18n.lang() === 'tr' ? 'Yalnızca burada yazdığın metin, sen gönderince paylaşılır.' :
+      'Only the text you enter here is shared, when you send it.');
+  readonly humanAiClose = computed(() => this.i18n.lang() === 'tr' ? 'NextHumanAI panelini kapat' : 'Close NextHumanAI panel');
+
+  toggleHumanAi(): void {
+    if (!this.canOpenHumanAi()) return;
+    if (this.humanAiOpen()) {
+      this.closeHumanAi();
+      return;
+    }
+    this.humanAiActivated.set(true);
+    this.humanAiOpen.set(true);
+    requestAnimationFrame(() => (this.hostRef.nativeElement as HTMLElement).querySelector<HTMLElement>('#nexthumanai-heading')?.focus());
+  }
+
+  closeHumanAi(): void {
+    this.humanAiOpen.set(false);
+    requestAnimationFrame(() => (this.hostRef.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#nexthumanai-toggle')?.focus());
+  }
+
+  showHumanAiConnectionSettings(): void {
+    if (this.canOpenHumanAi()) void this.router.navigateByUrl('/nextai#nextai-connection-settings');
+  }
+
   readonly sharedWorkSurface = signal(false);
   readonly warmWorkSurface = computed(() => this.sharedWorkSurface()
     && this.theme.mode() === 'light' && this.theme.brand() === 'nextlife'
@@ -381,6 +412,8 @@ export class ShellComponent {
   onEscapeKey(): void {
     if (this.profileMenuOpen()) {
       this.profileMenuOpen.set(false);
+    } else if(this.humanAiOpen() && this.hostRef.nativeElement.querySelector('#nexthumanai-panel')?.contains(document.activeElement)) {
+      this.closeHumanAi();
     } else if(this.fullWorkspace()) {
       this.setFullWorkspace(false);
       requestAnimationFrame(()=>this.focusModeControl());
