@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { SKIP_GLOBAL_ERROR_TOAST } from '@platform/core/http/api-error.interceptor';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthSessionService } from './auth-session.service';
 import { ModuleCatalogService } from './module-catalog.service';
@@ -11,6 +12,27 @@ import { ThemeService } from './theme.service';
 afterEach(() => TestBed.resetTestingModule());
 
 describe('confirmed module navigation', () => {
+  it('falls back quietly from an absent Docker snapshot to the live registry', async () => {
+    const checkedAt = new Date().toISOString();
+    const get = vi.fn((url:string, _options:{context:HttpContext}) =>
+      url.startsWith('/assets/local-docker-health/')
+        ? throwError(() => ({ status:404 }))
+        : of({ checkedAt, modules:[{id:'nextvoice'}] }));
+    const confirmedActiveModules=signal(new Set<string>());
+    TestBed.configureTestingModule({providers:[
+      {provide:HttpClient,useValue:{get}},
+      {provide:AuthSessionService,useValue:{authenticated:()=>true}},
+      {provide:ModuleCatalogService,useValue:{
+        confirmedActiveModules,offlineIds:signal([]),lastCheckedAt:signal(''),configuredHealthModules:()=>[],
+      }},
+      {provide:ThemeService,useValue:{}},
+    ]});
+    await TestBed.inject(NextLifePortalApiService).refreshLiveModuleRegistry();
+    expect(get.mock.calls.map(([url])=>url)).toEqual([expect.stringContaining('local-docker-health/snapshot.json'),'/api/modules']);
+    expect(get.mock.calls.every(([,options])=>options.context.get(SKIP_GLOBAL_ERROR_TOAST))).toBe(true);
+    expect(confirmedActiveModules().has('nextvoice')).toBe(true);
+  });
+
   it.each([true,false])('confirms NextOrg against the workspace endpoint (permitted: %s)', async permitted => {
     const checkedAt = new Date().toISOString();
     const get = vi.fn((url:string) => url.startsWith('/assets/local-docker-health/')

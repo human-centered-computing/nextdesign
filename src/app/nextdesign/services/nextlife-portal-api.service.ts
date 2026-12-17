@@ -228,10 +228,11 @@ export class NextLifePortalApiService {
 
   async refreshLiveModuleRegistry(): Promise<void> {
     const local = ['nextlife.localhost','localhost','127.0.0.1'].includes(window.location.hostname);
+    const quietProbe = { context: new HttpContext().set(SKIP_GLOBAL_ERROR_TOAST, true) };
     if (local) {
       try {
         const data = await firstValueFrom(this.http.get<unknown>(
-          '/assets/local-docker-health/snapshot.json?t=' + Date.now()).pipe(timeout(1_500)));
+          '/assets/local-docker-health/snapshot.json?t=' + Date.now(), quietProbe).pipe(timeout(1_500)));
         const snapshot=readDockerSnapshot(data);
         if (snapshot?.docker) {
           const docker={...snapshot.docker};
@@ -259,7 +260,7 @@ export class NextLifePortalApiService {
     }
     try {
       const res = await firstValueFrom(
-        this.http.get<LiveModuleRegistryResponse>(`${this.apiBaseUrl()}/modules`).pipe(timeout(5_000))
+        this.http.get<LiveModuleRegistryResponse>(`${this.apiBaseUrl()}/modules`, quietProbe).pipe(timeout(5_000))
       );
       if (res && Array.isArray(res.modules) && typeof res.checkedAt === 'string' && Math.abs(Date.now() - Date.parse(res.checkedAt)) <= 90_000 && res.modules.every(m => m && typeof m.id === 'string')) {
         const liveIds = new Set(res.modules.map((m) => m.id.toLowerCase()));
