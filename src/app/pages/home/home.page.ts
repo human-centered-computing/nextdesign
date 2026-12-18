@@ -1,3 +1,5 @@
+import { R18DesignAtlasComponent } from './r18-design-atlas.component';
+import { lookupR18Design } from './r18-design-atlas.data';
 import { ThemeService } from '../../nextdesign/services/theme.service';
 import { MESSAGE_PREVIEW, messagePreview } from '../../nextdesign/services/message-preview';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -25,7 +27,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
 @Component({
   selector: 'nd-home-page',
   standalone: true,
-  imports: [RouterLink, FormsModule, TranslatePipe, NgTemplateOutlet],
+  imports: [RouterLink, FormsModule, TranslatePipe, NgTemplateOutlet, R18DesignAtlasComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="workspace-home" [attr.data-home-layout]="design.workspaceLayout()">
@@ -280,8 +282,8 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
                   </span>
                   <div class="mod-meta">
                     <h3>{{ mod.name }}</h3>
-                    @if (moduleEntryGuide(mod.route); as guide) {
-                      <p class="mod-desc module-purpose-caption">{{ guide[0] }}</p>
+                    @if (modulePurpose(mod.id,mod.route); as purpose) {
+                      <p class="mod-desc module-purpose-caption">{{ purpose }}</p>
                     }
                   </div>
                 </div>
@@ -295,12 +297,17 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
                   [attr.aria-label]="('home.pin' | t) + ' ' + mod.name"></button>
               }
               <span class="module-category">{{ category(mod) }}</span>
-              @if (!moduleEntryGuide(mod.route)) {
+              @if (!modulePurpose(mod.id,mod.route)) {
                 <p class="mod-desc">{{ mod.descKey | t }}</p>
               }
               @if (authorizedRoutes().has(mod.route)) {
                 @if (moduleEntryGuide(mod.route); as guide) {
                   <p class="mod-desc module-outcome-question">{{ guide[1] }}</p>
+                } @else if (catalogDesignCopy(mod.id); as design) {
+                  <details class="module-design-criterion">
+                    <summary>{{ i18n.lang() === 'tr' ? 'Tasarım kabul ölçütü' : 'Design acceptance criterion' }}</summary>
+                    <p class="mod-desc">{{ design.acceptance }}</p>
+                  </details>
                 }
                 <a [routerLink]="mod.route" class="nd-btn nd-btn--soft workspace-card-cta catalog-open" [attr.aria-label]="('home.openModule' | t) + ' ' + mod.name">
                   <span>{{ 'home.openModule' | t }}</span><span aria-hidden="true">→</span>
@@ -370,6 +377,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         </div>
       }
       </div>
+      <nd-r18-design-atlas [locale]="i18n.lang()" />
     </section>
     </div>
     <ng-template #workspaceSearch let-scope="scope" let-label="label">
@@ -530,6 +538,16 @@ export class HomePageComponent {
     }
   }
 
+  catalogDesignCopy(id:string) {
+    const language = this.i18n.lang();
+    if (language !== 'tr' && language !== 'en') return undefined;
+    return lookupR18Design(id)?.[language];
+  }
+
+  modulePurpose(id:string, route:string):string|undefined {
+    return this.moduleEntryGuide(route)?.[0] ?? this.catalogDesignCopy(id)?.purpose;
+  }
+
   readonly filteredModules = computed(() => {
     const mode = this.directorySearching() ? 'all' : this.filterMode();
     const lang = this.i18n.lang();
@@ -538,7 +556,7 @@ export class HomePageComponent {
     return this.catalog.modules().filter((m) => {
       if (mode === 'active' && m.maturity === 'planned') return false;
       if (mode === 'planned' && m.maturity !== 'planned') return false;
-      const text = normalize([m.name,m.id,this.i18n.t(m.descKey),this.category(m),m.sectionLabel,this.moduleEntryGuide(m.route)?.[0]].join(' '));
+      const text = normalize([m.name,m.id,this.i18n.t(m.descKey),this.category(m),m.sectionLabel,this.modulePurpose(m.id,m.route)].join(' '));
       return query.every(word => text.includes(word));
     });
   });
