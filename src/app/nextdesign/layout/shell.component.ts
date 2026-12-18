@@ -14,6 +14,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs/operators';
 import { APPEARANCE_LABEL, NdPanelSide, NdWorkspacePanelId, ThemeService, WORKSPACE_PANEL_IDS } from '../services/theme.service';
+import { MODULE_DESIGN_ROUTE, ModuleDesignAccess } from '../../pages/module-designs/module-design-access';
 import { I18nService } from '../services/i18n.service';
 import { ModuleCatalogService } from '../services/module-catalog.service';
 import { AuthSessionService } from '../services/auth-session.service';
@@ -402,6 +403,14 @@ export class ShellComponent {
     return this.matchesQuery('NextDesign', 'nextdesign', 'ND', 'Analiz ve Sistem', q);
   });
 
+  private readonly moduleDesignAccess = inject(ModuleDesignAccess);
+  readonly moduleDesignRoute = MODULE_DESIGN_ROUTE;
+  readonly moduleDesignMenuLabel = computed(() => this.i18n.lang() === 'tr' ? 'Modül tasarımları (66)' : 'Module designs (66)');
+  readonly showModuleDesigns = computed(() => {
+    const q = this.normalizedQuery();
+    return this.moduleDesignAccess.allowed() && (!q || this.matchesQuery(this.moduleDesignMenuLabel(), 'designs', 'ND', 'NextDesign', q));
+  });
+
   readonly showCoreSetup = computed(() => {
     const q = this.normalizedQuery();
     const standaloneModule = (window as Window & { nextLifeConfig?: { moduleId?: string } }).nextLifeConfig?.moduleId;
@@ -496,6 +505,7 @@ export class ShellComponent {
       this.showCoreSupport() ||
       this.showCoreDesign() ||
       this.showCoreSetup() ||
+      this.showModuleDesigns() ||
       this.showNextApi() ||
       this.showNextEthics() ||
       this.localAdminGroups().length > 0 ||

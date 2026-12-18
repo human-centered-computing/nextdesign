@@ -1,0 +1,6 @@
+# NextLife module designs
+**Local entry:** `http://nextlife.localhost/nextdesign/modul-tasarimlari` → shared NextDesign sidebar → **Modül tasarımları (66)**. Requires authenticated NextID realm role `NEXTID_SUPERADMIN`, not a generic or application admin. Direct routes apply the same gate. Individual sample data and design specifications are bundled read-only; this is not an API authorization policy or a service inventory. No service settings, accounts or databases are changed.
+
+**Source:** NextDesign #59 exact `8b5bf524b6b84e23fbfae975060f3bfdd1ec0b08`, with its pinned [four-way R18 synthesis and human baseline](https://github.com/human-centered-computing/nextdesign/blob/8b5bf524b6b84e23fbfae975060f3bfdd1ec0b08/docs/r18-design-atlas.md). Preserve discoverability by purpose, visible intent, focus-stable result announcements, and outcome/acceptance guidance. #62 remains the separate native application integration proposal. This replacement organizes the designs as 66 individual files, with stable links and six scenario layouts plus a shared renderer and access gate; it does not claim the 66 services are installed or working.
+
+Source directory: `src/app/pages/module-designs/views/`. Each file retains two languages, actual role/purpose, functions, boundaries, handoff and acceptance plus one synthetic scenario, without losing the individual layout.

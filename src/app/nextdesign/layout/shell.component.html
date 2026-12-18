@@ -162,6 +162,14 @@
               <span class="nd-nav-item__label">NextEthics</span>
             </a>
           }
+          @if (showModuleDesigns()) {
+            <a [routerLink]="moduleDesignRoute" routerLinkActive="nd-nav-item--active" class="nd-nav-item"
+              [matTooltip]="moduleDesignMenuLabel()" [attr.aria-label]="moduleDesignMenuLabel()" matTooltipPosition="after"
+              matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350">
+              <span class="nd-nav-item__badge" aria-hidden="true"><nd-module-icon module="nextdesign" /></span>
+              <span class="nd-nav-item__label">{{ moduleDesignMenuLabel() }}</span>
+            </a>
+          }
           @if (showCoreSetup()) {
             <a routerLink="/nextsetup" routerLinkActive="nd-nav-item--active" class="nd-nav-item"
               matTooltip="NextSetup" aria-label="NextSetup" matTooltipPosition="after"

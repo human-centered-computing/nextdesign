@@ -7,6 +7,8 @@ import { permissionChildGuard } from '@platform/core/auth/permission.guard';
 import { NEXTAPI_CATALOG } from './pages/nextapi/nextapi.catalog';
 import { moduleRoutes } from '@platform/app.routes';
 
+import { moduleDesignGuard } from './pages/module-designs/module-design-access';
+
 const moduleId = (window as Window & { nextLifeConfig?: { moduleId?: string } }).nextLifeConfig?.moduleId;
 @Component({ standalone: true, changeDetection: ChangeDetectionStrategy.Eager,
  template: '' })
@@ -39,6 +41,15 @@ export const routes: Routes = [
   }]),
   { path: 'auth/callback', loadComponent: () => import('@platform/core/auth/login-callback.component').then(m => m.LoginCallbackComponent) },
   { path: '', component: ShellComponent, canActivate: [authGuard], canActivateChild: [permissionChildGuard], children: [
+    ...(!moduleId && window.location.hostname === 'nextlife.localhost' ? [{
+      path: 'nextdesign/modul-tasarimlari',
+      canActivate: [moduleDesignGuard],
+      canActivateChild: [moduleDesignGuard],
+      children: [
+        { path: '', pathMatch: 'full' as const, loadComponent: () => import('./pages/module-designs/module-design.page').then(m => m.ModuleDesignPage) },
+        { path: ':moduleDesignId', loadComponent: () => import('./pages/module-designs/module-design.page').then(m => m.ModuleDesignPage) },
+      ],
+    }] : []),
     { path: 'home', data: { sharedWorkSurface: true }, loadComponent: () => import('./pages/home/home.page').then(m => m.HomePageComponent) },
     { path: 'home/403', loadComponent: () => import('@platform/pages/forbidden/forbidden-page.component').then(m => m.ForbiddenPageComponent) },
     { path: 'home/500', loadComponent: () => import('@platform/pages/server-error/server-error-page.component').then(m => m.ServerErrorPageComponent) },
