@@ -186,6 +186,48 @@ describe('personal NextLife home', () => {
     expect(root.querySelectorAll('.service-card')).toHaveLength(0);
     expect(root.textContent).toContain(HOME_WORKSPACE_COPY.tr[9]);
   });
+  it('keeps one atomic search status node mounted and only counts the active authorized results', () => {
+    const fixture = TestBed.createComponent(HomePageComponent);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const status = root.querySelector<HTMLElement>('#workspace-directory-status')!;
+    const input = root.querySelector<HTMLInputElement>('.workspace-tools-title input[type=search]')!;
+    const search = (query: string) => {
+      input.value = query;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+
+    expect(status.getAttribute('role')).toBe('status');
+    expect(status.getAttribute('aria-atomic')).toBe('true');
+    expect(status.textContent?.trim()).toBe('');
+
+    search('Analiz ve Sistem');
+    expect(status.textContent).toContain('Eşleşme sayısı 1.');
+    expect(status.textContent).not.toContain('Analiz ve Sistem');
+    expect(root.querySelectorAll('.catalog-choice')).toHaveLength(1);
+
+    search('NextOrg');
+    fixture.componentInstance.activeTab.set('health');
+    fixture.detectChanges();
+    expect(status.textContent).toContain('Eşleşme sayısı 1.');
+    allow.update(previous => new Set([...previous].filter(permission => permission !== 'nextorg.view')));
+    fixture.detectChanges();
+    expect(status.textContent?.trim()).toBe(HOME_WORKSPACE_COPY.tr[9]);
+    expect(root.querySelector('.health-grid')?.textContent).not.toContain('NextOrg');
+
+    fixture.componentInstance.activeTab.set('services');
+    lang.set('en');
+    fixture.detectChanges();
+    search('NextDocs');
+    expect(status.textContent).toContain('matched: 1.');
+    expect(root.querySelectorAll('.service-card')).toHaveLength(1);
+
+    search('');
+    expect(root.querySelectorAll('#workspace-directory-status')).toHaveLength(1);
+    expect(root.querySelector('#workspace-directory-status')).toBe(status);
+    expect(status.textContent?.trim()).toBe('');
+  });
   it('does not duplicate the shared toolbar messaging entry', () => {
     const f=TestBed.createComponent(HomePageComponent);
     allow.update(current=>new Set([...current,'nextmessage.view']));
