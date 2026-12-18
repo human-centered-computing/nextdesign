@@ -302,3 +302,8 @@
 }
 
 @include shared.workspace(780px, 16rem);
+
+/* Keep the native disclosure above the card-wide pin overlay. */
+.workspace-home .module-design-criterion { position:relative; z-index:2; min-width:0; }
+.workspace-home .module-design-criterion summary { cursor:pointer; overflow-wrap:anywhere; }
+.workspace-home .module-design-criterion summary:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
