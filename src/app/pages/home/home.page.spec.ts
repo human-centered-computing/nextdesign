@@ -1,3 +1,4 @@
+import { R18_DESIGN_VIEWS, lookupR18Design } from './r18-design-atlas.data';
 import { ThemeService } from '../../nextdesign/services/theme.service';
 import { of } from 'rxjs';
 import { NextVoiceService } from '@platform/features/nextvoice/nextvoice.service';
@@ -144,7 +145,8 @@ describe('personal NextLife home', () => {
     const card=root.querySelector('.catalog-choice')!;
     expect(card.lastElementChild?.classList.contains('workspace-card-cta')).toBe(true);
     expect(card.querySelector('.module-category')?.textContent).toContain('Analiz ve Sistem');
-    expect(card.querySelector('.module-category')?.nextElementSibling?.matches('.mod-desc')).toBe(true);
+    expect(card.querySelector('h3 + .module-purpose-caption')?.textContent).toContain(lookupR18Design('NextLog')!.tr.purpose);
+    expect(card.querySelector('.module-category')?.nextElementSibling?.matches('.module-design-criterion')).toBe(true);
 
     button.click(); f.detectChanges();
     expect(togglePin).toHaveBeenCalledWith('nextlog');
@@ -280,6 +282,83 @@ describe('personal NextLife home', () => {
     expect(root.querySelectorAll('.catalog-choice')).toHaveLength(0);
     expect(status.textContent?.trim()).toBe(HOME_WORKSPACE_COPY.tr[9]);
     expect(document.activeElement).toBe(input);
+  });
+  it('renders all 66 static design specifications without granting an application route', () => {
+    const fixture = TestBed.createComponent(HomePageComponent);
+    fixture.detectChanges();
+    const atlas = fixture.nativeElement.querySelector('nd-r18-design-atlas') as HTMLElement;
+    const disclosure = atlas.querySelector('details')!;
+    expect(atlas.querySelectorAll('.atlas-card')).toHaveLength(0);
+    disclosure.open = true;
+    disclosure.dispatchEvent(new Event('toggle'));
+    fixture.detectChanges();
+
+    const cards = [...atlas.querySelectorAll<HTMLElement>('.atlas-card')];
+    expect(cards).toHaveLength(66);
+    expect(new Set(cards.map(card => card.querySelector('strong')?.textContent)).size).toBe(66);
+    expect(atlas.querySelectorAll('a,button,[routerlink]')).toHaveLength(0);
+    expect(atlas.querySelector('.atlas-intro')?.textContent).toContain('göstermez');
+    expect(atlas.querySelectorAll('.atlas-detail > dl > dt')).toHaveLength(66 * 4);
+    expect(atlas.querySelectorAll('.atlas-example [lang=en]')).not.toHaveLength(0);
+    const expectedLayouts = {queue:9,compare:15,record:13,table:11,steps:11,timeline:7};
+    for (const [layout,count] of Object.entries(expectedLayouts)) {
+      expect(atlas.querySelectorAll('[data-layout='+layout+']')).toHaveLength(count);
+    }
+    expect(atlas.querySelector('[data-layout=table] table th[scope=col]')).not.toBeNull();
+    expect(atlas.querySelector('[data-layout=steps] ol')).not.toBeNull();
+    expect(atlas.querySelector('[data-layout=timeline] ol')).not.toBeNull();
+    const framework = cards.find(card => card.querySelector('strong')?.textContent === 'NextLife-Framework')!;
+    expect(framework.querySelector('.nd-badge')?.textContent).toContain('Tamamlayıcı');
+    expect(framework.querySelector('dd:last-child')?.textContent).toContain('geri dönüş');
+
+    const input=atlas.querySelector<HTMLInputElement>('input[type=search]')!;
+    input.focus();
+    input.value='sulama su';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(atlas.querySelector('.atlas-count')?.getAttribute('role')).toBe('status');
+    expect(atlas.querySelector('.atlas-count')?.textContent).toContain('1');
+    expect(atlas.querySelector('.atlas-card strong')?.textContent).toBe('NextWater');
+    expect(document.activeElement).toBe(input);
+
+    lang.set('ja');
+    input.value='';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(disclosure.getAttribute('lang')).toBe('en');
+    expect(atlas.querySelectorAll('.atlas-card')).toHaveLength(66);
+  });
+
+  it('applies the pinned design purpose to a matched runtime catalog card without disclosing an unauthorized action', () => {
+    const entry={id:'nextlog',route:'/nextlog',name:'NextLog',maturity:'workspace',descKey:'unrelated.description',sectionKey:'sec',sectionLabel:'Fixture'};
+    directoryModules.set([entry]);
+    const fixture=TestBed.createComponent(HomePageComponent);
+    fixture.detectChanges();
+    const root=fixture.nativeElement as HTMLElement;
+    const copy=lookupR18Design(entry.id)!.tr;
+    expect(root.querySelector('.module-purpose-caption')?.textContent).toContain(copy.purpose);
+    expect(root.querySelector('.module-design-criterion')?.textContent).toContain(copy.acceptance);
+    modules.set([]);
+    fixture.detectChanges();
+    expect(root.querySelector('.module-design-criterion')).toBeNull();
+    expect(root.querySelector('.catalog-open')).toBeNull();
+    expect(root.querySelector('.module-purpose-caption')?.textContent).toContain(copy.purpose);
+  });
+
+  it('retains 60 catalogue and 6 supplemental IDs with complete bilingual design boundaries', () => {
+    expect(R18_DESIGN_VIEWS.filter(view=>view.kind==='catalog')).toHaveLength(60);
+    expect(R18_DESIGN_VIEWS.filter(view=>view.kind==='additional')).toHaveLength(6);
+    expect(lookupR18Design('NextCall')).toBeUndefined();
+    expect(lookupR18Design('NextVoiceCenter')).not.toBe(lookupR18Design('NextVoice'));
+    for (const view of R18_DESIGN_VIEWS) {
+      expect(Object.keys(view).sort()).toEqual(['en','example','family','kind','layout','name','tr']);
+      expect(view.example.title && view.example.action && view.example.sample.length).toBeTruthy();
+      expect(view.example.sample.every(item => item.label && item.value)).toBe(true);
+      for (const d of [view.en,view.tr]) {
+        expect(d.purpose && d.role && d.boundary && d.handoff && d.acceptance).toBeTruthy();
+        expect(d.functions.length).toBeGreaterThan(0);
+      }
+    }
   });
   it('does not duplicate the shared toolbar messaging entry', () => {
     const f=TestBed.createComponent(HomePageComponent);
