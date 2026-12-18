@@ -107,3 +107,48 @@ export const WORKSPACE_DIRECTORY_MATCHES: Record<keyof typeof HOME_WORKSPACE_COP
   ja: '{tab}：検索結果 {n} 件。',
   'zh-CN': '{tab}：{n} 条匹配结果。',
 };
+
+export type WorkspaceEntryModule = 'nextvoice' | 'nextsupport' | 'nextproject';
+type WorkspaceEntryGuide = readonly [purpose: string, outcomeQuestion: string];
+export const WORKSPACE_ENTRY_GUIDE: Record<keyof typeof HOME_WORKSPACE_COPY, Record<WorkspaceEntryModule, WorkspaceEntryGuide>> = {
+  tr: {
+    nextvoice: ['İhtiyacını veya geri bildirimini ilet', 'Öneri uygulandığında, daha önce engelle karşılaşan kişiler işlerini tamamlayabiliyor mu?'],
+    nextsupport: ['Bir uygulama sorununa teknik yardım al', 'Sorunu oluşturan adımları yeniden denediğinde işi hata almadan bitirebiliyor musun?'],
+    nextproject: ['Planlı çalışma için proje önerisi hazırla', 'Pilot sonrasında, başlangıca göre işi tamamlayabilen ve durumunu görebilen daha fazla kişi var mı?'],
+  },
+  en: {
+    nextvoice: ['Report a need or share feedback', 'After the change, can people who faced the barrier now complete their task?'],
+    nextsupport: ['Get technical help with an app problem', 'When you repeat the steps that caused the error, can you finish without it?'],
+    nextproject: ['Draft a proposal for planned work', 'Compared with the baseline, can more people finish the task and see its status after the pilot?'],
+  },
+  de: {
+    nextvoice: ['Einen Bedarf melden oder Rückmeldung geben', 'Können Menschen, die zuvor auf eine Hürde stießen, ihre Aufgabe nach der Änderung abschließen?'],
+    nextsupport: ['Technische Hilfe bei einem Anwendungsproblem erhalten', 'Lässt sich die Aufgabe ohne Fehler abschließen, wenn du die auslösenden Schritte wiederholst?'],
+    nextproject: ['Einen Vorschlag für geplante Arbeit entwerfen', 'Können nach dem Pilotprojekt mehr Menschen die Aufgabe abschließen und ihren Status sehen als vorher?'],
+  },
+  ar: {
+    nextvoice: ['أبلغ عن حاجة أو قدّم ملاحظات', 'هل يستطيع من واجهوا العائق سابقًا إكمال مهمتهم بعد التغيير؟'],
+    nextsupport: ['احصل على مساعدة تقنية بشأن مشكلة في التطبيق', 'عند تكرار الخطوات التي تسببت في الخطأ، هل يمكنك إكمال المهمة دون حدوثه؟'],
+    nextproject: ['أعد مقترحًا لعمل مخطط له', 'مقارنةً بالوضع الأولي، هل يستطيع عدد أكبر إكمال المهمة ومتابعة حالتها بعد التجربة؟'],
+  },
+  ku: {
+    nextvoice: ['Pêdiviyekê ragihîne an nêrîna xwe bide', 'Piştî guhertinê, kesên ku berê bi astengiyê re rûbirû bûn karê xwe temam dikin?'],
+    nextsupport: ['Ji bo pirsgirêka sepanê alîkariya teknîkî bistîne', 'Gava gavên ku bûne sedema çewtiyê dubare dikî, dikarî karê bê çewtî temam bikî?'],
+    nextproject: ['Ji bo xebata plankirî pêşniyarek amade bike', 'Piştî ceribandinê, li gorî destpêkê, bêtir kes karê temam dikin û rewşa wî dibînin?'],
+  },
+  es: {
+    nextvoice: ['Comunica una necesidad o comparte tus comentarios', 'Tras el cambio, ¿quienes encontraron el obstáculo pueden completar la tarea?'],
+    nextsupport: ['Obtén ayuda técnica para un problema de la aplicación', 'Al repetir los pasos que provocaron el error, ¿puedes terminar la tarea sin que reaparezca?'],
+    nextproject: ['Redacta una propuesta para el trabajo planificado', 'Tras el piloto, ¿más personas pueden completar la tarea y consultar su estado que al inicio?'],
+  },
+  ja: {
+    nextvoice: ['必要なことや意見を伝える', '変更後、以前は障壁に直面した人が作業を完了できるようになりましたか？'],
+    nextsupport: ['アプリの不具合について技術支援を受ける', 'エラーが起きた手順を繰り返しても、エラーなしで作業を完了できますか？'],
+    nextproject: ['計画している作業の提案をまとめる', '試行後は開始前よりも多くの人が作業を完了し、進捗を確認できますか？'],
+  },
+  'zh-CN': {
+    nextvoice: ['报告需求或提供反馈', '改进后，以前遇到障碍的人现在能完成任务吗？'],
+    nextsupport: ['就应用问题获得技术支持', '重复导致错误的步骤时，能否在不再出现错误的情况下完成任务？'],
+    nextproject: ['起草计划工作的项目提案', '与试点前相比，试点后是否有更多人能完成任务并查看其状态？'],
+  },
+};
