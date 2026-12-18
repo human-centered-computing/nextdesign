@@ -35,6 +35,7 @@ describe('personal NextLife home', () => {
   });
   const allow = signal(new Set<string>());
   const modules = signal<{route:string; id?:string; name?:string}[]>([]);
+  const directoryModules = signal([{id:'nextlog',route:'/nextlog',name:'NextLog',maturity:'planned',descKey:'desc',sectionKey:'sec',sectionLabel:'Analiz ve Sistem'}]);
   const healthSnapshot=signal<{ids:Set<string>;checkedAt:string}|null>(null);
   const refresh=vi.fn(async () => {});
   const pinned=signal(false);
@@ -51,10 +52,11 @@ describe('personal NextLife home', () => {
     healthSnapshot.set({ids:new Set(['nextlog']),checkedAt:'2026-12-15T00:00:00Z'}); refresh.mockClear(); pinned.set(false); togglePin.mockClear();
     allow.set(new Set(['nextlog.view','nextrole.view','nextorg.view','nextnotify.view']));
     modules.set([{route:'/nextlog'},{route:'/nextnotify'},{route:'/nextvoice',id:'nextvoice',name:'NextVoice'},{route:'/nextorg'}]);
+    directoryModules.set([{id:'nextlog',route:'/nextlog',name:'NextLog',maturity:'planned',descKey:'desc',sectionKey:'sec',sectionLabel:'Analiz ve Sistem'}]);
     identity.set({id:'devtest'}); revision.set(0); unread.set(null); notifyFailed.set(false); inbox.mockReset(); voiceList.mockReset();voiceList.mockReturnValue(of({items:[]}));
     inbox.mockResolvedValue({items:[],total:0,page:0,size:3,unread:0});
     TestBed.configureTestingModule({ imports:[HomePageComponent], providers: [provideRouter([]),
-      {provide:ModuleCatalogService,useValue:{navModules:modules,pinnedModules:()=>[],modules:()=>[{id:'nextlog',route:'/nextlog',name:'NextLog',maturity:'planned',descKey:'desc',sectionKey:'sec',sectionLabel:'Analiz ve Sistem'}],isPinned:()=>pinned(),togglePin,activeCount:()=>0,plannedCount:()=>0,authorizedHealthModules:()=>allHealth.filter(m=>allow().has(m.id+'.view')),isModuleHealthy:(id:string)=>id==='nextlog',autoPoll:()=>false,lastCheckedAt:()=>'',serviceLinks:()=>[{id:'nextdocs',label:'NextDocs',category:'Documents',url:'https://example.invalid/docs'},{id:'nextlog',label:'NextLog',category:'Audit',url:'https://example.invalid/log'}]}},
+      {provide:ModuleCatalogService,useValue:{navModules:modules,pinnedModules:()=>[],modules:directoryModules,isPinned:()=>pinned(),togglePin,activeCount:()=>0,plannedCount:()=>0,authorizedHealthModules:()=>allHealth.filter(m=>allow().has(m.id+'.view')),isModuleHealthy:(id:string)=>id==='nextlog',autoPoll:()=>false,lastCheckedAt:()=>'',serviceLinks:()=>[{id:'nextdocs',label:'NextDocs',category:'Documents',url:'https://example.invalid/docs'},{id:'nextlog',label:'NextLog',category:'Audit',url:'https://example.invalid/log'}]}},
       {provide:NextLifePortalApiService,useValue:{healthSnapshot,refreshLiveModuleRegistry:refresh}},
       {provide:AuthSessionService,useValue:{hasPermission:(p:string)=>allow().has(p),authenticated:()=>true,username:()=> 'Deneme'}},
       {provide:I18nService,useValue:{lang,t:(key:string)=>key}},
@@ -227,6 +229,57 @@ describe('personal NextLife home', () => {
     expect(root.querySelectorAll('#workspace-directory-status')).toHaveLength(1);
     expect(root.querySelector('#workspace-directory-status')).toBe(status);
     expect(status.textContent?.trim()).toBe('');
+  });
+  it('combines purpose, discovery, status and distinct outcome prompts in one directory', () => {
+    const entries = [
+      ['nextvoice','NextVoice','feedback need','Report a need','faced the barrier'],
+      ['nextsupport','NextSupport','problem technical','Get technical help','caused the error'],
+      ['nextproject','NextProject','work proposal','Draft a proposal','Compared with the baseline'],
+    ];
+    lang.set('en');
+    directoryModules.set(entries.map(([id,name]) => ({
+      id,name,route:'/'+id,maturity:'workspace',descKey:'unrelated.description',sectionKey:'sec',sectionLabel:'Fixture',
+    })));
+    modules.set(entries.map(([id,name]) => ({id,name,route:'/'+id})));
+    const fixture = TestBed.createComponent(HomePageComponent);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const status = root.querySelector<HTMLElement>('#workspace-directory-status')!;
+    const input = root.querySelector<HTMLInputElement>('.workspace-tools-title input[type=search]')!;
+    const search = (query: string) => {
+      input.value = query;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+
+    input.focus();
+    for (const [id,name,query,purpose,criterion] of entries) {
+      search(query);
+      const cards = root.querySelectorAll('.catalog-choice');
+      expect(cards).toHaveLength(1);
+      expect(cards[0].querySelector('h3')?.textContent?.trim()).toBe(name);
+      expect(cards[0].querySelector('h3 + .module-purpose-caption')?.textContent).toContain(purpose);
+      expect(cards[0].querySelector('.module-outcome-question')?.textContent).toContain(criterion);
+      expect(cards[0].querySelector('.catalog-open')?.getAttribute('href')).toBe('/'+id);
+      expect(root.querySelector('#workspace-directory-status')).toBe(status);
+      expect(status.textContent).toContain('matched: 1.');
+      expect(document.activeElement).toBe(input);
+    }
+
+    modules.set(entries.filter(([id]) => id !== 'nextproject').map(([id,name]) => ({id,name,route:'/'+id})));
+    fixture.detectChanges();
+    expect(root.querySelector('.catalog-choice h3')?.textContent?.trim()).toBe('NextProject');
+    expect(root.querySelector('.catalog-open')).toBeNull();
+    expect(root.querySelector('.module-outcome-question')).toBeNull();
+    lang.set('tr');
+    search('uygulama yardım');
+    expect(root.querySelector('.catalog-choice h3')?.textContent?.trim()).toBe('NextSupport');
+    expect(root.querySelector('.module-purpose-caption')?.textContent).toContain('teknik yardım');
+    expect(status.textContent).toContain('Eşleşme sayısı 1.');
+    search('no matching entry');
+    expect(root.querySelectorAll('.catalog-choice')).toHaveLength(0);
+    expect(status.textContent?.trim()).toBe(HOME_WORKSPACE_COPY.tr[9]);
+    expect(document.activeElement).toBe(input);
   });
   it('does not duplicate the shared toolbar messaging entry', () => {
     const f=TestBed.createComponent(HomePageComponent);
