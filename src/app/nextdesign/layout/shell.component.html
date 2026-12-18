@@ -3,6 +3,7 @@
 <div
   class="nd-shell"
   [class.nd-shell--module-work]="sharedWorkSurface()"
+  [class.nd-shell--r18-work]="!!r18Layout()"
   [class.nd-shell--module-broad]="sharedWorkSurface() && theme.containerWidth() === 'standard'"
   [class.nd-shell--module-warm]="warmWorkSurface()"
   [class.nd-shell--horizon]="theme.mode() !== 'high-contrast'"
@@ -473,6 +474,43 @@
             }
           </div>
         </header>
+      }
+      @if (r18Layout(); as workspace) {
+        @for (id of [workspace.id]; track id) {
+          <section class="nd-module-guide nd-r18-workspace" aria-labelledby="nd-module-guide-title"
+            [attr.lang]="workspace.language" [attr.data-workspace-pattern]="workspace.design.layout">
+            <div class="nd-module-guide__summary">
+              <div class="nd-r18-workspace__identity">
+                <h2 id="nd-module-guide-title">{{ workspace.copy?.[0] || workspace.design.name }}</h2>
+                <span class="nd-r18-workspace__pattern">{{ workspace.pattern }}</span>
+              </div>
+              @if (workspace.copy; as guidance) { <p>{{ guidance[1] }}</p> }
+            </div>
+            <details class="nd-module-guide__details">
+              <summary>{{ workspace.language === 'tr' ? 'Çalışma kapsamı ve sonraki adım' : 'Work scope and next step' }}</summary>
+              <div class="nd-r18-workspace__details">
+                <dl>
+                  @if (workspace.copy; as guidance) {
+                    <div><dt>{{ workspace.language === 'tr' ? 'Sorumluluk sınırı' : 'Responsibility boundary' }}</dt><dd>{{ guidance[2] }}</dd></div>
+                  }
+                  <div [attr.lang]="'tr'"><dt>Devam yolu</dt><dd>{{ workspace.design.handoff }}</dd></div>
+                  @if (workspace.copy; as guidance) {
+                    <div><dt>{{ workspace.language === 'tr' ? 'Başarı ölçütü' : 'Success criteria' }}</dt><dd>{{ guidance[3] }}</dd></div>
+                  }
+                </dl>
+                <div class="nd-r18-workspace__actions">
+                  <h3>{{ workspace.language === 'tr' ? 'Tasarımda ele alınan işler' : 'Work covered by the design' }}</h3>
+                  <ul lang="tr">
+                    @for (action of workspace.design.functions; track $index) { <li>{{ action }}</li> }
+                  </ul>
+                  @if (canDesignWorkspace()) {
+                    <a [href]="workspace.preview" target="_blank" rel="noopener noreferrer">{{ workspace.language === 'tr' ? 'R18 tasarım kaydı' : 'R18 design record' }}</a>
+                  }
+                </div>
+              </div>
+            </details>
+          </section>
+        }
       }
       <router-outlet />
     </main>

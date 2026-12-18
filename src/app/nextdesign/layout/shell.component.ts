@@ -1,4 +1,6 @@
 import { AiChatComponent } from '@platform/features/nextai/ai-chat.component';
+import { moduleDesignCopy } from './module-design-copy';
+import { matchR18Workspace, r18WorkspaceDesign, R18_WORKSPACE_PATTERN_COPY } from './r18-module-workspace';
 import { ModuleIconComponent } from './module-icon.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { WorkspaceFocusService } from '../services/workspace-focus.service';
@@ -341,6 +343,24 @@ export class ShellComponent {
     return this.catalog.findById(seg) ?? (seg === 'nextdesign'
       ? { id: 'nextdesign', name: 'NextDesign', route: '/nextdesign', icon: 'ND', sectionKey: 'nav.section.analysis' }
       : null);
+  });
+
+  readonly r18Layout = computed(() => {
+    if (this.fullWorkspace() || window.location.hostname !== 'nextlife.localhost') return undefined;
+    const pathname = this.currentPath();
+    const shell = this.router.routerState?.snapshot.root.children.find(route => route.component === ShellComponent);
+    const matched = shell?.firstChild;
+    const id = matchR18Workspace(pathname, matched?.routeConfig?.path, matched?.data['permission'],
+      this.auth.authenticated(), permission => this.auth.hasPermission(permission));
+    if (!id) return undefined;
+    const design = r18WorkspaceDesign(id);
+    if (!design) return undefined;
+    const language = this.i18n.lang() === 'tr' ? 'tr' : 'en';
+    return {
+      id, design, language, copy: moduleDesignCopy(id, language),
+      pattern: R18_WORKSPACE_PATTERN_COPY[design.layout][language],
+      preview: 'https://github.com/human-centered-computing/nextagora/tree/924d1e1fd6f09742c8a359a63a6356f637ae3717/NA-00000000001/protocols/r16-r20/r18/evidence/nextdesign-workspaces',
+    };
   });
 
   readonly workspaceSections = computed(() => {
