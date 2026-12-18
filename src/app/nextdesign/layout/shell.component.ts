@@ -260,14 +260,14 @@ export class ShellComponent {
     this.sharedWorkSurface.set(route.data['sharedWorkSurface'] === true);
   }
   private readonly workspaceExpanded = signal(false);
-  private readonly developerFullscreenDismissed = signal(false);
+  private readonly developerWorkspaceExpanded = signal(false);
   private readonly developerWorkspace = computed(()=>this.isDeveloperWorkspace(this.currentPath()));
-  readonly fullWorkspace = computed(()=>this.developerWorkspace()? !this.developerFullscreenDismissed() : this.workspaceExpanded());
+  readonly fullWorkspace = computed(()=>this.developerWorkspace()? this.developerWorkspaceExpanded() : this.workspaceExpanded());
   private isDeveloperWorkspace(url:string):boolean {
     return /^\/nextdeveloper(?:\/|$)/.test(url.split(/[?#]/,1)[0]);
   }
   private setFullWorkspace(value:boolean):void {
-    if(this.developerWorkspace())this.developerFullscreenDismissed.set(!value);
+    if(this.developerWorkspace())this.developerWorkspaceExpanded.set(value);
     else this.workspaceExpanded.set(value);
   }
   private readonly workspaceFocus=inject(WorkspaceFocusService);
@@ -551,7 +551,7 @@ export class ShellComponent {
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((e) => {
-        if(!this.isDeveloperWorkspace(e.urlAfterRedirects))this.developerFullscreenDismissed.set(false);
+        if(!this.isDeveloperWorkspace(e.urlAfterRedirects))this.developerWorkspaceExpanded.set(false);
         this.currentPath.set(e.urlAfterRedirects);
         this.refreshWorkSurface();
         this.theme.setMobileSidebarOpen(false);

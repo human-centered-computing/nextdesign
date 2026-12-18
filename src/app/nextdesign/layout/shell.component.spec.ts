@@ -144,12 +144,14 @@ describe('module context across contribution and result pages',()=>{
   shell.toggleFullWorkspace();expect(shell.fullWorkspace()).toBe(true);
   go('/nextai');expect(shell.fullWorkspace()).toBe(true);
   shell.onEscapeKey();expect(shell.fullWorkspace()).toBe(false);
-  go('/nextdeveloper');expect(shell.fullWorkspace()).toBe(true);
-  go('/nextdeveloper/alt-calisma/analiz');expect(shell.fullWorkspace()).toBe(true);
+  go('/nextdeveloper');expect(shell.fullWorkspace()).toBe(false);
+  go('/nextdeveloper/alt-calisma/analiz');expect(shell.fullWorkspace()).toBe(false);
+  shell.toggleFullWorkspace();expect(shell.fullWorkspace()).toBe(true);
+  go('/nextdeveloper/alt-calisma/test');expect(shell.fullWorkspace()).toBe(true);
   shell.onEscapeKey();expect(shell.fullWorkspace()).toBe(false);
-  go('/nextdeveloper/alt-calisma/test');expect(shell.fullWorkspace()).toBe(false);
+  shell.toggleFullWorkspace();expect(shell.fullWorkspace()).toBe(true);
   go('/home');expect(shell.fullWorkspace()).toBe(false);
-  go('/nextdeveloper');expect(shell.fullWorkspace()).toBe(true);
+  go('/nextdeveloper');expect(shell.fullWorkspace()).toBe(false);
 
   const angularClick=new MouseEvent('click',{cancelable:true});shell.navigateModuleMenu(angularClick,'nextvoice','/nextvoice');expect(angularClick.defaultPrevented).toBe(true);expect(navigateByUrl).toHaveBeenCalledWith('/nextvoice');
  });
