@@ -1,3 +1,5 @@
+import { R18ModuleGuideComponent } from '../module-guide/r18-module-guide.component';
+import { activeR18ModuleGuide } from '../module-guide/r18-module-guide';
 import { AiChatComponent } from '@platform/features/nextai/ai-chat.component';
 import { ModuleIconComponent } from './module-icon.component';
 import { NgTemplateOutlet } from '@angular/common';
@@ -67,6 +69,7 @@ const WORKSPACE_SECTIONS: Readonly<Record<string, readonly WorkspaceSection[]>> 
     NotificationDrawerComponent,
     MatTooltipModule,
     BrandWordmarkComponent,
+    R18ModuleGuideComponent,
     AiChatComponent
   ],
   templateUrl: './shell.component.html',
@@ -87,6 +90,12 @@ export class ShellComponent {
   readonly identityAccountUrl = computed(() => nextIdAccountUrl(this.auth.authUrl(), this.auth.realm()));
 
   readonly currentPath = signal<string>('/home');
+  readonly moduleGuide = computed(() => {
+    // Refresh only after real router navigation; URL text is not used for eligibility.
+    this.currentPath();
+    return activeR18ModuleGuide(this.router.routerState?.snapshot.root, this.auth.authenticated(),
+      permission => this.auth.hasPermission(permission), this.i18n.lang());
+  });
   readonly showWorkspaceToolsButton = computed(() =>
     this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '') === '/home');
   readonly canDesignWorkspace = computed(() => this.catalog.navModules().some(module => module.route === '/nextdesign'));
