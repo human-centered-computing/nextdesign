@@ -96,3 +96,14 @@ export const WORKSPACE_NAMES = {
   tr:'Çalışma Alanım', en:'My Workspace', de:'Mein Arbeitsbereich', ar:'مساحة عملي',
   ku:'Qada Karê Min', es:'Mi espacio de trabajo', ja:'マイワークスペース', 'zh-CN':'我的工作区',
 } satisfies Record<NdLang, string>;
+
+export const WORKSPACE_DIRECTORY_MATCHES: Record<keyof typeof HOME_WORKSPACE_COPY, string> = {
+  tr: '{tab}: Eşleşme sayısı {n}.',
+  en: '{tab} matched: {n}.',
+  de: '{tab}: Anzahl der Suchtreffer: {n}.',
+  ar: '{tab}: عدد النتائج المطابقة {n}.',
+  ku: '{tab}: Hejmara encamên lihevhatî {n} e.',
+  es: '{tab}: número de coincidencias: {n}.',
+  ja: '{tab}：検索結果 {n} 件。',
+  'zh-CN': '{tab}：{n} 条匹配结果。',
+};
