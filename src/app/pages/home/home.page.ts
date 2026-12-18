@@ -16,7 +16,7 @@ import { NextVoiceService, type FeedbackSummary } from '@platform/features/nextv
 import { I18nService as PlatformI18nService } from '@platform/core/i18n/i18n.service';
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
 
-import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_DAILY_LINES, WORKSPACE_CONSOLE_COPY, WORKSPACE_LIVE_LINES, WORKSPACE_DIRECTORY_MATCHES } from './workspace.copy';
+import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_DAILY_LINES, WORKSPACE_CONSOLE_COPY, WORKSPACE_LIVE_LINES, WORKSPACE_DIRECTORY_MATCHES, WORKSPACE_ENTRY_GUIDE } from './workspace.copy';
 
 type CatalogFilter = 'active' | 'planned' | 'all';
 type SearchScope = 'operations' | 'following' | 'pinned' | 'directory';
@@ -280,7 +280,9 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
                   </span>
                   <div class="mod-meta">
                     <h3>{{ mod.name }}</h3>
-
+                    @if (moduleEntryGuide(mod.route); as guide) {
+                      <p class="mod-desc module-purpose-caption">{{ guide[0] }}</p>
+                    }
                   </div>
                 </div>
                 <span class="pin-btn catalog-star" [class.pin-btn--active]="catalog.isPinned(mod.id)" aria-hidden="true">
@@ -293,8 +295,13 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
                   [attr.aria-label]="('home.pin' | t) + ' ' + mod.name"></button>
               }
               <span class="module-category">{{ category(mod) }}</span>
-              <p class="mod-desc">{{ mod.descKey | t }}</p>
+              @if (!moduleEntryGuide(mod.route)) {
+                <p class="mod-desc">{{ mod.descKey | t }}</p>
+              }
               @if (authorizedRoutes().has(mod.route)) {
+                @if (moduleEntryGuide(mod.route); as guide) {
+                  <p class="mod-desc module-outcome-question">{{ guide[1] }}</p>
+                }
                 <a [routerLink]="mod.route" class="nd-btn nd-btn--soft workspace-card-cta catalog-open" [attr.aria-label]="('home.openModule' | t) + ' ' + mod.name">
                   <span>{{ 'home.openModule' | t }}</span><span aria-hidden="true">→</span>
                 </a>
@@ -513,12 +520,26 @@ export class HomePageComponent {
   readonly filterMode = signal<CatalogFilter>('active');
   readonly directorySearching = computed(() => Boolean(this.searchFor('directory').trim()));
 
+  moduleEntryGuide(route: string) {
+    const copy = WORKSPACE_ENTRY_GUIDE[this.i18n.lang()];
+    switch (route) {
+      case '/nextvoice': return copy.nextvoice;
+      case '/nextsupport': return copy.nextsupport;
+      case '/nextproject': return copy.nextproject;
+      default: return undefined;
+    }
+  }
+
   readonly filteredModules = computed(() => {
     const mode = this.directorySearching() ? 'all' : this.filterMode();
+    const lang = this.i18n.lang();
+    const normalize = (text: string) => text.toLocaleLowerCase(lang).normalize('NFKD').replace(/\p{M}/gu, '');
+    const query = normalize(this.searchFor('directory')).trim().split(/\s+/).filter(Boolean);
     return this.catalog.modules().filter((m) => {
       if (mode === 'active' && m.maturity === 'planned') return false;
       if (mode === 'planned' && m.maturity !== 'planned') return false;
-      return this.matchesSearch('directory',m.name,m.id,this.i18n.t(m.descKey),this.category(m),m.sectionLabel);
+      const text = normalize([m.name,m.id,this.i18n.t(m.descKey),this.category(m),m.sectionLabel,this.moduleEntryGuide(m.route)?.[0]].join(' '));
+      return query.every(word => text.includes(word));
     });
   });
 
