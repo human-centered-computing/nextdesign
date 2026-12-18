@@ -16,7 +16,7 @@ import { NextVoiceService, type FeedbackSummary } from '@platform/features/nextv
 import { I18nService as PlatformI18nService } from '@platform/core/i18n/i18n.service';
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
 
-import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_DAILY_LINES, WORKSPACE_CONSOLE_COPY, WORKSPACE_LIVE_LINES } from './workspace.copy';
+import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_DAILY_LINES, WORKSPACE_CONSOLE_COPY, WORKSPACE_LIVE_LINES, WORKSPACE_DIRECTORY_MATCHES } from './workspace.copy';
 
 type CatalogFilter = 'active' | 'planned' | 'all';
 type SearchScope = 'operations' | 'following' | 'pinned' | 'directory';
@@ -263,6 +263,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         }
       </div>
 
+      <p class="workspace-visually-hidden" role="status" aria-atomic="true" id="workspace-directory-status">{{ directoryMatchStatus() }}</p>
       <div id="workspace-directory-results" role="tabpanel" [attr.aria-labelledby]="'workspace-tab-' + activeTab()">
       @if (activeTab() === 'modules') {
         <div class="card-grid nd-home-layout-cards">
@@ -525,6 +526,18 @@ export class HomePageComponent {
     this.matchesSearch('directory',module.name,module.id,this.category(module),module.sectionLabel)));
   readonly filteredServices = computed(() => this.catalog.serviceLinks().filter(service =>
     this.matchesSearch('directory',service.label,service.id,service.category,service.url)));
+
+  readonly directoryMatchStatus = computed(() => {
+    if (!this.directorySearching()) return '';
+    const tab = this.activeTab();
+    const count = tab === 'modules' ? this.filteredModules().length
+      : tab === 'health' ? this.filteredHealth().length : this.filteredServices().length;
+    if (!count) return this.workspaceCopy()[9];
+    const lang = this.i18n.lang();
+    const label = this.i18n.t(tab === 'modules' ? 'home.tab.modules' : tab === 'health' ? 'home.tab.health' : 'home.tab.services');
+    return WORKSPACE_DIRECTORY_MATCHES[lang]
+      .replace('{tab}', label).replace('{n}', new Intl.NumberFormat(lang).format(count));
+  });
 
   category(module: {sectionKey?:string;sectionLabel?:string}):string {
     const label=module.sectionKey ? this.i18n.t(module.sectionKey) : '';
