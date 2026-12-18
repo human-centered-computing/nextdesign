@@ -474,6 +474,9 @@
           </div>
         </header>
       }
+      @if (moduleGuide(); as guide) {
+        <nd-r18-module-guide [guide]="guide" />
+      }
       <router-outlet />
     </main>
 
