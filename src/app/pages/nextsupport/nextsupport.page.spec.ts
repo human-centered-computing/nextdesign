@@ -33,7 +33,8 @@ describe('NextSupport module purposes', () => {
     const fixture = TestBed.createComponent(SupportPageComponent);
     const host = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
-    expect(host.querySelectorAll('.module-guide')).toHaveLength(66);
+    expect(host.querySelectorAll('.module-guide')).toHaveLength(67);
+    expect(host.querySelector('.module-guide a[href="/nextsupport/nexthealthy"]')).not.toBeNull();
     const search = host.querySelector('input')!;
     search.value = 'nextwater';
     search.dispatchEvent(new Event('input'));
