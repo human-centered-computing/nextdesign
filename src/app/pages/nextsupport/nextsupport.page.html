@@ -4,6 +4,7 @@
     <p>Yetkili olduğunuz modülün kılavuzlarını okuyun veya kılavuzlara dayalı yapay zekâ desteğine soru sorun.</p>
     <nav class="support-actions" aria-label="Destek seçenekleri">
       <a class="nd-btn nd-btn--primary" routerLink="/nextsupport" [queryParams]="{help: 'new', module: moduleId()}">Yapay zekâya sor</a>
+      @if (!moduleId() && !showOnline()) { <a class="nd-btn nd-btn--soft" routerLink="/nextsupport/github">GitHub yardımı</a> }
       @if (moduleId() || showOnline()) { <a class="nd-btn nd-btn--soft" routerLink="/nextsupport">Kılavuzlara göz at</a> }
     </nav>
   </section>
