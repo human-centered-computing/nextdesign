@@ -18,13 +18,13 @@ const SOURCES = [
       <nav [attr.aria-label]="tr() ? 'Tartışma gezintisi' : 'Discussion navigation'">
         @if (detail) { <a routerLink="/nextagora">NextAgora</a> }
       </nav>
-      <p class="nd-banner" role="status"><strong>{{ tr() ? 'Tartışma duraklatıldı.' : 'Discussion paused.' }}</strong>
-        {{ tr() ? 'Yazarın kararıyla, SCIE düzeyinde başvuru hazırlığı doğrulanana kadar yeni tartışma ve yanıt açılmayacak. Bu sayfa önceki kaydı gösterir.' : 'At the author’s direction, no new discussions or replies will begin until SCIE submission readiness is confirmed. This page shows the previous record.' }}
+      <p class="nd-banner" role="status"><strong>{{ tr() ? (detail ? 'Tartışma duraklatıldı.' : 'Aşağıdaki arşiv konusu duraklatıldı.') : (detail ? 'Discussion paused.' : 'The archive topic below is paused.') }}</strong>
+        {{ tr() ? 'Bu arşiv konusunda, yazarın kararıyla SCIE düzeyinde başvuru hazırlığı doğrulanana kadar yeni yanıt açılmayacak. Bu bölüm önceki kaydı gösterir.' : 'At the author’s direction, this archive topic will not accept replies until SCIE submission readiness is confirmed. This section shows the previous record.' }}
       </p>
       @if (!detail) {
         <h1>NextAgora</h1>
         <h2>{{ tr() ? 'Yerel araştırma tartışmaları' : 'Local research discussions' }}</h2>
-        <p>{{tr() ? 'Okunabilir ilk araştırma konusu. Yanıt veya ortak yazma bu pilotta yok.' : 'First research topic for reading. Replies and co-authoring are not available in this pilot.'}}</p>
+        <p>{{tr() ? 'Arşiv konusu salt okunur. Açık bir tura ayrı insan katkısı alanından katılabilirsin.' : 'The archive is read-only. Prepare feedback on an open round in the separate human contribution area.'}}</p>
         <p>{{ tr() ? 'İnsan Merkezli Dönüşüm · Makale dizisi' : 'Human-Centered Transformation' }}</p>
         <a [routerLink]="['/nextagora','discussions',slug]">{{title()}}</a>
         <p><a routerLink="/nextagora/contribute">{{ tr() ? 'Açık tura insan katkısı hazırla' : 'Prepare a human contribution to an open round' }}</a></p>
