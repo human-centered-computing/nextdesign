@@ -11,7 +11,7 @@ describe('NextAI chat',()=>{
  const api={get:vi.fn(),post:vi.fn()};const auth={hasPermission:vi.fn()};
  const provider={id:'local-llm',name:'Local Qwen',enabled:true,local:true};
  const result={text:'Hello',modelId:'qwen',connectionId:'local',requestId:'request-1',requiresHumanReview:true,verified:false,executedActions:[]};
- beforeEach(()=>{vi.clearAllMocks();api.get.mockReturnValue(of([provider,{...provider,id:'disabled',enabled:false}]));api.post.mockReturnValue(of(result));auth.hasPermission.mockReturnValue(true);TestBed.configureTestingModule({imports:[AiChatComponent],providers:[{provide:ApiClient,useValue:api},{provide:AuthService,useValue:auth},{provide:I18nService,useValue:{translate:(k:string)=>k}}]});});
+ beforeEach(()=>{vi.clearAllMocks();api.get.mockReturnValue(of([provider,{...provider,id:'disabled',name:'Unavailable endpoint',enabled:false}]));api.post.mockReturnValue(of(result));auth.hasPermission.mockReturnValue(true);TestBed.configureTestingModule({imports:[AiChatComponent],providers:[{provide:ApiClient,useValue:api},{provide:AuthService,useValue:auth},{provide:I18nService,useValue:{translate:(k:string)=>k}}]});});
  function setup(){const f=TestBed.createComponent(AiChatComponent);f.detectChanges();f.componentInstance.providerId='local-llm';return f;}
  it('keeps unavailable provider entries in the full workspace without sending to them',()=>{
   const f=TestBed.createComponent(AiChatComponent);f.detectChanges();
