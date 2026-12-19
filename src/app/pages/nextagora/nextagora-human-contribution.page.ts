@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
       <iframe
         title="NextAgora · İnsan katkısı"
         src="/assets/nextagora/human-contribution/index.html"
-        sandbox="allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
+        sandbox="allow-scripts allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
         allow="clipboard-write"
         referrerpolicy="no-referrer"></iframe>
     </section>
