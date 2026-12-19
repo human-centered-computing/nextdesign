@@ -13,39 +13,29 @@ describe('NextAI chat',()=>{
  const result={text:'Hello',modelId:'qwen',connectionId:'local',requestId:'request-1',requiresHumanReview:true,verified:false,executedActions:[]};
  beforeEach(()=>{vi.clearAllMocks();api.get.mockReturnValue(of([provider,{...provider,id:'disabled',enabled:false}]));api.post.mockReturnValue(of(result));auth.hasPermission.mockReturnValue(true);TestBed.configureTestingModule({imports:[AiChatComponent],providers:[{provide:ApiClient,useValue:api},{provide:AuthService,useValue:auth},{provide:I18nService,useValue:{translate:(k:string)=>k}}]});});
  function setup(){const f=TestBed.createComponent(AiChatComponent);f.detectChanges();f.componentInstance.providerId='local-llm';return f;}
- it('hides disabled entries only in the compact NextHumanAI panel',()=>{
-  api.get.mockReturnValue(of([provider, {...provider,id:'disabled',name:'Unavailable endpoint',enabled:false}]));
-  for(const compact of [false,true]){
-   const f=TestBed.createComponent(AiChatComponent);
-   f.componentRef.setInput('compact',compact);f.detectChanges();
-   expect(f.componentInstance.providerId).toBe('');
-   expect([...f.nativeElement.querySelectorAll('.controls select option')].map((el:HTMLOptionElement)=>el.value)).toEqual(compact?['','local-llm']:['','local-llm','disabled']);
-   f.componentInstance.selectProvider('disabled');expect(f.componentInstance.providerId).toBe(compact?'':'disabled');
-   f.componentInstance.providerId='disabled';f.componentInstance.text='Synthetic';f.componentInstance.send();
-   expect(api.post).not.toHaveBeenCalled();
-   f.destroy();
-  }
- });
- it('uses a labeled colored classification combobox only in the compact panel',async()=>{
-  const f=TestBed.createComponent(AiChatComponent);
-  f.componentRef.setInput('compact',true);
-  f.detectChanges();await f.whenStable();
-  const combo=f.nativeElement.querySelector('#nexthumanai-data-class') as HTMLSelectElement;
-  const message=f.nativeElement.querySelector('#nexthumanai-message') as HTMLTextAreaElement;
-  expect(f.nativeElement.querySelector('label[for="nexthumanai-data-class"]').textContent).toContain('classification');
-  expect(combo.value).toBe('CONFIDENTIAL');
-  expect(combo.getAttribute('data-class')).toBe('CONFIDENTIAL');
-  expect(combo.style.backgroundColor).toBe('rgb(220, 252, 231)');
-  expect(message.style.backgroundColor).toBe(combo.style.backgroundColor);
-  expect([...combo.options].map(option=>option.value)).toEqual(['PUBLIC','INTERNAL','CONFIDENTIAL']);
-  combo.value='INTERNAL';combo.dispatchEvent(new Event('change'));f.detectChanges();await f.whenStable();
-  expect(f.componentInstance.classification).toBe('INTERNAL');
-  expect(combo.getAttribute('data-class')).toBe('INTERNAL');
-  expect(combo.style.backgroundColor).toBe('rgb(254, 243, 199)');
-  expect(message.style.backgroundColor).toBe(combo.style.backgroundColor);
-  f.componentInstance.busy.set(true);f.detectChanges();await f.whenStable();
-  expect(combo.disabled).toBe(true);
+ it('keeps unavailable provider entries in the full workspace without sending to them',()=>{
+  const f=TestBed.createComponent(AiChatComponent);f.detectChanges();
+  expect([...f.nativeElement.querySelectorAll('.controls select option')].map((el:HTMLOptionElement)=>el.value)).toEqual(['','local-llm','disabled']);
+  const c=f.componentInstance;c.selectProvider('disabled');c.text='Synthetic';c.send();
   expect(api.post).not.toHaveBeenCalled();
+ });
+ it('lets the user choose an agent, but not its data class, in the compact panel',async()=>{
+  api.get.mockImplementation((path:string)=>of(path==='nextai/agents/available'?{
+   reviewer:{name:'Reviewer',enabled:true,dataClassification:'INTERNAL',effectiveDataClassification:'INTERNAL',protectionMode:'STANDARD'},
+   absent:{name:'Unavailable',enabled:true,dataClassification:'CONFIDENTIAL',effectiveDataClassification:'CONFIDENTIAL',protectionMode:'STRICT_UNAVAILABLE'}
+  }:[]));
+  const f=TestBed.createComponent(AiChatComponent);f.componentRef.setInput('compact',true);
+  f.detectChanges();await f.whenStable();
+  expect(f.nativeElement.querySelector('#nexthumanai-data-class')).toBeNull();
+  expect(f.nativeElement.querySelector('.controls select')).toBeNull();
+  const c=f.componentInstance;c.chooseAgent('absent');c.text='Synthetic';c.send();
+  expect(api.post).not.toHaveBeenCalled();
+  c.chooseAgent('reviewer');f.detectChanges();await f.whenStable();
+  const message=f.nativeElement.querySelector('#nexthumanai-message') as HTMLTextAreaElement;
+  expect(message.style.backgroundColor).toBe('rgb(254, 243, 199)');
+  c.send();
+  expect(api.post.mock.calls[0]?.[0]).toBe('nextai/agents/reviewer/generate');
+  expect(api.post.mock.calls[0]?.[1]).not.toHaveProperty('dataClassification');
  });
  it('sends conversation context and displays escaped plain text with provenance',()=>{const f=setup(),c=f.componentInstance;c.text='Hello';c.send();c.text='What did I say?';c.send();expect(api.post.mock.calls[1][1].text).toContain('Hello');expect(api.post.mock.calls[1][1].text).toContain('assistant');expect(c.messages()).toHaveLength(4);f.detectChanges();expect(f.nativeElement.textContent).toContain('request-1');});
  it('prevents duplicate sends while waiting',()=>{const c=setup().componentInstance;api.post.mockReturnValue(new Subject());c.text='Hello';c.send();c.send();c.clear();expect(api.post).toHaveBeenCalledTimes(1);expect(c.busy()).toBe(true);});

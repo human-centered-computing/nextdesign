@@ -1,4 +1,5 @@
 import { isModuleMenuPinned, saveModuleMenuPin } from '../services/workspace-menu-pin';
+import { workspaceSloganTitle } from './workspace-slogans';
 import { workspaceUsageGuide } from './workspace-usage-guide';
 import { workspacePartContext, workspacePartModule, workspacePartOverview, workspacePartPath } from '../../pages/workspace-parts/workspace-parts';
 import { ADMIN_MODULE_IDS, superadminModuleMenu } from './superadmin-module-menu';
@@ -482,13 +483,14 @@ export class ShellComponent {
     return workspaceUsageGuide(id, lang, false);
   });
   readonly workspaceSlogan = computed(() => {
-    const guide = this.moduleUsageGuide();
-    if (guide) return guide;
+    const language = this.i18n.lang() === 'tr' ? 'tr' : 'en';
     const path = this.currentPath().split(/[?#]/, 1)[0];
-    if (this.auth.authenticated() && this.canOpenModuleDesigns() &&
-        (path === MODULE_DESIGN_ROUTE || path.startsWith(MODULE_DESIGN_ROUTE + '/'))) {
-      return workspaceUsageGuide('nextdesign', this.i18n.lang() === 'tr' ? 'tr' : 'en', true);
-    }
+    const inDesignLibrary = path === MODULE_DESIGN_ROUTE || path.startsWith(MODULE_DESIGN_ROUTE + '/');
+    const id = this.moduleUsageGuide()?.id ?? (
+      inDesignLibrary && this.auth.authenticated() && this.canOpenModuleDesigns() ? 'nextdesign' : undefined
+    );
+    const title = id && workspaceSloganTitle(id, language);
+    if (title) return { title, language };
     return undefined;
   });
   private readonly workspaceHeader = viewChild<ElementRef<HTMLElement>>('workspaceHeader');
