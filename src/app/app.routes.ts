@@ -77,6 +77,7 @@ export const routes: Routes = [
       loadComponent: () => import('./pages/nextshield/nextshield-management.page').then(m => m.NextShieldManagementPage)
     }] : []),
     { path: 'nextshield', data: { sharedWorkSurface: true, permission: 'nextshield.view' }, loadComponent: () => import('./pages/nextshield/nextshield.page').then(m => m.NextShieldPage) },
+    { path: 'nextsupport/github', pathMatch: 'full', data: { sharedWorkSurface: true, title: 'GitHub yardımı' }, loadComponent: () => import('./pages/nextsupport/github-help.page').then(m => m.GitHubHelpPageComponent) },
     { path: 'nextsupport/:moduleId', data: { sharedWorkSurface: true }, loadComponent: () => import('./pages/nextsupport/nextsupport.page').then(m => m.SupportPageComponent) },
     ...(localDeveloperWorkspace ? [
       { path: 'nextdeveloper/alt-calisma', data: { sharedWorkSurface: true, permission:'nextdeveloper.view', title:'NextDeveloper', projectWorkspace:true },
@@ -100,4 +101,3 @@ export const routes: Routes = [
   ] },
   { path: '**', loadComponent: () => import('@platform/pages/not-found/not-found-page.component').then(m => m.NotFoundPageComponent) }
 ];
-
