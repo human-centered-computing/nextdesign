@@ -27,6 +27,7 @@ const SOURCES = [
         <p>{{tr() ? 'Okunabilir ilk araştırma konusu. Yanıt veya ortak yazma bu pilotta yok.' : 'First research topic for reading. Replies and co-authoring are not available in this pilot.'}}</p>
         <p>{{ tr() ? 'İnsan Merkezli Dönüşüm · Makale dizisi' : 'Human-Centered Transformation' }}</p>
         <a [routerLink]="['/nextagora','discussions',slug]">{{title()}}</a>
+        <p><a routerLink="/nextagora/contribute">{{ tr() ? 'Açık tura insan katkısı hazırla' : 'Prepare a human contribution to an open round' }}</a></p>
       } @else {
         <article>
           <p>{{ tr() ? 'Açık araştırma tartışması · Makale ön hazırlığı · Yerel, salt okunur pilot' : 'Open research discussion · Article precursor · Local, read-only pilot' }}</p>
