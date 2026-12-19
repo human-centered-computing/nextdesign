@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob:; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>NextAgora · İnsan katkısı</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="core.js"></script>
+<script defer src="workspace.js"></script>
+</head>
+<body>
+<main class="wrap">
+ <header><div class="eyebrow">NEXTAGORA / NEXTLIFE</div><h1>Tartışmaya insan katkısı</h1>
+ <p>Önce önceki turu incele. Sonra bir hat seçip kendi görüşünü yaz.</p></header>
+ <section class="card chooser" aria-labelledby="topic-label"><div><label id="topic-label" for="topic">Tartışma</label><select id="topic" aria-describedby="round-state" disabled></select></div>
+ <div><span class="eyebrow">SON TUR</span><p id="round-state" role="status">Açık tartışmalar yükleniyor…</p><a id="round-link" target="_blank" rel="noopener noreferrer" hidden>GitHub tur kaydını aç</a></div></section>
+ <section class="card" aria-labelledby="prior-title">
+ <h2 id="prior-title">Önceki turu incele</h2><p id="prior-status">Beş hat ve tur raporu ayrı ayrı kopyalanabilir.</p><div id="prior-list" class="prior"></div>
+ </section>
+ <section id="edit" class="card" aria-labelledby="edit-title"><h2 id="edit-title">Görüşünü yaz</h2>
+ <p>Bu alan yalnız insan katkısı içindir. Notların NextAgora’ya veya bir yapay zekâya gönderilmez.</p>
+ <p id="edit-status" role="status"></p>
+ <form id="draft" autocomplete="off"><fieldset id="fields" disabled>
+  <legend class="sr">İnsan katkısı</legend>
+  <label for="lane">Seçeceğin hat</label><select id="lane" required><option value="">Bir hat seç</option></select>
+  <label for="title">Başlık</label><input id="title" maxlength="140" required>
+  <label for="body">Görüşün</label><textarea id="body" maxlength="16000" rows="8" required></textarea>
+  <label for="image">Görsel ekle <span class="muted">(isteğe bağlı)</span></label>
+  <input id="image" type="file" accept="image/png,image/jpeg" aria-describedby="image-info">
+  <p id="image-info" class="muted">PNG veya JPEG, en fazla 5 MB. Açıkça paylaşılabilir bir görsel seç. Dosya adı ve dosya üstverisi taslağa alınmaz.</p>
+  <figure id="attachment-preview" hidden><img id="attachment" alt="Eklenecek görselin önizlemesi"><figcaption>Gönderilecek görsel</figcaption></figure>
+  <button id="remove-image" type="button" class="secondary" hidden>Görseli kaldır</button>
+  <p id="form-error" role="status"></p>
+  <button type="submit">Tartışmaya gönder</button>
+ </fieldset></form></section>
+ <section class="card" id="preview" aria-labelledby="preview-title" hidden>
+  <div class="eyebrow">ADIM 2 / YEREL ÖNİZLEME</div><h2 id="preview-title" tabindex="-1">Katkını kontrol et</h2>
+  <p id="preview-meta"></p><h3 id="preview-heading"></h3><pre id="preview-body"></pre>
+  <img id="preview-image" alt="İnceleme için hazırlanan görsel" hidden>
+  <div class="warning">GitHub’a eklediğin içerik herkese açık olabilir. Doğrula: kişisel sağlık veya eğitim kaydı, özel belge ya da paylaşma hakkın olmayan görsel yok.</div>
+  <label class="check"><input id="consent" type="checkbox"> Yayımlanabilir bir insan katkısı olduğunu kontrol ettim.</label>
+  <div class="actions"><button id="back" type="button" class="secondary">Düzenlemeye dön</button><button id="confirm" type="button" disabled>Onayla, GitHub incelemesine hazırla</button></div>
+  <p id="review-state" role="status" aria-live="polite"></p>
+  <section id="handoff" hidden aria-labelledby="handoff-title">
+   <h3 id="handoff-title">İnceleme paketi hazır</h3>
+   <p>Henüz GitHub’a gönderilmedi ve yayımlanmadı. ZIP’i indir. GitHub’da çalışma dalına katkı dosyalarını ekle ve bir <strong>taslak pull request</strong> aç. İnceleme ve ana dala alma ayrı adımlardır.</p>
+   <div class="actions"><a id="download" download="nextagora-insan-katkisi.zip">İnceleme paketini indir</a><a id="fork" target="_blank" rel="noopener noreferrer">GitHub çalışma kopyasını aç</a><a id="github-review" target="_blank" rel="noopener noreferrer">GitHub PR incelemesine git</a></div>
+  </section>
+ </section>
+ <footer><a href="/nextsupport/github" target="_top">GitHub yardımı · NextSupport</a></footer>
+</main>
+</body>
+</html>

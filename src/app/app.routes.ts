@@ -89,6 +89,9 @@ export const routes: Routes = [
     { path: 'nextdeveloper/:moduleId', data: { permission: 'nextdeveloper.view' }, loadComponent: () => import('./pages/developer-docs/developer-docs.page').then(m => m.DeveloperDocsPage) },
     { path: 'nextmonitor/storage', data: { sharedWorkSurface: true, permission: 'nextstorage.view', mode: 'nextmonitor', title: 'NextMonitor' }, loadComponent: () => import('./pages/nextstorage/storage.page').then(m => m.StoragePageComponent) },
     ...(localDeveloperWorkspace ? [
+      { path: 'nextagora/contribute', pathMatch: 'full' as const,
+        data: { permission:'nextagora.view', title:'NextAgora', sharedWorkSurface:true },
+        loadComponent: () => import('./pages/nextagora/nextagora-human-contribution.page').then(m => m.NextAgoraHumanContributionPage) },
       { path: 'nextagora', pathMatch: 'full' as const, data: { permission:'nextagora.view', title:'NextAgora' },
         loadComponent: () => import('./pages/nextagora/nextagora-discussion.page').then(m => m.NextAgoraDiscussionPage) },
       { path: 'nextagora/discussions/human-centered-transformation-ai-software-development',
