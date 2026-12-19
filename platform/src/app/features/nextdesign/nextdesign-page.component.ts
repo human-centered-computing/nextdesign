@@ -1,3 +1,8 @@
+import { PanelResetIcon } from '../../../../../src/app/nextdesign/components/panel-reset-icon.component';
+import { WorkspaceDetailService } from '../../../../../src/app/nextdesign/services/workspace-detail.service';
+import { designPanelPatch, designResetLabel } from '../../../../../src/app/nextdesign/services/design-panel-reset';
+import { MODULE_DESIGN_ROUTE, ModuleDesignAccess } from '../../../../../src/app/pages/module-designs/module-design-access';
+import { WorkspacePanelLauncher } from '../../../../../src/app/nextdesign/services/workspace-panel-launcher.service';
 import { WORKSPACE_CONSOLE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_NAMES } from '../../../../../src/app/pages/home/workspace.copy';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, DestroyRef } from '@angular/core';
 import { NdBrandPreset, NdColorMode, NdPanelSide, NdWorkspaceLayout, NdWorkspacePanelId, ThemeService, TWILIGHT_LABEL, WORKSPACE_LAYOUTS, WORKSPACE_PANEL_IDS } from '../../../../../src/app/nextdesign/services/theme.service';
@@ -94,36 +99,79 @@ const DESIGN_ASSISTANT = {
  'zh-CN':['设计助手','你希望工作区是什么样的？','例如：柔和的配色、右侧面板和单栏。请勿填写隐私信息。','生成提示词','复制提示词','粘贴你自己的 AI 回复','预览回复','预览已加载，请确认后再应用。','回复无效。请原样粘贴所需 JSON。','已复制。','请手动复制文本。'],
 };
 @Component({
-  selector: 'nl-nextdesign-page', standalone: true, imports: [RouterLink],
+  selector: 'nl-nextdesign-page', standalone: true, imports: [RouterLink, PanelResetIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './nextdesign-page.component.scss',
   template: `
-    <section class="studio" [class.studio-night]="mode() === 'dark'" [class.studio-twilight]="mode() === 'twilight'" [class.studio-contrast]="mode() === 'high-contrast'" [attr.data-palette]="previewBrand()" [style.--preview-hue]="paletteHue()" aria-labelledby="studio-title">
-      <div class="studio-atmosphere" aria-hidden="true">
-        <svg viewBox="0 0 900 590" preserveAspectRatio="xMidYMid slice" fill="none" focusable="false">
-          <g class="contours">
-            @for (offset of contours; track offset) {
-              <path d="M-110 522 C 162 575 193 78 504 108 S 745 361 1030 32" [attr.transform]="'translate(0,' + offset + ')'"/>
-            }
-          </g>
-          <path class="orbit" d="M140 413 C247 486 537 499 691 399 C876 279 823 117 662 112 C506 107 263 223 248 362 C231 518 604 530 814 453"/>
-          <circle class="point one" cx="691" cy="399" r="7"/><circle class="point two" cx="662" cy="112" r="10"/><circle class="point three" cx="248" cy="362" r="5"/>
-        </svg>
-      </div>
+    <section class="studio" [class.studio-detailed]="reading.detailed()" [class.studio-night]="mode() === 'dark'" [class.studio-twilight]="mode() === 'twilight'" [class.studio-contrast]="mode() === 'high-contrast'" [attr.data-palette]="previewBrand()" [style.--preview-hue]="paletteHue()" aria-labelledby="studio-title">
       <header class="intro">
-        <a class="back" routerLink="/home"><span aria-hidden="true">←</span> {{ copy()[2] }}</a>
-        <p class="eyebrow"><span aria-hidden="true"></span> NextDesign</p>
-        <h1 id="studio-title">{{ copy()[0] }}</h1>
-        <p class="lead">{{ copy()[1] }}</p>
+        <div>
+          <p class="eyebrow"><span aria-hidden="true"></span>{{ languageIsTurkish() ? 'Tasarım stüdyosu' : 'Design studio' }}</p>
+          <h1 id="studio-title">{{ languageIsTurkish() ? 'Çalışma alanını tasarla.' : 'Design your workspace.' }}</h1>
+        </div>
+        <div class="intro-actions">
+          @if (canOpenDesignDirectory()) {
+            <a class="nd-btn nd-btn--secondary" [routerLink]="moduleDesignDirectory">
+              {{ languageIsTurkish() ? 'Modül tasarımları' : 'Module designs' }} <span aria-hidden="true">↗</span>
+            </a>
+          } @else if (showLocalModuleDesigns && reading.detailed()) {
+            <a class="nd-btn nd-btn--secondary" href="/assets/nextdesign/r18-workspaces/index.html#NextDeveloper">
+              {{ languageIsTurkish() ? 'R18 tasarım referansı' : 'R18 design reference' }}
+            </a>
+          }
+          <a class="nd-btn nd-btn--ghost" routerLink="/home">{{ openHomeCopy() }} <span aria-hidden="true">↗</span></a>
+        </div>
       </header>
       <section class="bench" aria-labelledby="preview-title">
-        <div class="stage">
-          <h2 id="preview-title" tabindex="-1"><span aria-hidden="true"></span>{{ copy()[3] }}: {{ workspaceName() }}</h2>
-          <div class="mock home-preview placement-preview" [attr.data-home-layout]="layout()" [class.panel-right]="side() === 'right'" [class.dock-right]="previewDockSide() === 'right'">
+        <div class="stage" data-design-page="preview">
+          <div class="stage-heading">
+            <div class="stage-meta">
+              <h2 id="preview-title" tabindex="-1"><span aria-hidden="true"></span>{{ copy()[3] }}</h2>
+              <span class="specimen-tag">{{ workspaceName() }}</span>
+            </div>
+            <button type="button" class="nd-btn nd-btn--ghost panel-reset"
+              [hidden]="!reading.detailed() && !layoutPanelChanged()"
+              [attr.aria-label]="layoutResetLabel()" [attr.title]="layoutResetLabel()"
+              (click)="resetLayoutPanel()"><nd-panel-reset-icon /></button>
+          </div>
+          <div class="panel-preview-cards" [class.design-detail-hidden]="!reading.detailed()" role="group" [attr.aria-label]="commonPanelCopy()[8]">
+            @for (id of panelIds; track id) {
+              <button type="button" class="panel-preview-card" [attr.data-panel-card]="id" [attr.aria-pressed]="previewPanel() === id"
+                aria-controls="workspace-panel-preview" (click)="previewPanel.set(id)">
+                <span class="panel-preview-symbol" aria-hidden="true">{{ panelSamples()[id][0] }}</span>
+                <strong>{{ panelName(id) }}</strong>
+                <small>{{ panelPositionLabel(id) }}</small>
+              </button>
+            }
+          </div>
+          <label class="panel-placement-option panel-preview-picker" [class.design-detail-hidden]="!reading.detailed()" for="preview-panel-choice">
+            <span>{{ commonPanelCopy()[8] }}</span>
+            <select id="preview-panel-choice" [value]="previewPanel()" (change)="selectPanelPreview($event)" aria-controls="workspace-panel-preview">
+              @for (id of panelIds; track id) { <option [value]="id">{{ panelName(id) }}</option> }
+            </select>
+          </label>
+          <div class="panel-preview-status" [class.design-detail-hidden]="!reading.detailed()">
+            <p class="preview-panel-position" role="status">{{ panelName(previewPanel()) }} · {{ previewPositionLabel() }} · {{ languageIsTurkish() ? 'Örnek görünüm' : 'Sample preview' }}</p>
+            @if (previewPanel() !== 'tools') {
+              <button type="button" class="nd-btn nd-btn--soft panel-open-live" [disabled]="!canOpenSelectedPanel()" (click)="openSelectedPanel($event)">
+                {{ languageIsTurkish() ? 'Gerçek paneli aç' : 'Open actual panel' }}
+              </button>
+              @if (!canOpenSelectedPanel()) { <small>{{ languageIsTurkish() ? 'Açmak için ilgili erişim izni gerekir.' : 'Opening this panel requires the corresponding access permission.' }}</small> }
+            }
+          </div>
+          <div id="workspace-panel-preview" class="mock home-preview placement-preview" [attr.data-preview-side]="previewSide()" [attr.data-preview-panel]="reading.detailed() ? previewPanel() : 'workspace'" [attr.data-home-layout]="layout()" [class.panel-right]="side() === 'right'" [class.dock-right]="previewSide() === 'right'">
             <div class="mock-top"><strong>NextLife <span aria-hidden="true">/</span> {{ workspaceName() }}</strong></div>
+            @if (previewPanel() === 'tools' && reading.detailed()) { <div class="mock-module-row">{{ languageIsTurkish() ? 'Modül menüsü' : 'Module menu' }}</div> }
+            @if (previewPanel() === 'tools' && reading.detailed()) { <div class="mock-tools-top">{{ panelName('tools') }} · {{ toolsPlacementLabel() }}</div> }
             <div class="mock-body">
               <div class="mock-panel" dir="auto"><strong>{{ copy()[4] }}</strong><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
-              <div class="mock-dock" dir="auto"><strong>{{ panelName(previewPanel()) }}</strong><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
+              @if (previewPanel() !== 'tools' && reading.detailed()) {
+                <div class="mock-dock" dir="auto" [attr.data-mock-panel]="previewPanel()">
+                  <strong>{{ panelName(previewPanel()) }}</strong>
+                  <span class="mock-dock__sample">{{ panelSamples()[previewPanel()][1] }}</span>
+                  <span class="mock-dock__detail">{{ panelSamples()[previewPanel()][2] }}</span>
+                </div>
+              }
               <div class="mock-work" dir="auto">
                 <p class="mock-entry">{{ homeLabels()[0] }}</p>
                 <div class="mock-personal nd-home-layout-work">
@@ -143,37 +191,38 @@ const DESIGN_ASSISTANT = {
           </div>
         </div>
         <div class="controls">
-          <fieldset><legend>{{ copy()[4] }}</legend>
+          <fieldset class="sidebar-position-settings"><legend>{{ copy()[4] }}</legend>
             <div class="choices">
               <label><input type="radio" name="sidebar-position" value="left" [checked]="side() === 'left'" (change)="chooseSide('left')"><span aria-hidden="true">◧</span>{{ copy()[5] }}</label>
               <label><input type="radio" name="sidebar-position" value="right" [checked]="side() === 'right'" (change)="chooseSide('right')"><span aria-hidden="true">◨</span>{{ copy()[6] }}</label>
             </div>
           </fieldset>
-          <fieldset aria-describedby="shared-panel-hint"><legend>{{ commonPanelCopy()[0] }}</legend>
+          <fieldset [hidden]="!reading.detailed()" aria-describedby="shared-panel-hint"><legend>{{ commonPanelCopy()[0] }}</legend>
             <p class="panel-pick-hint" id="shared-panel-hint">{{ commonPanelCopy()[1] }}</p>
             <div class="choices">
-              <label><input type="radio" name="shared-panel-side" value="left" [checked]="sharedPanelSide() === 'left'" (change)="choosePanelSide('left')"><span aria-hidden="true">◧</span>{{ copy()[5] }}</label>
-              <label><input type="radio" name="shared-panel-side" value="right" [checked]="sharedPanelSide() === 'right'" (change)="choosePanelSide('right')"><span aria-hidden="true">◨</span>{{ copy()[6] }}</label>
+              <label><input type="radio" name="shared-panel-side" value="left" [checked]="sharedPanelSide() === 'left'" (click)="showSharedPanelPreview()" (change)="choosePanelSide('left')"><span aria-hidden="true">◧</span>{{ copy()[5] }}</label>
+              <label><input type="radio" name="shared-panel-side" value="right" [checked]="sharedPanelSide() === 'right'" (click)="showSharedPanelPreview()" (change)="choosePanelSide('right')"><span aria-hidden="true">◨</span>{{ copy()[6] }}</label>
             </div>
           </fieldset>
-          <fieldset class="panel-placement-settings">
+          <fieldset class="panel-placement-settings" [class.design-detail-hidden]="!reading.detailed()">
             <legend>{{ commonPanelCopy()[2] }}</legend>
             @for (id of panelIds; track id) {
-              <label class="panel-placement-option" [attr.for]="'position-' + id">
-                <span>{{ panelName(id) }}</span>
-                <select [id]="'position-' + id" [value]="panelOverride(id)" (focus)="previewPanel.set(id)" (change)="setPanelOverride(id,$event)">
-                  <option value="default">{{ commonPanelCopy()[3] }}</option>
-                  <option value="left">{{ copy()[5] }}</option>
-                  <option value="right">{{ copy()[6] }}</option>
-                </select>
-              </label>
+              @if (id === 'tools') {
+                <div class="panel-position-group">
+                  <strong>{{ panelName(id) }}</strong>
+                  <p id="position-tools" class="panel-position-fixed">{{ toolsPlacementLabel() }}</p>
+                </div>
+              } @else {
+                <fieldset class="panel-position-group">
+                  <legend>{{ panelName(id) }}</legend>
+                  <div class="choices panel-position-tiles">
+                    <label><input type="radio" [name]="'position-' + id" value="default" [checked]="panelOverride(id) === 'default'" (click)="previewPanel.set(id)" (change)="setPanelOverride(id,$event)"><span aria-hidden="true">◫</span>{{ commonPanelCopy()[3] }}</label>
+                    <label><input type="radio" [name]="'position-' + id" value="left" [checked]="panelOverride(id) === 'left'" (click)="previewPanel.set(id)" (change)="setPanelOverride(id,$event)"><span aria-hidden="true">◧</span>{{ copy()[5] }}</label>
+                    <label><input type="radio" [name]="'position-' + id" value="right" [checked]="panelOverride(id) === 'right'" (click)="previewPanel.set(id)" (change)="setPanelOverride(id,$event)"><span aria-hidden="true">◨</span>{{ copy()[6] }}</label>
+                  </div>
+                </fieldset>
+              }
             }
-            <label class="panel-placement-option panel-preview-picker" for="preview-panel-choice">
-              <span>{{ commonPanelCopy()[8] }}</span>
-              <select id="preview-panel-choice" [value]="previewPanel()" (change)="selectPanelPreview($event)">
-                @for (id of panelIds; track id) { <option [value]="id">{{ panelName(id) }}</option> }
-              </select>
-            </label>
           </fieldset>
           <fieldset><legend>{{ copy()[7] }}</legend>
             <div class="choices">
@@ -184,19 +233,18 @@ const DESIGN_ASSISTANT = {
           </fieldset>
           <fieldset class="gallery">
             <legend>{{ gallery()[0] }}</legend>
-            <p id="gallery-hint">{{ gallery()[1] }}</p>
+            <p id="gallery-hint" [hidden]="!reading.detailed()">{{ gallery()[1] }}</p>
             <div class="gallery-grid" aria-describedby="gallery-hint">
               @for (style of layouts; track style; let i = $index) {
                 <label class="gallery-card" [attr.data-layout]="style">
                   <input type="radio" name="workspace-design" [checked]="layout() === style" (change)="chooseLayout(style)">
                   <span class="gallery-art" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
                   <strong>{{ gallery()[i * 2 + 2] }}</strong>
-                  <small>{{ gallery()[i * 2 + 3] }}</small>
+                  <small [hidden]="!reading.detailed()">{{ gallery()[i * 2 + 3] }}</small>
                 </label>
               }
             </div>
             <span class="layout-feedback" role="status">{{ layoutApplied() ? applyCopy()[1] : '' }}</span>
-            <a class="back layout-home-link" routerLink="/home">{{ copy()[2] }} <span aria-hidden="true">↗</span></a>
           </fieldset>
           <div class="apply-row">
             <button type="button" (click)="applyAndOpen()">{{ hasChanges() ? applyCopy()[0] : openHomeCopy() }}</button>
@@ -208,9 +256,14 @@ const DESIGN_ASSISTANT = {
     <aside class="design-assistant" aria-labelledby="design-assistant-title">
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
       <div class="assistant-workflow">
-        <h2 id="design-assistant-title">{{ assistantCopy()[0] }}</h2>
+        <div class="assistant-panel-heading">
+          <h2 id="design-assistant-title">{{ assistantCopy()[0] }}</h2>
+          <button type="button" class="nd-btn nd-btn--ghost panel-reset" (click)="resetAssistant(request, reply)"
+            [attr.aria-label]="resetPanelLabel() + ': ' + assistantCopy()[0]"
+            [attr.title]="resetPanelLabel() + ': ' + assistantCopy()[0]"><nd-panel-reset-icon /></button>
+        </div>
         <label for="design-request">{{ assistantCopy()[1] }}</label>
-        <p id="design-request-hint">{{ assistantCopy()[2] }}</p>
+        <p id="design-request-hint">{{ reading.detailed() ? assistantCopy()[2] : (languageIsTurkish() ? 'Kişisel bilgi yazma.' : 'Do not enter personal information.') }}</p>
         <textarea #request id="design-request" maxlength="600" rows="3" aria-describedby="design-request-hint" (input)="setRequest(request.value)"></textarea>
         <div class="assistant-actions">
           <button type="button" [disabled]="!requestValue().trim() || aiBusy()" (click)="previewDescription()">{{ descriptionCopy()[0] }}</button>
@@ -223,7 +276,7 @@ const DESIGN_ASSISTANT = {
           <button type="button" [disabled]="!requestValue().trim() || aiBusy()" (click)="proposeWithAI()">{{ aiBusy() ? aiCopy()[2] : aiCopy()[0] }}</button>
         }
         @if (aiError() !== null) { <p role="alert">{{ aiCopy()[aiError()!] }}</p> }
-        <details class="assistant-manual">
+        <details class="assistant-manual" [open]="reading.detailed()">
           <summary>{{ aiCopy()[1] }}</summary>
           <p>{{ manualHint() }}</p>
         <button type="button" [disabled]="!requestValue().trim()" (click)="preparePrompt(request.value)">{{ assistantCopy()[3] }}</button>
@@ -253,6 +306,18 @@ export class NextDesignPageComponent {
   readonly manualHint = computed(() => MANUAL_HINT[this.i18n.language()]);
   readonly aiCopy = computed(() => AI_ACTIONS[this.i18n.language()]);
   readonly requestValue = signal('');
+  readonly resetPanelLabel = computed(() => designResetLabel(this.i18n.language()));
+
+  resetAssistant(request: HTMLTextAreaElement, reply: HTMLTextAreaElement): void {
+    request.value = '';
+    reply.value = '';
+    this.setRequest('');
+    this.assistantMessage.set(null);
+    this.draftSide.set(null);
+    this.draftMode.set(null);
+    this.draftBrand.set(null);
+    this.draftLayout.set(null);
+  }
   readonly descriptionCopy = computed(() => DESCRIPTION_PREVIEW[this.i18n.language()]);
   readonly descriptionUnmatched = signal(false);
   readonly aiBusy = signal(false);
@@ -301,8 +366,28 @@ export class NextDesignPageComponent {
   readonly twilightLabel = computed(() => TWILIGHT_LABEL[this.i18n.language()]);
   readonly assistantCopy = computed(() => DESIGN_ASSISTANT[this.i18n.language()]);
   readonly copy = computed(() => COPY[this.i18n.language()]);
-  readonly contours = [-135, -112, -89, -66, -43, -20, 3, 26, 49, 72, 95, 118, 141];
+  readonly reading = inject(WorkspaceDetailService);
   readonly design = inject(ThemeService);
+  private readonly entryTheme = this.design.snapshot();
+
+  readonly layoutResetLabel = computed(() => this.resetPanelLabel() + ': ' +
+    (this.languageIsTurkish() ? 'Yerleşim ve önizleme' : 'Layout and preview'));
+  readonly layoutPanelChanged = computed(() => this.draftSide() !== null ||
+    this.design.sidebarPosition() !== this.entryTheme.sidebarPosition ||
+    this.mode() !== this.entryTheme.mode ||
+    this.layout() !== this.entryTheme.workspaceLayout ||
+    this.design.sharedPanelSide() !== this.entryTheme.sharedPanelSide ||
+    WORKSPACE_PANEL_IDS.some(id => this.design.panelSides()[id] !== this.entryTheme.panelSides[id]));
+  resetLayoutPanel(): void {
+    this.draftSide.set(null);
+    this.draftMode.set(null);
+    this.draftLayout.set(null);
+    this.design.applyConfig(designPanelPatch(this.entryTheme,
+      ['sidebarPosition','sharedPanelSide','panelSides','mode','workspaceLayout']));
+    this.design.saveCurrentPreferences();
+    this.layoutApplied.set(false);
+    this.applied.set(false);
+  }
   private readonly draftLayout = signal<NdWorkspaceLayout | null>(null);
   readonly layout = computed(() => this.draftLayout() ?? this.design.workspaceLayout());
   readonly layoutApplied = signal(false);
@@ -318,12 +403,47 @@ export class NextDesignPageComponent {
   readonly previewBrand = computed(() => this.draftBrand() ?? this.design.brand());
   readonly prompt = signal('');
   readonly assistantMessage = signal<number | null>(null);
+  readonly showLocalModuleDesigns = window.location.hostname === 'nextlife.localhost';
+  readonly moduleDesignDirectory = MODULE_DESIGN_ROUTE;
+  readonly canOpenDesignDirectory = inject(ModuleDesignAccess).allowed;
   readonly applied = signal(false);
   readonly paletteHue = computed(() => this.previewBrand() === 'custom' ? this.design.customPrimary() : this.design.brandPresets.find(preset => preset.id === this.previewBrand())?.swatchPrimary ?? '#087f86');
   readonly applyCopy = computed(() => APPLY[this.i18n.language()]);
+  readonly toolsPlacementLabel = computed(() => ( {tr:'Çalışma menüsünün altında',en:'Below the workspace menu',de:'Unter dem Arbeitsbereichsmenü',ar:'أسفل قائمة مساحة العمل',ku:'Li binê menuya qada xebatê',es:'Debajo del menú de trabajo',ja:'作業メニューの下', 'zh-CN':'工作区菜单下方',fr:'Sous le menu de travail',ru:'Под меню рабочей области'} as Record<string,string> )[this.i18n.language()] ?? 'Below the workspace menu');
   readonly panelIds = WORKSPACE_PANEL_IDS;
+  private readonly livePanels = inject(WorkspacePanelLauncher);
+  readonly languageIsTurkish = computed(() => this.i18n.language() === 'tr');
   readonly previewPanel = signal<NdWorkspacePanelId>('tools');
-  readonly previewDockSide = computed(() => this.design.panelSide(this.previewPanel()));
+  readonly panelSamples = computed(() => this.languageIsTurkish() ? {
+    tools: ['⋮', 'Çalışma araçları', 'Çalışma menüsünün altında'],
+    humanAi: ['✧', 'Bir soru yaz', 'Buradan otomatik mesaj gönderilmez.'],
+    notifications: ['◉', 'Yeni bildirimler', 'Örnek: İnceleme bekliyor'],
+    messages: ['▤', 'Konuşmalar', 'Örnek: Proje ekibi'],
+  } : {
+    tools: ['⋮', 'Workspace tools', 'Below the workspace menu'],
+    humanAi: ['✧', 'Write a question', 'No message is sent from this preview.'],
+    notifications: ['◉', 'New notifications', 'Example: Review requested'],
+    messages: ['▤', 'Conversations', 'Example: Project team'],
+  });
+  readonly canOpenSelectedPanel = computed(() => {
+    if (!this.auth.isAuthenticated?.()) return false;
+    const panel = this.previewPanel();
+    return panel === 'notifications' || (panel === 'messages' && this.auth.hasPermission('nextmessage.view')) ||
+      (panel === 'humanAi' && (this.auth.hasPermission('nextai.view') || this.auth.hasPermission('nextai.create')));
+  });
+  openSelectedPanel(event: Event): void {
+    const selected = this.previewPanel();
+    if (selected !== 'tools' && this.canOpenSelectedPanel()) this.livePanels.open(selected, event);
+  }
+  panelPositionLabel(id: NdWorkspacePanelId): string {
+    if (id === 'tools') return this.languageIsTurkish() ? 'Üstte' : 'Top';
+    return this.copy()[this.design.panelSide(id) === 'left' ? 5 : 6];
+  }
+  readonly previewSide = computed(() => this.previewPanel() === 'tools' ? 'top' : this.design.panelSide(this.previewPanel()));
+  readonly previewPositionLabel = computed(() => {
+    const side = this.previewSide();
+    return side === 'top' ? this.toolsPlacementLabel() : this.copy()[side === 'left' ? 5 : 6];
+  });
 
   panelName(id: NdWorkspacePanelId): string {
     return this.commonPanelCopy()[4 + WORKSPACE_PANEL_IDS.indexOf(id)];
@@ -340,7 +460,8 @@ export class NextDesignPageComponent {
   }
 
   setPanelOverride(id: NdWorkspacePanelId, event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
+    if (id === 'tools') return;
+    const value = (event.target as HTMLInputElement).value;
     if (value !== 'default' && value !== 'left' && value !== 'right') return;
     this.design.setPanelSide(id, value);
     this.design.saveCurrentPreferences();
@@ -351,8 +472,16 @@ export class NextDesignPageComponent {
   readonly commonPanelCopy = computed(() => COMMON_PANEL[this.i18n.language()]);
   readonly sharedPanelSide = computed(() => this.design.sharedPanelSide());
 
+  showSharedPanelPreview(): void {
+    const selected = this.previewPanel();
+    if (selected !== 'tools' && this.panelOverride(selected) === 'default') return;
+    const inherited = WORKSPACE_PANEL_IDS.find(id => id !== 'tools' && this.panelOverride(id) === 'default');
+    if (inherited) this.previewPanel.set(inherited);
+  }
+
   choosePanelSide(side: NdPanelSide): void {
     this.design.setSharedPanelSide(side);
+    this.showSharedPanelPreview();
     this.design.saveCurrentPreferences();
     this.applied.set(true);
   }

@@ -24,3 +24,13 @@
   footer.append(activeBrand,community);
   sidebar.append(brand,filter,nav,footer);document.body.prepend(sidebar,backdrop);navbar.prepend(toggle);document.body.classList.add('nd-forgejo-shell');
 })();
+
+/* Shared workspace chrome control. */
+(() => {
+  const src = document.currentScript?.src;
+  if (!src || document.querySelector('script[data-nd-back-to-top-script]')) return;
+  const tag = document.createElement('script');
+  tag.src = new URL('back-to-top.js?v=1', src).href;
+  tag.dataset.ndBackToTopScript = '';
+  document.head.append(tag);
+})();

@@ -1,3 +1,5 @@
+import { workspacePartModule } from './pages/workspace-parts/workspace-parts';
+import { moduleDesignGuard } from './pages/module-designs/module-design-access';
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
 import { ShellComponent } from './nextdesign/layout/shell.component';
@@ -15,6 +17,12 @@ class NativeApplicationRedirect {
 }
 const nativeIds = new Set(['nextcode', 'nextdeveloper', 'nextledger']);
 const localDeveloperWorkspace = window.location.hostname === 'nextlife.localhost' && !moduleId;
+const localWorkspacePartRoutes: Routes = !localDeveloperWorkspace ? [] : [
+  { path: ':moduleDesignId/bilesenler', pathMatch: 'full', canMatch: [(_route, segments) => !!workspacePartModule(segments[0]?.path)], canActivate: [moduleDesignGuard],
+    loadComponent: () => import('./pages/workspace-parts/workspace-part.page').then(m => m.WorkspacePartPage) },
+  { path: ':moduleDesignId/bilesen/:workspacePartId', pathMatch: 'full', canMatch: [(_route, segments) => !!workspacePartModule(segments[0]?.path)], canActivate: [moduleDesignGuard],
+    loadComponent: () => import('./pages/workspace-parts/workspace-part.page').then(m => m.WorkspacePartPage) },
+];
 const applicationRoutes: Routes = moduleRoutes.filter(route => route.path !== 'nextdesign').map(route =>
   route.path === 'nextroadmap'
     ? { ...route, loadComponent: () => import('./pages/nextroadmap/nextroadmap.page').then(m => m.NextRoadmapPageComponent) }
@@ -33,6 +41,21 @@ const designRoute: Routes = !moduleId || moduleId === 'nextdesign' ? [{
 
 export const routes: Routes = [
   ...(moduleId ? [{ path: '', pathMatch: 'full' as const, redirectTo: '/' + moduleId },
+    ...localWorkspacePartRoutes,
+    ...(!moduleId && window.location.hostname === 'nextlife.localhost' ? [{
+      path: 'nextdesign/modul-tasarimlari',
+      canActivate: [moduleDesignGuard],
+      canActivateChild: [moduleDesignGuard],
+      children: [
+        { path: '', pathMatch: 'full' as const, loadComponent: () => import('./pages/module-designs/module-design.page').then(m => m.ModuleDesignPage) },
+        { path: 'bilesenler', pathMatch: 'full' as const, redirectTo: '/nextdesign/modul-tasarimlari' },
+        { path: ':moduleDesignId/bilesen/:workspacePartId', pathMatch: 'full' as const, redirectTo: '/:moduleDesignId/bilesen/:workspacePartId' },
+        { path: ':moduleDesignId', loadComponent: () => import('./pages/module-designs/module-design.page').then(m => m.ModuleDesignPage) },
+      ],
+    }] : []),
+    ...(localDeveloperWorkspace ? [{ path: 'nextmonitor/pilot/:pilotId', canActivate: [moduleDesignGuard],
+      loadComponent: () => import('./pages/nextmonitor/local-pilot.page').then(m => m.LocalPilotPage),
+    }] : []),
     { path: 'home', pathMatch: 'full' as const, redirectTo: '/' + moduleId }] : [{
     path: '', pathMatch: 'full' as const,
     loadComponent: () => import('@platform/features/landing/landing-page.component').then(m => m.LandingPageComponent)
@@ -99,6 +122,8 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/nextagora/nextagora-discussion.page').then(m => m.NextAgoraDiscussionPage) }
     ] : []),
     ...applicationRoutes, ...designRoute,
+    // Keep the canonical local NextTeach address available before its application is integrated.
+    ...(localDeveloperWorkspace ? [{ path: 'nextteach', pathMatch: 'full' as const, redirectTo: '/nextteach/bilesenler' }] : []),
     ...applicationRoutes.map(route => ({ path: 'home/' + route.path, redirectTo: '/' + route.path, pathMatch: 'full' as const })),
     { path: 'support', redirectTo: '/nextsupport', pathMatch: 'full' }
   ] },

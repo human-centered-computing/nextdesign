@@ -35,7 +35,7 @@ describe('personal NextLife home', () => {
   });
   const allow = signal(new Set<string>());
   const modules = signal<{route:string; id?:string; name?:string}[]>([]);
-  const healthSnapshot=signal<{ids:Set<string>;checkedAt:string}|null>(null);
+  const healthSnapshot=signal<{ids:Set<string>;checkedAt:string;docker?:Record<string,'running'|'stopped'|'not-installed'>}|null>(null);
   const refresh=vi.fn(async () => {});
   const pinned=signal(false);
   const togglePin=vi.fn((id:string)=>{if(id==='nextlog')pinned.update(value=>!value);});
@@ -78,12 +78,25 @@ describe('personal NextLife home', () => {
     f.detectChanges();
     expect(root.querySelector('.workspace-operations')).toBeNull();
   });
+  it('offers service status for a verified stopped entry and keeps separate available choices', () => {
+    modules.set([{route:'/nextvoice',id:'nextvoice',name:'NextVoice'},
+      {route:'/nextsupport',id:'nextsupport',name:'NextSupport'}]);
+    const f=TestBed.createComponent(HomePageComponent);f.detectChanges();
+    const root:HTMLElement=f.nativeElement;
+    expect(root.querySelector('.workspace-entry-link[href="/nextvoice"]')).toBeTruthy();
+    healthSnapshot.set({ids:new Set(['nextsupport']),checkedAt:'2026-12-18T20:39:00Z',docker:{nextvoice:'stopped',nextsupport:'running'}});
+    f.detectChanges();
+    expect(root.querySelector('.workspace-entry-link[href="/nextvoice"]')).toBeNull();
+    expect(root.querySelector('.workspace-entry-link--recovery')?.textContent).toContain('Servis durumunu gör');
+    expect(root.querySelector('.workspace-entry-link[href="/nextsupport"]')).toBeTruthy();
+    expect(root.querySelector('.workspace-entry-grid a[href="/nextproject"]')).toBeNull();
+  });
   it('updates the Home sentence from verified unread counts without exposing their content', async () => {
     healthSnapshot.set({ids:new Set(['nextlog','nextorg']),checkedAt:'2026-12-15T00:00:00Z'});
     const f=TestBed.createComponent(HomePageComponent);
     f.detectChanges(); await f.whenStable();
     unread.set(1); f.detectChanges();
-    expect(f.nativeElement.querySelector('#workspace-entry-title').textContent.trim()).toBe('Yeni bir bildirimin var.');
+    expect(f.nativeElement.querySelector('.workspace-entry-status').textContent.trim()).toBe('Yeni bir bildirimin var.');
     unread.set(3); f.detectChanges();
     expect(f.componentInstance.dailyStatus().text).toBe('Okunmamış 3 bildirimin var.');
     notifyFailed.set(true); f.detectChanges();
@@ -214,7 +227,7 @@ describe('personal NextLife home', () => {
     const page=fixture.componentInstance;
     expect(page.dailyStatus()).toEqual({tone:'danger',text:'Şu anda NextOrg modüllerine erişilemiyor.'});
     const root:HTMLElement=fixture.nativeElement;
-    expect(root.querySelector('#workspace-entry-title')?.textContent?.trim()).toBe('Şu anda NextOrg modüllerine erişilemiyor.');
+    expect(root.querySelector('.workspace-entry-status')?.textContent?.trim()).toBe('Şu anda NextOrg modüllerine erişilemiyor.');
     expect(root.querySelector('.workspace-day-check')).toBeNull();
     expect(root.querySelector('.workspace-arrival svg')).toBeNull();
     healthSnapshot.set({ids:new Set(['nextlog','nextorg']),checkedAt:'2026-12-15T00:00:00Z'});

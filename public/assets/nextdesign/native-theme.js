@@ -3,7 +3,7 @@
   const script = document.currentScript;
   const base = script?.dataset?.ndThemeBase === '/assets/nextdesign/' ? '/assets/nextdesign/' : 'assets/nextdesign/';
   const sheet = script?.dataset?.ndThemeStylesheet === 'forgejo.css' ? 'forgejo.css' : 'native-shell.css';
-  const local = document.createElement('link'); local.rel='stylesheet'; local.href=base+sheet;
+  const local = document.createElement('link'); local.rel='stylesheet'; local.href=base+sheet+'?v=3';
   document.head.appendChild(local);
   // Reuse the shared NextLife mark in browser tabs, including NextCode.
   const icon=document.createElement('link');icon.rel='icon';icon.type='image/svg+xml';
@@ -12,18 +12,36 @@
   document.head.appendChild(icon);
   // Forgejo mounts its native controls first; the same adapter then standardizes the sidebar.
   if(location.pathname.split('/').filter(Boolean)[0]==='nextcode'){
-    const navigation=document.createElement('script');navigation.src='/assets/nextdesign/native-shell.js';document.head.appendChild(navigation);
+    const navigation=document.createElement('script');navigation.src='/assets/nextdesign/native-shell.js?v=3';document.head.appendChild(navigation);
   }
   const root = document.documentElement;
   const attributes = {
-    mode:['light','dark','high-contrast'], brand:['nextlife','anatolia','civic','cobalt','plum','slate','custom'],
+    mode:['light','dark','twilight','high-contrast'], brand:['nextlife','anatolia','civic','cobalt','plum','slate','lumen','terracotta','tidal','orchid','custom'],
     density:['comfortable','compact'], sidebarStyle:['dark','brand','light'], sidebarPosition:['start','end'],
     topbarStyle:['glass','solid','tinted'], surfaceStyle:['bordered','elevated','flat']
   };
   const names={mode:'mode',brand:'brand',density:'density',sidebarStyle:'sidebar-style',sidebarPosition:'sidebar-pos',topbarStyle:'topbar-style',surfaceStyle:'surface'};
+  function applyTopbarFinish(config) {
+    const style=root.getAttribute('data-nd-topbar-style') || 'glass';
+    const mode=root.getAttribute('data-nd-mode') || 'light';
+    const min=mode==='light'?62:72;
+    const read=(map, fallback, lower)=> {
+      const value=map && typeof map==='object' && Object.hasOwn(map,style) ? map[style] : undefined;
+      return typeof value==='number' && Number.isFinite(value) ? Math.round(Math.max(lower,Math.min(100,value))) : fallback;
+    };
+    root.style.setProperty('--bar-opacity',read(config.topbarOpacity,style==='glass'?min:100,min)+'%');
+    root.style.setProperty('--bar-tone',String(style==='glass'?50:read(config.topbarTone,50,0)));
+  }
+  const readPreferences=()=>{
+    try{return JSON.parse(localStorage.getItem('nd_theme_preferences_v3') || '{}') || {};}catch{return {};}
+  };
   const applyPreferences=()=>{
-    let config={}; try{config=JSON.parse(localStorage.getItem('nd_theme_preferences_v3') || '{}') || {};}catch{}
+    const config=readPreferences();
     for(const [key,allowed] of Object.entries(attributes)) if(allowed.includes(config[key])) root.setAttribute('data-nd-'+names[key],config[key]);
+    for(const [key,value] of [['mode','light'],['brand','nextlife'],['topbar-style','glass']]) {
+      if(!root.hasAttribute('data-nd-'+key))root.setAttribute('data-nd-'+key,value);
+    }
+    applyTopbarFinish(config);
     for(const [key,variable,min,max] of [['sidebarWidthPx','--nd-sidebar-w',220,360],['topbarHeightPx','--nd-topbar-h',52,96],['logoHeightPx','--nd-logo-h',24,64],['fontSizePx','--nd-font-size-base',12,20]]) {
       if(typeof config[key]==='number' && Number.isFinite(config[key]))root.style.setProperty(variable,Math.min(max,Math.max(min,config[key]))+'px');
     }
@@ -36,6 +54,7 @@
   bridge.textContent=':root { --nl-primary:var(--nd-primary); --nl-primary-strong:var(--nd-primary-hover,var(--nd-primary)); --nl-secondary:var(--nd-secondary); --nl-bg:var(--nd-bg); --nl-surface:var(--nd-surface); --nl-soft:var(--nd-bg-subtle,var(--nd-bg)); --nl-text:var(--nd-text); --nl-muted:var(--nd-text-muted); --nl-border:var(--nd-border); }';
   document.head.appendChild(bridge); applyPreferences();
   window.addEventListener('storage',event=>{if(event.key==='nd_theme_preferences_v3')applyPreferences();});
+  new MutationObserver(()=>applyTopbarFinish(readPreferences())).observe(root,{attributes:true,attributeFilter:['data-nd-mode','data-nd-topbar-style']});
   const sharedFooter = () => {
     const moduleId=location.pathname.split('/').filter(Boolean)[0];
     if(!['nextdeveloper','nextcontribution','nextledger','nextcode'].includes(moduleId))return;
@@ -72,7 +91,7 @@
         <div class="nd-footer__group nd-footer__resources">
           <span class="nd-footer__eyebrow" data-nd-footer-i="resources">Resources</span>
           <nav class="nd-footer__links" aria-label="Resources" data-nd-footer-nav="resources">
-          <a class="nd-footer__link" href="https://nextlife.harran.edu.tr/nextsupport"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C8 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-6-1-10 2zm0 0v15"/></svg><span data-nd-footer-i="docs">Documentation</span></a>
+          <a class="nd-footer__link" href="https://nextlife.harran.edu.tr/nextsupport"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C8 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-6-1-10 2zm0 0v15"/></svg><span data-nd-footer-i="docs">Technical Support</span></a>
           <a class="nd-footer__link" data-nextsupport-online="true"><span data-nd-footer-i="aiSupport">Ask AI</span></a>
           <a class="nd-footer__link" href="https://nextlife.harran.edu.tr/NextEthics"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3 8 8 10 5-2 8-5 8-10V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg><span data-nd-footer-i="privacy">Privacy</span></a>
           <a hidden class="nd-footer__link nd-footer__contributions" data-nd-module-contributions="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v5m0 0H5v5m7-5h7v5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg><span data-nd-footer-i="contributions">Contributions</span></a>
@@ -99,7 +118,7 @@
       "role": "Founder & Human-Centered Transformation Architect",
       "resources": "Resources",
       "ecosystem": "Ecosystem",
-      "docs": "Documentation",
+      "docs": "Technical Support",
       "aiSupport": "Ask AI",
       "privacy": "Privacy",
       "mission": "Built with humans and AI, for humanity.",
@@ -113,7 +132,7 @@
       "role": "Kurucu ve İnsan Merkezli Dönüşüm Mimarı",
       "resources": "Kaynaklar",
       "ecosystem": "Ekosistem",
-      "docs": "Dokümantasyon",
+      "docs": "Teknik Destek",
       "aiSupport": "Yapay zekâya sor",
       "privacy": "Gizlilik",
       "mission": "İnsanlık için, insan ve yapay zekâ iş birliğiyle geliştirildi.",
@@ -127,7 +146,7 @@
       "role": "Gründer und Architekt für menschenzentrierte Transformation",
       "resources": "Ressourcen",
       "ecosystem": "Ökosystem",
-      "docs": "Dokumentation",
+      "docs": "Technischer Support",
       "aiSupport": "KI fragen",
       "privacy": "Datenschutz",
       "mission": "Von Menschen und KI gemeinsam entwickelt – für die Menschheit.",
@@ -141,7 +160,7 @@
       "role": "المؤسس ومهندس التحول المتمحور حول الإنسان",
       "resources": "الموارد",
       "ecosystem": "المنظومة",
-      "docs": "التوثيق",
+      "docs": "الدعم الفني",
       "aiSupport": "اسأل الذكاء الاصطناعي",
       "privacy": "الخصوصية",
       "mission": "طُوّر بتعاون الإنسان والذكاء الاصطناعي من أجل الإنسانية.",

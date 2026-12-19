@@ -1,6 +1,6 @@
 /** User-facing instructions for implemented screens; planned modules use an explicit fallback. */
 export const USAGE_GUIDES: Record<string, readonly string[]> = {
-  nextlife: ['NextID hesabınızla oturum açın.', 'Sol menüden erişiminiz olan modülü seçin. Modülleri menüde arayabilir ve sık kullandıklarınızı sabitleyebilirsiniz.', 'Bildirimleri üst çubuktan, seçili modülün kullanım kılavuzunu footer içindeki Dokümantasyon bağlantısından açın.'],
+  nextlife: ['NextID hesabınızla oturum açın.', 'Sol menüden erişiminiz olan modülü seçin. Modülleri menüde arayabilir ve sık kullandıklarınızı sabitleyebilirsiniz.', 'Bildirimleri üst çubuktan, seçili modülün kullanım kılavuzunu alt bilgideki Teknik Destek bağlantısından açın.'],
   nextnotify: ['Bildirim merkezinde kaynak ve durum filtreleriyle aradığınız bildirimi bulun.', 'Bildirimi seçip ayrıntılarını ve hangi modülden geldiğini inceleyin.', 'Tercihler bölümünden uygulama içi bildirim ayarlarınızı düzenleyin.'],
   nextproject: ['Arama alanına proje adını yazıp aramayı başlatın.', 'Listeden bir proje seçerek problem, başlangıç durumu ve beklenen faydayı inceleyin.', 'Projenin katkı bağlantısından ilgili katkı alanına geçin; diğer sonuçlar için sayfalama düğmelerini kullanın.'],
   nextrole: ['Kullanıcı arama alanından ilgili kişiyi seçip uygulama erişimlerini inceleyin.', 'Grup görünümünden gruptan gelen yetkiler ile doğrudan atanan rolleri ayırt edin.', 'Yetki verme izniniz varsa hedefi ve rolü seçin, işlem önizlemesini kontrol edip gerekçeyi girin. Yetki Geçmişi bölümünden değişiklikleri takip edin.'],

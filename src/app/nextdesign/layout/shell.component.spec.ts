@@ -69,16 +69,17 @@ describe('module context across contribution and result pages',()=>{
   panel.set('right');
   shell.toggleTools();
   expect(shell.toolsOpen()).toBe(true);
-  expect(shell.panelSideActive('left')).toBe(true);
+  // Tools is inline above the workspace, not a left or right drawer.
+  expect(shell.panelSideActive('left')).toBe(false);
+  expect(shell.panelVisible('tools')).toBe(true);
   expect(shell.humanAiOpen()).toBe(true);
   expect(shell.panelSideActive('right')).toBe(true);
   toolsPanel.set('right');
-  expect(shell.panelIndex('tools')).toBe(0);
-  expect(shell.panelIndex('humanAi')).toBe(1);
-  expect(shell.panelCount('humanAi')).toBe(2);
+  expect(shell.panelIndex('humanAi')).toBe(0);
+  expect(shell.panelCount('humanAi')).toBe(1);
   shell.compactPanels.set(true);
   expect(shell.panelVisible('tools')).toBe(true);
-  expect(shell.panelVisible('humanAi')).toBe(false);
+  expect(shell.panelVisible('humanAi')).toBe(true);
   shell.compactPanels.set(false);
   shell.closeTools();
   expect(shell.humanAiOpen()).toBe(true);
@@ -144,12 +145,14 @@ describe('module context across contribution and result pages',()=>{
   shell.toggleFullWorkspace();expect(shell.fullWorkspace()).toBe(true);
   go('/nextai');expect(shell.fullWorkspace()).toBe(true);
   shell.onEscapeKey();expect(shell.fullWorkspace()).toBe(false);
-  go('/nextdeveloper');expect(shell.fullWorkspace()).toBe(true);
-  go('/nextdeveloper/alt-calisma/analiz');expect(shell.fullWorkspace()).toBe(true);
+  go('/nextdeveloper');expect(shell.fullWorkspace()).toBe(false);
+  go('/nextdeveloper/alt-calisma/analiz');expect(shell.fullWorkspace()).toBe(false);
+  shell.toggleFullWorkspace();expect(shell.fullWorkspace()).toBe(true);
+  go('/nextdeveloper/alt-calisma/test');expect(shell.fullWorkspace()).toBe(true);
   shell.onEscapeKey();expect(shell.fullWorkspace()).toBe(false);
-  go('/nextdeveloper/alt-calisma/test');expect(shell.fullWorkspace()).toBe(false);
+  shell.toggleFullWorkspace();expect(shell.fullWorkspace()).toBe(true);
   go('/home');expect(shell.fullWorkspace()).toBe(false);
-  go('/nextdeveloper');expect(shell.fullWorkspace()).toBe(true);
+  go('/nextdeveloper');expect(shell.fullWorkspace()).toBe(false);
 
   const angularClick=new MouseEvent('click',{cancelable:true});shell.navigateModuleMenu(angularClick,'nextvoice','/nextvoice');expect(angularClick.defaultPrevented).toBe(true);expect(navigateByUrl).toHaveBeenCalledWith('/nextvoice');
  });

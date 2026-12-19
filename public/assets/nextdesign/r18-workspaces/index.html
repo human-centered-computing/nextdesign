@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Çalışma alanları · NextDesign</title><link rel="stylesheet" href="../theme-tokens.css"><link rel="stylesheet" href="./workspace.css?v=11"><link rel="stylesheet" href="./trial.css?v=4"><script defer src="./integration-model.js"></script><script defer src="./workspace.js?v=17"></script><script defer src="./trial.js?v=5"></script></head>
+<body>
+<a class="skip-link" href="#workspace">Çalışma alanına geç</a>
+<header class="top"><a href="/" class="brand"><svg viewBox="68 68 376 376" aria-hidden="true"><path fill="#9cc3e6" d="M93 386V174c0-35 29-64 64-64 22 0 39 10 54 30l43 58a59 59 0 0 0-41 20l-46-61c-8-11-27-5-27 9v177c0 24-19 43-43 43h-4Z"/><path fill="#64cfc4" d="M419 126v212c0 35-29 64-64 64-22 0-39-10-54-30l-43-58a59 59 0 0 0 41-20l46 61c8 11 27 5 27-9V169c0-24 19-43 43-43h4Z"/><circle cx="256" cy="256" r="33" fill="#e5a13a"/></svg><strong>NextLife</strong></a><span class="top-title">NextDesign <span aria-hidden="true">·</span> Çalışma alanları</span><span class="status">Tasarım önizlemesi</span></header>
+<div id="app" class="shell" aria-busy="true">
+<aside class="catalog" aria-label="Modül kataloğu">
+ <div class="catalog-head"><div class="eyebrow">17. TURDAN TASARIMA</div><h1>Katalog</h1><p>60 katalog yüzeyi ve 6 ek çalışma alanı. Bunlar kurulum veya etkinlik durumu değildir.</p></div>
+ <div class="filters"><label for="search">Modül ara</label><input id="search" type="search" placeholder="Örn. NextVoice" autocomplete="off"><label for="family">İşlev grubu</label><select id="family"></select></div>
+ <div id="match" class="match" aria-live="polite"></div><nav id="module-list" class="module-list" aria-label="Modül önizlemeleri"></nav>
+</aside>
+<main id="workspace" class="main" tabindex="-1">
+ <nav id="module-review" class="module-review" aria-labelledby="module-review-heading" hidden>
+  <h2 id="module-review-heading">Modül tasarımını incele</h2>
+  <ol>
+   <li><a href="https://github.com/human-centered-computing/nextroadmap/pull/136/files" target="_blank" rel="noopener noreferrer"><strong>1. NextRoadmap analizi</strong><span>Modülün kapsamı ve bağlantıları</span></a></li>
+   <li><a href="https://github.com/human-centered-computing/nextagora/pull/68/files" target="_blank" rel="noopener noreferrer"><strong>2. NextAgora 17. tartışması</strong><span>Tasarımı şekillendiren kararlar ve kanıtlar</span></a></li>
+   <li><a id="module-design-link" href="#stage"><strong>3. Modül tasarımı</strong><span>Seçili modülün önizlemesi</span></a></li>
+  </ol>
+ </nav>
+ <section class="trial" id="three-entry-trial" aria-labelledby="trial-heading" hidden>
+ <header class="trial-head"><h2 id="trial-heading"><strong>İnsan merkezli dönüşüm</strong>: sorundan çözüme nereden başlamak istersiniz?</h2><p>Bir ihtiyacı bildirin, uygulama desteği alın veya proje önerisi hazırlayın. Bu üç giriş birbirinden bağımsızdır.</p><p class="trial-note"><strong class="example">(Örnek veri)</strong> Yalnızca kurgusal bilgi kullanın. Bu deneme hiçbir modüle kayıt göndermez.</p></header>
+ <div id="trial-choices" class="trial-choices" role="group" aria-label="Başlangıç yolu"></div>
+ <div id="trial-pane"></div>
+ </section>
+ <section class="scope" aria-labelledby="scope-label"><div><h2 id="scope-label">Sorundan sonuca</h2><p>Bu adımlar zorunlu bir sıra değildir. İnsan desteği için proje açmanız gerekmez. Çözümün işe yaradığını, kişinin yapmak istediği işi yapabilmesiyle değerlendirin.</p></div><ol id="route" class="route" aria-label="Modüller arası süreç"></ol></section>
+ <div class="topline"><span class="trail">Çalışma Alanım <span aria-hidden="true">/</span> <strong id="crumb"></strong></span><div class="seg" role="group" aria-label="Çalışma alanı görünümü"><button type="button" id="simple" aria-pressed="true" aria-controls="stage analysis-details" disabled>Sade</button><button type="button" id="detailed" aria-pressed="false" aria-controls="stage analysis-details" disabled>Ayrıntılı</button></div></div>
+ <section id="stage" class="stage" tabindex="-1" aria-live="polite"><p>Çalışma alanları hazırlanıyor…</p></section>
+ <footer>
+  <section id="analysis-footer" class="analysis-footer" aria-labelledby="analysis-heading" hidden>
+   <h2 id="analysis-heading">Analiz</h2>
+   <div id="analysis-content" aria-labelledby="analysis-module">
+    <h3 id="analysis-module" tabindex="-1"></h3>
+    <p id="analysis-summary" class="analysis-summary"></p>
+    <details id="analysis-details" class="analysis-details">
+     <summary>Ayrıntıları aç</summary>
+     <div id="analysis-body"></div>
+     <a id="analysis-source" href="https://github.com/human-centered-computing/nextroadmap/blob/ebef93e27959deb33b7fc6be651f74735d8abbca/NextRoadmap/Module-Analysis/2026-12-17/R18-Design-Basis.tr.md" target="_blank" rel="noopener noreferrer">NextRoadmap’te analiz kaydını aç ↗</a>
+    </details>
+   </div>
+   <nav class="analysis-nav" aria-label="Sırayla modül analizi">
+    <button type="button" class="secondary" id="analysis-prev">Önceki</button>
+    <span id="analysis-position"></span>
+    <button type="button" class="secondary" id="analysis-next">Sonraki</button>
+   </nav>
+  </section>
+  <div class="foot"><span>Yalnızca tasarım. Bu sayfa gerçek kayıt oluşturmaz veya izin değiştirmez.</span><a href="https://github.com/human-centered-computing/nextagora/pull/68" target="_blank" rel="noopener noreferrer">17. tur tasarım kaydı ↗</a></div>
+ </footer>
+</main>
+</div>
+<dialog id="preview"><form method="dialog"><button type="submit" class="close" aria-label="Önizlemeyi kapat">×</button></form><div id="preview-body"></div><form method="dialog"><button type="submit" class="primary">Önizlemeyi kapat</button></form></dialog>
+</body></html>

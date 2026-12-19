@@ -1,0 +1,80 @@
+/* Reusable upper-bar surfaces. Keep paint separate from application controls. */
+@mixin base {
+  --nd-topbar-text:var(--bar-ink); --nd-topbar-muted:var(--bar-ink);
+  --nd-topbar-control-bg:var(--bar-chip); --nd-topbar-control-hover:var(--bar-wash);
+  --nd-topbar-border:var(--bar-line);
+  --bar-effective-opacity:var(--bar-opacity,100%);
+  --bar-tone-light:calc(max(0, 50 - var(--bar-tone,50)) * .38%);
+  --bar-tone-dark:calc(max(0, var(--bar-tone,50) - 50) * .26%);
+  --bar-toned-surface:color-mix(in srgb,
+    color-mix(in srgb,var(--bar-surface),white var(--bar-tone-light)),black var(--bar-tone-dark));
+  border-block-end:1px solid var(--bar-line);
+  @media (prefers-reduced-transparency: reduce) { --bar-effective-opacity:100%; }
+  box-shadow:none;
+}
+
+@mixin glass {
+  background:var(--bar-surface);
+  @supports (backdrop-filter: blur(1px)) {
+    background:color-mix(in srgb,var(--bar-surface) var(--bar-effective-opacity),transparent);
+    backdrop-filter:blur(10px) saturate(115%);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background:var(--bar-surface);
+    backdrop-filter:none;
+  }
+}
+
+@mixin solid {
+  background:var(--bar-surface);
+  background:color-mix(in srgb,var(--bar-toned-surface) var(--bar-effective-opacity),transparent);
+  backdrop-filter:none;
+}
+
+@mixin tinted {
+  background:var(--bar-surface);
+  background:linear-gradient(105deg,
+    color-mix(in srgb,var(--bar-toned-surface) var(--bar-effective-opacity),transparent) 12%,
+    color-mix(in srgb,color-mix(in srgb,var(--bar-toned-surface) 80%,var(--nd-primary)) var(--bar-effective-opacity),transparent) 100%);
+  backdrop-filter:none;
+}
+
+@mixin palettes($scope) {
+  #{$scope} {
+    --bar-ink:var(--nd-text);
+    --bar-surface:color-mix(in srgb,var(--nd-surface) 93%,var(--nd-primary));
+    --bar-line:color-mix(in srgb,var(--nd-surface) 66%,var(--nd-primary));
+    --bar-chip:color-mix(in srgb,var(--nd-surface) 90%,var(--nd-primary));
+    --bar-wash:color-mix(in srgb,var(--nd-surface) 80%,var(--nd-primary));
+  }
+  :root[data-nd-brand="nextlife"][data-nd-mode="light"] #{$scope} {
+    --bar-ink:#234146; --bar-surface:#f1f6f9; --bar-line:#9bafb9; --bar-chip:#e7eff3; --bar-wash:#e1edf2;
+  }
+  :root[data-nd-brand="nextlife"][data-nd-mode="dark"] #{$scope} {
+    --bar-ink:#e2efeb; --bar-surface:#142835; --bar-line:#4e7777; --bar-chip:#213944; --bar-wash:#342f38;
+  }
+  :root[data-nd-mode="twilight"] #{$scope} {
+    --bar-ink:var(--nd-text); --bar-surface:var(--nd-topbar-bg);
+    --bar-line:var(--nd-border-strong); --bar-chip:var(--nd-bg-subtle); --bar-wash:var(--nd-surface-hover);
+  }
+}
+
+@mixin native-finish($target) {
+  @include palettes($target);
+  :root:not([data-nd-mode="high-contrast"]) #{$target} {
+    @include base;
+    color:var(--nd-topbar-text);
+  }
+  :root[data-nd-mode="light"][data-nd-brand="nextlife"] #{$target} {
+    --nd-topbar-text:#172c36; --nd-topbar-muted:#172c36;
+  }
+  :root:is([data-nd-mode="dark"],[data-nd-mode="twilight"]) #{$target} {
+    --bar-tone-light:calc(max(0, 50 - var(--bar-tone,50)) * .20%);
+  }
+  :root:not([data-nd-mode="high-contrast"]):not([data-nd-topbar-style="solid"],[data-nd-topbar-style="tinted"]) #{$target} { @include glass; }
+  :root:not([data-nd-mode="high-contrast"])[data-nd-topbar-style="solid"] #{$target} { @include solid; }
+  :root:not([data-nd-mode="high-contrast"])[data-nd-topbar-style="tinted"] #{$target} { @include tinted; }
+  @media(forced-colors: active) {
+    #{$target} { background:Canvas!important;color:CanvasText!important; border-block-end-color:CanvasText!important; }
+  }
+}

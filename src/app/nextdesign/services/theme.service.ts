@@ -1,3 +1,4 @@
+import { TOPBAR_FINISHES, cleanTopbarOpacity, cleanTopbarTone, effectiveTopbarOpacity, finishRange, type NdTopbarStyle, type TopbarOpacity, type TopbarTone } from './topbar-finish';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
@@ -16,7 +17,7 @@ export type NdPanelSide = 'left' | 'right';
 export const WORKSPACE_PANEL_IDS = ['tools', 'humanAi', 'notifications', 'messages'] as const;
 export type NdWorkspacePanelId = typeof WORKSPACE_PANEL_IDS[number];
 export type NdPanelOverrides = Partial<Record<NdWorkspacePanelId, NdPanelSide>>;
-export type NdTopbarStyle = 'glass' | 'solid' | 'tinted';
+export type { NdTopbarStyle } from './topbar-finish';
 export type NdBgPattern = 'solid' | 'dots' | 'grid' | 'mesh';
 export type NdVisualFilter = 'none' | 'warm' | 'grayscale' | 'crisp';
 export type NdLetterSpacing = 'normal' | 'relaxed' | 'wide';
@@ -61,6 +62,8 @@ export interface CustomThemeConfig {
   sharedPanelSide: NdPanelSide;
   panelSides: NdPanelOverrides;
   topbarStyle: NdTopbarStyle;
+  topbarOpacity: TopbarOpacity;
+  topbarTone: TopbarTone;
   bgPattern: NdBgPattern;
   visualFilter: NdVisualFilter;
   letterSpacing: NdLetterSpacing;
@@ -108,6 +111,8 @@ const DEFAULT_CONFIG: CustomThemeConfig = {
   sharedPanelSide: 'right',
   panelSides: {},
   topbarStyle: 'glass',
+  topbarOpacity: {},
+  topbarTone: {},
   bgPattern: 'solid',
   visualFilter: 'none',
   letterSpacing: 'normal',
@@ -219,6 +224,14 @@ export class ThemeService {
   readonly sharedPanelSide = signal<NdPanelSide>(DEFAULT_CONFIG.sharedPanelSide);
   readonly panelSides = signal<NdPanelOverrides>({});
   readonly topbarStyle = signal<NdTopbarStyle>(DEFAULT_CONFIG.topbarStyle);
+  private readonly topbarOpacity = signal<TopbarOpacity>({});
+  private readonly topbarTone = signal<TopbarTone>({});
+  readonly topbarOpacityMin = computed(() => this.mode() === 'light' ? 62 : 72);
+  readonly topbarOpacityValue = computed(() => effectiveTopbarOpacity(this.topbarStyle(), this.topbarOpacity(), this.mode() !== 'light'));
+  readonly topbarToneValue = computed(() => {
+    const finish = this.topbarStyle();
+    return finish === 'glass' ? 50 : this.topbarTone()[finish] ?? 50;
+  });
   readonly bgPattern = signal<NdBgPattern>(DEFAULT_CONFIG.bgPattern);
   readonly visualFilter = signal<NdVisualFilter>(DEFAULT_CONFIG.visualFilter);
   readonly letterSpacing = signal<NdLetterSpacing>(DEFAULT_CONFIG.letterSpacing);
@@ -357,6 +370,8 @@ export class ThemeService {
       sharedPanelSide: this.sharedPanelSide(),
       panelSides: { ...this.panelSides() },
       topbarStyle: this.topbarStyle(),
+      topbarOpacity: { ...this.topbarOpacity() },
+      topbarTone: { ...this.topbarTone() },
       bgPattern: this.bgPattern(),
       visualFilter: this.visualFilter(),
       letterSpacing: this.letterSpacing(),
@@ -401,7 +416,9 @@ export class ThemeService {
       }
       this.panelSides.set(clean);
     }
-    if (p.topbarStyle) this.topbarStyle.set(p.topbarStyle);
+    if (p.topbarStyle) this.setTopbarStyle(p.topbarStyle);
+    if (p.topbarOpacity !== undefined) this.topbarOpacity.set(cleanTopbarOpacity(p.topbarOpacity));
+    if (p.topbarTone !== undefined) this.topbarTone.set(cleanTopbarTone(p.topbarTone));
     if (p.bgPattern) this.bgPattern.set(p.bgPattern);
     if (p.visualFilter) this.visualFilter.set(p.visualFilter);
     if (p.letterSpacing) this.letterSpacing.set(p.letterSpacing);
@@ -531,7 +548,18 @@ export class ThemeService {
   }
 
   setTopbarStyle(style: NdTopbarStyle): void {
-    this.topbarStyle.set(style);
+    if (TOPBAR_FINISHES.includes(style)) this.topbarStyle.set(style);
+  }
+
+  setTopbarOpacity(value: number): void {
+    const opacity = finishRange(value, this.topbarOpacityMin());
+    if (opacity !== undefined) this.topbarOpacity.update(old => ({...old, [this.topbarStyle()]: opacity}));
+  }
+
+  setTopbarTone(value: number): void {
+    const style = this.topbarStyle();
+    const tone = finishRange(value, 0);
+    if (style !== 'glass' && tone !== undefined) this.topbarTone.update(old => ({...old, [style]: tone}));
   }
 
   setBgPattern(pattern: NdBgPattern): void {
@@ -629,7 +657,7 @@ export class ThemeService {
   applyProfile(id: string): void {
     const found = this.savedProfiles().find((p) => p.id === id);
     if (found) {
-      this.applyConfig(found.config);
+      this.applyConfig({ ...found.config, topbarOpacity:found.config.topbarOpacity ?? {}, topbarTone:found.config.topbarTone ?? {} });
     }
   }
 
