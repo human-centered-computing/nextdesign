@@ -144,6 +144,6 @@
   tag.dataset.ndBackToTopScript = '';
   document.head.append(tag);
   const workspaceHeader = document.createElement('script');
-  workspaceHeader.src = new URL('native-workspace-header.js?v=4', src).href;
+  workspaceHeader.src = new URL('native-workspace-header.js?v=5', src).href;
   document.head.append(workspaceHeader);
 })();

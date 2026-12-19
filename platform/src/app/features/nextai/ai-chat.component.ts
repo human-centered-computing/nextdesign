@@ -1,3 +1,4 @@
+import { AgentCatalogEvents } from './agent-catalog-events.service';
 import { Component, DestroyRef, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpContext, HttpErrorResponse } from '@angular/common/http';
@@ -9,24 +10,52 @@ import { I18nService } from '../../core/i18n/i18n.service';
 
 export interface ChatProvider { id:string; name:string; enabled:boolean; local:boolean; publicOnly?:boolean; classification?:string; connectionId?:string; modelId?:string; }
 interface ChatResult { text:string; modelId:string; connectionId:string; requestId:string; requiresHumanReview:boolean; verified:boolean; fallbackUsed?:boolean; executedActions:unknown[]; }
+interface CompactAgent {id:string;name:string;enabled:boolean;dataClassification:string;effectiveDataClassification?:string;protectionMode?:string;}
 interface Message { role:'user'|'assistant'; text:string; modelId?:string; requestId?:string; }
 @Component({selector:'app-ai-chat',standalone:true,imports:[FormsModule],template:`
 <section class="chat" [class.chat--compact]="compact()" [attr.aria-labelledby]="headingId()">
- <header class="chat-header"><div><span class="chat-eyebrow">NEXTAI</span><h2 [id]="headingId()">{{t('heading')}}</h2><p>{{t('intro')}}</p></div><button type="button" (click)="clear()" [disabled]="busy()||!messages().length">{{t('new')}}</button></header>
+ <header class="chat-header"><div><span class="chat-eyebrow">NEXTAI</span><h2 [id]="headingId()">{{t('heading')}}</h2><p>{{t('intro')}}</p></div><button type="button" (click)="clear()" [disabled]="busy()||!messages().length">{{t('new')}}</button> @if(!compact()){ <button type="button" (click)="rescanModels()" [disabled]="loading()||busy()||testingLocal()">{{documentLanguageIsTurkish()?'Modelleri tara':'Scan models'}}</button> }</header>
  <div class="chat-routing">
  @if(compact()){
-   <label class="privacy-label" for="nexthumanai-data-class">{{t('classification')}}</label>
-   <div class="privacy-controls privacy-controls--menu">
-     <select id="nexthumanai-data-class" class="classification-select" [attr.data-class]="classification"
-       [style.background-color]="classificationTone().background" [style.color]="classificationTone().ink"
-       [style.border-color]="classificationTone().ink"
-       [ngModel]="classification" (ngModelChange)="changeClassification($event)" [disabled]="busy()||messages().length>0">
-       <option value="PUBLIC">{{t('public')}}</option>
-       <option value="INTERNAL">{{t('internal')}}</option>
-       <option value="CONFIDENTIAL">{{t('confidential')}}</option>
-     </select>
-   </div>
-   <p class="shield-key" [attr.data-mode]="classification" aria-live="polite">{{shieldPolicyLabel()}}</p>
+   <section class="assistant-agent-names" aria-labelledby="nexthumanai-agents-heading">
+     <h3 id="nexthumanai-agents-heading">{{documentLanguageIsTurkish()?'Ajanlar':'Agents'}}</h3>
+     <form class="agent-search" (ngSubmit)="loadAgentNames()">
+       <input type="search" name="agentQuery" [(ngModel)]="agentQuery" maxlength="120" [disabled]="busy()||messages().length>0"
+        [attr.aria-label]="documentLanguageIsTurkish()?'Ajan adı veya açıklaması':'Agent name or description'"
+        [placeholder]="documentLanguageIsTurkish()?'Ad veya açıklamayla ara':'Search by name or description'">
+       <button type="submit" [disabled]="agentsLoading()||busy()||messages().length>0">{{documentLanguageIsTurkish()?'Ara':'Search'}}</button>
+     </form>
+     @if(agentsLoading()){
+       <p role="status">{{documentLanguageIsTurkish()?'Ajanlar yükleniyor…':'Loading agents…'}}</p>
+     } @else if(agentsUnavailable()){
+       <p role="status">{{documentLanguageIsTurkish()?'Ajan listesi alınamadı.':'Agents unavailable.'}}</p>
+       <button type="button" (click)="loadAgentNames()">{{t('reload')}}</button>
+     } @else if(agentNames().length){
+       <select id="nexthumanai-agent-select"
+       [style.background-color]="selectedAgent() ? classificationTone(agentEffectiveClass()).background : null"
+       [style.color]="selectedAgent() ? classificationTone(agentEffectiveClass()).ink : null"
+       [style.border-color]="selectedAgent() ? classificationTone(agentEffectiveClass()).ink : null"
+       aria-labelledby="nexthumanai-agents-heading" [ngModel]="agentId" (ngModelChange)="chooseAgent($event)" [disabled]="busy()||messages().length>0">
+         <option value="">{{documentLanguageIsTurkish()?'Ajan seçin':'Select an agent'}}</option>
+         @for(agent of agentNames();track agent.id){<option [value]="agent.id" [disabled]="!agent.enabled">{{agent.name}}</option>}
+       </select>
+       @if(selectedAgent() && !agentCanSend() && !loading()){
+         <p role="status">{{documentLanguageIsTurkish()?'Bu ajan seçili veri sınıfıyla şu anda kullanılamıyor.':'This agent is not available for the selected data class.'}}</p>
+       }
+     } @else {
+       <p>{{documentLanguageIsTurkish()?(agentQuery.trim()?'Eşleşen ajan yok.':'Kullanabileceğin ajan yok.'):(agentQuery.trim()?'No matching agents.':'No agents available for your account.')}}</p>
+     }
+   </section>
+ }
+
+ @if(compact()){
+   @if(selectedAgent(); as agent){
+     <p class="hint agent-protection" id="nexthumanai-agent-data-class" aria-live="polite"
+       [style.color]="classificationTone(agentEffectiveClass()).ink">
+       <strong>{{documentLanguageIsTurkish()?'Koruma:':'Protection:'}} {{agentClassLabel(agentEffectiveClass())}}</strong>
+       <br>{{agentProtectionLabel()}}
+     </p>
+   }
  } @else {
  <div class="privacy-label">{{t('classification')}}</div>
  <div class="privacy-controls">
@@ -38,6 +67,7 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
    <span class="shield-key" [attr.data-mode]="classification" aria-live="polite">{{shieldPolicyLabel()}}</span>
  </div>
  }
+ @if(!compact()){
  <div class="controls"><label>{{t('provider')}}<select [ngModel]="providerId" (ngModelChange)="selectProvider($event)" [class.provider-select-active]="selectedProvider()?.enabled" [class.provider-select-inactive]="!!selectedProvider()&&!selectedProvider()?.enabled" [disabled]="loading()||busy()||testingLocal()||messages().length>0"><option value="">{{t('choose')}}</option>@for(p of providerOptions();track p.id){<option [value]="p.id" [class.provider-opt-active]="p.enabled" [class.provider-opt-inactive]="!p.enabled">{{optionLabel(p)}}</option>}</select></label>
   @if(!compact() && providerOptions().length){
    <div class="provider-grid" role="group" [attr.aria-label]="t('provider')">
@@ -51,20 +81,22 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
    </div>
   }
  </div>
+ }
  </div>
- <details class="privacy-details"><summary>{{documentLanguageIsTurkish()?'Konuşma ve veri akışı':'Conversation and data flow'}}</summary><p class="hint">{{t('privacy')}}</p></details>
+ @if(!compact()){<details class="privacy-details"><summary>{{documentLanguageIsTurkish()?'Konuşma ve veri akışı':'Conversation and data flow'}}</summary><p class="hint">{{t('privacy')}}</p></details>}
  @if(loading()){<p role="status">{{t('loading')}}</p>}
- @if(!loading()&&!selectedProvider()&&classification!=='PUBLIC'&&providers().some(hasActivePublicOnly)&&!compatibleEnabledCount()){
+ @if(!compact()&&!loading()&&!selectedProvider()&&classification!=='PUBLIC'&&providers().some(hasActivePublicOnly)&&!compatibleEnabledCount()){
    <p role="status">{{documentLanguageIsTurkish()?'Etkin yerel model yalnızca herkese açık veriyle kullanılabilir. Denemek için “Herkese açık” seçin.':'The active local model accepts public data only. Choose “Public” to try it.'}}</p>
  }
- @if(!loading()&&(compact()?!providerOptions().length:!providers().length)){<p role="status">{{t('emptyProviders')}}</p><button type="button" (click)="load()">{{t('reload')}}</button>}
+ @if(!compact()&&!loading()&&!providers().length){<p role="status">{{t('emptyProviders')}}</p><button type="button" (click)="load()">{{t('reload')}}</button>}
  @if(selectedProvider() && !selectedProvider()?.enabled){<p role="status">{{t('unavailable')}}</p><button type="button" (click)="openConnectionSettings()">{{connectionSettingsLabel()}}</button>}
  @if(selectedProvider(); as p){@if(p.enabled && !isCompatible(p)){<p role="status">{{incompatibilityMessage(p)}}</p>}}
- @if(classification==='CONFIDENTIAL'&&!selectedProvider()&&!compatibleEnabledCount()&&!publicLocal()){<p role="status">{{t('localRequired')}}</p>}
+ @if(!compact()&&classification==='CONFIDENTIAL'&&!selectedProvider()&&!compatibleEnabledCount()&&!publicLocal()){<p role="status">{{t('localRequired')}}</p>}
  @if(!canCreate()){<p role="status">{{t('permission')}}</p>}
  <div class="messages" role="log" [attr.aria-label]="t('history')" aria-live="polite" [attr.aria-busy]="busy()">
- @for(m of messages();track $index){<article [class.user]="m.role==='user'"><strong>{{t(m.role)}}</strong><div class="content" dir="auto">{{m.text}}</div>@if(m.modelId){<small>{{m.modelId}} · {{m.requestId}}</small>}</article>}
- @if(!messages().length){<p class="hint">{{t('empty')}}</p>}
+ @for(m of messages();track $index){<article [class.user]="m.role==='user'"><strong>{{t(m.role)}}</strong><div class="content" dir="auto">{{m.text}}</div>@if(!compact() && m.modelId){<small>{{m.modelId}} · {{m.requestId}}</small>}
+ @if(m.role==='assistant'){<button type="button" class="answer-copy" (click)="copyAnswer(m.text,$index)">{{copiedIndex()===$index?(documentLanguageIsTurkish()?'Kopyalandı':'Copied'):(documentLanguageIsTurkish()?'Yanıtı kopyala':'Copy answer')}}</button>}</article>}
+ @if(!messages().length){<p class="hint">{{compact()?(documentLanguageIsTurkish()?'Bir ajan seç ve ilk mesajını yaz.':'Select an agent and write your first message.'):t('empty')}}</p>}
  </div>
  @if(busy()){<p role="status">{{t('waiting')}}</p>}
  @if(error()){<p role="alert" class="error">{{error()}}</p>}
@@ -85,12 +117,15 @@ interface Message { role:'user'|'assistant'; text:string; modelId?:string; reque
     @if(localTestResult(); as result){<p role="status"><strong>{{result}}</strong></p>}
   </div>
  }
- <form (ngSubmit)="send()"><label [attr.for]="messageId()">{{t('message')}}</label><textarea [id]="messageId()" name="message" [(ngModel)]="text" rows="4" maxlength="10000" [disabled]="busy()"
-   [style.background-color]="compact()?classificationTone().background:null"
-   [style.color]="compact()?classificationTone().ink:null"
-   [style.border-color]="compact()?classificationTone().ink:null"
-   [style.--nd-composer-focus]="compact()?classificationTone().ink:null" required></textarea><div class="footer"><small>{{t('review')}}</small><button type="submit" [disabled]="busy()||loading()||!text.trim()||!canSend()">{{t('send')}}</button></div></form>
+ <form (ngSubmit)="send()"><div class="composer-toolbar"><label [attr.for]="messageId()">{{t('message')}}</label>
+  <button type="button" [disabled]="busy()" (click)="pasteMessage(composer)">{{documentLanguageIsTurkish()?'Yapıştır':'Paste'}}</button>
+ </div><textarea #composer [id]="messageId()" name="message" [(ngModel)]="text" rows="4" maxlength="10000" [disabled]="busy()"
+   [style.background-color]="compact()?classificationTone(agentEffectiveClass()).background:null"
+   [style.color]="compact()?classificationTone(agentEffectiveClass()).ink:null"
+   [style.border-color]="compact()?classificationTone(agentEffectiveClass()).ink:null"
+   [style.--nd-composer-focus]="compact()?classificationTone(agentEffectiveClass()).ink:null" required></textarea><div class="footer"><small>{{t('review')}}</small><button type="submit" [disabled]="busy()||loading()||!text.trim()||!canSend()">{{t('send')}}</button></div></form>
 </section>`,styles:[`
+.composer-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin-block-end:.35rem}.composer-toolbar button,.answer-copy{min-block-size:36px}.answer-copy{margin-block-start:.5rem}
 .privacy-controls,.privacy-key{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
 .privacy-controls{margin:.7rem 0 .8rem}
 .privacy-key button{border:1px solid currentColor;border-radius:999px;padding:.2rem .65rem;font-size:.82rem;font-weight:650}
@@ -156,12 +191,46 @@ option.provider-opt-inactive{color:#94a3b8}
 .messages:empty{display:none}
 .test-example{margin-block:.55rem 1rem;background:var(--nd-surface,#fff)}
 .test-example [role=status]{flex-basis:100%;margin:0}
+.agent-search{display:flex;gap:.35rem;margin-bottom:.45rem}.agent-search input{min-width:0;flex:1;font:inherit;padding:.4rem;border:1px solid var(--nd-border,#84929f);border-radius:.4rem;background:var(--nd-surface,Canvas);color:inherit}.assistant-agent-names{margin-block:.05rem .65rem;padding:0 0 .6rem;border-block-end:1px solid var(--nd-border,#d8e2e8)}.assistant-agent-names h3{margin:.15rem 0 .4rem;font-size:.92rem}.assistant-agent-names p{margin:.2rem 0;font-size:.82rem}.assistant-agent-names ul{margin:0;padding:0;list-style:none;display:grid;gap:.3rem}.assistant-agent-names li{padding:.45rem .6rem;border:1px solid var(--nd-border,#d8e2e8);border-radius:.5rem;background:var(--nd-surface,Canvas);overflow-wrap:anywhere;font-size:.82rem;font-weight:650}
 `]})
 export class AiChatComponent implements OnInit {
- private readonly api=inject(ApiClient);private readonly auth=inject(AuthService);private readonly destroyRef=inject(DestroyRef);
+ private readonly catalogEvents=inject(AgentCatalogEvents);private agentListRefreshPending=false;private readonly api=inject(ApiClient);private readonly auth=inject(AuthService);private readonly destroyRef=inject(DestroyRef);
  readonly i18n=inject(I18nService);readonly providers=signal<ChatProvider[]>([]);readonly messages=signal<Message[]>([]);
  readonly configureConnection=output<string>();
  readonly compact=input(false);
+ readonly copiedIndex=signal(-1);
+ async copyAnswer(value:string,index:number){
+  try{await navigator.clipboard.writeText(value);this.copiedIndex.set(index);}
+  catch{this.error.set(this.documentLanguageIsTurkish()?'Kopyalanamadı. Yanıtı seçip kopyalayabilirsin.':'Could not copy. Select the answer to copy it.');}
+ }
+ async pasteMessage(field:HTMLTextAreaElement){
+  if(this.busy())return;
+  const startingText=this.text;
+  const selectionStart=field.selectionStart??startingText.length;
+  const selectionEnd=field.selectionEnd??selectionStart;
+  try{
+   const pasted=(await navigator.clipboard.readText()).replace(/\r\n?/g,'\n');
+   if(this.busy()||!pasted)return;
+   const start=this.text===startingText?selectionStart:(field.selectionStart??this.text.length);
+   const end=this.text===startingText?selectionEnd:(field.selectionEnd??start);
+   const limit=field.maxLength>0?field.maxLength:10000;
+   if(this.text.length-(end-start)+pasted.length>limit){
+    this.error.set(this.documentLanguageIsTurkish()?'Pano metni mesaj sınırını aşıyor. Daha kısa bir bölüm yapıştırın.':'Clipboard text exceeds the message limit. Paste a shorter selection.');
+    return;
+   }
+   this.text=this.text.slice(0,start)+pasted+this.text.slice(end);
+   field.value=this.text;
+   field.focus();
+   field.setSelectionRange(start+pasted.length,start+pasted.length);
+   this.error.set('');
+  }catch{
+   this.error.set(this.documentLanguageIsTurkish()?'Panoya erişilemedi. Mesaj alanında ⌘V veya Ctrl+V kullanın.':'Clipboard access was unavailable. Use ⌘V or Ctrl+V in the message field.');
+  }
+ }
+ readonly agentNames=signal<CompactAgent[]>([]);
+ agentId='';agentQuery='';
+ readonly agentsLoading=signal(false);
+ readonly agentsUnavailable=signal(false);
  readonly headingId=computed(()=>this.compact()?'nexthumanai-chat-heading':'chat-heading');
  readonly messageId=computed(()=>this.compact()?'nexthumanai-message':'nextai-message');
  readonly publicLocal=computed(()=>this.providers().find(p=>p.enabled&&p.local&&p.publicOnly===true));
@@ -193,9 +262,9 @@ export class AiChatComponent implements OnInit {
  }
  readonly loading=signal(false);readonly busy=signal(false);readonly error=signal('');
  providerId='';classification='CONFIDENTIAL';text='';
- classificationTone(){
-  return this.classification==='PUBLIC'?{background:'#fee2e2',ink:'#991b1b'}
-    :this.classification==='INTERNAL'?{background:'#fef3c7',ink:'#713f12'}
+ classificationTone(value=this.classification){
+  return value==='PUBLIC'?{background:'#fee2e2',ink:'#991b1b'}
+    :value==='INTERNAL'?{background:'#fef3c7',ink:'#713f12'}
     :{background:'#dcfce7',ink:'#14532d'};
  }
  t(key:string){return this.i18n.translate('ai.chat.'+key);}canCreate(){return this.auth.hasPermission('nextai.create');}
@@ -257,7 +326,7 @@ export class AiChatComponent implements OnInit {
   }
  }
  changeClassification(value:string){
-  if(this.busy()||this.messages().length||!['PUBLIC','INTERNAL','CONFIDENTIAL'].includes(value))return;
+  if(this.busy()||this.messages().length||!['PUBLIC','INTERNAL','CONFIDENTIAL'].includes(value)||(this.compact()&&!this.agentClassAllowed(value)))return;
   this.classification=value;
   const current=this.selectedProvider();
   if(current){
@@ -270,7 +339,52 @@ export class AiChatComponent implements OnInit {
   this.error.set('');
  }
 
- canSend(){const p=this.selectedProvider();return this.canCreate()&&!!p?.enabled&&this.isCompatible(p);}
+ canSend(){if(this.compact())return this.canCreate()&&this.agentCanSend();const p=this.selectedProvider();return this.canCreate()&&!!p?.enabled&&this.isCompatible(p);}
+ selectedAgent(){return this.agentNames().find(a=>a.id===this.agentId);}
+ private readonly agentClasses=['PUBLIC','INTERNAL','CONFIDENTIAL','RESTRICTED'];
+ agentClassAllowed(value:string){
+  const a=this.selectedAgent();
+  if(!a)return true;
+  return this.agentClasses.indexOf(value)>=this.agentClasses.indexOf(a.dataClassification);
+ }
+ agentClassLabel(value:string){
+  switch(value){case 'PUBLIC':return this.t('public');case 'INTERNAL':return this.t('internal');
+   case 'CONFIDENTIAL':return this.t('confidential');default:return this.documentLanguageIsTurkish()?'Kısıtlı':'Restricted';}
+ }
+ chooseAgent(id:string){
+  if(this.busy()||this.messages().length)return;
+  const a=this.agentNames().find(agent=>agent.id===id&&agent.enabled);
+  this.agentId=a?.id??'';
+  if(a && !this.agentClassAllowed(this.classification) && ['PUBLIC','INTERNAL','CONFIDENTIAL'].includes(a.dataClassification)){
+   this.classification=a.dataClassification;
+  }
+  this.error.set('');
+ }
+ agentEffectiveClass(){
+  const effective=this.selectedAgent()?.effectiveDataClassification;
+  return effective&&this.agentClasses.includes(effective)?effective:'CONFIDENTIAL';
+ }
+ agentProtectionLabel(){
+  const tr=this.documentLanguageIsTurkish();
+  const mode=this.selectedAgent()?.protectionMode;
+  switch(mode){
+   case 'NONE':return tr?'NextShield kapalı. Yazdıklarınız filtrelenmez; kişisel veya gizli bilgi girmeyin.':'NextShield is off. Your messages are not filtered; do not enter personal or confidential information.';
+   case 'STANDARD':return this.agentEffectiveClass()==='INTERNAL'
+    ?(tr?'Kurum verileri için normal NextShield filtresi etkin.':'The standard NextShield filter for organizational data is active.')
+    :(tr?'Normal NextShield filtresi etkin.':'The standard NextShield filter is active.');
+   case 'STRICT':return tr?'Kişisel veriler için üst düzey NextShield koruması etkin. Veriler dışarı gönderilmez.':'Enhanced NextShield protection for personal data is active. Data is not sent externally.';
+   case 'STRICT_UNAVAILABLE':return tr?'Üst düzey NextShield koruması hazır değil. Kişisel veri gönderilemez.':'Enhanced NextShield protection is unavailable. Personal data cannot be sent.';
+   case 'VARIES':return tr?'Yedek rotaya geçilirse koruma değişebilir.':'Protection can change if a fallback route is used.';
+   case 'UNAVAILABLE':return tr?'NextShield normal koruma hazır değil.':'NextShield standard protection is unavailable.';
+   case 'BLOCKED':return tr?'Kısıtlı veri gönderilemez.':'Restricted data cannot be sent.';
+   default:return tr?'NextShield koruma bilgisi doğrulanamadı.':'NextShield protection status could not be verified.';
+  }
+ }
+ agentCanSend(){
+  const agent=this.selectedAgent();
+  return agent?.enabled===true&&this.agentEffectiveClass()!=='RESTRICTED'
+    && !['BLOCKED','UNAVAILABLE','STRICT_UNAVAILABLE'].includes(agent.protectionMode??'');
+ }
  shieldPolicyLabel(){
   const isTurkish=document.documentElement.lang==='tr';
   if(this.classification==='CONFIDENTIAL')return isTurkish
@@ -291,10 +405,61 @@ export class AiChatComponent implements OnInit {
  }
 
  private options(){return {context:new HttpContext().set(SKIP_GLOBAL_ERROR_TOAST,true)};}
- ngOnInit(){this.load();}
+ ngOnInit(){
+  if(!this.compact()){this.load();return;}
+  this.catalogEvents.saved.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(()=>{
+   this.agentListRefreshPending=true;this.refreshAgentListIfIdle();
+  });
+  this.loadAgentNames();
+ }
+ private refreshAgentListIfIdle(){
+  if(this.agentListRefreshPending&&!this.agentsLoading()&&!this.busy()&&!this.messages().length){
+   this.agentListRefreshPending=false;this.loadAgentNames();
+  }
+ }
+ loadAgentNames(){
+  if(!this.compact()||this.agentsLoading()||this.busy()||this.messages().length)return;
+  this.agentsLoading.set(true);this.agentsUnavailable.set(false);
+  this.api.get<Record<string,Omit<CompactAgent,'id'>>>('nextai/agents/available',{...this.options(),params:{q:this.agentQuery.trim()}}).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+   next:items=>{
+    const names=Object.entries(items??{}).filter(([,agent])=>typeof agent?.name==='string'&&agent.name.trim())
+      .map(([id,agent])=>({id,name:agent.name.trim(),enabled:agent.enabled,dataClassification:agent.dataClassification,effectiveDataClassification:agent.effectiveDataClassification,protectionMode:agent.protectionMode}));
+    if(!names.some(a=>a.id===this.agentId&&a.enabled))this.agentId='';
+    this.agentNames.set(names);this.agentsLoading.set(false);this.refreshAgentListIfIdle();
+   },
+   error:()=>{this.agentNames.set([]);this.agentsLoading.set(false);this.agentsUnavailable.set(true);this.refreshAgentListIfIdle();}
+  });
+ }
+ rescanModels(){
+  if(this.loading()||this.busy())return;
+  this.loading.set(true);this.error.set('');
+  this.api.post('nextai/discovery/refresh',{},this.options()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+   next:()=>this.load(),
+   error:()=>this.load()
+  });
+ }
  load(){this.loading.set(true);this.error.set('');this.api.get<ChatProvider[]>('nextai/gateway/v1/providers',this.options()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:items=>{this.providers.set(items);if(this.compact()&&this.providerId&&!items.some(p=>p.id===this.providerId&&p.enabled))this.providerId='';this.loading.set(false);},error:()=>{this.loading.set(false);this.error.set(this.t('loadError'));}});}
- clear(){if(this.busy())return;this.messages.set([]);this.text='';this.providerId='';this.classification='CONFIDENTIAL';this.error.set('');this.localTestResult.set('');}
+ clear(){if(this.busy())return;this.copiedIndex.set(-1);this.messages.set([]);this.text='';this.providerId='';this.agentId='';this.classification='CONFIDENTIAL';this.error.set('');this.localTestResult.set('');}
+ private sendAgent(){
+  if(this.busy()||this.loading()||!this.canSend()||!this.text.trim())return;
+  const agent=this.selectedAgent();if(!agent)return;
+  const msg:Message={role:'user',text:this.text.trim()};
+  const history=[...this.messages(),msg];
+  const text=history.length===1?msg.text:'Conversation history and latest request (JSON):\n'+JSON.stringify(history.map(m=>({role:m.role,content:m.text})));
+  if(text.length>12000){this.error.set(this.t('limit'));return;}
+  this.busy.set(true);this.error.set('');
+  this.api.post<ChatResult>('nextai/agents/'+encodeURIComponent(agent.id)+'/generate',agent.effectiveDataClassification?{text}:{text,dataClassification:'CONFIDENTIAL'},this.options())
+   .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    next:result=>{
+     this.busy.set(false);
+     if(!result.text?.trim()||result.requiresHumanReview!==true||result.verified!==false||!Array.isArray(result.executedActions)||result.executedActions.length){this.error.set(this.t('failed'));return;}
+     this.messages.set([...history,{role:'assistant',text:result.text,modelId:result.modelId,requestId:result.requestId}]);this.text='';
+    },
+    error:(err:HttpErrorResponse)=>{this.busy.set(false);this.error.set(this.t((err.status===403||err.status===404)?'permission':err.status===429?'busy':err.status===503?'unavailable':'failed'));}
+   });
+ }
  send(){
+  if(this.compact()){this.sendAgent();return;}
   const selected=this.selectedProvider();
   if(this.busy()||this.loading()||!this.canCreate()||!selected||!this.text.trim())return;
   if(!selected.enabled){this.error.set(this.t('unavailable'));return;}

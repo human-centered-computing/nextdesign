@@ -4,14 +4,14 @@
   const key = 'nextlife.workspace.detail-mode';
   const modules = {
     nextdeveloper: { name:'NextDeveloper', icon:'M4 4h16v16H4zM7 9l3 3-3 3m5 0h5',
-      tr:['Geliştirme çalışma alanı'],
-      en:['Development workspace'] },
+      tr:['İhtiyaçtan Çalışan Çözüme'],
+      en:['From Need to Working Solution'] },
     nextcontribution: { name:'NextContribution', icon:'M12 4v8m-4-4h8M3 17l3-4 5 2h4a2 2 0 0 1 0 4h-4m6-3 3-2 2 2-5 5H8l-4-2',
-      tr:['Katkı kayıtları'],
-      en:['Contribution records'] },
+      tr:['Emeği Kaydet, Katkıyı Görünür Kıl'],
+      en:['Record the Work, Recognize the Contribution'] },
     nextledger: { name:'NextLedger', icon:'M5 4h14v16H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2 0v16m3-12h6m-6 4h6m-6 4h3',
-      tr:['Kayıt bütünlüğü'],
-      en:['Record integrity'] },
+      tr:['Kayıtlar Doğrulanabilir Bir İz Bıraksın'],
+      en:['Leave a Verifiable Record Trail'] },
   };
   const module = modules[location.pathname.split('/').filter(Boolean)[0]];
   if (!host || !module || host.querySelector('.nd-native-work-area-header')) return;
@@ -82,7 +82,7 @@
   function localize() {
     const lang=document.documentElement.lang.split('-')[0];
     const [group,a,b] = ({
-      tr:['Çalışma alanı görünümü','Sade','Ayrıntılı'],
+      tr:['Çalışma Alanı Görünümü','Sade','Ayrıntılı'],
       en:['Workspace view','Simple','Detailed'],
       de:['Arbeitsbereichsansicht','Einfach','Detailliert'],
       ar:['عرض مساحة العمل','مبسّط','مفصّل'],
