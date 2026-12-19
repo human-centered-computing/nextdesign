@@ -1,0 +1,50 @@
+#workspace-tools-panel[data-inline-trial] {position:static!important;inset:auto!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;transform:none!important;box-shadow:none!important;grid-column:1/-1;margin:0 0 1rem;border-radius:14px}
+#workspace-tools-panel[data-inline-trial][hidden]{display:none!important}
+#workspace-tools-panel[data-inline-trial] .nd-dock-body{height:auto!important;max-height:none!important;overflow:visible!important}
+#nextlife-inline-tools{padding:clamp(12px,2.3vw,24px);border-bottom:1px solid var(--nl-border,#d4e2e5);min-width:0}
+#nextlife-inline-tools button,#nextlife-inline-tools select{font:inherit;color:inherit;min-height:40px;border:1px solid var(--nl-border,#b7cccf);border-radius:8px;padding:5px 10px;background:var(--nl-surface,#fff)}
+#nextlife-inline-tools button{cursor:pointer}#nextlife-inline-tools button:disabled{opacity:.5;cursor:default}
+#nextlife-inline-tools h3,#nextlife-inline-tools p{margin:.3rem 0 .5rem}#nextlife-inline-tools h3{font-size:1.2rem}#nextlife-inline-tools p{line-height:1.45}
+#nextlife-inline-tools .nlt-head,#nextlife-inline-tools .nlt-operations{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+#nextlife-inline-tools .nlt-operations{justify-content:flex-start}
+#nextlife-inline-tools .nlt-example{color:#a52430;font-weight:750}
+#nextlife-inline-tools .nlt-context{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:.8rem 0;font-size:.87rem}
+#nextlife-inline-tools .nlt-context select{max-width:100%}
+#nextlife-inline-tools details{margin:.4rem 0;border:1px solid var(--nl-border,#d4e2e5);border-radius:10px;min-width:0}
+#nextlife-inline-tools summary{cursor:pointer;padding:.65rem .8rem}
+#nextlife-inline-tools summary small{margin-inline-start:.5rem;color:var(--nl-muted,#496271);font-weight:650}
+#nextlife-inline-tools .nlt-body{padding:.25rem .8rem .8rem;overflow-wrap:anywhere}
+#nextlife-inline-tools .nlt-result{display:block;margin-top:.55rem;padding:.6rem .7rem;border-inline-start:3px solid var(--nl-primary,#087f86);background:var(--nl-soft,#f2f7f7)}
+#nextlife-inline-tools .nlt-order{display:flex;gap:5px;padding:0 .8rem .55rem}
+#nextlife-inline-tools .nlt-table-scroll{max-inline-size:100%;overflow-x:auto;overflow-y:hidden}
+
+#nextlife-inline-tools details{background:var(--nd-surface,var(--nl-surface,Canvas));border-color:var(--nd-border,var(--nl-border));overflow:clip}
+#nextlife-inline-tools summary{padding:.72rem .85rem;min-block-size:44px}
+#nextlife-inline-tools details[open] summary{background:var(--nd-primary-soft,var(--nd-bg-subtle,Canvas))}
+#nextlife-inline-tools summary small{display:inline-block;margin-block:.12rem;padding:.08rem .42rem;border-radius:.45rem;background:var(--nd-bg-subtle,Canvas);color:var(--nd-text-muted,var(--nl-muted))}
+#nextlife-inline-tools summary:focus-visible{outline:2px solid var(--nd-primary,currentColor);outline-offset:-3px}
+
+/* The local examples form a separate, clearly marked section in the Tools panel. */
+#workspace-tools-panel[data-tools-native] #nextlife-inline-tools {
+  padding:.9rem var(--nd-tools-inset,1rem) 1rem;
+  border-block:1px solid var(--nd-tools-line,var(--nd-border));
+  background:var(--nd-bg-subtle,var(--nd-surface,Canvas));
+}
+#workspace-tools-panel[data-tools-native] #nextlife-inline-tools .nlt-head {align-items:center;}
+#workspace-tools-panel[data-tools-native] #nextlife-inline-tools h3 {margin:0;font-size:1rem;}
+#workspace-tools-panel[data-tools-native] #nextlife-inline-tools :is(button,select) {
+  background:var(--nd-surface,Canvas);border-color:var(--nd-border-strong,currentColor);
+  min-block-size:44px;
+}
+#workspace-tools-panel[data-tools-native] #nextlife-inline-tools .nlt-example {
+  display:inline-block;border:1px solid var(--nd-border-strong);border-radius:.45rem;
+  padding:.3rem .55rem;margin-block:.12rem .32rem;color:var(--nd-text);background:var(--nd-surface,Canvas);
+  font-size:.82rem;
+}
+#nextlife-inline-tools .nlt-step-grid {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.45rem;
+}
+#nextlife-inline-tools .nlt-step-grid > details {margin:0;}
+#nextlife-inline-tools .nlt-step-grid > details[open] {grid-column:1/-1;}
+
+#workspace-tools-panel .nd-tools-demo-restore {min-block-size:44px;white-space:normal;}

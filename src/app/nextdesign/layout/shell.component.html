@@ -3,6 +3,7 @@
 <div
   class="nd-shell"
   [class.nd-shell--module-work]="sharedWorkSurface()"
+  [class.nd-shell--r18-work]="!!r18Layout()"
   [class.nd-shell--module-broad]="sharedWorkSurface() && theme.containerWidth() === 'standard'"
   [class.nd-shell--module-warm]="warmWorkSurface()"
   [class.nd-shell--horizon]="theme.mode() !== 'high-contrast'"
@@ -10,7 +11,9 @@
   [class.nd-shell--horizon-twilight]="theme.mode() === 'twilight'"
   [class.nd-shell--horizon-night]="theme.mode() === 'dark'"
   [class.nd-shell--horizon-default-side]="theme.sidebarStyle() === 'dark'"
-  [class.nd-shell--horizon-default-top]="theme.topbarStyle() === 'glass'"
+  [attr.data-topbar-finish]="theme.topbarStyle()"
+  [style.--bar-opacity]="theme.topbarOpacityValue() + '%'"
+  [style.--bar-tone]="theme.topbarToneValue()"
   [class.nd-shell--full-workspace]="fullWorkspace()"
   [class.nd-shell--collapsed]="theme.sidebarCollapsed()"
   [class.nd-shell--menu-right]="menuOnRight()"
@@ -99,17 +102,18 @@
           @if (showCoreHome()) {
             <a
               routerLink="/home"
-              routerLinkActive="nd-nav-item--active"
+              [class.nd-nav-item--active]="showWorkspaceToolsButton()"
+              [attr.aria-current]="showWorkspaceToolsButton() ? 'page' : null"
               class="nd-nav-item"
-              [matTooltip]="theme.sidebarCollapsed() ? ('nav.home' | t) : ('nav.hint.home' | t)"
-              [attr.aria-label]="'status.workspace' | t"
+              [matTooltip]="theme.sidebarCollapsed() ? 'NextLife' : ('nav.hint.home' | t)"
+              aria-label="NextLife"
               matTooltipPosition="after" matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350"
             >
               <span class="nd-nav-item__badge nd-nav-item__badge--home" aria-hidden="true"><nd-module-icon module="nextlife" /></span>
-              <span class="nd-nav-item__label">{{ 'nav.home' | t }}</span>
+              <span class="nd-nav-item__label">NextLife</span>
             </a>
           }
-          @if (!showLocalAdminCatalog() && showCoreSupport() && catalog.supportModule(); as supportMod) {
+          @if (!canOpenModuleDesigns() && !showLocalAdminCatalog() && showCoreSupport() && catalog.supportModule(); as supportMod) {
             <a
               [routerLink]="supportMod.route"
               routerLinkActive="nd-nav-item--active"
@@ -133,7 +137,7 @@
               }
             </a>
           }
-          @if (!showLocalAdminCatalog() && showCoreDesign()) {
+          @if (!canOpenModuleDesigns() && !showLocalAdminCatalog() && showCoreDesign()) {
             <a
               routerLink="/nextdesign"
               routerLinkActive="nd-nav-item--active"
@@ -146,7 +150,7 @@
               <span class="nd-nav-item__label">{{ 'nav.designStudio' | t }}</span>
             </a>
           }
-          @if (showNextApi()) {
+          @if (!canOpenModuleDesigns() && showNextApi()) {
             <a routerLink="/nextapi" routerLinkActive="nd-nav-item--active" class="nd-nav-item"
               matTooltip="NextAPI" aria-label="NextAPI" matTooltipPosition="after"
               matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350">
@@ -154,7 +158,7 @@
               <span class="nd-nav-item__label">NextAPI</span>
             </a>
           }
-          @if (showNextEthics()) {
+          @if (!canOpenModuleDesigns() && showNextEthics()) {
             <a routerLink="/nextethics" routerLinkActive="nd-nav-item--active" class="nd-nav-item"
               matTooltip="NextEthics" aria-label="NextEthics" matTooltipPosition="after"
               matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350">
@@ -162,7 +166,15 @@
               <span class="nd-nav-item__label">NextEthics</span>
             </a>
           }
-          @if (showCoreSetup()) {
+          @if (showModuleDesigns()) {
+            <a [routerLink]="moduleDesignRoute" routerLinkActive="nd-nav-item--active" class="nd-nav-item"
+              [matTooltip]="moduleDesignMenuLabel()" [attr.aria-label]="moduleDesignMenuLabel()" matTooltipPosition="after"
+              matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350">
+              <span class="nd-nav-item__badge" aria-hidden="true"><nd-module-icon module="nextdesign" /></span>
+              <span class="nd-nav-item__label">{{ moduleDesignMenuLabel() }}</span>
+            </a>
+          }
+          @if (!canOpenModuleDesigns() && showCoreSetup()) {
             <a routerLink="/nextsetup" routerLinkActive="nd-nav-item--active" class="nd-nav-item"
               matTooltip="NextSetup" aria-label="NextSetup" matTooltipPosition="after"
               matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="350">
@@ -173,7 +185,33 @@
         </div>
       }
 
-      @for (group of localAdminGroups(); track group.id) {
+      @for (group of superadminSidebarGroups(); track group.id) {
+        <div class="nd-nav-group" role="group" [attr.aria-label]="group.label" data-superadmin-modules>
+          <div class="nd-nav-group__title">{{ group.label }}</div>
+          @for (module of group.items; track module.id) {
+            @let docker = dockerModuleStates()?.[module.id];
+            @let runningLabel = docker === 'running' ? (i18n.lang() === 'tr' ? ' · Docker çalışıyor' : ' · Docker running') : module.pilot ? (i18n.lang() === 'tr' ? ' · Yerel pilot' : ' · Local pilot') : '';
+
+            <a [attr.href]="module.route"
+              (click)="navigateModuleMenu($event, module.preview || module.pilot ? '' : module.id, module.route)"
+              class="nd-nav-item" [class.nd-nav-item--active]="workspacePartContext()?.id === module.id || currentPath().split(/[?#]/, 1)[0] === module.route"
+              [attr.aria-current]="workspacePartContext()?.id === module.id || currentPath().split(/[?#]/, 1)[0] === module.route ? 'page' : null"
+              [attr.aria-label]="module.name + runningLabel + (module.preview ? (i18n.lang() === 'tr' ? ' · Tasarım' : ' · Design') : '')"
+              [matTooltip]="module.name + runningLabel + (module.preview ? (i18n.lang() === 'tr' ? ' · Tasarım' : ' · Design') : '')"
+              matTooltipPosition="after" matTooltipClass="nd-menu-tooltip" [matTooltipShowDelay]="200">
+              <span class="nd-nav-item__badge" aria-hidden="true"><nd-module-icon [module]="module.id" />
+                @if (docker === 'running' || docker === 'stopped') {
+                  <span class="nd-module-live-dot" [class.nd-module-live-dot--stopped]="docker === 'stopped'"></span>
+                }
+              </span>
+              <span class="nd-nav-item__label">{{ module.name }} @if(module.pilot) {<small class="nd-nav-item__preview">Pilot</small>} @else if(module.preview) {<small class="nd-nav-item__preview">{{ i18n.lang() === 'tr' ? 'Tasarım' : 'Design' }}</small>}</span>
+            </a>
+          }
+        </div>
+      }
+
+      @if (!canOpenModuleDesigns()) {
+      @for (group of localAdminSidebarGroups(); track group.id) {
         <div class="nd-nav-group" role="group" [attr.aria-label]="group.label">
           <div class="nd-nav-group__title">{{ group.label }}</div>
           @for (module of group.items; track module.id) {
@@ -187,6 +225,8 @@
             </a>
           }
         </div>
+      }
+
       }
 
       <!-- Pinned / Favorite Modules -->
@@ -274,31 +314,6 @@
         >
           <span aria-hidden="true"><svg class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h10M5 17h14"/></svg></span>
         </button>
-      </div>
-
-      <div class="nd-topbar__center">
-        <a routerLink="/home" class="nd-center-logo-link">
-          <nl-brand-wordmark [signedInWorkspace]="true" />
-        </a>
-      </div>
-
-      <!-- Global Controls: Language Combobox + Notices + NextID Entry -->
-      <div class="nd-topbar__end">
-        @if (auth.authenticated()) {
-          <button id="workspace-tools-top-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--icon nd-panel-toggle"
-            [attr.aria-label]="workspaceToolsLabel()" [title]="workspaceToolsLabel()" aria-controls="workspace-tools-panel"
-            [attr.aria-expanded]="panelVisible('tools')" (click)="toggleTools($event)">
-            <ng-container [ngTemplateOutlet]="workspaceToolsIcon" />
-          </button>
-        }
-        @if (canOpenHumanAi()) {
-          <button id="nexthumanai-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--icon nd-panel-toggle"
-            aria-label="NextHumanAI" title="NextHumanAI" aria-controls="nexthumanai-panel"
-            [attr.aria-expanded]="panelVisible('humanAi')" (click)="toggleHumanAi($event)">
-            <svg aria-hidden="true" class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3ZM19 14v6m-3-3h6M5 3v4M3 5h4"/></svg>
-          </button>
-        }
-
         <label class="nd-lang-combobox">
           <span aria-hidden="true"><svg class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.6" ry="8"/><path d="M4 12h16"/></svg></span>
           <select
@@ -314,205 +329,281 @@
           </select>
         </label>
         @if (i18n.accountLanguageSaveFailed()) {
-          <span role="status">{{ 'topbar.languageAccountSaveFailed' | t }}</span>
+          <span role="status" class="nd-topbar-language-status">{{ 'topbar.languageAccountSaveFailed' | t }}</span>
         }
+      </div>
 
-        <button
-          type="button"
-          class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm"
-          (click)="theme.cycleMode()"
-          [attr.aria-label]="appearanceLabels[i18n.lang()]"
-          [title]="appearanceLabels[i18n.lang()]"
-          [disabled]="theme.mode() === 'high-contrast'"
-        >
-          <span aria-hidden="true">{{ theme.mode() === 'light' ? '☀' : theme.mode() === 'twilight' ? '◒' : '☾' }}</span>
-        </button>
+      <div class="nd-topbar__center">
+        <a routerLink="/home" class="nd-center-logo-link">
+          <nl-brand-wordmark [signedInWorkspace]="true" />
+        </a>
+      </div>
 
-        <button
-          type="button"
-          class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm nd-notify-btn nd-panel-toggle"
-          id="workspace-notifications-toggle"
-          (click)="openNotifications($event)"
-          aria-controls="workspace-notices"
-          [attr.aria-expanded]="panelVisible('notifications')"
-          [attr.aria-label]="'topbar.notifications' | t"
-          [title]="'topbar.notifications' | t"
-        >
-          <span aria-hidden="true"><svg class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 6-2 7-2 7h16s-2-1-2-7m-8 10a2 2 0 0 0 4 0"/></svg></span>
-          @if(notify.unread();as count){<span class="nd-badge" aria-live="polite">{{count}}</span>}
-        </button>
-
-        @if (canReadMessages()) {
-          <button
-            type="button"
-            class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm nd-notify-btn nd-message-btn nd-panel-toggle"
-            id="workspace-messages-toggle"
-            (click)="openMessages($event)"
-            aria-controls="workspace-messages"
-            [attr.aria-expanded]="panelVisible('messages')"
-            [attr.aria-label]="messageCopy()[1]"
-            [title]="sampleMessageMode() ? sampleMessageCopy()[2] : messageCopy()[1]"
-          >
-            <span aria-hidden="true"><svg class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
-            @if (sampleMessageMode()) { <span class="nd-badge" [attr.aria-label]="sampleMessageCopy()[0]">3</span> }
-          </button>
-        }
-
-        <ng-container [ngTemplateOutlet]="workspaceFocusControl" />
-
-        <div class="nd-profile-wrap">
-          <button
-            type="button"
-            class="nd-profile-chip"
-            (click)="toggleProfileMenu($event)"
-            [attr.aria-expanded]="profileMenuOpen()"
-            aria-haspopup="menu"
-          >
-            <span class="nd-avatar" aria-hidden="true">
-              {{ auth.authenticated() ? profileInitials() : 'ID' }}
-            </span>
-            <div class="nd-profile-chip__copy">
-              <strong>{{ auth.authenticated() ? auth.username() : 'NextID' }}</strong>
-              <small>{{ (auth.authenticated() ? 'topbar.profileRole' : 'auth.signIn') | t }}</small>
-            </div>
-            <span class="nd-profile-chevron" [class.nd-profile-chevron--open]="profileMenuOpen()" aria-hidden="true">▾</span>
-          </button>
-
-          @if (profileMenuOpen()) {
-            <div class="nd-profile-dropdown" role="menu">
-              <a [href]="identityAccountUrl()" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
-                <span>{{ 'profileMenu.account' | t }}</span>
-              </a>
-              <a routerLink="/nextdesign" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
-                <span>{{ 'profileMenu.theme' | t }}</span>
-              </a>
-              <a routerLink="/nextnotify" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
-                <span>{{ 'profileMenu.notifications' | t }}</span>
-              </a>
-              <a routerLink="/nextmessage" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
-                <span>{{ 'profileMenu.messages' | t }}</span>
-              </a>
-              <a routerLink="/nextsearch" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
-                <span>{{ 'profileMenu.search' | t }}</span>
-              </a>
-              @if (auth.authenticated()) {
-                <button
-                  type="button"
-                  class="nd-profile-dropdown__item nd-profile-dropdown__item--danger"
-                  role="menuitem"
-                  (click)="signOutFromMenu()"
-                >
-                  <span>{{ 'auth.signOut' | t }}</span>
-                </button>
-              } @else {
-                <button
-                  type="button"
-                  class="nd-profile-dropdown__item nd-profile-dropdown__item--primary"
-                  role="menuitem"
-                  (click)="signInFromMenu()"
-                >
-                  <span>{{ 'auth.signIn' | t }}</span>
-                </button>
-              }
-            </div>
+      <!-- Tab order follows the visual order: workspace, communication, then personal settings. -->
+      <div class="nd-topbar__end">
+        <div class="nd-topbar-group" data-topbar-group="workspace">
+          @if (auth.authenticated()) {
+            <button id="workspace-tools-top-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--icon nd-panel-toggle"
+              [attr.aria-label]="workspaceToolsLabel()" [title]="workspaceToolsLabel()" aria-controls="workspace-tools-panel"
+              [attr.aria-expanded]="panelVisible('tools')" (click)="toggleTools($event)">
+              <ng-container [ngTemplateOutlet]="workspaceToolsIcon" />
+            </button>
           }
+          @if (canOpenHumanAi()) {
+            <button id="nexthumanai-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--icon nd-panel-toggle"
+              aria-label="NextHumanAI" title="NextHumanAI" aria-controls="nexthumanai-panel"
+              [attr.aria-expanded]="panelVisible('humanAi')" (click)="toggleHumanAi($event)">
+              <svg aria-hidden="true" class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3ZM19 14v6m-3-3h6M5 3v4M3 5h4"/></svg>
+            </button>
+          }
+
+          <ng-container [ngTemplateOutlet]="workspaceFocusControl" />
+        </div>
+        <div class="nd-topbar-group" data-topbar-group="communication">
+          @if (canReadMessages()) {
+            <button
+              type="button"
+              class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm nd-notify-btn nd-message-btn nd-panel-toggle"
+              id="workspace-messages-toggle"
+              (click)="openMessages($event)"
+              aria-controls="workspace-messages"
+              [attr.aria-expanded]="panelVisible('messages')"
+              [attr.aria-label]="messageCopy()[1]"
+              [title]="sampleMessageMode() ? sampleMessageCopy()[2] : messageCopy()[1]"
+            >
+              <span aria-hidden="true"><svg class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
+              @if (exampleMessage()) { <span class="nd-badge nd-example-badge" aria-label="1 örnek mesaj">1</span> } @else if (!inboxExampleMode() && sampleMessageMode()) { <span class="nd-badge" [attr.aria-label]="sampleMessageCopy()[0]">3</span> }
+            </button>
+          }
+
+          <button
+            type="button"
+            class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm nd-notify-btn nd-panel-toggle"
+            id="workspace-notifications-toggle"
+            (click)="openNotifications($event)"
+            aria-controls="workspace-notices"
+            [attr.aria-expanded]="panelVisible('notifications')"
+            [attr.aria-label]="('topbar.notifications' | t) + ((notificationBadgeCount() ?? 0) > 0 ? ': ' + notificationBadgeCount() : '')"
+            [title]="('topbar.notifications' | t) + ((notificationBadgeCount() ?? 0) > 0 ? ': ' + notificationBadgeCount() : '')"
+          >
+            <span aria-hidden="true"><svg class="nd-horizon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 6-2 7-2 7h16s-2-1-2-7m-8 10a2 2 0 0 0 4 0"/></svg></span>
+            @if ((notificationBadgeCount() ?? 0) > 0) {
+              <span class="nd-badge nd-notification-count" aria-live="polite">{{ notificationBadgeCount() }}</span>
+            }
+          </button>
+        </div>
+        <div class="nd-topbar-group" data-topbar-group="preferences">
+          <button
+            type="button"
+            class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm"
+            (click)="theme.cycleMode()"
+            [attr.aria-label]="appearanceLabels[i18n.lang()]"
+            [title]="appearanceLabels[i18n.lang()]"
+            [disabled]="theme.mode() === 'high-contrast'"
+          >
+            <span aria-hidden="true">{{ theme.mode() === 'light' ? '☀' : theme.mode() === 'twilight' ? '◒' : '☾' }}</span>
+          </button>
+
+
+
+          <div class="nd-profile-wrap">
+            <button
+              type="button"
+              class="nd-profile-chip"
+              (click)="toggleProfileMenu($event)"
+              [attr.aria-expanded]="profileMenuOpen()"
+              aria-haspopup="menu"
+            >
+              <span class="nd-avatar" aria-hidden="true">
+                {{ auth.authenticated() ? profileInitials() : 'ID' }}
+              </span>
+              <div class="nd-profile-chip__copy">
+                <strong>{{ auth.authenticated() ? auth.username() : 'NextID' }}</strong>
+                <small>{{ (auth.authenticated() ? 'topbar.profileRole' : 'auth.signIn') | t }}</small>
+              </div>
+              <span class="nd-profile-chevron" [class.nd-profile-chevron--open]="profileMenuOpen()" aria-hidden="true">▾</span>
+            </button>
+
+            @if (profileMenuOpen()) {
+              <div class="nd-profile-dropdown" role="menu">
+                <a [href]="identityAccountUrl()" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
+                  <span>{{ 'profileMenu.account' | t }}</span>
+                </a>
+                <a routerLink="/nextdesign" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
+                  <span>{{ 'profileMenu.theme' | t }}</span>
+                </a>
+                <a routerLink="/nextnotify" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
+                  <span>{{ 'profileMenu.notifications' | t }}</span>
+                </a>
+                <a routerLink="/nextmessage" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
+                  <span>{{ 'profileMenu.messages' | t }}</span>
+                </a>
+                <a routerLink="/nextsearch" class="nd-profile-dropdown__item" role="menuitem" (click)="closeProfileMenu()">
+                  <span>{{ 'profileMenu.search' | t }}</span>
+                </a>
+                @if (auth.authenticated()) {
+                  <button
+                    type="button"
+                    class="nd-profile-dropdown__item nd-profile-dropdown__item--danger"
+                    role="menuitem"
+                    (click)="signOutFromMenu()"
+                  >
+                    <span>{{ 'auth.signOut' | t }}</span>
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="nd-profile-dropdown__item nd-profile-dropdown__item--primary"
+                    role="menuitem"
+                    (click)="signInFromMenu()"
+                  >
+                    <span>{{ 'auth.signIn' | t }}</span>
+                  </button>
+                }
+              </div>
+            }
+          </div>
         </div>
       </div>
     </header>
 
-    @if(fullWorkspace()){
-      <div class="nd-workspace-size">
-        @if(!workspaceFocusNoticeDismissed()){
-          <div class="nd-workspace-size__hint">
-            <svg class="nd-workspace-size__quiet" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18m-5-5H4s2-1 2-7c0-1 .2-2 .7-2.8M9 3.8A6 6 0 0 1 18 9c0 2.1.3 3.5.7 4.5M10 19a2 2 0 0 0 4 0"/></svg>
-            <span class="nd-workspace-size__notice" role="status">{{workspaceFocusNotice()}}
-            <svg class="nd-workspace-size__arrow" viewBox="0 0 140 30" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path vector-effect="non-scaling-stroke" d="M2 17C43 29 95 26 135 6m-10-3 10 3-6 8"/>
-            </svg>
-            </span>
-            <button type="button" class="nd-btn nd-btn--ghost nd-btn--icon nd-workspace-size__dismiss"
-              [attr.aria-label]="dismissFocusCopy()" [title]="dismissFocusCopy()" (click)="workspaceFocusNoticeDismissed.set(true)">×</button>
-          </div>
-        }
-        <ng-container [ngTemplateOutlet]="workspaceFocusControl" />
-      </div>
-    }
-
     <!-- Main Content Viewport -->
-    <main id="nd-main-content" class="nd-main" tabindex="-1" [attr.aria-label]="'status.workspace' | t">
+    <main id="nd-main-content" class="nd-main" tabindex="-1" [style.--nd-pinned-menu-size.px]="pinnedMenuBlockSize()" [attr.aria-label]="'status.workspace' | t">
       @if (auth.authenticated()) {
-        <header class="nd-work-area-header" [class.nd-work-area-header--module]="!showWorkspaceToolsButton()">
+        <header #workspaceHeader class="nd-work-area-header" [class.nd-work-area-header--pinned]="workspaceMenuPinned()">
           <div class="nd-work-area-identity">
-            <p class="nd-work-area-module"><bdi>{{ showWorkspaceToolsButton() ? homeWorkspaceName() : (activeModule()?.name || 'NextLife') }}</bdi>@if (!showWorkspaceToolsButton()) {<span aria-hidden="true">:</span>}</p>
-            @if (showWorkspaceToolsButton()) {
-              <span class="nd-work-area-date">{{ homeDate() }}</span>
+            <div class="nd-work-area-name">
+              <span class="nd-work-area-mark" aria-hidden="true"><nd-module-icon
+                [module]="workspacePartContext()?.id || activeModule()?.id || 'nextlife'" /></span>
+              <div class="nd-work-area-labels">
+                @if (showWorkspaceToolsButton()) {
+                  <p class="nd-work-area-module"><bdi>NextLife</bdi><span class="nd-work-area-context"> · {{ homeWorkspaceName() }}</span></p>
+                  <span class="nd-work-area-date">{{ homeDate() }}</span>
+                } @else {
+                  <p class="nd-work-area-module"><bdi>{{ workspacePartContext()?.name || activeModule()?.name || 'NextLife' }}</bdi></p>
+                }
+              </div>
+            </div>
+            @if (workspaceSlogan(); as slogan) {
+              <p class="nd-work-area-slogan" [attr.lang]="slogan.language">{{ slogan.title }}</p>
             }
+            <div class="nd-work-area-controls">
+              <nd-workspace-detail-toggle class="nd-work-area-detail-toggle" [lang]="i18n.lang()"
+                [controls]="workspaceDetailTarget()" />
+              <button type="button" class="nd-work-area-pin" aria-controls="nd-active-module-menu"
+                [attr.aria-label]="i18n.lang() === 'tr' ? 'Modül alt menüsünü sabitle' : 'Pin module menu'"
+                [attr.aria-pressed]="workspaceMenuPinned()" [attr.title]="menuPinLabel()" (click)="toggleWorkspaceMenuPin()">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path class="nd-pin-body" d="m16 9 1-5 .8-.8a.7.7 0 0 0-.5-1.2H6.7a.7.7 0 0 0-.5 1.2L7 4l1 5-3 3v2h14v-2z"/>
+                  <path d="M12 14v7"/>
+                </svg>
+              </button>
+            </div>
           </div>
           <div class="nd-work-area-tools" role="group" [attr.aria-label]="'status.workspace' | t">
-            <nav class="nd-module-work-menu" [attr.aria-label]="'status.workspace' | t">
+            <nav id="nd-active-module-menu" class="nd-module-work-menu" [attr.aria-label]="i18n.lang() === 'tr' ? 'Modül menüsü' : 'Module menu'">
               @if (showWorkspaceToolsButton()) {
-                <a routerLink="/home" fragment="workspace-following" class="nd-btn nd-btn--ghost nd-btn--sm">{{ i18n.lang() === 'tr' ? 'Takip ettiklerin' : 'Following' }}</a>
-                <a routerLink="/home" fragment="workspace-tools" class="nd-btn nd-btn--ghost nd-btn--sm">{{ 'home.tab.modules' | t }}</a>
-                @if (canDesignWorkspace()) {
-                  <a routerLink="/nextdesign" class="nd-btn nd-btn--ghost nd-btn--sm"><span aria-hidden="true">◈</span> {{ messageCopy()[9] }}</a>
-                }
-              } @else if (activeModule(); as module) {
-                <a class="nd-btn nd-btn--ghost nd-btn--sm" [attr.href]="moduleMenuHref(module.id, module.route)"
-                  (click)="navigateModuleMenu($event, module.id, module.route)">{{ i18n.lang() === 'tr' ? 'Genel Bakış' : 'Overview' }}</a>
+                <a routerLink="/home" fragment="workspace-following" routerLinkActive="nd-work-area-link--active" [routerLinkActiveOptions]="workspaceMenuMatch" ariaCurrentWhenActive="location" (click)="scrollWorkspaceSection($event, '/home', 'workspace-following')" class="nd-btn nd-btn--ghost nd-btn--sm">{{ i18n.lang() === 'tr' ? 'Takip ettiklerin' : 'Following' }}</a>
+                <a routerLink="/home" fragment="workspace-tools" routerLinkActive="nd-work-area-link--active" [routerLinkActiveOptions]="workspaceMenuMatch" ariaCurrentWhenActive="location" (click)="scrollWorkspaceSection($event, '/home', 'workspace-tools')" class="nd-btn nd-btn--ghost nd-btn--sm">{{ 'home.tab.modules' | t }}</a>
+                <a routerLink="/home" fragment="workspace-pins" routerLinkActive="nd-work-area-link--active" [routerLinkActiveOptions]="workspaceMenuMatch" ariaCurrentWhenActive="location" (click)="scrollWorkspaceSection($event, '/home', 'workspace-pins')" class="nd-btn nd-btn--ghost nd-btn--sm">{{ 'home.pinnedTitle' | t }}</a>
+              } @else if (workspaceOverview(); as overview) {
+                <a class="nd-btn nd-btn--ghost nd-btn--sm" [href]="overview.href"
+                  [class.nd-work-area-link--active]="workspaceOverviewActive()"
+                  [attr.aria-current]="workspaceOverviewActive() ? 'page' : null"
+                  (click)="openWorkspaceOverview($event, overview.route, overview.native)">{{ i18n.lang() === 'tr' ? 'Genel Bakış' : 'Overview' }}</a>
               }
               @for (section of workspaceSections(); track section.route + (section.fragment || '')) {
-                <a class="nd-btn nd-btn--ghost nd-btn--sm" [routerLink]="section.route" [fragment]="section.fragment">{{ section.label }}</a>
+                <a class="nd-btn nd-btn--ghost nd-btn--sm" [routerLink]="section.route" [fragment]="section.fragment"
+                  routerLinkActive="nd-work-area-link--active" [routerLinkActiveOptions]="workspaceMenuMatch" ariaCurrentWhenActive="location"
+                  (click)="scrollWorkspaceSection($event, section.route, section.fragment)">{{ section.label }}</a>
+              }
+              @for (part of workspacePartLinks(); track part.route) {
+                <a class="nd-btn nd-btn--ghost nd-btn--sm nd-module-part-link" [routerLink]="part.route"
+                  routerLinkActive="nd-work-area-link--active" [routerLinkActiveOptions]="workspaceMenuMatch"
+                  ariaCurrentWhenActive="page">
+                  {{ part.label }} <small>{{ i18n.lang() === 'tr' ? 'Tasarım' : 'Design' }}</small>
+                </a>
               }
             </nav>
-            @if (showWorkspaceToolsButton()) {
-              <button id="nd-workspace-tools-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--sm nd-panel-toggle"
-                aria-controls="workspace-tools-panel" [attr.aria-expanded]="panelVisible('tools')" (click)="toggleTools($event)">
-                <ng-container [ngTemplateOutlet]="workspaceToolsIcon" />
-                {{ workspaceToolsLabel() }}
-              </button>
-            }
           </div>
         </header>
       }
-      <router-outlet />
-    </main>
+
+      @if (fullWorkspace() && !workspaceFocusNoticeDismissed()) {
+        <div class="nd-workspace-size">
+          <div class="nd-workspace-size__hint">
+            <span class="nd-workspace-size__notice" role="status">{{ workspaceFocusNotice() }}</span>
+            <button type="button" class="nd-btn nd-btn--ghost nd-btn--icon nd-workspace-size__dismiss"
+              [attr.aria-label]="dismissFocusCopy()" [title]="dismissFocusCopy()" (click)="workspaceFocusNoticeDismissed.set(true)">×</button>
+          </div>
+        </div>
+      }
 
     @if (auth.authenticated()) {
-      <aside id="workspace-tools-panel" class="nd-workspace-dock nd-workspace-dock--tools" aria-labelledby="workspace-tools-heading"
-        [attr.data-panel-side]="theme.panelSide('tools')" [style.--nd-panel-index]="panelIndex('tools')"
-        [style.--nd-panel-count]="panelCount('tools')" [hidden]="!panelVisible('tools')">
+      <aside id="workspace-tools-panel" class="nd-workspace-tools-inline" data-tools-native="" aria-labelledby="workspace-tools-heading"
+        [hidden]="!panelVisible('tools')">
         <ng-container [ngTemplateOutlet]="workspacePanelHeader" [ngTemplateOutletContext]="{id:'tools', heading:'workspace-tools-heading', title:workspaceToolsLabel()}" />
-        <div class="nd-dock-body nd-tools-list">
-          @if (canOpenHumanAi()) {
-            <button type="button" class="nd-dock-action" aria-controls="nexthumanai-panel"
-              [attr.aria-expanded]="panelVisible('humanAi')" (click)="toggleHumanAi($event)">
-              <ng-container [ngTemplateOutlet]="workspacePanelIcon" [ngTemplateOutletContext]="{$implicit:'humanAi'}" />
-              <span><strong>NextHumanAI</strong><small>{{ panelDescription('humanAi') }}</small></span>
-            </button>
-          }
-          @if (!fullWorkspace()) {
-            <button type="button" class="nd-dock-action" aria-controls="workspace-notices"
-              [attr.aria-expanded]="panelVisible('notifications')" (click)="openNotifications($event)">
-              <ng-container [ngTemplateOutlet]="workspacePanelIcon" [ngTemplateOutletContext]="{$implicit:'notifications'}" />
-              <span><strong>{{ 'topbar.notifications' | t }}</strong><small>{{ panelDescription('notifications') }}</small></span>
-            </button>
-          }
-          @if (!fullWorkspace() && canReadMessages()) {
-            <button type="button" class="nd-dock-action" aria-controls="workspace-messages"
-              [attr.aria-expanded]="panelVisible('messages')" (click)="openMessages($event)">
-              <ng-container [ngTemplateOutlet]="workspacePanelIcon" [ngTemplateOutletContext]="{$implicit:'messages'}" />
-              <span><strong>{{ messageCopy()[1] }}</strong><small>{{ panelDescription('messages') }}</small></span>
-            </button>
-          }
-          @if (fullWorkspace() && !canOpenHumanAi()) {
-            <p>{{ i18n.lang() === 'tr' ? 'Diğer araçlar için tam ekran görünümünden çık.' : 'Leave full screen to access the other tools.' }}</p>
-          }
-        </div>
+        <section class="nd-dock-body nd-tools-quick" aria-labelledby="workspace-tools-quick-heading">
+          <h3 id="workspace-tools-quick-heading">{{ i18n.lang() === 'tr' ? 'Hızlı erişim' : 'Quick access' }}</h3>
+          <div class="nd-tools-quick-grid">
+            @if (canOpenHumanAi()) {
+              <button type="button" class="nd-dock-action" aria-controls="nexthumanai-panel"
+                [attr.aria-expanded]="panelVisible('humanAi')" (click)="toggleHumanAi($event)">
+                <ng-container [ngTemplateOutlet]="workspacePanelIcon" [ngTemplateOutletContext]="{$implicit:'humanAi'}" />
+                <span><strong>NextHumanAI</strong><small>{{ panelDescription('humanAi') }}</small></span>
+              </button>
+            }
+            @if (canReadMessages()) {
+              <button type="button" class="nd-dock-action" aria-controls="workspace-messages"
+                [attr.aria-expanded]="panelVisible('messages')" (click)="openMessages($event)">
+                <ng-container [ngTemplateOutlet]="workspacePanelIcon" [ngTemplateOutletContext]="{$implicit:'messages'}" />
+                <span><strong>{{ messageCopy()[1] }}</strong><small>{{ panelDescription('messages') }}</small></span>
+              </button>
+            }
+            @if (auth.authenticated()) {
+              <button type="button" class="nd-dock-action" aria-controls="workspace-notices"
+                [attr.aria-expanded]="panelVisible('notifications')" (click)="openNotifications($event)">
+                <ng-container [ngTemplateOutlet]="workspacePanelIcon" [ngTemplateOutletContext]="{$implicit:'notifications'}" />
+                <span><strong>{{ 'topbar.notifications' | t }}</strong><small>{{ panelDescription('notifications') }}</small></span>
+              </button>
+            }
+          </div>
+        </section>
+        <div class="nd-tools-demo-slot"></div>
+        @if (localModuleDesignAvailable()) {
+          <section class="nd-dock-body nd-tools-list nd-tools-resources" aria-labelledby="workspace-tools-resources-heading">
+            <h3 id="workspace-tools-resources-heading">{{ i18n.lang() === 'tr' ? 'Modül bağlantıları' : 'Module links' }}</h3>
+            <div class="nd-tools-resource-grid">
+              <a class="nd-dock-action" href="/assets/nextdesign/r18-workspaces/index.html#NextDeveloper">
+                <span class="nd-tools-link-mark" aria-hidden="true">↗</span>
+                <span><strong>{{ i18n.lang() === 'tr' ? 'Modül bağlantılarını dene' : 'Preview module handoffs' }}</strong>
+                  <small>{{ i18n.lang() === 'tr' ? 'Tasarımlar ve örnek iş akışları; gerçek işlem göndermez.' : 'Designs and synthetic workflows; no real actions are sent.' }}</small></span>
+              </a>
+              <details class="nd-tools-module-access">
+                <summary>{{ i18n.lang() === 'tr' ? 'Yerelde erişilebilen modüller' : 'Modules available locally' }}</summary>
+                <p><small>{{ i18n.lang() === 'tr' ? 'Çalışma sinyali ve hesabının menü yetkisine göre. Bir modüller arası işlem testi değildir.' : 'Based on availability and your menu access. This is not an end-to-end test.' }}</small></p>
+                @if (catalog.navModules().length) {
+                  <ul>
+                    @for (module of catalog.navModules(); track module.id) {
+                      <li><a [routerLink]="module.route" (click)="closeTools()">{{ module.name }}</a></li>
+                    }
+                  </ul>
+                } @else {
+                  <p role="status">{{ i18n.lang() === 'tr' ? 'Şu anda doğrulanmış erişilebilir modül yok.' : 'No accessible modules verified yet.' }}</p>
+                }
+              </details>
+            </div>
+          </section>
+        }
       </aside>
     }
-
+      @if (auth.authenticated() && fullWorkspace() && activityDrawerOpen()) {
+        <aside id="workspace-notices" class="nd-workspace-tools-inline nd-workspace-notices-inline" aria-labelledby="workspace-notifications-heading">
+          <ng-container [ngTemplateOutlet]="workspaceNoticeContent" />
+        </aside>
+      }
     @if (canOpenHumanAi()) {
-      <aside id="nexthumanai-panel" class="nd-workspace-dock nd-workspace-dock--humanAi" aria-labelledby="nexthumanai-heading"
+      <aside id="nexthumanai-panel" class="nd-workspace-dock--humanAi" [class.nd-workspace-dock]="!fullWorkspace()" [class.nd-workspace-tools-inline]="fullWorkspace()" aria-labelledby="nexthumanai-heading"
         [attr.data-panel-side]="theme.panelSide('humanAi')" [style.--nd-panel-index]="panelIndex('humanAi')"
         [style.--nd-panel-count]="panelCount('humanAi')" [hidden]="!panelVisible('humanAi')">
         <ng-container [ngTemplateOutlet]="workspacePanelHeader" [ngTemplateOutletContext]="{id:'humanAi', heading:'nexthumanai-heading', title:'NextHumanAI'}" />
@@ -529,26 +620,19 @@
       </aside>
     }
 
-    @if (auth.authenticated() && !fullWorkspace()) {
-      <aside id="workspace-notices" class="nd-workspace-dock nd-workspace-dock--notifications" aria-labelledby="workspace-notifications-heading"
-        [attr.data-panel-side]="theme.panelSide('notifications')" [style.--nd-panel-index]="panelIndex('notifications')"
-        [style.--nd-panel-count]="panelCount('notifications')" [hidden]="!panelVisible('notifications')">
-        <ng-container [ngTemplateOutlet]="workspacePanelHeader" [ngTemplateOutletContext]="{id:'notifications', heading:'workspace-notifications-heading', title:('topbar.notifications' | t)}" />
-        <div class="nd-dock-body">
-          @if (activityDrawerOpen()) { <nl-notification-drawer /> }
-        </div>
-      </aside>
-    }
-
-    @if (canReadMessages() && !fullWorkspace()) {
-      <aside id="workspace-messages" class="nd-workspace-dock nd-workspace-dock--messages" aria-labelledby="workspace-messages-heading"
+    @if (canReadMessages()) {
+      <aside id="workspace-messages" class="nd-workspace-dock--messages" [class.nd-workspace-dock]="!fullWorkspace()" [class.nd-workspace-tools-inline]="fullWorkspace()" aria-labelledby="workspace-messages-heading"
         [attr.data-panel-side]="theme.panelSide('messages')" [style.--nd-panel-index]="panelIndex('messages')"
         [style.--nd-panel-count]="panelCount('messages')" [hidden]="!panelVisible('messages')">
         <ng-container [ngTemplateOutlet]="workspacePanelHeader" [ngTemplateOutletContext]="{id:'messages', heading:'workspace-messages-heading', title:messageCopy()[1]}" />
         <div class="nd-dock-body">
           <div class="nd-message-status" role="status">
             <ng-container [ngTemplateOutlet]="workspacePanelIcon" [ngTemplateOutletContext]="{$implicit:'messages'}" />
-            @if (sampleMessageMode()) {
+            @if (inboxExampleMode()) {
+              <span class="nd-inbox-example-label">(Örnek veri)</span>
+              @if (exampleMessage(); as example) { <p>{{ example.title }}</p> }
+              @else if (inboxExampleError()) { <p>Tarayıcı veritabanı açılamadı.</p> }
+            } @else if (sampleMessageMode()) {
               <span class="nd-unwired-module">{{ sampleMessageCopy()[2] }}</span>
               <h3>{{ sampleMessageCopy()[3] }}</h3>
               <p>{{ sampleMessageCopy()[4] }}</p>
@@ -560,6 +644,19 @@
         </div>
       </aside>
     }
+
+      <router-outlet />
+    </main>
+
+
+    @if (auth.authenticated() && !fullWorkspace()) {
+      <aside id="workspace-notices" class="nd-workspace-dock nd-workspace-dock--notifications" aria-labelledby="workspace-notifications-heading"
+        [attr.data-panel-side]="theme.panelSide('notifications')" [style.--nd-panel-index]="panelIndex('notifications')"
+        [style.--nd-panel-count]="panelCount('notifications')" [hidden]="!panelVisible('notifications')">
+        <ng-container [ngTemplateOutlet]="workspaceNoticeContent" />
+      </aside>
+    }
+
 
     @if (theme.showFooter()) {
       <footer class="nd-footer nd-footer--standard" aria-label="NextLife">
@@ -647,7 +744,7 @@
 
 <ng-template #workspaceFocusControl>
   <button class="nd-btn nd-btn--ghost nd-btn--icon nd-btn--sm nd-workspace-size__action" type="button"
-    [class.nd-workspace-size__exit]="fullWorkspace() && !workspaceFocusNoticeDismissed()" [attr.aria-pressed]="fullWorkspace()" [attr.aria-label]="workspaceSizeLabel()" [title]="workspaceSizeLabel()"
+    [class.nd-workspace-size__exit]="fullWorkspace()" [attr.aria-pressed]="fullWorkspace()" [attr.aria-label]="workspaceSizeLabel()" [title]="workspaceSizeLabel()"
     aria-controls="nd-main-content" (click)="toggleFullWorkspace()">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       @if(fullWorkspace()){
@@ -657,4 +754,17 @@
       }
     </svg>
   </button>
+</ng-template>
+
+<ng-template #workspaceNoticeContent>
+        <ng-container [ngTemplateOutlet]="workspacePanelHeader" [ngTemplateOutletContext]="{id:'notifications', heading:'workspace-notifications-heading', title:('topbar.notifications' | t)}" />
+        <div class="nd-dock-body">
+          @if (activityDrawerOpen()) {
+            @if (inboxExampleMode()) {
+              <span class="nd-inbox-example-label">(Örnek veri)</span>
+              @if (exampleNotification(); as example) { <p>{{ example.title }}</p> }
+              @else if (inboxExampleError()) { <p>Tarayıcı veritabanı açılamadı.</p> }
+            } @else { <nl-notification-drawer /> }
+          }
+        </div>
 </ng-template>

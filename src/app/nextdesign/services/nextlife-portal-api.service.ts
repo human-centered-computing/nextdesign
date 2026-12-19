@@ -47,14 +47,16 @@ export function sidebarModuleHealth(docker: DockerModuleState | undefined, repor
 }
 
 export type DockerModuleState = 'running' | 'stopped' | 'not-installed' | 'unknown';
+export const LOCAL_PILOT_TOTALS = { nexthuman:1, nextledger:4 } as const;
+export type LocalPilotId = keyof typeof LOCAL_PILOT_TOTALS;
 type PortalHealthSnapshot = {
   ids: ReadonlySet<string>; checkedAt: string;
-  docker?: Readonly<Record<string,DockerModuleState>>; localDockerUnavailable?: boolean;
+  docker?: Readonly<Record<string,DockerModuleState>>; verifiedDocker?: Readonly<Record<string,DockerModuleState>>; pilots?: Partial<Record<LocalPilotId,number>>; localDockerUnavailable?: boolean;
 };
 
 export function readDockerSnapshot(value: unknown, now = Date.now()): PortalHealthSnapshot | null {
   if (!value || typeof value !== 'object') return null;
-  const doc = value as {source?: unknown; verified?: unknown; checkedAt?: unknown; states?: unknown};
+  const doc = value as {source?: unknown; verified?: unknown; checkedAt?: unknown; states?: unknown; pilots?: unknown};
   if (doc.source !== 'local-docker' || doc.verified !== true || typeof doc.checkedAt !== 'string' ||
     !doc.states || typeof doc.states !== 'object' || Array.isArray(doc.states)) return null;
   const age = now - Date.parse(doc.checkedAt);
@@ -67,7 +69,15 @@ export function readDockerSnapshot(value: unknown, now = Date.now()): PortalHeal
     if (!/^next[a-z]+$/.test(id) || typeof value !== 'string' || !safe.has(value)) return null;
     states[id] = value as DockerModuleState;
   }
-  return {ids:new Set(entries.filter(([,v])=>v==='running').map(([id])=>id)),checkedAt:doc.checkedAt,docker:states};
+  const pilots: Partial<Record<LocalPilotId,number>> = {};
+  if (doc.pilots && typeof doc.pilots === 'object') {
+    const supplied = doc.pilots as Record<string,unknown>;
+    for (const id of ['nexthuman','nextledger'] as const) {
+      const n = supplied[id];
+      if (typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= LOCAL_PILOT_TOTALS[id]) pilots[id] = n;
+    }
+  }
+  return {ids:new Set(entries.filter(([,v])=>v==='running').map(([id])=>id)),checkedAt:doc.checkedAt,docker:states,pilots};
 }
 
 interface LiveModuleRegistryResponse {
@@ -252,7 +262,7 @@ export class NextLifePortalApiService {
             .filter(m=>docker[m.id]==='stopped'||docker[m.id]==='not-installed').map(m=>m.id));
           this.catalog.lastCheckedAt.set(snapshot.checkedAt.slice(11,19));
           this.catalog.confirmedActiveModules.set(await this.confirmNavigable(ids));
-          this.healthSnapshot.set({...snapshot,ids,docker});
+          this.healthSnapshot.set({...snapshot,ids,docker,verifiedDocker:snapshot.docker});
           this.registrySource.set('live-api');
           return;
         }

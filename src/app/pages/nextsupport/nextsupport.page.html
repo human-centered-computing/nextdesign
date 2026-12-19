@@ -1,7 +1,7 @@
 <div lang="tr">
   <section class="nd-card support-hero">
     <h1>{{ moduleId() ? (module()?.name || 'Modül') + ' kullanım kılavuzu' : 'NextSupport · Yardım ve kullanım kılavuzları' }}</h1>
-    <p>Yetkili olduğunuz modülün kılavuzlarını okuyun veya kılavuzlara dayalı yapay zekâ desteğine soru sorun.</p>
+    <p>Modüllerin ne işe yaradığını öğrenin, kullanım adımlarını görün veya yapay zekâ desteğine soru sorun.</p>
     <nav class="support-actions" aria-label="Destek seçenekleri">
       <a class="nd-btn nd-btn--primary" routerLink="/nextsupport" [queryParams]="{help: 'new', module: moduleId()}">Yapay zekâya sor</a>
       @if (!moduleId() && !showOnline()) { <a class="nd-btn nd-btn--soft" routerLink="/nextsupport/github">GitHub yardımı</a> }
@@ -12,34 +12,43 @@
   @if (showOnline()) {
     <nl-nextsupport-page />
   } @else if (moduleId()) {
-    @if (!catalog.loaded()) { <p role="status">Kılavuz yükleniyor…</p> }
-    @else if (module(); as mod) {
-      <article class="nd-card guide">
-        <h2>{{ mod.name }} nasıl kullanılır?</h2>
-        <p>{{ mod.description }}</p>
-        <p class="nd-muted">Geliştirme aşaması: {{ stages[mod.maturity] }}. Kullanılabilen işlemler hesabınızın yetkilerine ve modülün mevcut kapsamına bağlıdır.</p>
-        @if (steps().length) {
-          <ol>@for (step of steps(); track step) { <li>{{ step }}</li> }</ol>
+    @if (module(); as mod) {
+      <article class="nd-card guide" aria-labelledby="module-usage-guide-title">
+        <h2 id="module-usage-guide-title"><bdi>{{ mod.name }}</bdi> ne işe yarar?</h2>
+        @if (usageGuide(); as guide) {
+          <div class="usage-guide">
+            <span class="usage-guide-pattern">{{ guide.pattern }}</span>
+            <p>{{ guide.purpose }}</p>
+            <h3>{{ guide.draft ? 'Tasarlanan kullanım alanları' : 'Genel kullanım' }}</h3>
+            <ul>@for (action of guide.uses; track $index) { <li>{{ action }}</li> }</ul>
+            @if (guide.draft) { <p class="nd-muted">Bu bölüm bir tasarımı tarif eder, canlı işlem başlatmaz.</p> }
+            <dl>
+              <div><dt>Sorumluluk sınırı</dt><dd>{{ guide.boundary }}</dd></div>
+              <div><dt>Kullanımda dikkat</dt><dd>{{ guide.check }}</dd></div>
+            </dl>
+          </div>
+        } @else { <p>{{ mod.description }}</p> }
+        @if (mod.maturity) {
+          <p class="nd-muted">Geliştirme aşaması: {{ stages[mod.maturity] }}. Kullanılabilen işlemler hesabınızın yetkilerine ve modülün mevcut kapsamına bağlıdır.</p>
         } @else {
-          <h3>Başlarken</h3>
-          <ol><li>NextID hesabınızla oturum açın ve menüden {{ mod.name }} modülünü seçin.</li><li>Ekranda hesabınıza sunulan işlemleri ve açıklamaları inceleyin.</li><li>Yardıma ihtiyaç duyduğunuzda bu sayfadaki Yapay zekâya sor düğmesiyle modülü belirterek soru sorun.</li></ol>
-          <p role="status">Bu modülün ayrıntılı işlem kılavuzu henüz yayımlanmadı.</p>
+          <p class="nd-muted">Kapsam tanımı. Bu rehber, modülün kurulu olduğunu veya erişim yetkisi verildiğini göstermez.</p>
+        }
+        @if (steps().length) {
+          <h3>Nasıl kullanılır?</h3>
+          <ol>@for (step of steps(); track step) { <li>{{ step }}</li> }</ol>
         }
         @if (mod.maturity === 'planned') { <p>Bu modül analiz / planlama aşamasındadır; kullanım işlemleri henüz hazır olmayabilir.</p> }
         <h3>Sorun yaşarsanız</h3><p>Yaptığınız işlemi, beklediğiniz sonucu ve hata mesajını sorunuzda açıklayın. Parolanızı veya erişim anahtarınızı paylaşmayın.</p>
       </article>
-    } @else { <section class="nd-card" role="status"><h2>Modül bulunamadı</h2><p>Geçerli bir modül seçmek için tüm kullanım kılavuzlarına dönün.</p><a routerLink="/nextsupport">Kılavuzlara dön</a></section> }
+    } @else if (!catalog.loaded()) { <p role="status">Kılavuz yükleniyor…</p> }
+    @else { <section class="nd-card" role="status"><h2>Modül bulunamadı</h2><p>Geçerli bir modül seçmek için tüm kullanım kılavuzlarına dönün.</p><a routerLink="/nextsupport">Kılavuzlara dön</a></section> }
   } @else {
-    <section class="nd-card guide"><h2>NextLife ile başlayın</h2><p>NextID hesabınızla oturum açın, sol menüden modül seçin ve o modülün footer alanındaki Dokümantasyon bağlantısıyla kullanım bilgilerine ulaşın.</p><a routerLink="/nextsupport/nextlife">NextLife kullanım kılavuzu →</a></section>
+    <section class="nd-card guide"><h2>NextLife ile başlayın</h2><p>NextID hesabınızla oturum açın, sol menüden modül seçin ve o modülün alt bilgideki Teknik Destek bağlantısıyla kullanım bilgilerine ulaşın.</p><a routerLink="/nextsupport/nextlife">NextLife kullanım kılavuzu →</a></section>
     <section aria-labelledby="module-guides"><h2 id="module-guides">Modül kullanım kılavuzları</h2>
-      <label class="support-search">Modül ara<input type="search" [(ngModel)]="search" placeholder="Modül adı veya açıklama"></label>
-      @if (!catalog.loaded()) { <p role="status">Modüller yükleniyor…</p> }
-      @else if (!catalog.modules().length) { <p role="status">Modül kataloğu yüklenemedi.</p><button class="nd-btn" (click)="catalog.loadCatalog()">Tekrar dene</button> }
-      @else {
-        <div class="support-grid">@for (mod of filteredModules(); track mod.id) {
-          <article class="nd-card module-guide"><span class="nd-badge">{{ mod.icon }}</span><h3>{{ mod.name }}</h3><small>{{ mod.sectionKey | t }} · {{ stages[mod.maturity] }}</small><p>{{ mod.description }}</p><a class="nd-btn nd-btn--soft" [routerLink]="['/nextsupport', mod.id]" [attr.aria-label]="mod.name + ' nasıl kullanılır?'">Nasıl kullanılır? →</a></article>
-        } @empty { <p role="status">Aramanıza uygun modül bulunamadı.</p> }</div>
-      }
+      <label class="support-search">Modül ara<input type="search" #moduleSearch (input)="search = moduleSearch.value" placeholder="Modül adı veya açıklama"></label>
+      <div class="support-grid">@for (mod of filteredModules(); track mod.id) {
+        <article class="nd-card module-guide"><h3>{{ mod.name }}</h3><small>{{ mod.maturity ? stages[mod.maturity] : 'Kapsam tanımı' }}</small><p>{{ mod.description }}</p><a class="nd-btn nd-btn--soft" [routerLink]="['/nextsupport', mod.id]" [attr.aria-label]="mod.name + ' ne işe yarar?'">Kılavuzu aç →</a></article>
+      } @empty { <p role="status">Aramanıza uygun modül bulunamadı.</p> }</div>
     </section>
   }
 </div>

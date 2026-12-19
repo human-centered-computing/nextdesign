@@ -12,7 +12,7 @@ async function render(fetch, preferences) {
 }
 test('native screens retain their bundled full design when the provider is offline', async()=>{
   const dom=await render(()=>Promise.reject(new Error('offline')));
-  assert.equal(dom.window.document.querySelector('link').getAttribute('href'),'assets/nextdesign/native-shell.css');assert.equal(dom.window.document.querySelector('link[rel="icon"]').getAttribute('href'),'/assets/logos/nextlife-mark.svg');dom.window.close();
+  assert.equal(new URL(dom.window.document.querySelector('link').href).pathname,'/nextdeveloper/assets/nextdesign/native-shell.css');assert.equal(dom.window.document.querySelector('link[rel="icon"]').getAttribute('href'),'/assets/logos/nextlife-mark.svg');dom.window.close();
 });
 test('remote manifests cannot add unrelated properties, external URLs or style markup',async()=>{
   const dom=await render(async()=>({ok:true,json:async()=>({provider:'nextdesign',cssVariables:{'--nd-primary':'#123456','--other-property':'red','--nd-url':'url(https://invalid.example)','--nd-injection':'red;}body{display:none}'}})}));
@@ -23,6 +23,22 @@ test('all native apps reuse personal contrast, brand and density settings with b
   const root=dom.window.document.documentElement;
   assert.equal(root.dataset.ndMode,'high-contrast');assert.equal(root.dataset.ndBrand,'cobalt');assert.equal(root.dataset.ndDensity,'compact');
   assert.equal(root.style.getPropertyValue('--nd-sidebar-w'),'360px');assert.equal(root.style.getPropertyValue('--nd-font-size-base'),'12px');assert.equal(root.style.getPropertyValue('--nd-bg'),'');dom.window.close();
+});
+
+test('native applications share the chosen topbar finish, opacity and tone',async()=>{
+  const dom=await render(()=>Promise.reject(new Error('offline')),{mode:'light',topbarStyle:'tinted',
+    topbarOpacity:{glass:66,tinted:79},topbarTone:{tinted:35}});
+  const w=dom.window, root=w.document.documentElement;
+  assert.equal(root.dataset.ndTopbarStyle,'tinted');
+  assert.equal(root.style.getPropertyValue('--bar-opacity'),'79%');
+  assert.equal(root.style.getPropertyValue('--bar-tone'),'35');
+  w.localStorage.setItem('nd_theme_preferences_v3',JSON.stringify({mode:'dark',topbarStyle:'glass',
+    topbarOpacity:{glass:66},topbarTone:{glass:55}}));
+  w.dispatchEvent(new w.StorageEvent('storage',{key:'nd_theme_preferences_v3'}));
+  assert.equal(root.dataset.ndTopbarStyle,'glass');
+  assert.equal(root.style.getPropertyValue('--bar-opacity'),'72%');
+  assert.equal(root.style.getPropertyValue('--bar-tone'),'50');
+  dom.window.close();
 });
 
 test('native module footer uses a same-origin module-scoped contributions route', async()=>{

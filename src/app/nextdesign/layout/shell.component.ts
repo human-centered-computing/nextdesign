@@ -1,5 +1,16 @@
+import { isModuleMenuPinned, saveModuleMenuPin } from '../services/workspace-menu-pin';
+import { workspaceUsageGuide } from './workspace-usage-guide';
+import { workspacePartContext, workspacePartModule, workspacePartOverview, workspacePartPath } from '../../pages/workspace-parts/workspace-parts';
+import { ADMIN_MODULE_IDS, superadminModuleMenu } from './superadmin-module-menu';
+import { WorkspaceDetailToggle } from '../components/workspace-detail-toggle.component';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { WorkspacePanelLauncher } from '../services/workspace-panel-launcher.service';
+import { loadWorkspaceInboxExamples, WorkspaceInboxExample } from '../services/workspace-inbox-examples';
+import { MODULE_DESIGN_ROUTE, ModuleDesignAccess } from '../../pages/module-designs/module-design-access';
+import { matchR18Workspace, r18WorkspaceDesign, R18_WORKSPACE_PATTERN_COPY } from './r18-module-workspace';
 import { AiChatComponent } from '@platform/features/nextai/ai-chat.component';
 import { ModuleIconComponent } from './module-icon.component';
+import { moduleDesignCopy } from './module-design-copy';
 import { NgTemplateOutlet } from '@angular/common';
 import { WorkspaceFocusService } from '../services/workspace-focus.service';
 import { nextIdAccountUrl } from '@platform/core/config/app-config';
@@ -9,7 +20,7 @@ import { BrandWordmarkComponent } from '@platform/shared/ui/brand/brand-wordmark
 import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.service';
 import { NotificationDrawerComponent } from '@platform/features/nextnotify/notification-drawer.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inject, Injector, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs/operators';
@@ -22,28 +33,38 @@ import { searchKey } from '../services/search-normalization';
 import { TranslatePipe } from '../pipes/t.pipe';
 
 const WORKSPACE_SIZE_COPY:Record<string,readonly [string,string,string]>={
- en:['Focus on workspace','Exit focus view','Do not disturb is on · Press Esc to exit'],
- tr:['Çalışma alanına odaklan','Odak görünümünden çık','Rahatsız etme açık · Esc ile çık'],
- de:['Auf den Arbeitsbereich fokussieren','Fokusansicht verlassen','Nicht stören ist aktiv · Esc zum Beenden'],
- ar:['التركيز على مساحة العمل','الخروج من وضع التركيز','عدم الإزعاج مفعّل · اضغط Esc للخروج'],
- ku:['Li qada xebatê bisekine','Ji moda fokusê derkeve','Modê bêdeng çalak e · Bi Esc derkeve'],
- es:['Centrarse en el área de trabajo','Salir del modo de concentración','No molestar activado · Sal con Esc'],
- ja:['作業領域に集中する','集中表示を終了','通知を停止中 · Esc で終了'],
- 'zh-CN':['专注于工作区','退出专注视图','请勿打扰已开启 · 按 Esc 退出'],
- fr:['Se concentrer sur l’espace de travail','Quitter le mode concentration','Ne pas déranger est actif · Échap pour quitter'],
- ru:['Сосредоточиться на рабочей области','Выйти из режима фокуса','Не беспокоить включено · Esc для выхода']
+ en:['Focus on workspace','Exit focus view','Press Esc to exit full screen'],
+ tr:['Çalışma alanına odaklan','Odak görünümünden çık','Tam ekrandan çıkmak için Esc’ye bas'],
+ de:['Auf den Arbeitsbereich fokussieren','Fokusansicht verlassen','Esc zum Verlassen des Vollbilds'],
+ ar:['التركيز على مساحة العمل','الخروج من وضع التركيز','اضغط Esc للخروج من ملء الشاشة'],
+ ku:['Li qada xebatê bisekine','Ji moda fokusê derkeve','Ji bo derketina ji dîmendera tijî Esc bitikîne'],
+ es:['Centrarse en el área de trabajo','Salir del modo de concentración','Sal de pantalla completa con Esc'],
+ ja:['作業領域に集中する','集中表示を終了','Esc で全画面を終了'],
+ 'zh-CN':['专注于工作区','退出专注视图','按 Esc 退出全屏'],
+ fr:['Se concentrer sur l’espace de travail','Quitter le mode concentration','Échap pour quitter le plein écran'],
+ ru:['Сосредоточиться на рабочей области','Выйти из режима фокуса','Нажмите Esc, чтобы выйти из полноэкранного режима']
 };
 type WorkspaceSection = { path: string; fragment?: string; permission: string; tr: string; en: string };
 const WORKSPACE_SECTIONS: Readonly<Record<string, readonly WorkspaceSection[]>> = {
   nextdesign: [
     { path: 'nextdesign', fragment: 'preview-title', permission: 'nextdesign.view', tr: 'Yerleşim ve önizleme', en: 'Layout and preview' },
     { path: 'nextdesign', fragment: 'design-assistant-title', permission: 'nextdesign.view', tr: 'Tasarım asistanı', en: 'Design assistant' },
+    { path: 'nextdesign', fragment: 'personal-settings-title', permission: 'nextdesign.view', tr: 'Kişisel ayarlar', en: 'Personal settings' },
   ],
   nextai: [
     { path: 'nextai', fragment: 'nextai-connection-settings', permission: 'nextai.view', tr: 'Bağlantı ayarları', en: 'Connection settings' },
   ],
+  nextsupport: [
+    { path: 'nextsupport/github', permission: 'nextsupport.view', tr: 'GitHub yardımı', en: 'GitHub help' },
+  ],
   nextagora: [
+    { path: 'nextagora/contribute', permission: 'nextagora.view', tr: 'Tartışmaya katıl', en: 'Join the discussion' },
     { path: 'nextagora/discussions/human-centered-transformation-ai-software-development', permission: 'nextagora.view', tr: 'Araştırma tartışması', en: 'Research discussion' },
+  ],
+  nextethics: [
+    { path: 'nextethics', fragment: 'ethics-rules-heading', permission: 'nextethics.view', tr: 'Kural dizini', en: 'Rule directory' },
+    { path: 'nextethics', fragment: 'ethics-versions-heading', permission: 'nextethics.view', tr: 'Kural sürümleri', en: 'Rule versions' },
+    { path: 'nextethics', fragment: 'ethics-proposal-heading', permission: 'nextethics.view', tr: 'Kural önerileri', en: 'Rule proposals' },
   ],
   nextdeveloper: [
     { path: 'nextdeveloper/alt-calisma', permission: 'nextdeveloper.view', tr: 'Proje çalışma alanı', en: 'Project workspace' },
@@ -67,7 +88,8 @@ const WORKSPACE_SECTIONS: Readonly<Record<string, readonly WorkspaceSection[]>> 
     NotificationDrawerComponent,
     MatTooltipModule,
     BrandWordmarkComponent,
-    AiChatComponent
+    AiChatComponent,
+    WorkspaceDetailToggle
   ],
   templateUrl: './shell.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -87,6 +109,7 @@ export class ShellComponent {
   readonly identityAccountUrl = computed(() => nextIdAccountUrl(this.auth.authUrl(), this.auth.realm()));
 
   readonly currentPath = signal<string>('/home');
+  readonly workspaceMenuMatch = { paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'exact' } as const;
   readonly showWorkspaceToolsButton = computed(() =>
     this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '') === '/home');
   readonly canDesignWorkspace = computed(() => this.catalog.navModules().some(module => module.route === '/nextdesign'));
@@ -104,15 +127,22 @@ export class ShellComponent {
   private readonly shownPanels = computed(() => {
     if (!this.auth.authenticated()) return [];
     const available = WORKSPACE_PANEL_IDS.filter((id) =>
-      id === 'tools' ? this.toolsOpen()
-      : id === 'humanAi' ? this.canOpenHumanAi() && this.humanAiOpen()
+      id !== 'tools' && !this.fullWorkspace() && (id === 'humanAi' ? this.canOpenHumanAi() && this.humanAiOpen()
       : id === 'notifications' ? !this.fullWorkspace() && this.activityDrawerOpen()
-      : !this.fullWorkspace() && this.canReadMessages() && this.messageDrawerOpen());
+      : this.canReadMessages() && this.messageDrawerOpen()));
     return this.compactPanels() && available.length
       ? [available.find(id => id === this.preferredPanel()) ?? available[0]] : available;
   });
 
-  panelVisible(id: NdWorkspacePanelId): boolean { return this.shownPanels().includes(id); }
+  panelVisible(id: NdWorkspacePanelId): boolean {
+    if (id === 'tools') return this.auth.authenticated() && this.toolsOpen();
+    if (this.fullWorkspace()) {
+      if (id === 'notifications') return this.auth.authenticated() && this.activityDrawerOpen();
+      if (id === 'messages') return this.canReadMessages() && this.messageDrawerOpen();
+      if (id === 'humanAi') return this.canOpenHumanAi() && this.humanAiOpen();
+    }
+    return this.shownPanels().includes(id);
+  }
   private panelsOn(side: NdPanelSide) { return this.shownPanels().filter(id => this.theme.panelSide(id) === side); }
   panelSideActive(side: NdPanelSide): boolean { return this.panelsOn(side).length > 0; }
   panelIndex(id: NdWorkspacePanelId): number { return Math.max(this.panelsOn(this.theme.panelSide(id)).indexOf(id), 0); }
@@ -138,8 +168,8 @@ export class ShellComponent {
     return descriptions[id];
   }
 
-  readonly humanAiOpen = signal(typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1150px)').matches);
-  readonly humanAiActivated = signal(this.humanAiOpen());
+  readonly humanAiOpen = signal(false);
+  readonly humanAiActivated = signal(false);
   readonly humanAiWorkspace = computed(() => {
     const path = this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '');
     const turkish = this.i18n.lang() === 'tr';
@@ -160,6 +190,7 @@ export class ShellComponent {
       ? { title: module && module.id !== 'nextlife' ? module.name : 'Çalışma Alanım', hint: 'Bir soruyla başla veya sıradaki adımı birlikte düşün.' }
       : { title: module && module.id !== 'nextlife' ? module.name : 'My Workspace', hint: 'Start with a question or think through the next step together.' };
   });
+  readonly localModuleDesignAvailable = () => window.location.hostname === 'nextlife.localhost';
   readonly workspaceToolsLabel = computed(() => ({
     tr: 'Araçlar', en: 'Tools', de: 'Werkzeuge', ar: 'الأدوات', ku: 'Amûr', es: 'Herramientas',
     ja: 'ツール', 'zh-CN': '工具', fr: 'Outils', ru: 'Инструменты'
@@ -175,7 +206,6 @@ export class ShellComponent {
     }
     this.toolsTrigger = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
     this.theme.setMobileSidebarOpen(false);
-    this.preferredPanel.set('tools');
     this.toolsOpen.set(true);
     requestAnimationFrame(() => (this.hostRef.nativeElement as HTMLElement).querySelector<HTMLElement>('#workspace-tools-heading')?.focus());
   }
@@ -249,7 +279,7 @@ export class ShellComponent {
   }
 
   readonly sharedWorkSurface = signal(false);
-  readonly warmWorkSurface = computed(() => this.sharedWorkSurface()
+  readonly warmWorkSurface = computed(() => (this.sharedWorkSurface() || !!this.workspaceSlogan())
     && this.theme.mode() === 'light' && this.theme.brand() === 'nextlife'
     && this.theme.bgPattern() === 'solid' && this.theme.visualFilter() === 'none'
     && !this.theme.customBg() && !this.theme.customSurface());
@@ -260,14 +290,14 @@ export class ShellComponent {
     this.sharedWorkSurface.set(route.data['sharedWorkSurface'] === true);
   }
   private readonly workspaceExpanded = signal(false);
-  private readonly developerFullscreenDismissed = signal(false);
+  private readonly developerWorkspaceExpanded = signal(false);
   private readonly developerWorkspace = computed(()=>this.isDeveloperWorkspace(this.currentPath()));
-  readonly fullWorkspace = computed(()=>this.developerWorkspace()? !this.developerFullscreenDismissed() : this.workspaceExpanded());
+  readonly fullWorkspace = computed(()=>this.developerWorkspace()? this.developerWorkspaceExpanded() : this.workspaceExpanded());
   private isDeveloperWorkspace(url:string):boolean {
     return /^\/nextdeveloper(?:\/|$)/.test(url.split(/[?#]/,1)[0]);
   }
   private setFullWorkspace(value:boolean):void {
-    if(this.developerWorkspace())this.developerFullscreenDismissed.set(!value);
+    if(this.developerWorkspace())this.developerWorkspaceExpanded.set(value);
     else this.workspaceExpanded.set(value);
   }
   private readonly workspaceFocus=inject(WorkspaceFocusService);
@@ -280,11 +310,39 @@ export class ShellComponent {
     ku:'Agahdariya fokusê bigire',es:'Cerrar aviso de concentración',ja:'集中モードの案内を閉じる',
     'zh-CN':'关闭专注提示',fr:'Fermer l’information de concentration',ru:'Закрыть подсказку о фокусе'
   } as Record<string,string>)[this.i18n.lang()]??'Dismiss focus information');
-  toggleFullWorkspace():void {
+  private browserFullscreenRequested = false;
+  @HostListener('document:fullscreenchange')
+  onWorkspaceFullscreenChange(): void {
+    if (!this.browserFullscreenRequested) return;
+    if (document.fullscreenElement === document.documentElement) {
+      this.setFullWorkspace(true);
+    } else if (!document.fullscreenElement) {
+      this.browserFullscreenRequested = false;
+      this.setFullWorkspace(false);
+      requestAnimationFrame(() => this.focusModeControl());
+    }
+  }
+  toggleFullWorkspace(): void {
     this.theme.setMobileSidebarOpen(false);
     this.profileMenuOpen.set(false);
+    if (this.browserFullscreenRequested && document.fullscreenElement === document.documentElement) {
+      void document.exitFullscreen().catch(() => undefined);
+      return;
+    }
+    if (document.fullscreenEnabled && typeof document.documentElement.requestFullscreen === 'function'
+        && !document.fullscreenElement) {
+      this.browserFullscreenRequested = true;
+      this.setFullWorkspace(true);
+      void document.documentElement.requestFullscreen().then(() => {
+        requestAnimationFrame(() => this.focusModeControl());
+      }).catch(() => {
+        this.browserFullscreenRequested = false; // Browser declined; keep a page-only focus fallback.
+        requestAnimationFrame(() => this.focusModeControl());
+      });
+      return;
+    }
     this.setFullWorkspace(!this.fullWorkspace());
-    requestAnimationFrame(()=>this.focusModeControl());
+    requestAnimationFrame(() => this.focusModeControl());
   }
 
   private focusModeControl():void {
@@ -293,6 +351,15 @@ export class ShellComponent {
   }
   readonly canReadMessages = computed(() => this.auth.authenticated() && this.auth.hasPermission('nextmessage.view'));
   readonly messageCopy = computed(() => WORKSPACE_CONSOLE_COPY[this.i18n.lang()] ?? WORKSPACE_CONSOLE_COPY.en);
+  readonly inboxExampleMode = computed(() => {
+    if (typeof location === 'undefined' || location.hostname !== 'nextlife.localhost' || !this.auth.authenticated()) return false;
+    return new URLSearchParams(this.currentPath().split('?', 2)[1]?.split('#', 1)[0] ?? '').get('ornek-kutu') === '1';
+  });
+  readonly inboxExamples = signal<WorkspaceInboxExample[]>([]);
+  readonly inboxExampleError = signal(false);
+  readonly exampleNotification = computed(() => this.inboxExampleMode() ? this.inboxExamples().find(x => x.id === 'notification') : undefined);
+  readonly exampleMessage = computed(() => this.inboxExampleMode() ? this.inboxExamples().find(x => x.id === 'message') : undefined);
+  readonly notificationBadgeCount = computed(() => this.inboxExampleMode() ? (this.exampleNotification() ? 1 : null) : this.notify.unread());
   readonly sampleMessageMode = computed(() => {
     const [path, query] = this.currentPath().split(/[?#]/, 2);
     return path === '/home' && this.canReadMessages() ? messagePreview(new URLSearchParams(query)) : null;
@@ -303,12 +370,12 @@ export class ShellComponent {
   private readonly infoPanelTriggers: Partial<Record<'notifications' | 'messages', HTMLElement>> = {};
 
   openMessages(event?: Event): void {
-    if (this.fullWorkspace() || !this.canReadMessages()) return;
+    if (!this.canReadMessages()) return;
     this.toggleInfoPanel('messages', event);
   }
 
   openNotifications(event?: Event): void {
-    if (this.fullWorkspace() || !this.auth.authenticated()) return;
+    if (!this.auth.authenticated()) return;
     this.toggleInfoPanel('notifications', event);
   }
 
@@ -337,20 +404,155 @@ export class ShellComponent {
   readonly activeModule = computed(() => {
     const segments = this.currentPath().split(/[?#]/, 1)[0].split('/').filter(Boolean).map(part => part.split(';', 1)[0]);
     const seg = ['module-contributions', 'module-results'].includes(segments[0]) ? segments[1] : segments[0];
+    const parts = workspacePartContext(this.currentPath());
+    if (parts && !this.catalog.findById(parts.id)) return { id: parts.id, name: parts.name, route: workspacePartOverview(parts.id), icon: 'NM', sectionKey: 'app.tagline' };
     if (!seg || seg === 'home' || seg === 'nextlife') return { id: 'nextlife', name: 'NextLife', route: '/home', icon: 'NL', sectionKey: 'app.tagline' };
     return this.catalog.findById(seg) ?? (seg === 'nextdesign'
       ? { id: 'nextdesign', name: 'NextDesign', route: '/nextdesign', icon: 'ND', sectionKey: 'nav.section.analysis' }
       : null);
   });
 
+  readonly r18Layout = computed(() => {
+    if (this.fullWorkspace() || window.location.hostname !== 'nextlife.localhost') return undefined;
+    const pathname = this.currentPath();
+    if (pathname.split(/[?#]/, 1)[0].startsWith(MODULE_DESIGN_ROUTE)) return undefined;
+    const shell = this.router.routerState?.snapshot.root.children.find(route => route.component === ShellComponent);
+    const matched = shell?.firstChild;
+    const id = matchR18Workspace(pathname, matched?.routeConfig?.path, matched?.data['permission'],
+      this.auth.authenticated(), permission => this.auth.hasPermission(permission));
+    if (!id) return undefined;
+    const design = r18WorkspaceDesign(id);
+    if (!design) return undefined;
+    const language = this.i18n.lang() === 'tr' ? 'tr' : 'en';
+    return {
+      id, design, language, copy: moduleDesignCopy(id, language),
+      pattern: R18_WORKSPACE_PATTERN_COPY[design.layout][language],
+      preview: '/assets/nextdesign/r18-workspaces/index.html#' + encodeURIComponent(design.name),
+    };
+  });
+
+  readonly workspacePartContext = computed(() => workspacePartContext(this.currentPath()));
+  readonly workspacePartAppRoute = computed(() => {
+    const id = this.workspacePartContext()?.id;
+    return id ? this.superadminGroups().flatMap(group => group.items)
+      .find(item => item.id === id && !item.preview && !item.pilot)?.route : undefined;
+  });
+  readonly workspaceOverview = computed(() => {
+    const part = this.workspacePartContext();
+    const module = this.activeModule();
+    const id = part?.id ?? module?.id;
+    const route = part ? this.workspacePartAppRoute() ?? workspacePartOverview(part.id) : module?.route;
+    if (!id || !route) return null;
+    const native = this.nativeMenuModules.has(id) && route !== workspacePartOverview(id);
+    return { route, native, href: native ? this.moduleMenuHref(id, route) : route };
+  });
+
+  readonly workspaceOverviewActive = computed(() => {
+    const overview = this.workspaceOverview();
+    return !!overview && this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '') === overview.href.replace(/\/+$/, '')
+      && !this.currentPath().includes('#');
+  });
+
+  openWorkspaceOverview(event: MouseEvent, route: string, native: boolean): void {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // Keep native applications as ordinary links, but don't treat a design-only path as a native app.
+    if (native) return;
+    event.preventDefault();
+    if (this.currentPath() === route) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      return;
+    }
+    void this.router.navigateByUrl(route);
+  }
+
+  readonly moduleUsageGuide = computed(() => {
+    if (!this.auth.authenticated()) return undefined;
+    const lang = this.i18n.lang() === 'tr' ? 'tr' : 'en';
+    const path = this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '');
+    if (path.startsWith(MODULE_DESIGN_ROUTE) || ['/home/403', '/home/500'].includes(path)) return undefined;
+    const part = this.workspacePartContext();
+    if (part) return this.canOpenModuleDesigns() ? workspaceUsageGuide(part.id, lang, true) : undefined;
+    const shell = this.router.routerState?.snapshot.root.children.find(route => route.component === ShellComponent);
+    const route = shell?.firstChild;
+    const configured = route?.routeConfig?.path;
+    if (!configured || configured.includes('*')) return undefined;
+    const permission: unknown = route?.data['permission'];
+    if (permission != null && (typeof permission !== 'string' || !this.auth.hasPermission(permission))) return undefined;
+    const id = configured === 'home' ? 'nextlife' : configured.split('/')[0];
+    return workspaceUsageGuide(id, lang, false);
+  });
+  readonly workspaceSlogan = computed(() => {
+    const guide = this.moduleUsageGuide();
+    if (guide) return guide;
+    const path = this.currentPath().split(/[?#]/, 1)[0];
+    if (this.auth.authenticated() && this.canOpenModuleDesigns() &&
+        (path === MODULE_DESIGN_ROUTE || path.startsWith(MODULE_DESIGN_ROUTE + '/'))) {
+      return workspaceUsageGuide('nextdesign', this.i18n.lang() === 'tr' ? 'tr' : 'en', true);
+    }
+    return undefined;
+  });
+  private readonly workspaceHeader = viewChild<ElementRef<HTMLElement>>('workspaceHeader');
+  private readonly menuPinOverrides = signal<Record<string, boolean>>({});
+  readonly pinnedMenuBlockSize = signal(0);
+  readonly workspaceMenuModule = computed(() => {
+    if (this.showWorkspaceToolsButton()) return 'nextlife';
+    return this.workspacePartContext()?.id ?? this.activeModule()?.id ??
+      (this.currentPath().split(/[/?#]/).filter(Boolean)[0] || 'nextlife');
+  });
+  private get menuPinStorage(): Storage | undefined {
+    try { return window.sessionStorage; } catch { return undefined; }
+  }
+  readonly workspaceMenuPinned = computed(() => {
+    const moduleId = this.workspaceMenuModule();
+    return this.menuPinOverrides()[moduleId] ?? isModuleMenuPinned(this.menuPinStorage, moduleId);
+  });
+  readonly menuPinLabel = computed(() => this.i18n.lang() === 'tr'
+    ? (this.workspaceMenuPinned() ? 'Serbest bırak' : 'Sabitle')
+    : (this.workspaceMenuPinned() ? 'Unpin' : 'Pin'));
+  toggleWorkspaceMenuPin(): void {
+    const moduleId = this.workspaceMenuModule();
+    const pinned = !this.workspaceMenuPinned();
+    this.menuPinOverrides.update(old => ({...old, [moduleId]: pinned}));
+    saveModuleMenuPin(this.menuPinStorage, moduleId, pinned);
+  }
+
+  readonly nextDesignWorkspace = computed(() =>
+    this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '') === '/nextdesign');
+  readonly workspaceDetailTarget = computed(() => {
+    if (this.nextDesignWorkspace()) return 'nextdesign-surface';
+    const path = this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '');
+    return path.startsWith(MODULE_DESIGN_ROUTE + '/') ? 'module-design-detail' : null;
+  });
+
+  scrollWorkspaceSection(event: MouseEvent, route: string, fragment?: string): void {
+    if (!fragment || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    // RouterLink ignores an already-active URL; keep the section link repeatable.
+    if (this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '') !== route) return;
+    const target = (this.hostRef.nativeElement as HTMLElement).querySelector<HTMLElement>('#' + fragment);
+    if (!target) return;
+    requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+  }
+
   readonly workspaceSections = computed(() => {
     const module = this.activeModule();
-    if (!module || !this.auth.authenticated()) return [];
+    if (!module || !this.auth.authenticated() || (this.workspacePartContext() && !this.workspacePartAppRoute())) return [];
     const lang = this.i18n.lang() === 'tr' ? 'tr' : 'en';
     const configured = this.router.config?.find(route => route.component === ShellComponent)?.children ?? [];
     return (WORKSPACE_SECTIONS[module.id] ?? [])
       .filter(item => configured.some(route => route.path === item.path) && this.auth.hasPermission(item.permission))
       .map(item => ({ route: '/' + item.path, fragment: item.fragment, label: item[lang] }));
+  });
+  readonly workspacePartLinks = computed(() => {
+    if (!this.canOpenModuleDesigns() || this.showWorkspaceToolsButton() || this.currentPath().split(/[?#]/, 1)[0].startsWith(MODULE_DESIGN_ROUTE)) return [];
+    const selected = this.workspacePartContext();
+    const module = selected ?? workspacePartModule(this.activeModule()?.id);
+    if (!module) return [];
+    const lang = this.i18n.lang() === 'tr' ? 'tr' : 'en';
+    const active = new Set(this.workspaceSections().map(item => item.label));
+    return module.parts.filter(part => !active.has(part[lang])).map(part => ({
+      route: workspacePartPath(module.id, part.id),
+      label: part[lang],
+    }));
   });
 
   readonly footerModuleId = computed(() => {
@@ -363,17 +565,19 @@ export class ShellComponent {
     const segments = path.split('/').filter(Boolean).map(part => part.split(';', 1)[0]);
     if (segments[0] === 'nextsupport') {
       const selected = segments[1] ?? new URLSearchParams(query).get('module');
-      if (selected) return selected === 'nextlife' || this.catalog.findById(selected) ? selected : null;
+      if (selected) return selected === 'nextlife' || this.catalog.findById(selected) || workspacePartModule(selected) ? selected : null;
     }
     return this.footerModuleId();
   });
   readonly documentationUrl = computed(() => {
     const id = this.documentationModuleId();
-    return 'https://nextlife.harran.edu.tr/nextsupport' + (id ? '/' + encodeURIComponent(id) : '');
+    const origin = window.location.hostname === 'nextlife.localhost' ? '' : 'https://nextlife.harran.edu.tr';
+    return origin + '/nextsupport' + (id ? '/' + encodeURIComponent(id) : '');
   });
   readonly onlineSupportUrl = computed(() => {
     const id = this.documentationModuleId();
-    return 'https://nextlife.harran.edu.tr/nextsupport?help=new' + (id ? '&module=' + encodeURIComponent(id) : '');
+    const origin = window.location.hostname === 'nextlife.localhost' ? '' : 'https://nextlife.harran.edu.tr';
+    return origin + '/nextsupport?help=new' + (id ? '&module=' + encodeURIComponent(id) : '');
   });
 
   readonly normalizedQuery = computed(() => searchKey(this.sidebarQuery()));
@@ -382,7 +586,7 @@ export class ShellComponent {
     const q = this.normalizedQuery();
     if (!q) return true;
     return (
-      'home'.includes(q) ||
+      'home'.includes(q) || 'nextlife'.includes(q) ||
       searchKey(this.i18n.t('nav.home')).includes(q)
     );
   });
@@ -394,6 +598,14 @@ export class ShellComponent {
     if (!q) return true;
     return this.matchesQuery(mod.name, mod.id, mod.icon, mod.sectionLabel, q);
   });
+
+  private readonly designDirectoryInjector = inject(Injector);
+  readonly moduleDesignRoute = MODULE_DESIGN_ROUTE;
+  readonly moduleDesignMenuLabel = computed(() => this.i18n.lang() === 'tr' ? 'Modül tasarımları (66)' : 'Module designs (66)');
+  readonly canOpenModuleDesigns = computed(() => window.location.hostname === 'nextlife.localhost' &&
+    this.auth.authenticated() && this.designDirectoryInjector.get(ModuleDesignAccess).allowed());
+  readonly showModuleDesigns = computed(() => this.canOpenModuleDesigns() &&
+    (!this.normalizedQuery() || this.matchesQuery(this.moduleDesignMenuLabel(), 'designs', 'ND', 'NextDesign', this.normalizedQuery())));
 
   readonly showCoreDesign = computed(() => {
     if (!this.catalog.confirmedActiveModules().has('nextdesign') || !this.auth.hasPermission('nextdesign.view')) return false;
@@ -428,9 +640,44 @@ export class ShellComponent {
     return !q || this.matchesQuery('NextEthics','nextethics','ET','Etik ve Yönetişim Ethics Governance',q);
   });
 
+  readonly dockerModuleStates = computed(() => this.portalApi.healthSnapshot()?.verifiedDocker);
+
+  readonly superadminGroups = computed(() => {
+    if (!this.canOpenModuleDesigns()) return [];
+    const turkish = this.i18n.lang() === 'tr';
+    const q = this.normalizedQuery();
+    const registry = this.portalApi.healthSnapshot();
+    const working = new Map<string, string>();
+    const dockUnavailable = (id: string) => ['stopped', 'not-installed'].includes(registry?.docker?.[id] ?? '');
+    for (const item of this.catalog.navModules()) {
+      if (!dockUnavailable(item.id)) working.set(item.id,
+        this.nativeMenuModules.has(item.id) ? '/' + item.id + '/' : item.route);
+    }
+    for (const group of this.localAdminGroups()) {
+      for (const item of group.items) {
+        if (item.health === 'running' && item.route !== '/nextsetup' && !dockUnavailable(item.id)) {
+          working.set(item.id, working.get(item.id) ?? item.route);
+        }
+      }
+    }
+    working.set('nextlife', '/home');
+    if (this.showLocalAdminCatalog()) {
+      working.set('nextapi', '/nextapi');
+      working.set('nextsetup', '/nextsetup');
+    }
+    if (this.showLocalAdminCatalog() || this.auth.hasPermission('nextethics.view')) working.set('nextethics', '/nextethics');
+    if (this.catalog.confirmedActiveModules().has('nextdesign') && this.auth.hasPermission('nextdesign.view') &&
+      !dockUnavailable('nextdesign')) working.set('nextdesign', '/nextdesign');
+    const pilots = new Set(['nexthuman','nextledger'].filter(id =>
+      (registry?.pilots?.[id as 'nexthuman'|'nextledger'] ?? 0) > 0 && !working.has(id)));
+    return superadminModuleMenu(turkish, (id, name, group) => !q || this.matchesQuery(name, id, '', group, q),
+      id => pilots.has(id) ? '/nextmonitor/pilot/' + id : working.get(id))
+      .map(group => ({...group, items: group.items.map(item => ({...item, pilot: pilots.has(item.id)}))}));
+  });
+
   readonly localAdminGroups = computed(() => {
     if (!this.showLocalAdminCatalog()) return [];
-    const q = this.normalizedQuery();
+    const q = this.canOpenModuleDesigns() ? '' : this.normalizedQuery();
     const registry = this.portalApi.healthSnapshot();
     const groups = [
       {id:'platform', tr:'Platform', en:'Platform', names:['NextLife','NextDesign','NextSupport','NextNotify']},
@@ -458,6 +705,15 @@ export class ShellComponent {
     }).filter(group => group.items.length);
   });
 
+  // Home is rendered once above the catalog without changing module or status lookups.
+  private withoutSidebarHome<T extends { items: { id: string }[] }>(groups: T[]): T[] {
+    return groups.map(group => ({...group, items:group.items.filter(item => item.id !== 'nextlife')}))
+      .filter(group => group.items.length > 0);
+  }
+
+  readonly superadminSidebarGroups = computed(() => this.withoutSidebarHome(this.superadminGroups()));
+  readonly localAdminSidebarGroups = computed(() => this.withoutSidebarHome(this.localAdminGroups()));
+
   private readonly localAdminIds = new Set([
     'nextlife','nextdesign','nextsupport','nextnotify','nextid','nextrole','nextlog',
     'nextorg','nextvoice','nextvote','nextresult','nextagora','nextproject','nextdeveloper',
@@ -466,7 +722,7 @@ export class ShellComponent {
 
   readonly filteredPinnedModules = computed(() => {
     const q = this.normalizedQuery();
-    const list = this.catalog.pinnedModules().filter(mod => !this.showLocalAdminCatalog() || !this.localAdminIds.has(mod.id));
+    const list = this.catalog.pinnedModules().filter(mod => mod.id !== 'nextlife' && (this.canOpenModuleDesigns() ? !ADMIN_MODULE_IDS.has(mod.id) : !this.showLocalAdminCatalog() || !this.localAdminIds.has(mod.id)));
     if (!q) return list;
     return list.filter((m) =>
       this.matchesQuery(m.name, m.id, m.icon, this.i18n.t(m.sectionKey), q)
@@ -476,7 +732,7 @@ export class ShellComponent {
   readonly filteredNavSections = computed(() => {
     const q = this.normalizedQuery();
     const sections = this.catalog.groupedNavSections().map(section => ({...section,
-      items: section.items.filter(mod => !this.showLocalAdminCatalog() || !this.localAdminIds.has(mod.id))
+      items: section.items.filter(mod => mod.id !== 'nextlife' && (this.canOpenModuleDesigns() ? !ADMIN_MODULE_IDS.has(mod.id) : !this.showLocalAdminCatalog() || !this.localAdminIds.has(mod.id)))
     })).filter(section => section.items.length > 0);
     if (!q) return sections;
     return sections
@@ -495,10 +751,12 @@ export class ShellComponent {
       this.showCoreHome() ||
       this.showCoreSupport() ||
       this.showCoreDesign() ||
+      this.showModuleDesigns() ||
       this.showCoreSetup() ||
       this.showNextApi() ||
       this.showNextEthics() ||
-      this.localAdminGroups().length > 0 ||
+      this.superadminSidebarGroups().length > 0 ||
+      (!this.canOpenModuleDesigns() && this.localAdminSidebarGroups().length > 0) ||
       this.filteredPinnedModules().length > 0 ||
       this.filteredNavSections().length > 0
   );
@@ -535,6 +793,19 @@ export class ShellComponent {
   constructor() {
     this.currentPath.set(this.router.url || '/home');
     this.refreshWorkSurface();
+    effect(onCleanup => {
+      const header = this.workspaceHeader()?.nativeElement;
+      if (!header || !this.workspaceMenuPinned()) {
+        this.pinnedMenuBlockSize.set(0);
+        return;
+      }
+      const measure = () => this.pinnedMenuBlockSize.set(header.offsetHeight);
+      measure();
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(measure);
+      observer.observe(header);
+      onCleanup(() => observer.disconnect());
+    });
     const updatePanelViewport = (event: MediaQueryListEvent) => this.compactPanels.set(event.matches);
     this.compactPanelMedia?.addEventListener('change', updatePanelViewport);
     inject(DestroyRef).onDestroy(() => {
@@ -544,14 +815,29 @@ export class ShellComponent {
     effect(()=>{
       const focused=this.fullWorkspace();
       this.workspaceFocus.active.set(focused);
-      if(focused){this.activityDrawerOpen.set(false);this.messageDrawerOpen.set(false);}
+      if(focused){this.activityDrawerOpen.set(false);this.messageDrawerOpen.set(false);this.humanAiOpen.set(false);}
       else this.workspaceFocusNoticeDismissed.set(false);
+    });
+    effect((onCleanup) => {
+      if (!this.inboxExampleMode()) return;
+      let cancelled = false;
+      onCleanup(() => { cancelled = true; });
+      this.inboxExampleError.set(false);
+      void loadWorkspaceInboxExamples()
+        .then(rows => { if (!cancelled) this.inboxExamples.set(rows); })
+        .catch(() => { if (!cancelled) this.inboxExampleError.set(true); });
+    });
+    inject(WorkspacePanelLauncher).opened.pipe(takeUntilDestroyed()).subscribe(({panel, event}) => {
+      if (!this.auth.authenticated() || this.fullWorkspace() || this.panelVisible(panel)) return;
+      if (panel === 'humanAi') this.toggleHumanAi(event);
+      else if (panel === 'notifications') this.openNotifications(event);
+      else this.openMessages(event);
     });
     void this.portalApi.bootstrap();
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((e) => {
-        if(!this.isDeveloperWorkspace(e.urlAfterRedirects))this.developerFullscreenDismissed.set(false);
+        if(!this.isDeveloperWorkspace(e.urlAfterRedirects))this.developerWorkspaceExpanded.set(false);
         this.currentPath.set(e.urlAfterRedirects);
         this.refreshWorkSurface();
         this.theme.setMobileSidebarOpen(false);
@@ -604,8 +890,12 @@ export class ShellComponent {
     } else if ((this.hostRef.nativeElement as HTMLElement).querySelector('#workspace-messages')?.contains(document.activeElement)) {
       this.closeInfoPanel('messages');
     } else if(this.fullWorkspace()) {
-      this.setFullWorkspace(false);
-      requestAnimationFrame(()=>this.focusModeControl());
+      if (this.browserFullscreenRequested && document.fullscreenElement === document.documentElement) {
+        void document.exitFullscreen().catch(() => undefined);
+      } else {
+        this.setFullWorkspace(false);
+        requestAnimationFrame(()=>this.focusModeControl());
+      }
     }
   }
 

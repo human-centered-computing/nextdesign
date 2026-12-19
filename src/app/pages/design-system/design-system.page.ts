@@ -1,6 +1,10 @@
+import { PanelResetIcon } from '../../nextdesign/components/panel-reset-icon.component';
+import { WorkspaceDetailService } from '../../nextdesign/services/workspace-detail.service';
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NextDesignPageComponent } from '@platform/features/nextdesign/nextdesign-page.component';
+import { designPanelPatch, designResetLabel, DESIGN_PANEL_FIELDS } from '../../nextdesign/services/design-panel-reset';
+import { TOPBAR_FINISHES } from '../../nextdesign/services/topbar-finish';
 import { ThemeService, TWILIGHT_LABEL } from '../../nextdesign/services/theme.service';
 import { I18nService } from '../../nextdesign/services/i18n.service';
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
@@ -17,10 +21,20 @@ const SETTINGS = {
  ja:['個人設定','デザインの詳細を自分好みに調整します。','詳細設定','既定の外観に戻す','保存済みのプロファイルは残ります。','キャンセル','テーマを更新しました。','テーマを更新できませんでした。','テーマファイル'],
  'zh-CN':['个人设置','按你的喜好调整设计细节。','高级设置','恢复默认外观','已保存的配置不会删除。','取消','主题已刷新。','无法刷新主题。','主题文件'],
 };
+const TOPBAR_ADJUSTMENTS: Record<string, readonly [string, string, string, string]> = {
+  tr:['Opaklık','Renk tonu','Açık','Koyu'],
+  en:['Opacity','Color tone','Light','Dark'],
+  de:['Deckkraft','Farbton','Hell','Dunkel'],
+  ar:['عتامة','درجة اللون','فاتح','داكن'],
+  ku:['Neşefafî','Tona rengê','Ronî','Tarî'],
+  es:['Opacidad','Tono de color','Claro','Oscuro'],
+  ja:['不透明度','色の明暗','明るい','暗い'],
+  'zh-CN':['不透明度','色调明暗','亮','暗'],
+};
 @Component({
   selector: 'nd-design-system-page',
   standalone: true,
-  imports: [NextDesignPageComponent, FormsModule, TranslatePipe, StatusBadgeComponent],
+  imports: [NextDesignPageComponent, FormsModule, TranslatePipe, StatusBadgeComponent, PanelResetIcon],
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .personal-settings { display:grid; gap:1rem; margin-block:2rem; }
@@ -31,37 +45,114 @@ const SETTINGS = {
     .settings-more summary { cursor:pointer; font-weight:700; }
     .settings-tools, .export-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; margin-block:.8rem; }
     .settings-tools p:empty { display:none; }
-    .settings-confirm { flex:1 0 100%; }
-    .settings-confirm p { margin:0 0 .55rem; }
+    .personal-settings .panel-head {
+      display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:.65rem;
+    }
+    .panel-head > .panel-title, .panel-title-group { align-self:center; min-inline-size:0; overflow-wrap:anywhere; }
+    .panel-title-group { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem .65rem; }
+    .panel-head .panel-reset { inline-size:44px; block-size:44px; padding:0; display:grid; place-items:center; }
+    .nextdesign-surface [hidden] { display:none !important; }
+    .nextdesign-surface:not(.is-detailed) .design-palette > .control-block:not(.theme-presets),
+    .nextdesign-surface:not(.is-detailed) .design-palette .control-row { display:none; }
+    .personal-settings { gap:1.1rem; margin-block:1.15rem 2rem; }
+    .personal-settings .settings-intro { border:0; background:none; padding:.15rem 0; }
+    .personal-settings .settings-intro h2 { letter-spacing:-.035em; }
+    .personal-settings .studio-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr)); gap:1rem; }
+    .nextdesign-surface:not(.is-detailed) .studio-grid { grid-template-columns:minmax(0,1fr); }
+    .personal-settings .studio-panel { min-inline-size:0; overflow-wrap:anywhere; }
+    .nextdesign-surface:not(.is-detailed) .preset-copy small {display:none;}
+    .nextdesign-surface:not(.is-detailed) .preset-card {min-block-size:4.15rem;}
+    .personal-settings .panel-title {letter-spacing:-.02em;}
+    .personal-settings .control-block {min-inline-size:0;}
+    .topbar-finish-settings {
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11.25rem),1fr));
+      align-items:start;gap:.6rem;padding:.7rem;border:1px solid var(--nd-border);border-radius:.75rem;
+    }
+    .topbar-finish-picker {
+      display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem;
+    }
+    .topbar-sliders {display:grid;gap:.6rem;min-inline-size:0;}
+    .topbar-sliders label {min-inline-size:0;}
+    .topbar-sliders input {inline-size:100%;min-inline-size:0;accent-color:var(--nd-primary);}
+    .topbar-sliders input:focus-visible {outline:2px solid var(--nd-primary,currentColor);outline-offset:3px;}
+    .topbar-slider-ends {display:flex;justify-content:space-between;color:var(--nd-text-secondary);font-size:.76rem;}
+    .topbar-finish-option {
+      display:grid; grid-template-rows:auto 1fr; gap:.35rem; align-items:center; min-block-size:44px;
+      padding:.4rem; min-inline-size:0; border:1px solid var(--nd-border-strong); border-radius:.6rem;
+      background:var(--nd-surface); color:var(--nd-text); font:inherit; font-weight:650; cursor:pointer;
+      overflow-wrap:anywhere;
+    }
+    .topbar-finish-option:hover {background:var(--nd-surface-hover);}
+    .topbar-finish-option[aria-pressed="true"] {background:var(--nd-primary-soft);border-color:var(--nd-primary);box-shadow:inset 0 0 0 1px var(--nd-primary);}
+    .topbar-finish-option:focus-visible {outline:2px solid var(--nd-primary);outline-offset:2px;}
+    .topbar-finish-sample {
+      display:flex; align-items:center; gap:.18rem; padding:.28rem .35rem; border:1px solid var(--nd-border);
+      border-block-end-color:var(--nd-border-strong); border-radius:.26rem;
+      background:var(--nd-bg-subtle); color:var(--nd-text-secondary);
+    }
+    .topbar-finish-sample i {inline-size:.23rem;block-size:.23rem;border-radius:50%;background:currentColor;}
+    .topbar-finish-sample i:first-child {margin-inline-end:auto;inline-size:min(57%,1.5rem);border-radius:99px;}
+    [data-finish="glass"] .topbar-finish-sample {
+      background:repeating-linear-gradient(115deg,var(--nd-bg-subtle) 0 5px,var(--nd-surface) 5px 10px);
+    }
+    [data-finish="tinted"] .topbar-finish-sample {
+      background:linear-gradient(105deg,var(--nd-bg-subtle),color-mix(in srgb,var(--nd-bg-subtle) 75%,var(--nd-primary)));
+    }
+    @media (forced-colors:active) {
+      .topbar-finish-option[aria-pressed="true"] {outline:2px solid Highlight;outline-offset:-2px;}
+      .topbar-finish-option:focus-visible {outline:2px solid LinkText;outline-offset:2px;}
+    }
+    .design-settings-index { display:flex;flex-wrap:wrap;gap:.35rem; margin-block:.75rem .1rem; }
+    .design-settings-index button { min-block-size:44px;border:1px solid var(--nd-border);border-radius:999px; }
+    .is-detailed .design-settings-index { padding:.45rem;border-radius:.85rem;background:var(--nd-surface);border:1px solid var(--nd-border); }
+    .lagoon-day.is-detailed .design-settings-index { background:#fffaf0;border-color:#c8c6ae; }
+    .is-detailed .studio-panel .panel-head { padding-block-end:.45rem;border-block-end:1px solid var(--nd-border); }
+    .is-detailed .settings-tools :is(.nd-btn,.export-actions button) {min-block-size:44px;}
+    .personal-settings [id^="design-"] {scroll-margin-block-start:calc(var(--nd-topbar-h,4rem) + var(--nd-pinned-menu-size,0px) + 1.15rem);}
+
+    .personal-settings .design-accessibility { grid-column:1/-1; }
+    .nextdesign-surface.lagoon-day .personal-settings :is(.studio-panel,.profiles-card,.settings-more) {
+      background:#fffaf0; border-color:#c8c6ae;
+    }
+
   `],
   template: `
+    <div id="nextdesign-surface" class="nextdesign-surface" [class.is-detailed]="workspaceDetail.detailed()" [class.lagoon-day]="theme.brand() === 'nextlife' && theme.mode() === 'light'">
     <nl-nextdesign-page />
     <section class="personal-settings" aria-labelledby="personal-settings-title">
       <header class="settings-intro">
         <h2 id="personal-settings-title">{{ labels()[0] }}</h2>
-        <p>{{ labels()[1] }}</p>
+        <nav class="design-settings-index" [hidden]="!workspaceDetail.detailed()"
+          [attr.aria-label]="labels()[0]">
+          <button type="button" class="nd-btn nd-btn--ghost" (click)="focusSettings('design-theme-heading')">{{ i18n.lang() === 'tr' ? 'Renk ve tema' : 'Colors and theme' }}</button>
+          <button type="button" class="nd-btn nd-btn--ghost" (click)="focusSettings('design-geometry-heading')">{{ i18n.lang() === 'tr' ? 'Geometri' : 'Geometry' }}</button>
+          <button type="button" class="nd-btn nd-btn--ghost" (click)="focusSettings('design-type-heading')">{{ i18n.lang() === 'tr' ? 'Yazı ve erişim' : 'Type and access' }}</button>
+          <button type="button" class="nd-btn nd-btn--ghost" (click)="focusSettings('design-profile-heading')">{{ i18n.lang() === 'tr' ? 'Profiller' : 'Profiles' }}</button>
+          <button type="button" class="nd-btn nd-btn--ghost" (click)="focusSettings('design-files-heading')">{{ labels()[8] }}</button>
+        </nav>
       </header>
     <!-- Personal Saved Theme Profiles Bar -->
-    <section class="nd-card profiles-card">
-      <div class="profiles-head">
+    <section class="nd-card profiles-card" [hidden]="!workspaceDetail.detailed()">
+      <div class="panel-head">
         <div>
-          <h2 class="panel-title">{{ 'studio.profilesTitle' | t }}</h2>
+          <h2 class="panel-title" id="design-profile-heading" tabindex="-1">{{ 'studio.profilesTitle' | t }}</h2>
           <p class="nd-muted" style="font-size:12.5px; margin-top:2px;">{{ 'studio.profilesHint' | t }}</p>
         </div>
-        <form class="profile-form" (ngSubmit)="saveNewProfile()">
-          <input
-            type="text"
-            class="nd-input profile-input"
-            name="profileName"
-            [ngModel]="newProfileName()"
-            (ngModelChange)="newProfileName.set($event)"
-            [placeholder]="'studio.profilePlaceholder' | t"
-          />
-          <button type="submit" class="nd-btn nd-btn--primary nd-btn--sm" [disabled]="!newProfileName().trim()">
-            + {{ 'studio.saveProfile' | t }}
-          </button>
-        </form>
+          <button type="button" class="nd-btn nd-btn--ghost nd-btn--sm panel-reset" (click)="resetPanel('profiles')" [attr.aria-label]="resetLabel() + ': ' + ('studio.profilesTitle' | t)" [attr.title]="resetLabel() + ': ' + ('studio.profilesTitle' | t)"><nd-panel-reset-icon /></button>
       </div>
+      <form class="profile-form" (ngSubmit)="saveNewProfile()">
+        <input
+          type="text"
+          class="nd-input profile-input"
+          name="profileName"
+          [ngModel]="newProfileName()"
+          (ngModelChange)="newProfileName.set($event)"
+          [placeholder]="'studio.profilePlaceholder' | t"
+        />
+        <button type="submit" class="nd-btn nd-btn--primary nd-btn--sm" [disabled]="!newProfileName().trim()">
+          + {{ 'studio.saveProfile' | t }}
+        </button>
+      </form>
 
       @if (theme.savedProfiles().length > 0) {
         <div class="profile-chips">
@@ -90,13 +181,16 @@ const SETTINGS = {
 
     <div class="studio-grid">
       <!-- PANEL 1: Brand Presets, 5 Color Pickers, Star Highlight & WCAG Contrast -->
-      <section class="nd-card studio-panel">
+      <section class="nd-card studio-panel design-palette">
         <div class="panel-head">
-          <h2 class="panel-title">{{ 'studio.liveControls' | t }}</h2>
-          <span class="nd-badge nd-badge--primary">{{ theme.brand() }}</span>
+          <div class="panel-title-group">
+            <h2 class="panel-title" id="design-theme-heading" tabindex="-1">{{ 'studio.liveControls' | t }}</h2>
+            <span class="nd-badge nd-badge--primary">{{ theme.brand() }}</span>
+          </div>
+          <button type="button" class="nd-btn nd-btn--ghost nd-btn--sm panel-reset" (click)="resetPanel('appearance')" [attr.aria-label]="resetLabel() + ': ' + ('studio.liveControls' | t)" [attr.title]="resetLabel() + ': ' + ('studio.liveControls' | t)"><nd-panel-reset-icon /></button>
         </div>
 
-        <div class="control-block">
+        <div class="control-block theme-presets">
           <span class="nd-label">{{ 'studio.brandPreset' | t }}</span>
           <div class="preset-grid">
             @for (preset of theme.brandPresets; track preset.id) {
@@ -232,8 +326,11 @@ const SETTINGS = {
       </section>
 
       <!-- PANEL 2: Shell Layout, Sidebar Position, Topbar, Patterns, Geometry & Toggles -->
-      <section class="nd-card studio-panel">
-        <h2 class="panel-title">{{ 'studio.layoutSection' | t }}</h2>
+      <section class="nd-card studio-panel design-geometry" [hidden]="!workspaceDetail.detailed()">
+        <div class="panel-head">
+          <h2 class="panel-title" id="design-geometry-heading" tabindex="-1">{{ 'studio.layoutSection' | t }}</h2>
+          <button type="button" class="nd-btn nd-btn--ghost nd-btn--sm panel-reset" (click)="resetPanel('geometry')" [attr.aria-label]="resetLabel() + ': ' + ('studio.layoutSection' | t)" [attr.title]="resetLabel() + ': ' + ('studio.layoutSection' | t)"><nd-panel-reset-icon /></button>
+        </div>
 
         <div class="control-row">
           <div class="control-block">
@@ -264,22 +361,43 @@ const SETTINGS = {
           </div>
         </div>
 
-        <div class="control-row">
+        <div class="topbar-finish-settings">
           <div class="control-block">
-            <span class="nd-label">{{ 'studio.topbarStyle' | t }}</span>
-            <div class="nd-tabs">
-              <button type="button" class="nd-tab" [class.nd-tab--active]="theme.topbarStyle() === 'glass'" (click)="theme.setTopbarStyle('glass')">
-                {{ 'studio.topbar.glass' | t }}
-              </button>
-              <button type="button" class="nd-tab" [class.nd-tab--active]="theme.topbarStyle() === 'solid'" (click)="theme.setTopbarStyle('solid')">
-                {{ 'studio.topbar.solid' | t }}
-              </button>
-              <button type="button" class="nd-tab" [class.nd-tab--active]="theme.topbarStyle() === 'tinted'" (click)="theme.setTopbarStyle('tinted')">
-                {{ 'studio.topbar.tinted' | t }}
-              </button>
+            <span class="nd-label" id="topbar-style-label">{{ 'studio.topbarStyle' | t }}</span>
+            <div class="topbar-finish-picker" role="group" aria-labelledby="topbar-style-label">
+              @for (finish of topbarFinishes; track finish) {
+                <button type="button" class="topbar-finish-option" [attr.data-finish]="finish"
+                  [attr.aria-pressed]="theme.topbarStyle() === finish" (click)="theme.setTopbarStyle(finish)">
+                  <span class="topbar-finish-sample" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span>{{ ('studio.topbar.' + finish) | t }}</span>
+                </button>
+              }
             </div>
           </div>
 
+          <div class="topbar-sliders">
+            <label class="slider-item">
+              <span class="slider-head"><span class="nd-label">{{ topbarAdjustments()[0] }}</span>
+                <output>{{ theme.topbarOpacityValue() }}%</output></span>
+              <input #opacity type="range" [min]="theme.topbarOpacityMin()" max="100" step="1"
+                [value]="theme.topbarOpacityValue()" [attr.aria-label]="topbarAdjustments()[0]"
+                [attr.aria-valuetext]="theme.topbarOpacityValue() + '%'"
+                [disabled]="theme.mode() === 'high-contrast'" (input)="theme.setTopbarOpacity(opacity.valueAsNumber)" />
+            </label>
+            @if (theme.topbarStyle() !== 'glass') {
+              <label class="slider-item">
+                <span class="slider-head"><span class="nd-label">{{ topbarAdjustments()[1] }}</span>
+                  <output>{{ theme.topbarToneValue() }}</output></span>
+                <input #tone type="range" min="0" max="100" step="1"
+                  [value]="theme.topbarToneValue()" [attr.aria-label]="topbarAdjustments()[1]"
+                  [disabled]="theme.mode() === 'high-contrast'" (input)="theme.setTopbarTone(tone.valueAsNumber)" />
+                <span class="topbar-slider-ends" aria-hidden="true"><span>{{ topbarAdjustments()[2] }}</span><span>{{ topbarAdjustments()[3] }}</span></span>
+              </label>
+            }
+          </div>
+        </div>
+
+        <div class="control-row">
           <div class="control-block">
             <span class="nd-label">{{ 'studio.bgPattern' | t }}</span>
             <div class="nd-tabs">
@@ -412,8 +530,11 @@ const SETTINGS = {
 
     <div class="studio-grid">
       <!-- PANEL 3: Typography, Reading Comfort, Visual Filters & Accessibility -->
-      <section class="nd-card studio-panel">
-        <h2 class="panel-title">{{ 'studio.typographySection' | t }}</h2>
+      <section class="nd-card studio-panel design-accessibility" [hidden]="!workspaceDetail.detailed()">
+        <div class="panel-head">
+          <h2 class="panel-title" id="design-type-heading" tabindex="-1">{{ 'studio.typographySection' | t }}</h2>
+          <button type="button" class="nd-btn nd-btn--ghost nd-btn--sm panel-reset" (click)="resetPanel('typography')" [attr.aria-label]="resetLabel() + ': ' + ('studio.typographySection' | t)" [attr.title]="resetLabel() + ': ' + ('studio.typographySection' | t)"><nd-panel-reset-icon /></button>
+        </div>
 
         <div class="control-block">
           <span class="nd-label">{{ 'studio.fontFamily' | t }}</span>
@@ -500,22 +621,14 @@ const SETTINGS = {
       </section>
 
     </div>
-    <details class="settings-more">
+    <details class="settings-more" id="nextdesign-advanced-settings" [hidden]="!workspaceDetail.detailed()" [open]="workspaceDetail.detailed()">
       <summary>{{ labels()[2] }}</summary>
       <div class="settings-tools">
         <button type="button" class="nd-btn nd-btn--soft" [disabled]="syncing()" (click)="refreshTheme()">{{ 'studio.providerSync' | t }}</button>
-        <button type="button" class="nd-btn nd-btn--ghost" (click)="resetPending.set(true)">{{ labels()[3] }}</button>
-        @if (resetPending()) {
-          <div class="settings-confirm">
-            <p>{{ labels()[4] }}</p>
-            <button type="button" class="nd-btn nd-btn--secondary" (click)="theme.resetDefaults(); resetPending.set(false)">{{ labels()[3] }}</button>
-            <button type="button" class="nd-btn nd-btn--ghost" (click)="resetPending.set(false)">{{ labels()[5] }}</button>
-          </div>
-        }
         <p role="status">{{ syncState() === null ? '' : labels()[syncState() ? 6 : 7] }}</p>
       </div>
-      <details class="settings-files">
-        <summary>{{ labels()[8] }}</summary>
+      <details class="settings-files" [open]="workspaceDetail.detailed()">
+        <summary id="design-files-heading">{{ labels()[8] }}</summary>
         <div class="export-actions">
           <button type="button" class="nd-btn nd-btn--soft nd-btn--sm" (click)="downloadExport('css')">CSS</button>
           <button type="button" class="nd-btn nd-btn--secondary nd-btn--sm" (click)="downloadExport('json')">JSON</button>
@@ -529,6 +642,7 @@ const SETTINGS = {
       </details>
     </details>
   </section>
+    </div>
   `
 })
 export class DesignSystemPageComponent {
@@ -538,11 +652,34 @@ export class DesignSystemPageComponent {
   }
 
   readonly theme = inject(ThemeService);
+  readonly workspaceDetail = inject(WorkspaceDetailService);
   readonly i18n = inject(I18nService);
   readonly twilightLabels = TWILIGHT_LABEL;
+  readonly topbarFinishes = TOPBAR_FINISHES;
+  readonly topbarAdjustments = computed(() => TOPBAR_ADJUSTMENTS[this.i18n.lang()] ?? TOPBAR_ADJUSTMENTS['en']);
 
   readonly labels = computed(() => SETTINGS[this.i18n.lang()]);
-  readonly resetPending = signal(false);
+  readonly resetLabel = computed(() => designResetLabel(this.i18n.lang()));
+  private readonly entryTheme = this.theme.snapshot();
+  private readonly entryLanguage = this.i18n.lang();
+
+  focusSettings(id: string): void {
+    const heading = document.getElementById(id);
+    heading?.focus({preventScroll:true});
+    heading?.scrollIntoView({block:'start'});
+  }
+
+  resetPanel(panel: keyof typeof DESIGN_PANEL_FIELDS | 'profiles'): void {
+    if (panel === 'profiles') {
+      this.newProfileName.set('');
+      return;
+    }
+    this.theme.applyConfig(designPanelPatch(this.entryTheme, DESIGN_PANEL_FIELDS[panel]));
+    this.theme.saveCurrentPreferences();
+    if (panel === 'typography' && this.i18n.lang() !== this.entryLanguage) {
+      this.i18n.setLang(this.entryLanguage);
+    }
+  }
   readonly syncing = signal(false);
   readonly syncState = signal<boolean | null>(null);
   async refreshTheme(): Promise<void> {

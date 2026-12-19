@@ -1,5 +1,6 @@
 @use './index';
 @use './application';
+@use './topbar-surface' as topbar;
 
 :root { --nl-primary:var(--nd-primary); --nl-primary-strong:var(--nd-primary-hover); --nl-secondary:var(--nd-secondary); --nl-bg:var(--nd-bg); --nl-surface:var(--nd-surface); --nl-soft:var(--nd-bg-subtle); --nl-text:var(--nd-text); --nl-muted:var(--nd-text-muted); --nl-border:var(--nd-border); --nl-shadow:var(--nd-shadow-sm); }
 .nd-native-shell {
@@ -36,3 +37,35 @@
 
 .nd-native-shell .nd-topbar__end { flex-wrap:nowrap; }
 .nd-native-shell .nd-center-logo-link :is(.brand-copy strong,.brand-copy small) { color:var(--nd-topbar-text); }
+
+/* Same two-row workspace pattern as the NextLife portal; native tabs stay native. */
+.nd-native-work-area-header {
+  margin-block-end:.9rem;
+  border:1px solid var(--nd-border);
+  border-radius:var(--nd-radius-lg);
+  background:var(--nd-surface,Canvas);
+  box-shadow:0 5px 18px color-mix(in srgb,var(--nd-text,currentColor) 6%,transparent);
+  .nd-work-area-identity {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.55rem .9rem;padding:.7rem .9rem}
+  .nd-work-area-name {display:flex;align-items:center;gap:.65rem;min-inline-size:0}
+  .nd-work-area-mark {inline-size:2.55rem;block-size:2.55rem;flex:none;display:grid;place-items:center;border:1px solid var(--nd-border);border-radius:.75rem;background:var(--nd-primary-soft,Canvas);color:var(--nd-primary,currentColor)}
+  .nd-work-area-mark svg {inline-size:1.15rem;block-size:1.15rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+  .nd-work-area-module {margin:0;font-size:1.06rem;font-weight:750;overflow-wrap:anywhere}
+  .nd-work-area-tools {border-block-start:1px solid var(--nd-border);padding:.24rem .55rem;border-end-start-radius:inherit;border-end-end-radius:inherit;background:color-mix(in srgb,var(--nd-surface,Canvas) 94%,var(--nd-primary,currentColor))}
+  .nd-work-area-tools > nav.tabs {display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .28rem;margin:0;padding:0;border:0;background:transparent}
+  .nd-work-area-tools .tab-btn {min-block-size:44px;border-radius:.6rem}
+  .nd-native-view-toggle {display:inline-flex;flex-wrap:wrap;gap:.2rem;padding:.18rem;border:1px solid var(--nd-border);border-radius:.7rem;margin-inline-start:auto}
+  .nd-native-view-toggle button {min-block-size:44px;padding:.2rem .75rem;border:0;border-radius:.5rem;background:transparent;color:var(--nd-text,currentColor);font:inherit;cursor:pointer}
+  .nd-native-view-toggle button[aria-pressed='true'] {box-shadow:inset 0 0 0 1px var(--nd-primary,currentColor);background:var(--nd-primary-soft,Canvas);font-weight:700}
+  :is(.nd-native-view-toggle button,.tab-btn):focus-visible {outline:2px solid var(--nd-primary,currentColor);outline-offset:2px}
+}
+/* Native apps keep their own forms and sections inside the same NextLife frame. */
+@include topbar.native-finish('.nd-native-shell > .nd-workspace > .nd-topbar');
+:root[data-nd-mode="light"][data-nd-brand="nextlife"] .nd-native-shell > .nd-workspace {
+  background-color:color-mix(in srgb,var(--nd-bg) 85%,#fff3d9);
+}
+.nd-native-shell .nd-native-topbar-start {gap:clamp(.25rem,.7vw,.6rem);}
+.nd-native-shell .nd-topbar .nd-center-logo-link {
+  border-radius:var(--nd-radius-lg);
+  padding-inline:clamp(.25rem,1.15vw,.95rem);
+  background:var(--nd-topbar-control-bg);
+}

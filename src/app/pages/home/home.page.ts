@@ -15,12 +15,21 @@ import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.serv
 import { NextVoiceService, type FeedbackSummary } from '@platform/features/nextvoice/nextvoice.service';
 import { I18nService as PlatformI18nService } from '@platform/core/i18n/i18n.service';
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
+import { moduleDesignCopy } from '../../nextdesign/layout/module-design-copy';
+import { searchKey } from '../../nextdesign/services/search-normalization';
 
-import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_DAILY_LINES, WORKSPACE_CONSOLE_COPY, WORKSPACE_LIVE_LINES } from './workspace.copy';
+import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_DAILY_LINES, WORKSPACE_CONSOLE_COPY, WORKSPACE_LIVE_LINES, WORKSPACE_ENTRY_COPY } from './workspace.copy';
 
 type CatalogFilter = 'active' | 'planned' | 'all';
 type SearchScope = 'operations' | 'following' | 'pinned' | 'directory';
 type HomeWorkspaceTab = 'modules' | 'health' | 'services';
+
+const WORKSPACE_ENTRY_POINTS = [
+  { name: 'NextVoice', route: '/nextvoice', copyIndex: 2 },
+  { name: 'NextSupport', route: '/nextsupport', copyIndex: 3 },
+  { name: 'NextProject', route: '/nextproject', copyIndex: 4 },
+] as const;
+
 
 @Component({
   selector: 'nd-home-page',
@@ -31,12 +40,34 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
     <div class="workspace-home" [attr.data-home-layout]="design.workspaceLayout()">
     <section class="nd-card home-hero workspace-arrival" [attr.data-entry-tone]="dailyStatus().tone" aria-labelledby="workspace-entry-title">
       <div class="home-hero__body">
-        <h1 class="home-hero__title workspace-day-line" id="workspace-entry-title"
-          aria-live="polite" aria-atomic="true" [attr.data-tone]="dailyStatus().tone">{{ dailyStatus().text }}
+        @if (workspaceEntryPoints().length) {
+          <h1 class="home-hero__title" id="workspace-entry-title">{{ entryCopy()[0] }}</h1>
+          <p class="workspace-entry-intro">{{ entryCopy()[1] }}</p>
+          <nav class="workspace-entry-grid" [attr.aria-label]="entryCopy()[0]">
+            @for (entry of workspaceEntryPoints(); track entry.route) {
+              @if (entryUnavailable(entry.route)) {
+                <a class="workspace-entry-link workspace-entry-link--recovery" routerLink="/home" fragment="workspace-tools"
+                  (click)="activeTab.set('health')">
+                  <strong><bdi>{{ entry.name }}</bdi></strong>
+                  <span>{{ i18n.lang() === 'tr' ? 'Şu anda kullanılamıyor · Servis durumunu gör' : 'Currently unavailable · Check service status' }}</span>
+                </a>
+              } @else {
+                <a class="workspace-entry-link" [routerLink]="entry.route">
+                  <strong><bdi>{{ entry.name }}</bdi></strong>
+                  <span>{{ entryCopy()[entry.copyIndex] }}</span>
+                </a>
+              }
+            }
+          </nav>
+        } @else {
+          <h1 class="home-hero__title" id="workspace-entry-title">{{ workspaceCopy()[0] }}</h1>
+        }
+        <p class="workspace-day-line workspace-entry-status" aria-live="polite" aria-atomic="true"
+          [attr.data-tone]="dailyStatus().tone">{{ dailyStatus().text }}
           @if (sampleMessageMode()) {
             <span class="nd-unwired-module" [attr.aria-label]="sampleMessageCopy()[2]" [title]="sampleMessageCopy()[2]">NextMessage</span>
           }
-        </h1>
+        </p>
         <div class="home-hero__actions">
           <a class="nd-btn nd-btn--primary" href="/home#workspace-tools" (click)="activeTab.set('modules')">
             {{ workspaceCopy()[2] }}
@@ -389,6 +420,16 @@ export class HomePageComponent {
   readonly consoleCopy = computed(() => WORKSPACE_CONSOLE_COPY[this.i18n.lang()]);
   readonly operationCopy = computed(() => WORKSPACE_OPERATION_COPY[this.i18n.lang()]);
   readonly authorizedRoutes = computed(() => new Set(this.catalog.navModules().map(module => module.route)));
+  readonly entryCopy = computed(() => WORKSPACE_ENTRY_COPY[this.i18n.lang()]);
+  readonly workspaceEntryPoints = computed(() => this.auth.authenticated()
+    ? WORKSPACE_ENTRY_POINTS.filter(entry => this.authorizedRoutes().has(entry.route))
+    : []);
+  entryUnavailable(route: string): boolean {
+    const docker = this.portalApi.healthSnapshot()?.docker?.[route.slice(1)];
+    // Do not block an entry on stale or missing discovery data.
+    return docker === 'stopped' || docker === 'not-installed';
+  }
+
   readonly canReadOperations = computed(() => Boolean(this.identity.user()?.id) &&
     this.authorizedRoutes().has('/nextnotify') && this.auth.hasPermission('nextnotify.view'));
   readonly operationFilters = { status: 'unread', priority: 'action' } as const;
@@ -514,10 +555,13 @@ export class HomePageComponent {
 
   readonly filteredModules = computed(() => {
     const mode = this.directorySearching() ? 'all' : this.filterMode();
+    const query = this.searchFor('directory').trim().split(/\s+/).map(searchKey).filter(Boolean);
     return this.catalog.modules().filter((m) => {
       if (mode === 'active' && m.maturity === 'planned') return false;
       if (mode === 'planned' && m.maturity !== 'planned') return false;
-      return this.matchesSearch('directory',m.name,m.id,this.i18n.t(m.descKey),this.category(m),m.sectionLabel);
+      const copy = moduleDesignCopy(m.id, this.i18n.lang());
+      const text = searchKey([m.name, m.id, this.i18n.t(m.descKey), this.category(m), m.sectionLabel, copy?.[0], copy?.[1]].join(' '));
+      return query.every(word => text.includes(word));
     });
   });
 

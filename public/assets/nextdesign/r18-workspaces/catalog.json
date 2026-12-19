@@ -1,0 +1,1991 @@
+{
+  "items": [
+    {
+      "order": 1,
+      "name": "NextLife",
+      "family": "workspace",
+      "functions": [
+        "Oturum–kurum seçimi",
+        "yetkili iş alanını açma",
+        "modül kesintisinde güvenli giriş"
+      ],
+      "boundary": "Çalışma alanı kabuğu NextLife ürününde; iş kayıtları kendi modüllerinde.",
+      "handoff": "Oturum modüle yönlendirir; iş sahibi veya erişim hakkı çıkarmadan önce kurum ve rol uyuşmazlığında başlangıca döner.",
+      "contacts": "NextID, NextRole, NextDesign, NextConfig.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Çalışma alanınızdaki işler",
+        "layout": "queue",
+        "sample": [
+          {
+            "label": "Açık çalışma",
+            "value": "Bahar Atölyesi salon düzeni"
+          },
+          {
+            "label": "Kurum bağlamı",
+            "value": "Deneme Üniversitesi"
+          },
+          {
+            "label": "Devam noktası",
+            "value": "Taslak incelemesi"
+          }
+        ],
+        "action": "Çalışmayı aç"
+      }
+    },
+    {
+      "order": 2,
+      "name": "NextDesign",
+      "family": "workspace",
+      "functions": [
+        "Görünüm ve dil tercihi",
+        "sabit hak ve durum omurgası",
+        "geri alınabilir düzen"
+      ],
+      "boundary": "Görünüm ve bileşen sözleşmesi; vaka dosyası veya rol vermez.",
+      "handoff": "Sade ve Ayrıntılı aynı vaka, revizyon ve itirazı koruyamazsa tasarım kabul edilmez; kullanıcı önceki görünüme dönebilir.",
+      "contacts": "NextLife, NextRole, NextView.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Çalışma alanınızı düzenleyin",
+        "layout": "compare",
+        "sample": [
+          {
+            "label": "Görünüm",
+            "value": "Ayrıntılı → sade"
+          },
+          {
+            "label": "Ortak panel",
+            "value": "Sağ"
+          },
+          {
+            "label": "Korunan vaka sürümü",
+            "value": "ATÖ-03 · Sürüm 2"
+          }
+        ],
+        "action": "Önizlemeyi karşılaştır"
+      }
+    },
+    {
+      "order": 3,
+      "name": "NextID",
+      "family": "identity-and-control",
+      "functions": [
+        "Kimlik doğrulama",
+        "kurum bağlamı",
+        "oturum yenileme veya iptal"
+      ],
+      "boundary": "Kimlik bilgileri, oturum ve hesap referansları; kişinin tüm yaşam kayıtları değil.",
+      "handoff": "Kimlik doğrulanamazsa vaka verisi açılmaz; anonim kanal izinliyse yeni bir yetki varsaymadan girişe dön.",
+      "contacts": "NextConfig; yetki politikası için NextRole.",
+      "pinnedNextDesignNavigation": "Kimlik ve Yetki",
+      "design": {
+        "title": "Kimlik ve oturumlar",
+        "layout": "record",
+        "sample": [
+          {
+            "label": "Kimlik kaynağı",
+            "value": "Deneme Üniversitesi kimlik alanı"
+          },
+          {
+            "label": "Oturum türü",
+            "value": "Kurgusal tarayıcı oturumu"
+          },
+          {
+            "label": "Doğrulama yöntemi",
+            "value": "Parola ve ikinci adım"
+          }
+        ],
+        "action": "Oturum ayrıntısını incele"
+      }
+    },
+    {
+      "order": 4,
+      "name": "NextRole",
+      "family": "identity-and-control",
+      "functions": [
+        "Rol–eylem eşleme",
+        "kapsam ve revizyon kontrolü",
+        "izin reddi gerekçesi"
+      ],
+      "boundary": "Rol/izin ataması ve politika; kimlik NextID, kurumsal üyelik NextOrg.",
+      "handoff": "Sunucu geçiş anındaki rolü doğrular; rol kaybında taslağı koru ama gönderimi durdur.",
+      "contacts": "NextID, NextOrg, uygulama uygulayıcıları.",
+      "pinnedNextDesignNavigation": "Kimlik ve Yetki",
+      "design": {
+        "title": "Yetkinin kapsamını görün",
+        "layout": "table",
+        "sample": [
+          {
+            "label": "Kapsam",
+            "value": "Bahar Atölyesi taslakları"
+          },
+          {
+            "label": "Yetki",
+            "value": "Okuma var; yazma askıda"
+          },
+          {
+            "label": "Gerekçe",
+            "value": "Birim görevlendirmesi sona erdi"
+          }
+        ],
+        "action": "Yetki gerekçesini aç"
+      }
+    },
+    {
+      "order": 5,
+      "name": "NextOrg",
+      "family": "identity-and-control",
+      "functions": [
+        "Birim dizini",
+        "sorumlu birim atama",
+        "devir düzeltilmesi"
+      ],
+      "boundary": "Kurumsal yapının alan kaydı; kimlik doğrulama veya tüm kişisel profil değil.",
+      "handoff": "Yetkili birim bulunamazsa aktarım yapma; merkez sorumlusu doğru birimi belirlesin.",
+      "contacts": "NextID, NextRole, NextConfig.",
+      "pinnedNextDesignNavigation": "Kimlik ve Yetki",
+      "design": {
+        "title": "Birimler ve devirler",
+        "layout": "steps",
+        "sample": [
+          {
+            "label": "Kaynak birim",
+            "value": "Bahar Atölyeleri"
+          },
+          {
+            "label": "Hedef birim",
+            "value": "Kuzey Yerleşke Destek"
+          },
+          {
+            "label": "Devir durumu",
+            "value": "Yetkili incelemesi bekliyor"
+          }
+        ],
+        "action": "Devir önizlemesini aç"
+      }
+    },
+    {
+      "order": 6,
+      "name": "NextPerson",
+      "family": "identity-and-control",
+      "functions": [
+        "Profil ve hitap tercihi",
+        "kişinin kendi düzeltmesi",
+        "profil–yetki ayrımı"
+      ],
+      "boundary": "Kişi görünümü ve eşleme; eğitim/geri bildirim gibi asıl kayıt alan modülünde kalır.",
+      "handoff": "Kişinin tercihleri ile kurum rolünü ayır; kişi eşleştirilemiyorsa vakayı başka kimliğe bağlama.",
+      "contacts": "NextID, NextRole, NextOrg, NextIntegration, gerekiyorsa NextCollect.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Profiliniz ve tercihleriniz",
+        "layout": "record",
+        "sample": [
+          {
+            "label": "Profil",
+            "value": "Deneme profili 03"
+          },
+          {
+            "label": "Okuma tercihi",
+            "value": "Geniş görünüm"
+          },
+          {
+            "label": "Bildirim tercihi",
+            "value": "Günlük özet"
+          }
+        ],
+        "action": "Tercihleri önizle"
+      }
+    },
+    {
+      "order": 7,
+      "name": "NextConfig",
+      "family": "identity-and-control",
+      "functions": [
+        "Sürüm ve ortam kaydı",
+        "varsayılan ve kurum ayırımı",
+        "güvenli geri dönüş"
+      ],
+      "boundary": "Kurum yapılandırması; ürün kodu, bilginin asıl alan kaydı veya kimlik doğrulayıcı değil.",
+      "handoff": "Yürürlükteki konfigürasyon değişirse riski yeniden değerlendir; önceki güvenli ayara dönülebilsin.",
+      "contacts": "NextSetup, NextID, ürünlerin sahibi.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Ayar sürümlerini karşılaştırın",
+        "layout": "compare",
+        "sample": [
+          {
+            "label": "Ortam",
+            "value": "Deneme kurulumu"
+          },
+          {
+            "label": "Ayar",
+            "value": "Arama dizini yenileme aralığı"
+          },
+          {
+            "label": "Sürüm farkı",
+            "value": "30 dakika → 60 dakika"
+          }
+        ],
+        "action": "Sürüm farkını aç"
+      }
+    },
+    {
+      "order": 8,
+      "name": "NextLog",
+      "family": "evidence-impact-and-publication",
+      "functions": [
+        "Olay kimliği",
+        "asgarileştirilmiş kayıt",
+        "yetkili iz çıkarımı"
+      ],
+      "boundary": "Olayın kaydı; olayın doğru veya faydalı olduğunu doğrulamaz.",
+      "handoff": "Olay izi teknik takibe gider; logda olay görülmesi insan faydası veya karar kanıtı değildir.",
+      "contacts": "NextID/NextRole, NextMonitor, NextAudit, kaynak modüller.",
+      "pinnedNextDesignNavigation": "Analiz ve Sistem",
+      "design": {
+        "title": "Denetim olaylarını inceleyin",
+        "layout": "timeline",
+        "sample": [
+          {
+            "label": "Olay kodu",
+            "value": "DEN-LOG-042"
+          },
+          {
+            "label": "İşlem",
+            "value": "Taslak erişim kapsamı görüntülendi"
+          },
+          {
+            "label": "Bağlam",
+            "value": "Kurgusal atölye iş akışı"
+          }
+        ],
+        "action": "Olay izini aç"
+      }
+    },
+    {
+      "order": 9,
+      "name": "NextMonitor",
+      "family": "evidence-impact-and-publication",
+      "functions": [
+        "Sağlık ve bağımlılık ölçümü",
+        "kesinti uyarısı",
+        "toparlanma doğrulaması"
+      ],
+      "boundary": "Operasyon sinyali; kurulum ve modül yaşam döngüsü sahibi NextSetup.",
+      "handoff": "Erişilemiyorsa alternatif kanal sun; sağlık normale dönse de insanın vakası otomatik kapanmaz.",
+      "contacts": "NextLog, NextSetup, ürün sağlık uçları.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Servislerin sağlık görünümü",
+        "layout": "table",
+        "sample": [
+          {
+            "label": "Servis",
+            "value": "Deneme belge ağ geçidi"
+          },
+          {
+            "label": "Son kontrol",
+            "value": "Kurgusal kontrol 12"
+          },
+          {
+            "label": "Simülasyon sonucu",
+            "value": "Gecikme uyarısı · 420 ms"
+          }
+        ],
+        "action": "Sağlık ayrıntısını aç"
+      }
+    },
+    {
+      "order": 10,
+      "name": "NextStorage",
+      "family": "data-and-knowledge",
+      "functions": [
+        "Nesne ve sürüm referansı",
+        "izne bağlı yükleme/okuma",
+        "geri alma"
+      ],
+      "boundary": "Dosya baytları; belgenin iş anlamı NextDocs, arşiv politikası NextArchive.",
+      "handoff": "Yetkili kanıta süreli referans üret; erişim kalkarsa özet bile yeniden değerlendirilir.",
+      "contacts": "NextID, NextRole, NextConfig, kaynak modüller.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Dosya sürümleri ve erişim",
+        "layout": "table",
+        "sample": [
+          {
+            "label": "Dosya",
+            "value": "atolye-planı-ornek.pdf"
+          },
+          {
+            "label": "Sürüm",
+            "value": "Sürüm 3 · 284 KB"
+          },
+          {
+            "label": "Erişim",
+            "value": "Deneme birimiyle sınırlı"
+          }
+        ],
+        "action": "Sürüm geçmişini aç"
+      }
+    },
+    {
+      "order": 11,
+      "name": "NextData",
+      "family": "data-and-knowledge",
+      "functions": [
+        "Kaynak ve birim eşleme",
+        "kalite ve eksik değer işaretleme",
+        "asgari paylaşılabilir ölçüm"
+      ],
+      "boundary": "Veri tanımı/yönetişimi; alan kayıtları ve ham içerik kendini üreten sistemde.",
+      "handoff": "Ölçümde kaynak, birim ve zaman aralığı uyuşmazsa NextResult’a doğrulanmış veri geçmez.",
+      "contacts": "NextEthics, NextStorage, NextIntegration, NextCollect.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Verinin kaynağı ve kalitesi",
+        "layout": "table",
+        "sample": [
+          {
+            "label": "Veri kümesi",
+            "value": "Kurgusal salon kapasitesi"
+          },
+          {
+            "label": "Ölçü birimi",
+            "value": "Kişi"
+          },
+          {
+            "label": "Kalite notu",
+            "value": "12 satırdan 2’sinde kapasite eksik"
+          }
+        ],
+        "action": "Kalite raporunu aç"
+      }
+    },
+    {
+      "order": 12,
+      "name": "NextArchive",
+      "family": "data-and-knowledge",
+      "functions": [
+        "Saklama kararı",
+        "yetkili arşivden geri çağırma",
+        "itiraz koruması ve imha incelemesi"
+      ],
+      "boundary": "Arşiv yaşam döngüsü; aktif ürün kaydının sahibi değildir.",
+      "handoff": "Saklama süresi dolduğunda prosedür işler; aktif itiraz gerekiyorsa hukuka uygun koruma kararı ayrı alınır.",
+      "contacts": "NextStorage, NextData, NextRole, NextAudit.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Saklama ve arşiv durumu",
+        "layout": "timeline",
+        "sample": [
+          {
+            "label": "Arşiv dosyası",
+            "value": "DEN-ARŞ-008"
+          },
+          {
+            "label": "Saklama planı",
+            "value": "Kurgusal 24 ay"
+          },
+          {
+            "label": "İmha durumu",
+            "value": "İtiraz incelemesi nedeniyle beklemede"
+          }
+        ],
+        "action": "Saklama geçmişini aç"
+      }
+    },
+    {
+      "order": 13,
+      "name": "NextIntegration",
+      "family": "data-and-knowledge",
+      "functions": [
+        "Alan ve kimlik eşleme",
+        "alıcı kabulü",
+        "tekrar ve hata kuyruğu"
+      ],
+      "boundary": "Bağlantı ve aktarım sözleşmesi; kaynak kaydını veya iş kararını sahiplenmez.",
+      "handoff": "Alıcı aynı olay ve revizyonu kabul etmeden teslim kaydı düşme; çift işlem yerine idempotent tekrar.",
+      "contacts": "NextID, NextRole, NextConfig, kaynak ürünler, NextLog.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Bağlantı ve alan eşleme",
+        "layout": "steps",
+        "sample": [
+          {
+            "label": "Bağlantı",
+            "value": "Deneme salon envanteri"
+          },
+          {
+            "label": "Alan eşleme",
+            "value": "oda_kodu → salon_kodu"
+          },
+          {
+            "label": "Teslim durumu",
+            "value": "Alındı teyidi simülasyonu bekliyor"
+          }
+        ],
+        "action": "Eşlemeyi önizle"
+      }
+    },
+    {
+      "order": 14,
+      "name": "NextCollect",
+      "family": "data-and-knowledge",
+      "functions": [
+        "İzinli kaynak API’sini bağlama",
+        "Akan veriyi belirlenen aralıklarla toplama",
+        "Yeni kayıtları kaynak ve zaman bilgisiyle NextData’ya aktarma"
+      ],
+      "boundary": "NextCollect toplama planını ve aktarım izini tutar. Veri kataloğu ve kalite yönetimi NextData’dadır; izinsiz veya kişisel veri bu akışa alınmaz.",
+      "handoff": "Her periyotta yalnızca yeni ve izinli kayıtları NextData’ya aktar. Yetki kalkarsa durdur; aynı kayıt yeniden gelirse ikinci kez ekleme.",
+      "contacts": "NextIntegration, NextData, NextStorage, NextRole.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "API akışı ve periyodik aktarım",
+        "layout": "steps",
+        "sample": [
+          {
+            "label": "Kaynak API",
+            "value": "NextWater · depo seviyesi ölçüm akışı"
+          },
+          {
+            "label": "Aktarım periyodu",
+            "value": "15 dakikada bir"
+          },
+          {
+            "label": "Hedef",
+            "value": "NextData · su ölçümleri"
+          }
+        ],
+        "action": "Aktarım planını önizle"
+      }
+    },
+    {
+      "order": 15,
+      "name": "NextSearch",
+      "family": "data-and-knowledge",
+      "functions": [
+        "İzinli indeksleme",
+        "kaynak ve sürüm gösterme",
+        "yetki bitince sonucu kaldırma"
+      ],
+      "boundary": "Arama indeksi türetilmiştir; kayıt doğruluğu kaynak modüle aittir.",
+      "handoff": "Arama sonucu yalnız bulunabilirliktir; kaynak sahibinde erişimi yeniden doğrula.",
+      "contacts": "NextRole, NextIntegration, NextData, kaynak modüller.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Kaynağına kadar arayın",
+        "layout": "queue",
+        "sample": [
+          {
+            "label": "Arama",
+            "value": "Atölye salon ölçütleri"
+          },
+          {
+            "label": "Sonuç",
+            "value": "Deneme erişilebilirlik kontrol listesi"
+          },
+          {
+            "label": "Kaynak",
+            "value": "Belge deposu · Sürüm 2"
+          }
+        ],
+        "action": "Kaynak kaydını aç"
+      }
+    },
+    {
+      "order": 16,
+      "name": "NextKnowledge",
+      "family": "data-and-knowledge",
+      "functions": [
+        "Kavram ve kaynak ilişkilendirme",
+        "alternatif yorum kaydı",
+        "eskimiş bilgiye itiraz"
+      ],
+      "boundary": "Bilgi koleksiyonu ve açıklama; belge veya araştırma kanıtının sahibi değildir.",
+      "handoff": "Terim veya önceki çözüm önerisi kaynak iziyle gelir; çelişkiyi vaka analizinde yeniden aç.",
+      "contacts": "NextDocs, NextSearch, NextData, gerekirse NextAI.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Bilginin dayanağını görün",
+        "layout": "compare",
+        "sample": [
+          {
+            "label": "Kavram",
+            "value": "Atölye erişilebilirliği"
+          },
+          {
+            "label": "Kaynak",
+            "value": "Kurgusal yerleşke rehberi · Bölüm 3"
+          },
+          {
+            "label": "Alternatif yorum",
+            "value": "Sessiz katılım alanı da kapsama alınabilir"
+          }
+        ],
+        "action": "Yorumları karşılaştır"
+      }
+    },
+    {
+      "order": 17,
+      "name": "NextDocs",
+      "family": "data-and-knowledge",
+      "functions": [
+        "Belge taslağı ve sürümü",
+        "inceleme ve erişim",
+        "kanıta bağlı güncelleme"
+      ],
+      "boundary": "Belgenin editoryal yaşam döngüsü; ham nesne NextStorage’da.",
+      "handoff": "Belge revizyonu değiştiğinde ona dayanan onayı ve sonuç iddiasını yeniden incele.",
+      "contacts": "NextStorage, NextID, NextRole; gerekirse NextApproval.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Taslağı ve değişiklikleri inceleyin",
+        "layout": "compare",
+        "sample": [
+          {
+            "label": "Belge",
+            "value": "Deneme atölye düzeni"
+          },
+          {
+            "label": "İncelenen sürüm",
+            "value": "Taslak 04"
+          },
+          {
+            "label": "Son değişiklik",
+            "value": "Sessiz çalışma bölgesi eklendi"
+          }
+        ],
+        "action": "Değişiklikleri karşılaştır"
+      }
+    },
+    {
+      "order": 18,
+      "name": "NextForm",
+      "family": "human-entry-and-participation",
+      "functions": [
+        "Erişilebilir form ve önizleme",
+        "doğrulama ve taslak koruma",
+        "alternatif başvuru"
+      ],
+      "boundary": "Form şeması ve gönderim kaydı; başvurunun kurumsal hükmünü vermez.",
+      "handoff": "İnsan alanı dolduramadıysa süreci durdurmadan alternatif kanal ver; form gönderimi proje değil.",
+      "contacts": "NextID/NextRole, NextData, NextFlow; amaç modülü.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Erişilebilir form önizlemesi",
+        "layout": "steps",
+        "sample": [
+          {
+            "label": "Form",
+            "value": "Deneme salon ihtiyacı"
+          },
+          {
+            "label": "Alan tercihleri",
+            "value": "Salon ve zaman dilimi"
+          },
+          {
+            "label": "Alternatif destek",
+            "value": "Kurgusal destek masası üzerinden başvuru"
+          }
+        ],
+        "action": "Formu önizle"
+      }
+    },
+    {
+      "order": 19,
+      "name": "NextMessage",
+      "family": "human-entry-and-participation",
+      "functions": [
+        "İleti ve konuşma",
+        "alıcı yetkisi ve teslim",
+        "düzeltme/saklama politikası"
+      ],
+      "boundary": "Konuşma ve mesaj; vaka görevi/kararı değildir.",
+      "handoff": "İki yönlü yazışma içerik sahibinde kalır; teslim edilemezse insan için başka kanal öner.",
+      "contacts": "NextID, NextRole, NextNotify, ilgili modül.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "İş bağlamında mesajlaşın",
+        "layout": "timeline",
+        "sample": [
+          {
+            "label": "Konu",
+            "value": "Atölye yerleşim taslağı"
+          },
+          {
+            "label": "Kanal",
+            "value": "Deneme birim görüşmesi"
+          },
+          {
+            "label": "Teslim örneği",
+            "value": "Teslim edildi; yanıt henüz yok"
+          }
+        ],
+        "action": "Konuşmayı aç"
+      }
+    },
+    {
+      "order": 20,
+      "name": "NextNotify",
+      "family": "human-entry-and-participation",
+      "functions": [
+        "Kanal ve tercih seçimi",
+        "gönderi ve teslim durumları",
+        "kaçırılana alternatif"
+      ],
+      "boundary": "Bildirim kuyruğu ve teslim kanalı; karar veya iş içeriği değil.",
+      "handoff": "İletildi, okundu ve işlem yapıldı ayrı; bildirim hatası süreci gizlice sonlandırmaz.",
+      "contacts": "NextMessage, NextRole, NextConfig, kaynak modüller.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Bildirim ve işlem durumu",
+        "layout": "queue",
+        "sample": [
+          {
+            "label": "Bildirim",
+            "value": "Kurgusal taslak incelemesi"
+          },
+          {
+            "label": "Kanal",
+            "value": "Uygulama içi"
+          },
+          {
+            "label": "Durum",
+            "value": "Gönderildi; okunmadı, işlem yapılmadı"
+          }
+        ],
+        "action": "Bildirim ayrıntısını aç"
+      }
+    },
+    {
+      "order": 21,
+      "name": "NextView",
+      "family": "workspace",
+      "functions": [
+        "Vaka görünümü ve filtre",
+        "bağlama dönüş",
+        "görünüm ile izin ayrımı"
+      ],
+      "boundary": "NextData’dan gelen yetkili veriyi görselleştirir. Ham veriyi değiştirmez; kaynak ve ölçüm bilgisi korunur.",
+      "handoff": "Gösterim filtresi içerik otoritesini değiştirmez; eksik görülen kayıt için kaynağa dön.",
+      "contacts": "NextDesign, NextData, NextRole, NextResult.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Durumu tek bakışta görün",
+        "layout": "table",
+        "sample": [
+          {
+            "label": "Senaryo",
+            "value": "Kampüs kütüphane hizmeti"
+          },
+          {
+            "label": "Görünüm",
+            "value": "Bekleme eğilimi"
+          },
+          {
+            "label": "Dönem",
+            "value": "Örnek haftalık görünüm"
+          }
+        ],
+        "action": "Görünümü aç"
+      }
+    },
+    {
+      "order": 22,
+      "name": "NextVoice",
+      "family": "human-entry-and-participation",
+      "functions": [
+        "Kişinin özgün sözü",
+        "bilgi/iş/ihtiyaç sınıflandırması",
+        "yanıt ve yeniden açma"
+      ],
+      "boundary": "Özgün geri bildirim, izleme ve yetkili takip; görev NextTask, proje NextProject, fayda ölçümü NextResult.",
+      "handoff": "Kişinin sözü saklanır; bilgi, operasyon ya da yapısal ihtiyaç doğrulanmadan otomatik proje yok.",
+      "contacts": "NextVoiceCenter/Response, NextOrg, NextTask, NextProject, NextMessage, NextResult.",
+      "pinnedNextDesignNavigation": "Veri ve Katılım",
+      "design": {
+        "title": "İhtiyacınızı kendi sözlerinizle anlatın",
+        "layout": "record",
+        "sample": [
+          {
+            "label": "İhtiyaç",
+            "value": "Etüt alanı saatlerinin duyurulması"
+          },
+          {
+            "label": "Etkilenen süreç",
+            "value": "Kütüphaneye erişim"
+          },
+          {
+            "label": "Kayıt türü",
+            "value": "Kişisel veri içermeyen görüş"
+          }
+        ],
+        "action": "Bildirimi önizle"
+      }
+    },
+    {
+      "order": 23,
+      "name": "NextVoiceCenter",
+      "family": "human-entry-and-participation",
+      "functions": [
+        "Birim triyaj kuyruğu",
+        "gerekçeli atama veya devir",
+        "istisnaları yetkili insana çıkarma"
+      ],
+      "boundary": "NextVoice’un merkezi vaka çalışma alanı; ayrı ürün veya ana kayıt yaratmaz.",
+      "handoff": "Birim ataması gerekçeli ve geri alınabilir; yetkisiz atama merkez sahibine geri döner.",
+      "contacts": "NextVoice, NextOrg, NextRole.",
+      "pinnedNextDesignNavigation": "Veri ve Katılım",
+      "design": {
+        "title": "Bildirimi değerlendirin ve yönlendirin",
+        "layout": "queue",
+        "sample": [
+          {
+            "label": "Konu",
+            "value": "Etüt saatlerinin duyurulması"
+          },
+          {
+            "label": "Önerilen birim",
+            "value": "Kütüphane hizmetleri"
+          },
+          {
+            "label": "Aşama",
+            "value": "İnsan incelemesi bekliyor"
+          }
+        ],
+        "action": "İnceleme kartını aç"
+      }
+    },
+    {
+      "order": 24,
+      "name": "NextVoiceResponse",
+      "family": "human-entry-and-participation",
+      "functions": [
+        "Temsilci yanıtı",
+        "kişi düzeltmesi/geri çekmesi",
+        "bağımsız incelemeye yönlendirme"
+      ],
+      "boundary": "NextVoice’un temsilci çalışma alanı; özgün ifadeyi değiştirmez.",
+      "handoff": "Yanıtı alan kişi düzeltebilir ve yeniden açabilir; personel kişi adına sonucu teyit edemez.",
+      "contacts": "NextVoiceCenter, NextMessage, NextTask, NextProject.",
+      "pinnedNextDesignNavigation": "Veri ve Katılım",
+      "design": {
+        "title": "Yanıtı ve yeniden açma hakkını görün",
+        "layout": "record",
+        "sample": [
+          {
+            "label": "Konu",
+            "value": "Etüt saatleri bildirimi"
+          },
+          {
+            "label": "Taslak yanıt",
+            "value": "Saatlerin tek bir duyuruda toplanması önerildi"
+          },
+          {
+            "label": "Sonraki seçenek",
+            "value": "Gerekçeyle yeniden inceleme isteği"
+          }
+        ],
+        "action": "Yanıt taslağını aç"
+      }
+    },
+    {
+      "order": 25,
+      "name": "NextVote",
+      "family": "human-entry-and-participation",
+      "functions": [
+        "Soru ve seçenekler",
+        "katılımcı kapsamı",
+        "azınlık ve sonuç ayrımı"
+      ],
+      "boundary": "Oy/anket kaydı ve toplulaştırma; kuralın bağlayıcılığı ayrı yetkide.",
+      "handoff": "Görüş dağılımı analiz için sinyal; azınlık itirazı veya bireysel hak çoğunluk oyuyla kapanmaz.",
+      "contacts": "NextID, NextRole, NextData, NextResult.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Seçenekleri ve karşı görüşleri görün",
+        "layout": "compare",
+        "sample": [
+          {
+            "label": "Seçenek A",
+            "value": "Haftalık duyuru"
+          },
+          {
+            "label": "Seçenek B",
+            "value": "Anlık duyuru"
+          },
+          {
+            "label": "Azınlık görüşü",
+            "value": "Basılı duyuru da kalmalı"
+          }
+        ],
+        "action": "Oylama örneğini aç"
+      }
+    },
+    {
+      "order": 26,
+      "name": "NextSupport",
+      "family": "human-entry-and-participation",
+      "functions": [
+        "Ürün kullanımı yardımı",
+        "teknik sorunu tekrar üretme ve izleme",
+        "kurumsal ihtiyacı ayrı bağlama"
+      ],
+      "boundary": "Yazılım destek kaydı; genel kurumsal ihtiyaç girişi NextVoice’dur.",
+      "handoff": "Uygulama hatasını teknik biletle takip et; ihtiyaç sürüyorsa kullanıcı izniyle NextVoice bağlantısı oluştur.",
+      "contacts": "NextLife, NextMessage, NextRole; erişim varsa NextAI; yapısal durumda NextVoice/NextDeveloper.",
+      "pinnedNextDesignNavigation": "Operasyon",
+      "design": {
+        "title": "Teknik destek talebini izleyin",
+        "layout": "queue",
+        "sample": [
+          {
+            "label": "Sorun",
+            "value": "Örnek PDF önizlemesi açılmıyor"
+          },
+          {
+            "label": "Etkilenen bölüm",
+            "value": "Belge görüntüleyici"
+          },
+          {
+            "label": "Sınıflandırma",
+            "value": "Teknik destek"
+          }
+        ],
+        "action": "Destek kaydını aç"
+      }
+    },
+    {
+      "order": 27,
+      "name": "NextDeveloper",
+      "family": "transformation-and-delivery",
+      "functions": [
+        "Sorunu ve varsayımları ayırma",
+        "yazılımsız/kanıt/yazılım denemeleri",
+        "gerekçeli seçenek devri"
+      ],
+      "boundary": "Çözüm keşfi, deneme ve teslim hazırlığı; kanonik analiz NextRoadmap, yürütme NextProject, kod NextCode.",
+      "handoff": "Alternatifleri kanıtla dener; tekrarlı sistemik ihtiyaç için kanonik analiz önerisini NextRoadmap’e iletir, süreli acil yardımı bekletmez.",
+      "contacts": "NextAI, NextRoadmap, NextAgora gerektiğinde, NextProject, NextCode, NextHuman/NextAudit, NextResult.",
+      "pinnedNextDesignNavigation": "Geliştirici",
+      "design": {
+        "title": "Çözüm yolunu karşılaştırın",
+        "layout": "compare",
+        "sample": [
+          {
+            "label": "İhtiyaç",
+            "value": "Etüt saatlerine kolay erişim"
+          },
+          {
+            "label": "Süreç seçeneği",
+            "value": "Mevcut duyuru akışını birleştir"
+          },
+          {
+            "label": "Yazılım seçeneği",
+            "value": "Ortak saat görünümü ekle"
+          }
+        ],
+        "action": "Çözüm seçeneklerini aç"
+      }
+    },
+    {
+      "order": 28,
+      "name": "NextRoadmap",
+      "family": "transformation-and-delivery",
+      "functions": [
+        "Kanonik problem ve kabul ölçütü",
+        "varsayım/karşı kanıt sürümleme",
+        "planı yeniden açma"
+      ],
+      "boundary": "Projeye ait tek yetkili analiz dizini; çalışma zamanı iş motoru değildir.",
+      "handoff": "Kanonik analizde gerekçe ve karşı kanıt ilişkilendirilir; değişiklik uygulamayı etkilerse eski onaya dayanma.",
+      "contacts": "NextDeveloper Analyst, NextAgora, NextProject, NextResult.",
+      "pinnedNextDesignNavigation": "Geliştirici",
+      "design": {
+        "title": "Kararları ve öncelikleri takip edin",
+        "layout": "timeline",
+        "sample": [
+          {
+            "label": "Çalışma",
+            "value": "Kütüphane erişim akışı"
+          },
+          {
+            "label": "Analiz sürümü",
+            "value": "Taslak 0.2"
+          },
+          {
+            "label": "Karar kapısı",
+            "value": "İş birimi değerlendirmesi"
+          }
+        ],
+        "action": "Yol haritasını aç"
+      }
+    },
+    {
+      "order": 29,
+      "name": "NextAgora",
+      "family": "transformation-and-delivery",
+      "functions": [
+        "Kaynaklı tartışma",
+        "alternatif ve çekince",
+        "yetkili analize bağlayıcı olmayan devir"
+      ],
+      "boundary": "Tartışma/tur kaydı; nihai operasyon kararı veya saha kanıtı değil.",
+      "handoff": "Görüş ayrılığı kamuya güvenli özetle tartışılır; çıktı bağlayıcı izin değil, analize dönen öneridir.",
+      "contacts": "NextRoadmap, NextEthics, NextArticle, gerektiğinde NextCouncil.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Görüşleri dayanaklarıyla tartışın",
+        "layout": "compare",
+        "sample": [
+          {
+            "label": "Tartışma",
+            "value": "Tek duyuru mu, çok kanallı duyuru mu?"
+          },
+          {
+            "label": "Karşı görüş",
+            "value": "Basılı erişim korunmalı"
+          },
+          {
+            "label": "Dayanak",
+            "value": "Kurgusal süreç haritası"
+          }
+        ],
+        "action": "Tartışma örneğini aç"
+      }
+    },
+    {
+      "order": 30,
+      "name": "NextProject",
+      "family": "transformation-and-delivery",
+      "functions": [
+        "Sorumlu, kapsam ve aşama",
+        "teslim ve geri dönüş planı",
+        "yetkili revizyon değişikliği"
+      ],
+      "boundary": "Proje yaşam döngüsü ve aşama; teknik deneme NextDeveloper, insandaki sonuç NextResult.",
+      "handoff": "Yalnız yetkilendirilmiş kapsamı yürüt; etki ölçülmediyse tamamlanan teslimi vaka kapanışı yapma.",
+      "contacts": "NextTask, NextApproval, NextRoadmap, NextDeveloper, NextResult.",
+      "pinnedNextDesignNavigation": "Veri ve Katılım",
+      "design": {
+        "title": "Kapsamı ve teslimatı yönetin",
+        "layout": "steps",
+        "sample": [
+          {
+            "label": "Kapsam",
+            "value": "Duyuru prototipi"
+          },
+          {
+            "label": "Teslim ölçütü",
+            "value": "Saatler tek ekranda okunabilir"
+          },
+          {
+            "label": "Kapsam dışı",
+            "value": "Gerçek kullanım etkisinin ölçülmesi"
+          }
+        ],
+        "action": "Proje taslağını aç"
+      }
+    },
+    {
+      "order": 31,
+      "name": "NextTask",
+      "family": "transformation-and-delivery",
+      "functions": [
+        "Süreli iş ve sorumlu",
+        "kabul kontrolü",
+        "tekrar açma veya eskalasyon"
+      ],
+      "boundary": "Görev ve takip kaydı; kararın kime ait olduğunu kaynaktan devralır.",
+      "handoff": "Sorumlu ve kabul ölçütü olan kısa işi yürüt; tekil görevden proje yetkisi doğmaz.",
+      "contacts": "NextVoice, NextProject, NextFlow, NextNotify, NextRole.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Atanan işi ve teslim ölçütünü görün",
+        "layout": "queue",
+        "sample": [
+          {
+            "label": "İş",
+            "value": "Duyuru prototipi metinlerini gözden geçir"
+          },
+          {
+            "label": "Atanan rol",
+            "value": "İçerik inceleyicisi"
+          },
+          {
+            "label": "Tamamlanma ölçütü",
+            "value": "Saat ve erişim bilgileri açık"
+          }
+        ],
+        "action": "Görev kartını aç"
+      }
+    },
+    {
+      "order": 32,
+      "name": "NextCode",
+      "family": "transformation-and-delivery",
+      "functions": [
+        "Kod/depo ve barındırma",
+        "değişiklik incelemesi",
+        "geri dönebilir sürüm"
+      ],
+      "boundary": "Kaynak kod/teslim izi ve yerel Git işlemi; kurum yapılandırması ve Gates ayrı.",
+      "handoff": "Sürüm/inceleme/barındırma kaydı; kod gerekli değilse hiç açma, üretim izni yoksa adayda kal.",
+      "contacts": "NextDeveloper, NextProject, NextID/Role, NextDevOps, Git sağlayıcıları.",
+      "pinnedNextDesignNavigation": "Geliştirici",
+      "design": {
+        "title": "Değişikliği ve geri alma yolunu inceleyin",
+        "layout": "steps",
+        "sample": [
+          {
+            "label": "Bileşen",
+            "value": "Saat bilgisi kartı"
+          },
+          {
+            "label": "Kontrol",
+            "value": "Boş saat listesini doğru gösterme"
+          },
+          {
+            "label": "Geri alma",
+            "value": "Önceki kart sürümüne dönüş"
+          }
+        ],
+        "action": "Değişiklik önizlemesini aç"
+      }
+    },
+    {
+      "order": 33,
+      "name": "NextResult",
+      "family": "evidence-impact-and-publication",
+      "functions": [
+        "Başlangıç ve hedef",
+        "insanın sonucu ve disconfirming ölçüm",
+        "başarısızlığı vakaya geri verme"
+      ],
+      "boundary": "İnsan faydası değerlendirme kaydı ve kapsamı; görev kapanışı değil.",
+      "handoff": "Önce başlangıç ve erişim ölçütü; işe yaramadığında vaka yeni revizyonla açılır ve olumsuz bulgu kaybolmaz.",
+      "contacts": "NextVoice, NextVote, NextProject, NextAudit; özet için NextReport.",
+      "pinnedNextDesignNavigation": "Veri ve Katılım",
+      "design": {
+        "title": "Teslimatı değil, etkisini değerlendirin",
+        "layout": "compare",
+        "sample": [
+          {
+            "label": "Teslimat",
+            "value": "Duyuru prototipi"
+          },
+          {
+            "label": "İnsan etkisi ölçütü",
+            "value": "Bilgiyi bulma süresi"
+          },
+          {
+            "label": "Ölçüm durumu",
+            "value": "Pilot ölçümü yapılmadı"
+          }
+        ],
+        "action": "Etki kartını aç"
+      }
+    },
+    {
+      "order": 34,
+      "name": "NextFlow",
+      "family": "transformation-and-delivery",
+      "functions": [
+        "Olay ve koşul",
+        "güvenli bekletme",
+        "tekrar ve insan onayı kapısı"
+      ],
+      "boundary": "Süreç örneğinin yürütüm durumu; görev/karar sahipliği kaynak modülde.",
+      "handoff": "El sıkışmalarını ve süreleri işlet; yetkisiz geçişte dur, insan kararı gereken adımı otomatik geçme.",
+      "contacts": "NextIntegration, NextApproval, NextTask, NextLog.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Akışın nerede beklediğini görün",
+        "layout": "steps",
+        "sample": [
+          {
+            "label": "Gelen olay",
+            "value": "Duyuru taslağı hazır"
+          },
+          {
+            "label": "Bekleme nedeni",
+            "value": "İçerik sahibi değerlendirmesi"
+          },
+          {
+            "label": "Sonraki adım",
+            "value": "İnsan kararı sonrası duyuru"
+          }
+        ],
+        "action": "Akış önizlemesini aç"
+      }
+    },
+    {
+      "order": 35,
+      "name": "NextApproval",
+      "family": "ai-and-governance",
+      "functions": [
+        "İnceleme ve karar sahibi",
+        "exact revizyona gerekçeli onay",
+        "iptal ve yeniden onay"
+      ],
+      "boundary": "Onay kaydı; kararı veren kişi veya yetki politikasının sahibi değil.",
+      "handoff": "Karar vereni ve exact revizyonu bağla; değişen kapsam ya da çekilen izin altında yeniden onay iste.",
+      "contacts": "NextID/NextRole, NextCouncil/NextEthics gerektiğinde, NextLog.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Ne hakkında karar verdiğinizi görün",
+        "layout": "record",
+        "sample": [
+          {
+            "label": "Onay konusu",
+            "value": "Etüt saatleri duyuru taslağı"
+          },
+          {
+            "label": "İncelenen sürüm",
+            "value": "Taslak 0.2"
+          },
+          {
+            "label": "Karar durumu",
+            "value": "Örnek; karar verilmedi"
+          }
+        ],
+        "action": "Karar kartını aç"
+      }
+    },
+    {
+      "order": 36,
+      "name": "NextAudit",
+      "family": "evidence-impact-and-publication",
+      "functions": [
+        "Örnekleme ve kapsam",
+        "bağımsız karar izi",
+        "bulgu iadesi ve takip"
+      ],
+      "boundary": "Denetim bulgusu ve kontrol izi; ham alan kayıtlarını yönetmez.",
+      "handoff": "Bağımsız örnek üzerinden karar izini kontrol et; sistemsel bulguyu sahibine iade et, vakayı elinden alma.",
+      "contacts": "NextLog, NextEvidence, NextLedger, NextRole; NextResult ile sonuç doğrulama.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Kararın dayanağını bağımsız inceleyin",
+        "layout": "table",
+        "sample": [
+          {
+            "label": "İnceleme",
+            "value": "Onay öncesi sürüm kaydı"
+          },
+          {
+            "label": "Beklenen kanıt",
+            "value": "Sürüm ve karar eşleşmesi"
+          },
+          {
+            "label": "Örnek bulgu",
+            "value": "Eşleşme kanıtı henüz eklenmedi"
+          }
+        ],
+        "action": "Denetim kartını aç"
+      }
+    },
+    {
+      "order": 37,
+      "name": "NextLedger",
+      "family": "evidence-impact-and-publication",
+      "functions": [
+        "Özet taahhüdü",
+        "doğrulama kaydı",
+        "kişisel içerik dışlama"
+      ],
+      "boundary": "Paylaşılan bütünlük izi; asıl belge ve katkı değeri kaynak modülde.",
+      "handoff": "Gerekli ise yalnız ispat özeti/bağ kaydet; kişisel içerik veya hatalı karar zincirle meşru olmaz.",
+      "contacts": "NextContribution, NextApproval, NextAudit, NextRole.",
+      "pinnedNextDesignNavigation": "Güvenlik ve Yönetişim",
+      "design": {
+        "title": "Doğrulama özetini inceleyin",
+        "layout": "record",
+        "sample": [
+          {
+            "label": "Kayıt konusu",
+            "value": "Duyuru taslağı sürümü"
+          },
+          {
+            "label": "Kanıt özeti",
+            "value": "Temsili özet; gerçek işlem kaydı değil"
+          },
+          {
+            "label": "İçerik sınırı",
+            "value": "Kişisel veri ve belge içeriği yok"
+          }
+        ],
+        "action": "Doğrulama özetini aç"
+      }
+    },
+    {
+      "order": 38,
+      "name": "NextContribution",
+      "family": "evidence-impact-and-publication",
+      "functions": [
+        "Katkı beyanı",
+        "atıf ve rıza",
+        "geri çekme ve itiraz"
+      ],
+      "boundary": "Katkı ve görünürlük geçmişi; işin veya insanın değeri hakkında otomatik hüküm değil.",
+      "handoff": "Kişi kendi katkısını doğrular; görünürlüğü değiştirmek katkının etkinlik veya mülkiyet kanıtı değildir.",
+      "contacts": "NextID, NextRole, NextAudit, NextLedger ve proje kaynağı.",
+      "pinnedNextDesignNavigation": "Analiz ve Sistem",
+      "design": {
+        "title": "Katkınızı ve görünürlüğünü belirleyin",
+        "layout": "record",
+        "sample": [
+          {
+            "label": "Katkı",
+            "value": "Basılı duyuru seçeneği önerisi"
+          },
+          {
+            "label": "Beyan durumu",
+            "value": "Katkı sahibi doğrulamadı"
+          },
+          {
+            "label": "Görünürlük",
+            "value": "Paylaşım izni bekleniyor"
+          }
+        ],
+        "action": "Katkı beyanını aç"
+      }
+    },
+    {
+      "order": 39,
+      "name": "NextReport",
+      "family": "evidence-impact-and-publication",
+      "functions": [
+        "Kaynaklı rapor",
+        "plan/uygulama/etki ayrımı",
+        "gizlilik kontrollü dağıtım"
+      ],
+      "boundary": "Rapor yayın kaydı; ölçüm ve kaynak veri sahibini ikame etmez.",
+      "handoff": "Teslim, etki, belirsizlik ayrı raporlanır; tarafsız veri yetkisiz dış paylaşılmaz.",
+      "contacts": "NextResult, NextData, NextAudit, NextRole.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Teslimatı, etkiyi ve eksikleri ayırın",
+        "layout": "table",
+        "sample": [
+          {
+            "label": "Teslimat",
+            "value": "Duyuru prototipi"
+          },
+          {
+            "label": "İnsan etkisi",
+            "value": "Henüz ölçülmedi"
+          },
+          {
+            "label": "Eksik kanıt",
+            "value": "Kullanılabilirlik testi kaydı"
+          }
+        ],
+        "action": "Rapor önizlemesini aç"
+      }
+    },
+    {
+      "order": 40,
+      "name": "NextAI",
+      "family": "ai-and-governance",
+      "functions": [
+        "İzinli özet ve soru",
+        "alternatif ve belirsizlik",
+        "insanın düzenleme veya reddi"
+      ],
+      "boundary": "Model yönlendirme ve çalışma durumu; iş/proje/etik kararının sahibi değildir.",
+      "handoff": "AI taslağı kaynaklı ve düzenlenebilir; kişi reddedebilir, hata varsa işlem kararı insan incelemesine geri döner.",
+      "contacts": "NextShield, NextID/Role, NextConfig ve çağıran modüller.",
+      "pinnedNextDesignNavigation": "Analiz ve Sistem",
+      "design": {
+        "title": "Taslağı yapay zekâyla oluşturun, kararı siz verin",
+        "layout": "record",
+        "sample": [
+          {
+            "label": "Girdi",
+            "value": "Kurgusal etüt saatleri duyurusu"
+          },
+          {
+            "label": "Örnek çıktı",
+            "value": "İki cümlelik sade duyuru taslağı"
+          },
+          {
+            "label": "İnsan kontrolü",
+            "value": "İnceleme ve düzeltme bekliyor"
+          }
+        ],
+        "action": "Düzenlenebilir taslağı aç"
+      }
+    },
+    {
+      "order": 41,
+      "name": "NextShield",
+      "family": "ai-and-governance",
+      "functions": [
+        "Veri sınıfı ve maskeleme",
+        "korunan çıkışı durdurma",
+        "onaylı bağlamla geri eşleme"
+      ],
+      "boundary": "Filtre ve eşleme işlem sınırı; kişisel veri deposu veya AI sağlayıcısı değil.",
+      "handoff": "Veri sınıfı ve koruma sağlanmıyorsa korunan istek çıkmaz; maskeleme aktarım yetkisi vermez.",
+      "contacts": "NextAI, NextRole, NextData, NextEthics.",
+      "pinnedNextDesignNavigation": "Güvenlik ve Yönetişim",
+      "design": {
+        "title": "Korunan veri akışı",
+        "layout": "steps",
+        "sample": [
+          {
+            "label": "Veri sınıfı",
+            "value": "Kurum içi kurgusal belge"
+          },
+          {
+            "label": "Önizleme",
+            "value": "Kurum etiketi [KURUM_01] ile maskeli"
+          },
+          {
+            "label": "Çıkış kuralı",
+            "value": "Aktarım izni olmadan dışa gönderim yok"
+          }
+        ],
+        "action": "Koruma adımlarını incele"
+      }
+    },
+    {
+      "order": 42,
+      "name": "NextHuman",
+      "family": "ai-and-governance",
+      "functions": [
+        "İnsan etkisi incelemesi",
+        "kimin yük taşıdığını sorma",
+        "tekrar inceleme"
+      ],
+      "boundary": "İnsan merkezli kontrol ve değerlendirme izi; model çalıştırmaz veya onay vermez.",
+      "handoff": "İnsan etkisi ve itiraz erişimini incele; yetkili proje yürütümü veya model önerisi yerine geçmez.",
+      "contacts": "NextHumanAI, NextEthics, NextAudit, NextResult, NextCouncil.",
+      "pinnedNextDesignNavigation": "Analiz ve Sistem",
+      "design": {
+        "title": "İnsan üzerindeki etki",
+        "layout": "compare",
+        "sample": [
+          {
+            "label": "Değişiklik",
+            "value": "Basılı formun dijital başvuruya dönüşümü"
+          },
+          {
+            "label": "Olası yük",
+            "value": "Erişimi sınırlı olanlar için ek adım"
+          },
+          {
+            "label": "Yeniden inceleme",
+            "value": "Telefonla destek seçeneğini karşılaştır"
+          }
+        ],
+        "action": "Etki kartını incele"
+      }
+    },
+    {
+      "order": 43,
+      "name": "NextCouncil",
+      "family": "ai-and-governance",
+      "functions": [
+        "Yetkili ve bağımsız itiraz",
+        "çekilme/çıkar çatışması",
+        "gerekçeli karar"
+      ],
+      "boundary": "Kurul değerlendirmesi ve yetkisi; teknik imza/approval primitive ayrı.",
+      "handoff": "Çıkar çatışması veya hak uyuşmazlığında gerekçeli insan kararı; başvuru ve bağımsız itiraz kanalları ayrı.",
+      "contacts": "NextApproval, NextEthics, NextRole, NextAgora, NextAudit.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Bağımsız itiraz dosyası",
+        "layout": "queue",
+        "sample": [
+          {
+            "label": "İtiraz konusu",
+            "value": "Atölye saatlerinin erişilebilirliği"
+          },
+          {
+            "label": "Çıkar çatışması",
+            "value": "Takvimi öneren ekip değerlendirmeye katılmaz"
+          },
+          {
+            "label": "Sonraki adım",
+            "value": "Gerekçeli insan kararı bekleniyor"
+          }
+        ],
+        "action": "İtiraz dosyasını aç"
+      }
+    },
+    {
+      "order": 44,
+      "name": "NextEthics",
+      "family": "ai-and-governance",
+      "functions": [
+        "Etik ilke ve yürürlük izi",
+        "istisna sorusu",
+        "taban korumayı zayıflatmama"
+      ],
+      "boundary": "Etik vaka ve karar bağlantısı; resmi karar yetkili insanda/kurulda.",
+      "handoff": "Belirsiz normu açık etik soruya çevir; yürürlüğe bağlanmadan özel vaka iznini aşma.",
+      "contacts": "NextCouncil, NextApproval, NextData, NextShield, NextAudit.",
+      "pinnedNextDesignNavigation": "Güvenlik ve Yönetişim",
+      "design": {
+        "title": "Etik kural ve istisnalar",
+        "layout": "record",
+        "sample": [
+          {
+            "label": "Kural",
+            "value": "Yapay zekâ karar vermez"
+          },
+          {
+            "label": "Sürüm izi",
+            "value": "Öneri taslağı ET-01"
+          },
+          {
+            "label": "İstisna sınırı",
+            "value": "Temel koruma azaltılamaz"
+          }
+        ],
+        "action": "Kural taslağını aç"
+      }
+    },
+    {
+      "order": 45,
+      "name": "NextSecurity",
+      "family": "ai-and-governance",
+      "functions": [
+        "Savunma riski kaydı",
+        "yetkili düzeltme ve tedbir",
+        "artık riski izleme"
+      ],
+      "boundary": "Güvenlik değerlendirme kaydı; gerçek üretim sisteminde işlem yetkisi vermez.",
+      "handoff": "Savunma bulgusu izinli sorumluya gider; risk kabulü güvenliğin veya kullanıcı faydasının kanıtı değildir.",
+      "contacts": "NextArchitecture, NextDevOps, NextAudit, NextLog ve ürün ekibi.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Savunma riskleri",
+        "layout": "table",
+        "sample": [
+          {
+            "label": "Risk",
+            "value": "Bakım paneli için gereğinden geniş yetki"
+          },
+          {
+            "label": "Tedbir",
+            "value": "Salt okunur izleme rolü önerisi"
+          },
+          {
+            "label": "Artık risk",
+            "value": "Rol değişikliği insan incelemesine bağlı"
+          }
+        ],
+        "action": "Tedbir taslağını incele"
+      }
+    },
+    {
+      "order": 46,
+      "name": "NextArchitecture",
+      "family": "ai-and-governance",
+      "functions": [
+        "Bağımlılık ve seçenek",
+        "uyumluluk kararı",
+        "güvenli değişim planı"
+      ],
+      "boundary": "Mimari karar/kontrat; ürün kodu ve onaylar ilgili sahiplerde.",
+      "handoff": "Çözüm ölçek veya bağımlılık sınırını aşıyorsa seçenek kaydı döner; mimari çizim çalışma izni değildir.",
+      "contacts": "NextRoadmap, NextDeveloper, NextSecurity, NextIntegration.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Mimari karar seçenekleri",
+        "layout": "compare",
+        "sample": [
+          {
+            "label": "Bağımlılık",
+            "value": "NextID kimlik doğrulama"
+          },
+          {
+            "label": "Seçenek",
+            "value": "Anlık sorgu veya izinli önbellek"
+          },
+          {
+            "label": "Geçiş kuralı",
+            "value": "Uyumluluk beklenmeden eski yol kapatılmaz"
+          }
+        ],
+        "action": "Seçenekleri karşılaştır"
+      }
+    },
+    {
+      "order": 47,
+      "name": "NextDevOps",
+      "family": "transformation-and-delivery",
+      "functions": [
+        "Ortam ve dağıtım kontrolü",
+        "sürüm geri dönüşü",
+        "işletim kanıtı"
+      ],
+      "boundary": "İşletim değişikliği izi; kod ve proje sahipliğini devralmaz.",
+      "handoff": "Geri dönüşü sürümle bağla; işletim sinyali düzelmiyorsa güvenli duruma dön, kişi etkisini NextResult’a bırak.",
+      "contacts": "NextCode, NextSetup, NextMonitor, NextConfig, NextSecurity.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Sürüm ve geri dönüş",
+        "layout": "timeline",
+        "sample": [
+          {
+            "label": "Hedef ortam",
+            "value": "Yalıtılmış test alanı"
+          },
+          {
+            "label": "Sürüm adayı",
+            "value": "0.4.2-taslak"
+          },
+          {
+            "label": "Geri dönüş",
+            "value": "0.4.1 test sürümü planı"
+          }
+        ],
+        "action": "Dağıtım planını gör"
+      }
+    },
+    {
+      "order": 48,
+      "name": "NextOpenSource",
+      "family": "transformation-and-delivery",
+      "functions": [
+        "Bileşen/lisans incelemesi",
+        "kaynak ve sürüm bağı",
+        "alternatif veya uyarlama kararı"
+      ],
+      "boundary": "Upstream araştırma/uyarlama kaydı; kararı ve ürün sürümünü tek başına sahiplenmez.",
+      "handoff": "Mevcut bileşen sürdürülebilirlik/lisans incelemesinden geçmezse uyarlama ya da yazılımsız seçeneklere dön.",
+      "contacts": "NextRoadmap, NextArchitecture, NextDeveloper, ürün ve hukuk/etik.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Bileşen ve lisans incelemesi",
+        "layout": "table",
+        "sample": [
+          {
+            "label": "Bileşen",
+            "value": "Kurgusal Belge Çekirdeği 1.2"
+          },
+          {
+            "label": "Lisans incelemesi",
+            "value": "MIT beyanı kaynak teyidi bekliyor"
+          },
+          {
+            "label": "Alternatif",
+            "value": "Bakımı süren eşdeğer bileşen aranacak"
+          }
+        ],
+        "action": "İnceleme kartını aç"
+      }
+    },
+    {
+      "order": 49,
+      "name": "NextHumanCenteredTransformationArchitect",
+      "family": "transformation-and-delivery",
+      "functions": [
+        "İnsan ihtiyacını çerçeveleme",
+        "alternatifleri kolaylaştırma",
+        "insan faydasını sorgulama"
+      ],
+      "boundary": "Uzmanlık analizi ve yöntem; bağlayıcı yetki, lisanslı mesleki statü ya da kişisel profil değil.",
+      "handoff": "Bu bir insan rolü: seçenekler ve kişi etkisini birlikte değerlendirir; otomatik imtiyaz/ayrı veri kaydı yaratmaz.",
+      "contacts": "NextVoice, NextRoadmap, NextDeveloper, NextProject, NextResult.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "İhtiyaçtan insan faydasına",
+        "layout": "steps",
+        "sample": [
+          {
+            "label": "İhtiyaç",
+            "value": "Aynı bilgiyi üç forma girmemek"
+          },
+          {
+            "label": "Alternatif",
+            "value": "Tek form veya iş akışını sadeleştirme"
+          },
+          {
+            "label": "Fayda ölçütü",
+            "value": "Başvuru başına tekrar girilen alan sayısı"
+          }
+        ],
+        "action": "Çözüm yollarını gör"
+      }
+    },
+    {
+      "order": 50,
+      "name": "NextAPI",
+      "family": "data-and-knowledge",
+      "functions": [
+        "API sözleşmesi",
+        "sentetik örnek ve hata gösterimi",
+        "servis sahibine iade"
+      ],
+      "boundary": "API dokümantasyonu ve test kataloğu; alan verisi alan modülünde.",
+      "handoff": "Sözleşme testi yanlışsa sağlayıcıya dön; örnek veriyle doğrulama gerçek iş kaydı veya açma yetkisi değil.",
+      "contacts": "NextIntegration, NextRole, ilgili API sahipleri.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "API sözleşmesi ve örnekleri",
+        "layout": "record",
+        "sample": [
+          {
+            "label": "Sözleşme taslağı",
+            "value": "GET /v1/example/units"
+          },
+          {
+            "label": "Sentetik yanıt",
+            "value": "200 · Atölye A"
+          },
+          {
+            "label": "Belgelenmiş hata",
+            "value": "503 · Servis kullanılamıyor"
+          }
+        ],
+        "action": "Sözleşmeyi incele"
+      }
+    },
+    {
+      "order": 51,
+      "name": "NextArticle",
+      "family": "evidence-impact-and-publication",
+      "functions": [
+        "Makale ve sürüm kaydı",
+        "kanıta bağlı inceleme",
+        "insan onaylı yayın"
+      ],
+      "boundary": "Makale, inceleme ve yayın sürümü; ham veri veya kurul yetkisi değil.",
+      "handoff": "Araştırma iddiası kanıta ve sürüme bağlanır; insan inceleme/yayın ayrımı yoksa taslaklaşır.",
+      "contacts": "NextAgora, NextRoadmap, NextCouncil, NextApproval, NextEvidence.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Makale ve inceleme izi",
+        "layout": "timeline",
+        "sample": [
+          {
+            "label": "Makale taslağı",
+            "value": "İş Akışlarında İnsan Denetimi"
+          },
+          {
+            "label": "Sürüm",
+            "value": "v0.2 LaTeX taslağı"
+          },
+          {
+            "label": "İnceleme",
+            "value": "Kaynak eşlemesi ve insan yayın onayı bekleniyor"
+          }
+        ],
+        "action": "Makale taslağını aç"
+      }
+    },
+    {
+      "order": 52,
+      "name": "NextSetup",
+      "family": "identity-and-control",
+      "functions": [
+        "Kurulum envanteri",
+        "pinli plan ve sağlık kontrolü",
+        "geri alma"
+      ],
+      "boundary": "Kurulum görevi ve yaşam döngüsü; kurum ayarı NextConfig, gözlem NextMonitor.",
+      "handoff": "Kurulum onayı, pin ve geri dönüş planı olmadan modül açma; yeşil durum iş yetkisi vermez.",
+      "contacts": "NextCatalog, NextConfig, NextID, NextMonitor, bağımlı ürünler.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Kurulum planı ve sağlık",
+        "layout": "steps",
+        "sample": [
+          {
+            "label": "Kurulum adayı",
+            "value": "NextCatalog önizleme paketi"
+          },
+          {
+            "label": "Sürüm kilidi",
+            "value": "0.3.0-taslak"
+          },
+          {
+            "label": "Geri alma",
+            "value": "Önceki test profiline dönüş planı"
+          }
+        ],
+        "action": "Kurulum planını incele"
+      }
+    },
+    {
+      "order": 53,
+      "name": "NextCatalog",
+      "family": "identity-and-control",
+      "functions": [
+        "Yetenek/ürün dizini",
+        "sahip ve bağımlılık",
+        "eski kaydı devreden çıkarma"
+      ],
+      "boundary": "Kurulum referansı; NextDesign menü kataloğu veya gerçek servis durumu değil.",
+      "handoff": "Bulunan ürün, yetkili kaynağa bağlanır; mükerrer tanımı menü çoğaltmadan eşleştir.",
+      "contacts": "NextSetup, NextConfig, ürün sahibi.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Yetenekler ve sahipleri",
+        "layout": "table",
+        "sample": [
+          {
+            "label": "Yetenek",
+            "value": "Belge sınıflandırma önizlemesi"
+          },
+          {
+            "label": "Sahip ve bağımlılık",
+            "value": "Dokümantasyon ekibi · NextDocs"
+          },
+          {
+            "label": "Yaşam döngüsü",
+            "value": "Eski katalog kartı emekli adayı"
+          }
+        ],
+        "action": "Yetenek kartını aç"
+      }
+    },
+    {
+      "order": 54,
+      "name": "NextEvidence",
+      "family": "evidence-impact-and-publication",
+      "functions": [
+        "Kanıt kimliği ve revizyon",
+        "bulgu/plan/referans ayrımı",
+        "kısıtlı paylaşım"
+      ],
+      "boundary": "Kanıt kaydı refs/erişim; ham kaynak gerekli olduğunda sahibinde.",
+      "handoff": "Kanıt ve planı ayır; dayanaksız iddia yeniden analize döner, ham içerik herkese açılmaz.",
+      "contacts": "NextAudit, NextResult, NextRoadmap/NextAgora, NextRole.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Kanıt türü ve revizyon",
+        "layout": "record",
+        "sample": [
+          {
+            "label": "Kanıt kimliği",
+            "value": "EV-017 · r2"
+          },
+          {
+            "label": "Tür",
+            "value": "Ölçüm planı; doğrulanmış bulgu değil"
+          },
+          {
+            "label": "Paylaşım kapsamı",
+            "value": "Proje inceleme ekibi"
+          }
+        ],
+        "action": "Kanıt kaydını incele"
+      }
+    },
+    {
+      "order": 55,
+      "name": "NextVision",
+      "family": "domain-applications",
+      "functions": [
+        "Görüntü alımı ve kalite",
+        "belirsiz bulgu çıkarımı",
+        "insan doğrulaması"
+      ],
+      "boundary": "Görsel işleme ürün ve deney kayıtları; NextView gösterim, NextResult insan etkisi.",
+      "handoff": "Görüntüden gelen bulguyu belirsizlik ve kaynağıyla işaretle; kişi üzerinde otomatik karar verme.",
+      "contacts": "NextData, NextRole, NextStorage, NextSecurity; gerektiğinde NextCollect.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Görüntüden doğrulanabilir bulgu",
+        "layout": "compare",
+        "sample": [
+          {
+            "label": "Görüntü",
+            "value": "Kurgusal depo koridoru karesi"
+          },
+          {
+            "label": "Kalite",
+            "value": "Düşük ışık · olası engel"
+          },
+          {
+            "label": "Doğrulama",
+            "value": "İnsan doğrulaması bekleniyor"
+          }
+        ],
+        "action": "Görüntü bulgusunu incele"
+      }
+    },
+    {
+      "order": 56,
+      "name": "NextTeach",
+      "family": "domain-applications",
+      "functions": [
+        "Kişiye uygun konu",
+        "örnek ve alıştırma",
+        "öğrendiğini ayrı teyit"
+      ],
+      "boundary": "Eğitim içeriği ve öğrenme yöntemi; resmi yetkinlik/başarı kaydı değil.",
+      "handoff": "Kişiye öğrenme desteği teklif et; erişilebilir yardım ve itiraz için bunu önkoşul yapma.",
+      "contacts": "Yetkili kaynak, gönüllü kullanıcı; NextAI ancak izinli yöntemle.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Kişiye uygun öğrenme",
+        "layout": "steps",
+        "sample": [
+          {
+            "label": "Konu",
+            "value": "Bir iş akışını haritalandırma"
+          },
+          {
+            "label": "Alıştırma",
+            "value": "Üç adımlı başvuruda tekrarları işaretle"
+          },
+          {
+            "label": "Öğrenme teyidi",
+            "value": "Yeni örnekte bağımsız uygulama"
+          }
+        ],
+        "action": "Alıştırmayı gör"
+      }
+    },
+    {
+      "order": 57,
+      "name": "NextCity",
+      "family": "domain-applications",
+      "functions": [
+        "Kentsel ihtiyaç yönlendirmesi",
+        "yetkili kurum kapsamı",
+        "sonucu yurttaşa bildirme"
+      ],
+      "boundary": "Alan projesinin kanonik analizi, NextRoadmap; kurumsal operasyon sahibi değildir.",
+      "handoff": "Kent alanında yetkili kurum ve rıza yoksa pilot öneride kalır; yurttaş şikâyetini rastgele yayma.",
+      "contacts": "NextAgora, NextVoice, NextRoadmap, NextProject, NextResult.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Kentsel ihtiyaç ve yetki",
+        "layout": "queue",
+        "sample": [
+          {
+            "label": "İhtiyaç",
+            "value": "Yaya yolunda okunaksız yön tabelası"
+          },
+          {
+            "label": "Kapsam",
+            "value": "Yetkili bakım birimi teyidi ve rıza bekleniyor"
+          },
+          {
+            "label": "Geri bildirim",
+            "value": "İnceleme sonucu bildirim taslağı"
+          }
+        ],
+        "action": "İhtiyaç kartını aç"
+      }
+    },
+    {
+      "order": 58,
+      "name": "NextHumanAI",
+      "family": "ai-and-governance",
+      "functions": [
+        "Yetkili yapay zekâ ajanıyla analiz ve taslak hazırlama",
+        "dayanak ve belirsizlik",
+        "makine kararı yasağı"
+      ],
+      "boundary": "AI destek raporu; NextHuman çerçevesi, karar yetkisi insanda.",
+      "handoff": "Yapay zekâ destekli insan değerlendirmesini öneri tut; NextHuman veya yetkili insan yerine imza atmaz.",
+      "contacts": "NextAI altyapısı, NextHuman, NextAudit, NextEthics.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "İnsan incelemesi için öneri",
+        "layout": "compare",
+        "sample": [
+          {
+            "label": "Öneri",
+            "value": "Başvuru formuna sade dil ekle"
+          },
+          {
+            "label": "Dayanak",
+            "value": "Kurgusal kullanım senaryosu · etki henüz ölçülmedi"
+          },
+          {
+            "label": "Karar yetkisi",
+            "value": "Yetkili insan incelemesi bekleniyor"
+          }
+        ],
+        "action": "Dayanakları gör"
+      }
+    },
+    {
+      "order": 59,
+      "name": "NextLawyer",
+      "family": "ai-and-governance",
+      "functions": [
+        "Uzman hukuk incelemesi için yönlendirme",
+        "kapsam ve insan denetimi",
+        "uygulanabilirliği teyit"
+      ],
+      "boundary": "Yasal analiz notu; resmi işlem ve profesyonel karar değildir.",
+      "handoff": "Hukuki yönlendirme insan uzmana gider; model önerisi hukuki yetki veya karar oluşturmaz.",
+      "contacts": "NextEthics, NextRoadmap, yetkili insan uzmanı.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Uzman inceleme notu",
+        "layout": "queue",
+        "sample": [
+          {
+            "label": "Konu",
+            "value": "Kurgusal belge saklama süreci"
+          },
+          {
+            "label": "Kapsam",
+            "value": "Metin inceleme taslağı; hukuki karar değil"
+          },
+          {
+            "label": "Yönlendirme",
+            "value": "Yetkili hukuk uzmanı değerlendirmesi bekleniyor"
+          }
+        ],
+        "action": "İnceleme notunu aç"
+      }
+    },
+    {
+      "order": 60,
+      "name": "NextLifeCoin",
+      "family": "evidence-impact-and-publication",
+      "functions": [
+        "Sembolik takdir ve rıza",
+        "itiraz ve görünürlük",
+        "ödeme veya yetki olmadığını işaretleme"
+      ],
+      "boundary": "Pilot kavram; asıl katkı NextContribution, makbuz NextLedger.",
+      "handoff": "Sembolik tanıma değerlendirmeye bağlı; gerçek ekonomik ödeme/transfer veya katkıyı saatle ölçme anlamı yükleme.",
+      "contacts": "NextContribution, NextLedger, NextEthics.",
+      "pinnedNextDesignNavigation": null,
+      "design": {
+        "title": "Sembolik katkı takdiri",
+        "layout": "record",
+        "sample": [
+          {
+            "label": "Katkı önerisi",
+            "value": "Erişilebilir başvuru dili önerisi"
+          },
+          {
+            "label": "Rıza ve görünürlük",
+            "value": "Kurum içinde gösterim önerisi; itiraz açık"
+          },
+          {
+            "label": "Kapsam",
+            "value": "Sembolik pilot; ödeme, transfer ve yetki yok"
+          }
+        ],
+        "action": "Takdir önerisini incele"
+      }
+    }
+  ],
+  "source": "https://github.com/human-centered-computing/nextagora/blob/22a98989fe5fcda1a94acda5d6a2d737166e08cf/NA-00000000001/rands/rand-0017/MODULES.tr.md",
+  "decisions": "https://github.com/human-centered-computing/nextagora/blob/22a98989fe5fcda1a94acda5d6a2d737166e08cf/NA-00000000001/rands/rand-0017/EVIDENCE.md",
+  "counts": {
+    "catalog": 60,
+    "menuRows": 49,
+    "offMenu": 11
+  }
+}
