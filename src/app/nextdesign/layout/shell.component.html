@@ -608,11 +608,7 @@
         [style.--nd-panel-count]="panelCount('humanAi')" [hidden]="!panelVisible('humanAi')">
         <ng-container [ngTemplateOutlet]="workspacePanelHeader" [ngTemplateOutletContext]="{id:'humanAi', heading:'nexthumanai-heading', title:'NextHumanAI'}" />
         <div class="nd-dock-body">
-          <div class="nd-dock-context">
-            <strong>{{ humanAiContextLabel() }}: <bdi>{{ humanAiWorkspace().title }}</bdi></strong>
-            <p>{{ humanAiWorkspace().hint }}</p>
-            <small>{{ humanAiPrivacyNote() }}</small>
-          </div>
+          <small class="nd-dock-privacy">{{ humanAiPrivacyNote() }}</small>
           @if (humanAiActivated()) {
             <app-ai-chat [compact]="true" (configureConnection)="showHumanAiConnectionSettings()" />
           }

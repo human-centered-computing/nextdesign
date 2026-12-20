@@ -9,12 +9,13 @@ import { IDENTITY_TEXT } from './nextid.translations';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
   template: '<div class="nextid-actions">'
-    + '<a class="nd-btn nd-btn--soft" [href]="accountUrl" target="_blank" rel="noopener noreferrer">{{ label("account") }}</a>'
+    + '@if (canOpenAccount()) {<a class="nd-btn nd-btn--soft" [href]="accountUrl" target="_blank" rel="noopener noreferrer">{{ label("account") }}</a>}'
+    + '@else {<span class="unavailable">{{ label("account") }} · {{ label("accountUnavailable") }}</span>}'
     + '@if (auth.hasPermission("nextlife.admin")) {'
     + '@if (localPreview) {<a class="nd-btn nd-btn--soft" href="/nextid/yonetim">{{ label("admin") }}</a>}'
     + '@else {<a class="nd-btn nd-btn--soft" [href]="adminUrl" target="_blank" rel="noopener noreferrer">{{ label("admin") }}</a>}'
     + '}</div>',
-  styles: ['.nextid-actions{display:flex;gap:.75rem;flex-wrap:wrap}a{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--nl-border,#dce0e6);border-radius:.5rem;text-decoration:none;color:inherit}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}']
+  styles: ['.nextid-actions{display:flex;gap:.75rem;flex-wrap:wrap}a{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--nl-border,#dce0e6);border-radius:.5rem;text-decoration:none;color:inherit}.unavailable{padding:.65rem .9rem;color:var(--nl-muted,#657080)}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}']
 })
 export class NextIdActionsComponent {
   readonly auth = inject(AuthService);
@@ -25,7 +26,12 @@ export class NextIdActionsComponent {
     new URL(this.config.auth.url, document.baseURI).origin === 'http://nextlife.localhost';
   readonly adminUrl = this.config.serviceLinks?.['nextidAdmin']
     ?? this.config.auth.url.replace(/\/+$/, '') + '/admin/' + encodeURIComponent(this.config.auth.realm) + '/console/';
-  label(key: 'account' | 'admin') {
+  canOpenAccount() {
+    return !this.localPreview || Boolean(this.auth.user()?.roles?.some(
+      role => role === 'account.view-profile' || role === 'account.manage-account'
+    ));
+  }
+  label(key: 'account' | 'admin' | 'accountUnavailable') {
     return IDENTITY_TEXT[this.i18n.legacyLanguage()][key];
   }
 }
