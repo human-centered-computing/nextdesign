@@ -542,7 +542,7 @@
 
     @if (auth.authenticated()) {
       <aside id="workspace-tools-panel" class="nd-workspace-tools-inline" data-tools-native="" aria-labelledby="workspace-tools-heading"
-        [hidden]="!panelVisible('tools')">
+        [class.nd-workspace-tools-inline--pinned]="workspaceMenuPinned()" [hidden]="!panelVisible('tools')">
         <ng-container [ngTemplateOutlet]="workspacePanelHeader" [ngTemplateOutletContext]="{id:'tools', heading:'workspace-tools-heading', title:workspaceToolsLabel()}" />
         <section class="nd-dock-body nd-tools-quick" aria-labelledby="workspace-tools-quick-heading">
           <h3 id="workspace-tools-quick-heading">{{ i18n.lang() === 'tr' ? 'Hızlı erişim' : 'Quick access' }}</h3>
@@ -559,10 +559,11 @@
             }
             @if(auth.hasPermission('nextstorage.view')){
               <button id="tools-document-viewer" type="button" class="nd-dock-action" aria-controls="document-viewer-inline"
-                [attr.aria-expanded]="documentViewerOpen()" (click)="openDocumentViewer()">
+                [attr.aria-expanded]="documentViewerOpen()" (click)="openDocumentViewer()"
+                (dragover)="allowDocumentDrop($event)" (drop)="dropDocumentToViewer($event)">
                 <span class="nd-tools-link-mark" aria-hidden="true">↗</span>
                 <span><strong>{{ i18n.lang() === 'tr' ? 'Belgeyi görüntüle' : 'View document' }}</strong>
-                  <small>{{ i18n.lang() === 'tr' ? 'NextStorage’da belge ara ve burada aç.' : 'Find and preview a NextStorage document here.' }}</small></span>
+                  <small>{{ i18n.lang() === 'tr' ? 'NextStorage’da belge ara veya buraya bırak.' : 'Find or drop a NextStorage document here.' }}</small></span>
               </button>
             }
             @if(canOpenSigningQueue()){
@@ -581,7 +582,8 @@
           <div [hidden]="documentViewerOpen() || signingQueueOpen()"><nd-approval-tools-inline/></div>
         }
         @if(auth.hasPermission('nextstorage.view') && documentViewerOpen()){
-          <nd-document-viewer-inline [canSign]="canRequestSignature()" (closed)="closeDocumentViewer()"/>
+          <nd-document-viewer-inline [canSign]="canRequestSignature()" [droppedDocument]="documentViewerDrop()"
+            (dragover)="allowDocumentDrop($event)" (drop)="dropDocumentToViewer($event)" (closed)="closeDocumentViewer()"/>
         }
       </aside>
     }

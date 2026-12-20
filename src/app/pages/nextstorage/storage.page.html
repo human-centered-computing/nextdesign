@@ -31,7 +31,7 @@
     @if(!error()&&!loading()){
       <div class="files">
         @for(row of files();track rowKey(row)){
-          <article [draggable]="canSign(row)" (dragstart)="dragForSignature($event,row)"><div><strong>{{row.name}}</strong><small>{{row.mediaType}} · {{(row.size/1024).toFixed(1)}} KiB @if(row.createdAt){ · {{row.createdAt|date:'short'}}}</small>
+          <article [ndDocumentDrag]="documentReference(row)"><div><strong>{{row.name}}</strong><small>{{row.mediaType}} · {{(row.size/1024).toFixed(1)}} KiB @if(row.createdAt){ · {{row.createdAt|date:'short'}}}</small>
           @if(row.purpose==='reference_material'){<small>{{copy().reference}}</small>}@else if(row.purpose==='response_attachment'){<small>{{copy().response}}</small>}</div>
           <span class="badge" [class.ready]="row.state==='ready'">{{status(row.state)}}</span>
           <button type="button" [disabled]="row.state!=='ready'||busy()" (click)="download(row)">{{copy().download}}</button>

@@ -1,9 +1,12 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map, distinctUntilChanged } from 'rxjs';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AuthService } from '@platform/core/auth/auth.service';
+import { DocumentPicker, StoredDocumentChoice } from '../../nextdesign/documents/document-picker.component';
+import { isStoredDocumentRef } from '../../nextdesign/documents/document-reference-drag';
 import { ApprovalDraft, ApprovalDraftService } from './approval-draft.service';
 
 type SigningQueue={total:number;items:Request[]};
@@ -13,7 +16,7 @@ type AssigneeChoice = {username:string;displayName:string};
 type Preparation = {id:string;requestId:string;digest:string;expiresAt:string;state:'PREPARED'};
 type Request = {id:string;title:string;mode:'SERIAL'|'PARALLEL';digest:string;status:string;steps:Step[]};
 @Component({
-  selector:'nd-nextapproval', standalone:true, imports:[RouterLink], changeDetection:ChangeDetectionStrategy.OnPush,
+  selector:'nd-nextapproval', standalone:true, imports:[RouterLink,DatePipe,DocumentPicker], changeDetection:ChangeDetectionStrategy.OnPush,
   template:`
   <main>
     @if(!toolsDraft()&&!queueOnly()){<header><p>NEXTLIFE / ONAY</p><h1>NextApprove</h1><p>PDF sürümüne bağlı sıralı ve paralel onay.</p>
@@ -116,7 +119,7 @@ type Request = {id:string;title:string;mode:'SERIAL'|'PARALLEL';digest:string;st
         }
         <form (submit)="create($event)">
           <label>Belge adı <input name="title" required maxlength="140" [value]="draftTitle()" (input)="editDraftTitle($event)"></label>
-          @if(toolsDraft()){<p class="drop-hint">PDF’yi veya NextStorage’daki bir PDF satırını buraya bırakabilirsin.</p>}
+          @if(storageAvailable()){<p class="drop-hint">Bilgisayarından veya NextStorage’dan bir PDF’yi bu forma bırakabilirsin.</p>}
           <fieldset>
             <legend>Belge kaynağı</legend>
             <label><select aria-label="Belge kaynağı" [value]="documentSource()" (change)="changeDocumentSource($event)">
@@ -124,28 +127,19 @@ type Request = {id:string;title:string;mode:'SERIAL'|'PARALLEL';digest:string;st
               <option value="storage">NextStorage’dan PDF seç</option>
             </select></label>
             @if (documentSource()==='upload') {
-              @if(pickedFile()){<p>Seçilen PDF: {{pickedFile()?.name}}</p>}
               <label>PDF <input #pdfInput name="pdf" type="file" accept=".pdf,application/pdf" [required]="!pickedFile()" (change)="pickDraftFile($event)"></label>
             } @else {
-              <label>Belge ara
-                <input type="search" maxlength="150" [value]="storageQuery()" placeholder="NextStorage’da belge adı"
-                  (input)="editStorageQuery($event)" (keydown.enter)="$event.preventDefault(); searchStoredPdfs()">
-              </label>
-              <button type="button" (click)="searchStoredPdfs()">Ara</button>
-              @if (loadingStoredPdfs()) { <p role="status">NextStorage belgeleri aranıyor…</p> }
-              @if (storagePickerError()) { <p class="notice" role="alert">{{storagePickerError()}}</p>
-                <button type="button" (click)="loadStoredPdfs()">Yeniden dene</button>
-              } @else if (storedPdfs().length) {
-                <label>NextStorage belgesi <select required name="storedPdf" [value]="selectedDocument()" (change)="selectDocument($event)">
-                  <option value="">PDF seç</option>
-                  @for (file of storedPdfs(); track file.objectId+':'+file.version) {
-                    <option [value]="file.objectId+':'+file.version" [selected]="selectedDocument()===file.objectId+':'+file.version">{{file.name}} · {{(file.size/1024).toFixed(1)}} KiB</option>
-                  }
-                </select></label>
-              } @else if (!loadingStoredPdfs()) {
-                <p>{{storageQuery().trim() ? 'Bu ada uyan PDF bulunamadı.' : 'NextStorage’da seçilebilecek PDF yok.'}} En fazla 5 MB olan, taraması tamamlanmış PDF’ler gösterilir.</p>
-              }
-              @if(storageResultsTruncated()){<p>İlk 50 eşleşme gösteriliyor. Belge adını yazarak aramayı daralt.</p>}
+              <nd-document-picker [fieldId]="toolsDraft() ? 'approval-tools-pdf-query' : 'approval-pdf-query'"
+                scope="signature" [initialOpen]="!selectedDocument() && !loadingStoredPdfs()" (selected)="chooseStoredPdf($event)"/>
+              @if (loadingStoredPdfs()) { <p role="status">Belge sürümü doğrulanıyor…</p> }
+              @if (storagePickerError()) { <p class="notice" role="alert">{{storagePickerError()}}</p> }
+            }
+            @if(selectedFileSummary();as file){
+              <ul class="picked-documents" aria-label="Seçilen belge" aria-live="polite" role="list">
+                <li><div><strong>{{file.name}}</strong>
+                  <small>{{file.mediaType}} · {{(file.size/1024).toFixed(1)}} KiB @if(file.createdAt){ · {{file.createdAt | date:'short'}}}</small>
+                </div><span>{{file.source}}</span></li>
+              </ul>
             }
           </fieldset>
           <label>Akış <select name="mode"><option value="SERIAL">Sıralı</option><option value="PARALLEL">Paralel</option></select></label>
@@ -262,6 +256,12 @@ type Request = {id:string;title:string;mode:'SERIAL'|'PARALLEL';digest:string;st
     .queue-large-page{min-height:0;overflow:auto;background:#303030;display:grid;place-items:center}.queue-large-page img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}.queue-large-page.fit-width{display:block}.queue-large-page.fit-width img{height:auto;object-fit:initial}.queue-full-preview .queue-pdf-toolbar{justify-content:space-between;gap:.5rem;flex-wrap:wrap}
     .action-link{padding:.5rem .65rem;border:1px solid currentColor;border-radius:.45rem;text-decoration:none;color:inherit}.action-link:hover{text-decoration:underline}
     .queue-header,.queue-actions,nav{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.queue-header{justify-content:space-between}.queue-detail iframe{width:100%;height:clamp(300px,60vh,720px);border:1px solid var(--nd-border);border-radius:.5rem}.focused-request{border-color:var(--nd-primary,currentColor)}
+    .picked-documents{padding:0;margin:.15rem 0 0;list-style:none}
+    .picked-documents li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;
+      padding:.7rem .9rem;border:1px solid var(--nd-border,currentColor);border-radius:.65rem;background:var(--nd-surface,Canvas)}
+    .picked-documents li div{display:grid;gap:.2rem;min-width:0;overflow-wrap:anywhere}
+    .picked-documents small,.picked-documents span{color:var(--nd-text-muted,currentColor);font-size:.8rem}
+    .picked-documents span{padding:.25rem .55rem;border:1px solid var(--nd-border,currentColor);border-radius:2rem}
     .drop-hint{padding:.7rem;border:1px dashed currentColor;border-radius:.55rem}
     .notice{padding:.65rem;border-left:3px solid #a66b24}.success{padding:.65rem;border-left:3px solid #25835e;background:color-mix(in srgb,#25835e 13%,transparent)}.notice,code{overflow-wrap:anywhere}
   `]
@@ -309,10 +309,7 @@ export class NextApprovalPage {
   readonly submitting=signal(false);
   private titleEdited=false;
   private expectedSelection='';
-  private storageSearchTimer?:ReturnType<typeof setTimeout>;
   private storageSearchAbort?:AbortController;
-  readonly storageQuery=signal('');
-  readonly storageResultsTruncated=signal(false);
   readonly subject=signal('');
   readonly records=signal<Request[]>([]);
   readonly error=signal('');
@@ -328,6 +325,15 @@ export class NextApprovalPage {
   readonly documentSource=signal<'upload'|'storage'>('upload');
   readonly storedPdfs=signal<StoredPdf[]>([]);
   readonly selectedDocument=signal('');
+  readonly selectedFileSummary=computed(()=>{
+    if(this.documentSource()==='upload'){
+      const file=this.pickedFile();
+      return file?{name:file.name,mediaType:'application/pdf',size:file.size,createdAt:null,source:'Bilgisayardan'}:null;
+    }
+    const key=this.selectedDocument();
+    const file=this.storedPdfs().find(row=>row.objectId+':'+row.version===key);
+    return file?{...file,source:'NextStorage'}:null;
+  });
   readonly loadingStoredPdfs=signal(false);
   readonly storagePickerError=signal('');
   private pickerGeneration=0;
@@ -357,7 +363,7 @@ export class NextApprovalPage {
         if(toolsDraft){if(!this.submitting())this.applyDraft(toolsDraft);return;}
         if(mode==='storage'||(object&&version)){
           this.documentSource.set('storage');
-          void this.loadStoredPdfs(object&&version?object+':'+version:'');
+          if(object&&version)void this.loadStoredPdfs(object+':'+version);
         }else if(mode==='upload'){
           this.pickerGeneration++;this.loadingStoredPdfs.set(false);
           this.selectedDocument.set('');
@@ -526,61 +532,51 @@ export class NextApprovalPage {
   }}
   changeDocumentSource(e:Event){
     const mode=(e.target as HTMLSelectElement).value==='storage'?'storage':'upload';
-    this.stopStorageSearch();this.storageQuery.set('');this.storageResultsTruncated.set(false);
+    this.stopStorageSearch();
     this.pickerGeneration++;this.loadingStoredPdfs.set(false);
     this.selectedDocument.set('');this.pickedFile.set(null);this.expectedSelection='';
     this.documentSource.set(mode);
-    if(mode==='storage')void this.loadStoredPdfs();
   }
   editDraftTitle(e:Event){this.titleEdited=true;this.draftTitle.set((e.target as HTMLInputElement).value);}
-  private titleFrom(name:string){if(this.toolsDraft()&&!this.titleEdited)this.draftTitle.set(name.replace(/\.pdf$/i,'').slice(0,140));}
+  private titleFrom(name:string){if(!this.titleEdited)this.draftTitle.set(name.replace(/\.pdf$/i,'').slice(0,140));}
   pickDraftFile(event:Event){
     const file=(event.target as HTMLInputElement).files?.[0]??null;
     this.pickedFile.set(file);
     if(file)this.titleFrom(file.name);
   }
-  allowDraftDrop(event:DragEvent){if(this.toolsDraft()&&!this.busy())this.drafts.allowDrop(event);}
-  dropDraft(event:DragEvent){if(this.toolsDraft()&&!this.busy()){const draft=this.drafts.readDrop(event);if(draft)this.applyDraft(draft);}}
+  allowDraftDrop(event:DragEvent){this.drafts.allowDrop(event);}
+  dropDraft(event:DragEvent){
+    const draft=this.drafts.readDrop(event);
+    if(draft&&this.storageAvailable()&&!this.busy()&&!this.submitting())this.applyDraft(draft);
+  }
   private applyDraft(draft:ApprovalDraft){
-    this.stopStorageSearch();this.storageQuery.set('');this.storageResultsTruncated.set(false);
+    if(draft.source==='upload'&&draft.invalidDrop){
+      this.error.set('NextStorage’dan geçerli bir PDF veya bilgisayarından en fazla 5 MB olan tek bir PDF bırak.');return;
+    }
+    this.stopStorageSearch();
     const input=this.nativePdfInput()?.nativeElement;if(input)input.value='';
     this.pickerGeneration++;this.loadingStoredPdfs.set(false);this.selectedDocument.set('');
     this.pickedFile.set(null);this.expectedSelection='';this.error.set('');this.feedback.set('');
     this.documentSource.set(draft.source);
     if(draft.source==='upload'){
-      if(draft.invalidDrop){this.error.set('En fazla 5 MB olan tek bir PDF bırak.');return;}
       if(draft.file){this.pickedFile.set(draft.file);this.titleFrom(draft.file.name);}
     }else{
       this.expectedSelection=draft.objectId&&draft.version?draft.objectId+':'+draft.version:'';
       void this.loadStoredPdfs();
     }
   }
-  selectDocument(e:Event){
-    const id=(e.target as HTMLSelectElement).value;
-    this.selectedDocument.set(id);
-    const file=this.storedPdfs().find(x=>x.objectId+':'+x.version===id);
-    if(file)this.titleFrom(file.name);
+  chooseStoredPdf(file:StoredDocumentChoice){
+    if(this.documentSource()==='storage'&&!this.submitting()&&isStoredDocumentRef(file)){
+      void this.loadStoredPdfs(file.objectId+':'+file.version);
+    }
   }
-  private stopStorageSearch(){
-    clearTimeout(this.storageSearchTimer);this.storageSearchAbort?.abort();
-  }
-  editStorageQuery(event:Event){
-    this.storageQuery.set((event.target as HTMLInputElement).value);
-    this.stopStorageSearch();this.pickerGeneration++;
-    this.expectedSelection='';this.selectedDocument.set('');this.storedPdfs.set([]);
-    this.storageResultsTruncated.set(false);this.storagePickerError.set('');this.loadingStoredPdfs.set(true);
-    this.storageSearchTimer=setTimeout(()=>void this.loadStoredPdfs(''),220);
-  }
-  searchStoredPdfs(){
-    this.expectedSelection='';
-    void this.loadStoredPdfs('');
-  }
+  private stopStorageSearch(){this.storageSearchAbort?.abort();}
   async loadStoredPdfs(preselect=this.expectedSelection){
+    if(!preselect)return;
     this.stopStorageSearch();
     const abort=this.storageSearchAbort=new AbortController();
     const generation=++this.pickerGeneration;
     this.loadingStoredPdfs.set(true);this.storagePickerError.set('');this.storedPdfs.set([]);this.selectedDocument.set('');
-    this.storageResultsTruncated.set(false);
     const current=()=>!abort.signal.aborted&&!this.queueDestroyed&&generation===this.pickerGeneration&&this.documentSource()==='storage';
     const eligiblePdf=(x:StoredPdf)=>x.state==='ready'&&x.mediaType==='application/pdf'&&x.size>=5&&x.size<=5_000_000&&!!x.objectId&&!!x.version;
     try{
@@ -597,29 +593,26 @@ export class NextApprovalPage {
         if(!response.ok||!response.headers.get('content-type')?.includes('application/json')||this.auth.user()?.id!==identity)throw new Error();
         return response.json();
       };
-      const search=encodeURIComponent(this.storageQuery().trim());
-      const {items,truncated}=await request('search?scope=signature&q='+search) as {items:StoredPdf[];truncated:boolean};
-      const files=items.filter(eligiblePdf);
-      if(!current())return;
-      let matched=preselect?files.find(x=>x.objectId+':'+x.version===preselect):undefined;
-      if(preselect&&!matched&&/^[a-f0-9-]{36}:[a-f0-9-]{36}$/.test(preselect)){
-        const [objectId,version]=preselect.split(':');
-        try{
-          const row=await request('objects/'+objectId+'/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version})}) as StoredPdf;
-          if(eligiblePdf(row)&&row.objectId===objectId&&row.version===version){matched=row;files.unshift(row);}
-        }catch{/* A missing or unauthorized version cannot be selected. */}
+      {
+        const [objectId,version,...extra]=preselect.split(':');
+        let file:StoredPdf|undefined;
+        if(!extra.length&&isStoredDocumentRef({objectId,version})){
+          try{
+            const row=await request('objects/'+objectId+'/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version})}) as StoredPdf;
+            if(eligiblePdf(row)&&row.objectId===objectId&&row.version===version)file=row;
+          }catch{/* The current user cannot select this exact version. */}
+        }
+        if(!current())return;
+        if(file){this.storedPdfs.set([file]);this.selectedDocument.set(preselect);this.titleFrom(file.name);}
+        else{this.storagePickerError.set('Bu PDF sürümü seçilemiyor. NextStorage’dan uygun bir PDF seç.');this.expectedSelection='';}
+        return;
       }
-      if(!current())return;
-      this.storedPdfs.set(files);this.storageResultsTruncated.set(Boolean(truncated));
-      if(matched){this.selectedDocument.set(preselect);this.titleFrom(matched.name);}
-      else if(preselect){this.storagePickerError.set('Bu PDF sürümü artık seçilemiyor. NextStorage’dan başka bir dosya seç.');this.expectedSelection='';}
     }catch{if(current())this.storagePickerError.set('NextStorage belgeleri şu anda alınamadı.');}
     finally{if(current())this.loadingStoredPdfs.set(false);}
   }
   async create(e:SubmitEvent){
     e.preventDefault(); const form=e.currentTarget as HTMLFormElement;
     const body=new FormData(form);
-    body.delete('storedPdf');
     if(this.documentSource()==='storage'){
       const selected=this.storedPdfs().find(x=>x.objectId+':'+x.version===this.selectedDocument());
       if(!selected){this.error.set('NextStorage’dan bir PDF seç.');return;}

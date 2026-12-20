@@ -22,6 +22,14 @@ NextDesign uses four layers:
 - **Components**: reusable interaction building blocks described in [COMPONENTS.md](COMPONENTS.md).
 - **Patterns**: task-level compositions such as authentication, forms, search, feedback, approval and result presentation.
 
+## Learn once, use across modules
+
+For a workflow that already exists, reuse the shared component or pattern before building a module-specific variant. The same intent should have the same label, placement, input behavior, keyboard alternative, and outcome. A module can set its own eligibility rules, but must not silently change the meaning of the action.
+
+When something genuinely new is needed, define it as a shared pattern first, document the decision, and verify it in the modules that adopt it. Layout can adapt to screen size and context without changing how the task works.
+
+The [document transfer pattern](docs/DOCUMENT-TRANSFER.tr.md) applies this rule to search, preview and drag-and-drop in NextStorage, Tools and NextApprove.
+
 ## Required design states
 
 Interactive components must define, where applicable:

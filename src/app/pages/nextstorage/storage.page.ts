@@ -4,12 +4,14 @@ import { DatePipe } from '@angular/common';
 import { AuthService } from '@platform/core/auth/auth.service';
 import { I18nService } from '../../nextdesign/services/i18n.service';
 import { STORAGE_COPY } from './storage.copy';
+import { StoredDocumentRef } from '../../nextdesign/documents/document-reference-drag';
+import { DocumentReferenceDrag } from '../../nextdesign/documents/document-reference-drag.directive';
 import { ApprovalDraftService } from '../nextapproval/approval-draft.service';
 
 interface FileRow {objectId?:string;version?:string;id?:string;name:string;state:string;mediaType:string;size:number;createdAt?:number;purpose?:string}
 interface Resource {id:string;revision:string;title:string;canUpload:boolean;purpose:string}
 interface Metrics {checkedAt:string;counts:Record<string,number>;api:string;capacity:string;backup:string;restore:string;availability:string}
-@Component({selector:'nd-storage-page',standalone:true,imports:[DatePipe],templateUrl:'./storage.page.html',styleUrl:'./storage.page.scss'})
+@Component({selector:'nd-storage-page',standalone:true,imports:[DatePipe,DocumentReferenceDrag],templateUrl:'./storage.page.html',styleUrl:'./storage.page.scss'})
 export class StoragePageComponent {
   private readonly auth=inject(AuthService);
   private readonly route=inject(ActivatedRoute);
@@ -21,8 +23,9 @@ export class StoragePageComponent {
   signFile(row:FileRow){
     if(this.canSign(row)&&row.objectId&&row.version)this.approvalDraft.openForPdfVersion(row.objectId,row.version);
   }
-  dragForSignature(event:DragEvent,row:FileRow){
-    if(this.canSign(row)&&row.objectId&&row.version)this.approvalDraft.drag(event,row.objectId,row.version);
+  documentReference(row:FileRow):StoredDocumentRef|null{
+    return this.mode==='nextstorage'&&row.state==='ready'&&row.objectId&&row.version
+      ?{objectId:row.objectId,version:row.version}:null;
   }
   readonly i18n=inject(I18nService);
   readonly copy=computed(()=>STORAGE_COPY[this.i18n.legacyLanguage()]);

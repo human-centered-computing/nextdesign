@@ -1,3 +1,4 @@
+import { allowDocumentDrop, readDocumentDrop, StoredDocumentRef } from '../documents/document-reference-drag';
 import { NextApprovalPage } from '../../pages/nextapproval/nextapproval.page';
 import { DocumentViewerInline } from '../../pages/nextstorage/document-viewer-inline.component';
 import { ApprovalToolsInline } from '../../pages/nextapproval/approval-tools-inline.component';
@@ -216,11 +217,22 @@ export class ShellComponent {
   readonly documentViewerOpen=signal(false);
   readonly signingQueueOpen=signal(false);
 
-  openDocumentViewer():void{this.signingQueueOpen.set(false);this.documentViewerOpen.set(true);}
+  readonly documentViewerDrop=signal<StoredDocumentRef|null>(null);
+  readonly allowDocumentDrop=allowDocumentDrop;
+  openDocumentViewer(ref:StoredDocumentRef|null=null):void{
+    this.documentViewerDrop.set(ref);
+    this.signingQueueOpen.set(false);this.documentViewerOpen.set(true);
+  }
+  dropDocumentToViewer(event:DragEvent):void{
+    if(!this.auth.hasPermission('nextstorage.view'))return;
+    const ref=readDocumentDrop(event);
+    if(ref)this.openDocumentViewer(ref);
+  }
   openSigningQueue():void{this.documentViewerOpen.set(false);this.signingQueueOpen.set(true);}
   showApprovalDetails():void{this.signingQueueOpen.set(false);this.toolsOpen.set(false);}
   closeDocumentViewer():void{
     this.documentViewerOpen.set(false);
+    this.documentViewerDrop.set(null);
     (this.hostRef.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#tools-document-viewer')?.focus();
   }
   private toolsTrigger: HTMLElement | null = null;

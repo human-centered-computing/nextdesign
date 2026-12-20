@@ -6,3 +6,5 @@
 - NextStorage’daki taraması tamamlanmış PDF’yi seçmek, sürüklemek veya satırdaki İmzaya gönder düğmesini kullanmak aynı dosya sürümünü referans alır. Bilgisayardaki tek bir PDF (en fazla 5 MB) seçilebilir veya bırakılabilir. Form açma ve dosya bırakma istek göndermez.
 - Belge sürümü, atanan kişiler ve sıra kontrol edildikten sonra imza isteği NextApprove servisine gönderilir. İsteğin kaydı ve kart imzası ayrı adımlardır.
 - Başka bir modül, imzalanacak kesin sürümü önce NextStorage’da PDF olarak yayımlar. Sonra `ApprovalDraftService.openForPdfVersion(objectId, version)` ile aynı formu açabilir. NextApprove sunucusu dosyanın erişimini ve sürümünü yeniden doğrular. Her süreç ekranı ayrıca bu bağlantıyı uygulamalıdır; tasarım ekranları kendiliğinden imzaya bağlanmaz.
+
+Bkz. [Ortak belge aktarımı standardı](DOCUMENT-TRANSFER.tr.md).
