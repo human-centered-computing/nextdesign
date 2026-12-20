@@ -9,6 +9,7 @@ import { FormsModule } from '@angular/forms';
 import { ModuleCatalogService } from '../../nextdesign/services/module-catalog.service';
 import { I18nService } from '../../nextdesign/services/i18n.service';
 import { AuthSessionService } from '../../nextdesign/services/auth-session.service';
+import { NextIdActionsComponent } from '@platform/features/nextid/nextid-actions.component';
 import { NextLifePortalApiService } from '../../nextdesign/services/nextlife-portal-api.service';
 import { AuthService } from '@platform/core/auth/auth.service';
 import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.service';
@@ -34,7 +35,7 @@ const WORKSPACE_ENTRY_POINTS = [
 @Component({
   selector: 'nd-home-page',
   standalone: true,
-  imports: [RouterLink, FormsModule, TranslatePipe, NgTemplateOutlet],
+  imports: [NextIdActionsComponent, RouterLink, FormsModule, TranslatePipe, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="workspace-home" [attr.data-home-layout]="design.workspaceLayout()">
@@ -69,6 +70,9 @@ const WORKSPACE_ENTRY_POINTS = [
           }
         </p>
         <div class="home-hero__actions">
+          @if (localIdentityLinks && auth.authenticated()) {
+            <nl-nextid-actions [showManagement]="false" />
+          }
           <a class="nd-btn nd-btn--primary" href="/home#workspace-tools" (click)="activeTab.set('modules')">
             {{ workspaceCopy()[2] }}
           </a>
@@ -421,6 +425,7 @@ export class HomePageComponent {
   readonly operationCopy = computed(() => WORKSPACE_OPERATION_COPY[this.i18n.lang()]);
   readonly authorizedRoutes = computed(() => new Set(this.catalog.navModules().map(module => module.route)));
   readonly entryCopy = computed(() => WORKSPACE_ENTRY_COPY[this.i18n.lang()]);
+  readonly localIdentityLinks = window.location.hostname === 'nextlife.localhost';
   readonly workspaceEntryPoints = computed(() => this.auth.authenticated()
     ? WORKSPACE_ENTRY_POINTS.filter(entry => this.authorizedRoutes().has(entry.route))
     : []);

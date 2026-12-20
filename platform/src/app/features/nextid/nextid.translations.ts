@@ -9,7 +9,7 @@ export const IDENTITY_TEXT = {
     "roleDirectory": "Browse access in NextRole",
     "accountUnavailable": "Unavailable",
     "localAccountUnavailable": "Your local NextID account does not have access to the account console. You can view directory access in NextRole.",
-    "localNote": "Account settings open in NextID in a new tab. The local management interface stays in NextID.",
+    "localNote": "Account settings open in NextID in a new tab. The management button opens the local NextID administrator interface.",
     "note": "Account security and advanced administration open in the identity service in a new tab."
   },
   "tr": {
@@ -22,7 +22,7 @@ export const IDENTITY_TEXT = {
     "roleDirectory": "NextRole’da erişimleri görüntüle",
     "accountUnavailable": "Kullanılamıyor",
     "localAccountUnavailable": "Yerel hesabınıza NextID hesap konsolu yetkisi tanımlı değil. Dizin erişimlerini NextRole’da görüntüleyebilirsiniz.",
-    "localNote": "Hesap ayarları NextID’de yeni sekmede açılır. Yerel yönetim arayüzü NextID içinde açılır.",
+    "localNote": "Hesap ayarları NextID’de yeni sekmede açılır. Yönetim düğmesi yerel NextID Admin arayüzünü açar.",
     "note": "Hesap g\u00fcvenli\u011fi ve geli\u015fmi\u015f y\u00f6netim i\u015flemleri kimlik servisinde yeni sekmede a\u00e7\u0131l\u0131r."
   },
   "de": {
@@ -35,7 +35,7 @@ export const IDENTITY_TEXT = {
     "roleDirectory": "Zugriffe in NextRole anzeigen",
     "accountUnavailable": "Nicht verfügbar",
     "localAccountUnavailable": "Ihr lokales NextID-Konto hat keinen Zugriff auf die Kontoverwaltung. Verzeichniszugriffe finden Sie in NextRole.",
-    "localNote": "Die Kontoeinstellungen öffnen sich in NextID in einem neuen Tab. Die lokale Verwaltungsoberfläche bleibt in NextID.",
+    "localNote": "Die Kontoeinstellungen öffnen sich in NextID in einem neuen Tab. Die Verwaltungsschaltfläche öffnet die lokale NextID-Admin-Oberfläche.",
     "note": "Kontosicherheit und erweiterte Verwaltung werden im Identit\u00e4tsdienst in einem neuen Tab ge\u00f6ffnet."
   },
   "ar": {
@@ -48,7 +48,7 @@ export const IDENTITY_TEXT = {
     "roleDirectory": "عرض صلاحيات الوصول في NextRole",
     "accountUnavailable": "غير متاح",
     "localAccountUnavailable": "لا يملك حساب NextID المحلي صلاحية الوصول إلى لوحة الحساب. يمكنك عرض صلاحيات الدليل في NextRole.",
-    "localNote": "تفتح إعدادات الحساب في NextID في علامة تبويب جديدة. تظل واجهة الإدارة المحلية داخل NextID.",
+    "localNote": "تفتح إعدادات الحساب في NextID في علامة تبويب جديدة. يفتح زر الإدارة واجهة NextID الإدارية المحلية.",
     "note": "\u062a\u0641\u062a\u062d \u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u062d\u0633\u0627\u0628 \u0641\u064a \u062e\u062f\u0645\u0629 \u0627\u0644\u0647\u0648\u064a\u0629 \u0628\u0639\u0644\u0627\u0645\u0629 \u062a\u0628\u0648\u064a\u0628 \u062c\u062f\u064a\u062f\u0629."
   }
 };
