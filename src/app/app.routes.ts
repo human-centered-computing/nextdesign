@@ -28,6 +28,7 @@ const applicationRoutes: Routes = moduleRoutes.filter(route => route.path !== 'n
     ? { ...route, loadComponent: () => import('./pages/nextroadmap/nextroadmap.page').then(m => m.NextRoadmapPageComponent) }
     : route.path === 'nextsupport' ? { ...route, loadComponent: () => import('./pages/nextsupport/nextsupport.page').then(m => m.SupportPageComponent) }
     : route.path === 'nextmonitor' ? { ...route, loadComponent: () => import('./pages/nextmonitor/monitor.page').then(m => m.NextMonitorPage) }
+    : route.path === 'nextapproval' ? { ...route, loadComponent: () => import('./pages/nextapproval/nextapproval.page').then(m => m.NextApprovalPage) }
     : ['nextstorage','nextvote'].includes(route.path ?? '') ? { ...route, loadComponent: () => import('./pages/nextstorage/storage.page').then(m => m.StoragePageComponent) }
     : route.path === 'nextdeveloper' && localDeveloperWorkspace
       ? { ...route, loadComponent: () => import('./pages/nextdeveloper/nextdeveloper-workspace.page').then(m => m.NextDeveloperWorkspacePage) }

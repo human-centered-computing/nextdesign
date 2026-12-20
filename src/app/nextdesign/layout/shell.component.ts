@@ -1,3 +1,8 @@
+import { allowDocumentDrop, readDocumentDrop, StoredDocumentRef } from '../documents/document-reference-drag';
+import { NextApprovalPage } from '../../pages/nextapproval/nextapproval.page';
+import { DocumentViewerInline } from '../../pages/nextstorage/document-viewer-inline.component';
+import { ApprovalToolsInline } from '../../pages/nextapproval/approval-tools-inline.component';
+import { ApprovalDraftService } from '../../pages/nextapproval/approval-draft.service';
 import { isModuleMenuPinned, saveModuleMenuPin } from '../services/workspace-menu-pin';
 import { workspaceSloganTitle } from './workspace-slogans';
 import { workspaceUsageGuide } from './workspace-usage-guide';
@@ -21,7 +26,7 @@ import { BrandWordmarkComponent } from '@platform/shared/ui/brand/brand-wordmark
 import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.service';
 import { NotificationDrawerComponent } from '@platform/features/nextnotify/notification-drawer.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inject, Injector, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inject, Injector, signal, untracked, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs/operators';
@@ -47,6 +52,12 @@ const WORKSPACE_SIZE_COPY:Record<string,readonly [string,string,string]>={
 };
 type WorkspaceSection = { path: string; fragment?: string; permission: string; tr: string; en: string };
 const WORKSPACE_SECTIONS: Readonly<Record<string, readonly WorkspaceSection[]>> = {
+  nextapproval: [
+    {path:'nextapproval',fragment:'approval-create',permission:'nextapproval.view',tr:'Yeni onay isteği',en:'New approval request'},
+    {path:'nextapproval',fragment:'approval-records',permission:'nextapproval.view',tr:'Onay kayıtları',en:'Approval records'},
+    {path:'nextapproval',fragment:'approval-signing-setup',permission:'nextapproval.view',tr:'Kart tanımlama',en:'Card setup'},
+    {path:'nextapproval',fragment:'approval-institution-seal',permission:'nextorg.update',tr:'Kurum mührü',en:'Institution seal'},
+  ],
   nextdesign: [
     { path: 'nextdesign', fragment: 'preview-title', permission: 'nextdesign.view', tr: 'Yerleşim ve önizleme', en: 'Layout and preview' },
     { path: 'nextdesign', fragment: 'design-assistant-title', permission: 'nextdesign.view', tr: 'Tasarım asistanı', en: 'Design assistant' },
@@ -90,13 +101,19 @@ const WORKSPACE_SECTIONS: Readonly<Record<string, readonly WorkspaceSection[]>> 
     MatTooltipModule,
     BrandWordmarkComponent,
     AiChatComponent,
-    WorkspaceDetailToggle
+    WorkspaceDetailToggle,
+    ApprovalToolsInline,
+    DocumentViewerInline,
+    NextApprovalPage
   ],
   templateUrl: './shell.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './shell.component.scss'
 })
 export class ShellComponent {
+  readonly approvalDraft=inject(ApprovalDraftService);
+  readonly canRequestSignature=computed(()=>this.auth.hasPermission('nextapproval.view')&&this.auth.hasPermission('nextapproval.create'));
+  readonly canOpenSigningQueue=computed(()=>this.auth.hasPermission('nextapproval.view')&&this.auth.hasPermission('nextapproval.update'));
   readonly notify=inject(NextNotifyService);
   readonly theme = inject(ThemeService);
   readonly i18n = inject(I18nService);
@@ -197,6 +214,27 @@ export class ShellComponent {
     ja: 'ツール', 'zh-CN': '工具', fr: 'Outils', ru: 'Инструменты'
   })[this.i18n.lang()] ?? 'Tools');
   readonly toolsOpen = signal(false);
+  readonly documentViewerOpen=signal(false);
+  readonly signingQueueOpen=signal(false);
+
+  readonly documentViewerDrop=signal<StoredDocumentRef|null>(null);
+  readonly allowDocumentDrop=allowDocumentDrop;
+  openDocumentViewer(ref:StoredDocumentRef|null=null):void{
+    this.documentViewerDrop.set(ref);
+    this.signingQueueOpen.set(false);this.documentViewerOpen.set(true);
+  }
+  dropDocumentToViewer(event:DragEvent):void{
+    if(!this.auth.hasPermission('nextstorage.view'))return;
+    const ref=readDocumentDrop(event);
+    if(ref)this.openDocumentViewer(ref);
+  }
+  openSigningQueue():void{this.documentViewerOpen.set(false);this.signingQueueOpen.set(true);}
+  showApprovalDetails():void{this.signingQueueOpen.set(false);this.toolsOpen.set(false);}
+  closeDocumentViewer():void{
+    this.documentViewerOpen.set(false);
+    this.documentViewerDrop.set(null);
+    (this.hostRef.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#tools-document-viewer')?.focus();
+  }
   private toolsTrigger: HTMLElement | null = null;
 
   toggleTools(event?: Event): void {
@@ -213,6 +251,8 @@ export class ShellComponent {
 
   closeTools(): void {
     this.toolsOpen.set(false);
+    this.documentViewerOpen.set(false);
+    this.signingQueueOpen.set(false);
     requestAnimationFrame(() => {
       const trigger = this.toolsTrigger;
       if (trigger?.isConnected && trigger.getClientRects().length) trigger.focus();
@@ -793,6 +833,20 @@ export class ShellComponent {
   readonly recentNotices: Array<{ id: string; titleKey: string; detailKey: string; timeKey: string; type: string }> = [];
 
   constructor() {
+    effect(()=>{
+      if(!this.auth.authenticated()||!this.auth.hasPermission('nextstorage.view'))this.documentViewerOpen.set(false);
+      if(!this.auth.authenticated()||!this.canOpenSigningQueue())this.signingQueueOpen.set(false);
+      if(!this.auth.authenticated()||!this.canRequestSignature())this.approvalDraft.close();
+    });
+    effect(()=>{
+      if(!this.approvalDraft.draft())return;
+      untracked(()=>{
+        if(!this.auth.authenticated()||!this.canRequestSignature())return;
+        this.documentViewerOpen.set(false);
+        this.signingQueueOpen.set(false);
+        this.toolsOpen.set(true);
+      });
+    });
     this.currentPath.set(this.router.url || '/home');
     this.refreshWorkSurface();
     effect(onCleanup => {

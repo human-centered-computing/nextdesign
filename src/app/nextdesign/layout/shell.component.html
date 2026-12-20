@@ -345,7 +345,8 @@
           @if (auth.authenticated()) {
             <button id="workspace-tools-top-toggle" type="button" class="nd-btn nd-btn--ghost nd-btn--icon nd-panel-toggle"
               [attr.aria-label]="workspaceToolsLabel()" [title]="workspaceToolsLabel()" aria-controls="workspace-tools-panel"
-              [attr.aria-expanded]="panelVisible('tools')" (click)="toggleTools($event)">
+              [attr.aria-expanded]="panelVisible('tools')" (click)="toggleTools($event)"
+              (dragover)="canRequestSignature() && approvalDraft.allowDrop($event)" (drop)="canRequestSignature() && approvalDraft.dropToOpen($event)">
               <ng-container [ngTemplateOutlet]="workspaceToolsIcon" />
             </button>
           }
@@ -541,59 +542,48 @@
 
     @if (auth.authenticated()) {
       <aside id="workspace-tools-panel" class="nd-workspace-tools-inline" data-tools-native="" aria-labelledby="workspace-tools-heading"
-        [hidden]="!panelVisible('tools')">
+        [class.nd-workspace-tools-inline--pinned]="workspaceMenuPinned()" [hidden]="!panelVisible('tools')">
         <ng-container [ngTemplateOutlet]="workspacePanelHeader" [ngTemplateOutletContext]="{id:'tools', heading:'workspace-tools-heading', title:workspaceToolsLabel()}" />
         <section class="nd-dock-body nd-tools-quick" aria-labelledby="workspace-tools-quick-heading">
           <h3 id="workspace-tools-quick-heading">{{ i18n.lang() === 'tr' ? 'Hızlı erişim' : 'Quick access' }}</h3>
           <div class="nd-tools-quick-grid">
-            @if (canOpenHumanAi()) {
-              <button type="button" class="nd-dock-action" aria-controls="nexthumanai-panel"
-                [attr.aria-expanded]="panelVisible('humanAi')" (click)="toggleHumanAi($event)">
-                <ng-container [ngTemplateOutlet]="workspacePanelIcon" [ngTemplateOutletContext]="{$implicit:'humanAi'}" />
-                <span><strong>NextHumanAI</strong><small>{{ panelDescription('humanAi') }}</small></span>
+            @if (canRequestSignature()) {
+              <button id="approval-tools-upload" type="button" class="nd-dock-action" aria-controls="approval-tools-inline"
+                [attr.aria-expanded]="!!approvalDraft.draft() && !documentViewerOpen() && !signingQueueOpen()"
+                (click)="approvalDraft.open({source:'upload'})"
+                (dragover)="approvalDraft.allowDrop($event)" (drop)="approvalDraft.dropToOpen($event)">
+                <span class="nd-tools-link-mark" aria-hidden="true">↑</span>
+                <span><strong>{{ i18n.lang() === 'tr' ? 'Belgeyi imzaya gönder' : 'Send document for signature' }}</strong>
+                  <small>{{ i18n.lang() === 'tr' ? 'PDF seç, yükle veya buraya bırak.' : 'Choose, upload or drop a PDF here.' }}</small></span>
               </button>
             }
-            @if (canReadMessages()) {
-              <button type="button" class="nd-dock-action" aria-controls="workspace-messages"
-                [attr.aria-expanded]="panelVisible('messages')" (click)="openMessages($event)">
-                <ng-container [ngTemplateOutlet]="workspacePanelIcon" [ngTemplateOutletContext]="{$implicit:'messages'}" />
-                <span><strong>{{ messageCopy()[1] }}</strong><small>{{ panelDescription('messages') }}</small></span>
+            @if(auth.hasPermission('nextstorage.view')){
+              <button id="tools-document-viewer" type="button" class="nd-dock-action" aria-controls="document-viewer-inline"
+                [attr.aria-expanded]="documentViewerOpen()" (click)="openDocumentViewer()"
+                (dragover)="allowDocumentDrop($event)" (drop)="dropDocumentToViewer($event)">
+                <span class="nd-tools-link-mark" aria-hidden="true">↗</span>
+                <span><strong>{{ i18n.lang() === 'tr' ? 'Belgeyi görüntüle' : 'View document' }}</strong>
+                  <small>{{ i18n.lang() === 'tr' ? 'NextStorage’da belge ara veya buraya bırak.' : 'Find or drop a NextStorage document here.' }}</small></span>
               </button>
             }
-            @if (auth.authenticated()) {
-              <button type="button" class="nd-dock-action" aria-controls="workspace-notices"
-                [attr.aria-expanded]="panelVisible('notifications')" (click)="openNotifications($event)">
-                <ng-container [ngTemplateOutlet]="workspacePanelIcon" [ngTemplateOutletContext]="{$implicit:'notifications'}" />
-                <span><strong>{{ 'topbar.notifications' | t }}</strong><small>{{ panelDescription('notifications') }}</small></span>
+            @if(canOpenSigningQueue()){
+              <button type="button" class="nd-dock-action" aria-controls="tools-signing-queue" [attr.aria-expanded]="signingQueueOpen()" (click)="openSigningQueue()">
+                <span class="nd-tools-link-mark" aria-hidden="true">✓</span>
+                <span><strong>{{ i18n.lang() === 'tr' ? 'İmza bekleyenler' : 'Awaiting your signature' }}</strong>
+                  <small>{{ i18n.lang() === 'tr' ? 'Sana atanmış belgeleri aç ve imzala.' : 'Review and sign documents assigned to you.' }}</small></span>
               </button>
             }
           </div>
         </section>
-        <div class="nd-tools-demo-slot"></div>
-        @if (localModuleDesignAvailable()) {
-          <section class="nd-dock-body nd-tools-list nd-tools-resources" aria-labelledby="workspace-tools-resources-heading">
-            <h3 id="workspace-tools-resources-heading">{{ i18n.lang() === 'tr' ? 'Modül bağlantıları' : 'Module links' }}</h3>
-            <div class="nd-tools-resource-grid">
-              <a class="nd-dock-action" href="/assets/nextdesign/r18-workspaces/index.html#NextDeveloper">
-                <span class="nd-tools-link-mark" aria-hidden="true">↗</span>
-                <span><strong>{{ i18n.lang() === 'tr' ? 'Modül bağlantılarını dene' : 'Preview module handoffs' }}</strong>
-                  <small>{{ i18n.lang() === 'tr' ? 'Tasarımlar ve örnek iş akışları; gerçek işlem göndermez.' : 'Designs and synthetic workflows; no real actions are sent.' }}</small></span>
-              </a>
-              <details class="nd-tools-module-access">
-                <summary>{{ i18n.lang() === 'tr' ? 'Yerelde erişilebilen modüller' : 'Modules available locally' }}</summary>
-                <p><small>{{ i18n.lang() === 'tr' ? 'Çalışma sinyali ve hesabının menü yetkisine göre. Bir modüller arası işlem testi değildir.' : 'Based on availability and your menu access. This is not an end-to-end test.' }}</small></p>
-                @if (catalog.navModules().length) {
-                  <ul>
-                    @for (module of catalog.navModules(); track module.id) {
-                      <li><a [routerLink]="module.route" (click)="closeTools()">{{ module.name }}</a></li>
-                    }
-                  </ul>
-                } @else {
-                  <p role="status">{{ i18n.lang() === 'tr' ? 'Şu anda doğrulanmış erişilebilir modül yok.' : 'No accessible modules verified yet.' }}</p>
-                }
-              </details>
-            </div>
-          </section>
+        @if(canOpenSigningQueue() && signingQueueOpen()){
+          <nd-nextapproval id="tools-signing-queue" [queueOnly]="true" (queueDetails)="showApprovalDetails()"/>
+        }
+        @if(canRequestSignature() && approvalDraft.draft()){
+          <div [hidden]="documentViewerOpen() || signingQueueOpen()"><nd-approval-tools-inline/></div>
+        }
+        @if(auth.hasPermission('nextstorage.view') && documentViewerOpen()){
+          <nd-document-viewer-inline [canSign]="canRequestSignature()" [droppedDocument]="documentViewerDrop()"
+            (dragover)="allowDocumentDrop($event)" (drop)="dropDocumentToViewer($event)" (closed)="closeDocumentViewer()"/>
         }
       </aside>
     }

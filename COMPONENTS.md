@@ -2,6 +2,8 @@
 
 This file defines the minimum contract for reusable NextDesign components. It is implementation-framework neutral.
 
+Before creating a local variant, check this contract and reuse the shared pattern for the same task. See [Learn once, use across modules](DESIGN-SYSTEM.md#learn-once-use-across-modules).
+
 ## Initial component set
 
 - Button
@@ -74,3 +76,7 @@ Use explicit action labels such as “Delete project” rather than ambiguous la
 ## Component acceptance
 
 A component is not considered shared-ready until its accessibility, responsive behavior, localization and major interaction states have been reviewed and evidence is linked from a NextDesign work record.
+
+## Search and selection pattern
+
+Use the shared SearchPicker for searchable lists: query and Search action on one row, matching entries immediately below, keyboard selection, and optional paging. Each module supplies its own authorized source and decides whether to open a browse list before the user types. Choosing a result does not submit its surrounding form. The [document picker](docs/DOCUMENT-TRANSFER.tr.md#aramalı-belge-seçici) is the reference implementation.

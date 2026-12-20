@@ -410,7 +410,7 @@
 @media(max-width:960px){.nd-workspace-dock{width:min(27rem,calc(100vw - 2 * var(--nd-dock-gap)));z-index:59}}
 @media(forced-colors:active){.nd-dock-header,.nd-dock-context,.nd-dock-action,.nd-message-status{background:Canvas;color:CanvasText}}
 
-/* Open tools stay in normal flow below the joined workspace menu. */
+/* Tools follow the module pin but retain their own scrollable panel. */
 .nd-workspace-tools-inline {
   --dock-mark:var(--nd-secondary,var(--nd-primary));
   position:static;inline-size:100%;block-size:auto;max-block-size:none;
@@ -422,6 +422,14 @@
 #workspace-tools-panel {
   --nd-tools-inset:clamp(.85rem,2.35vw,2rem);
   --nd-tools-line:var(--nd-border,currentColor);
+}
+#workspace-tools-panel.nd-workspace-tools-inline--pinned {
+  position:sticky;
+  inset-block-start:calc(var(--nd-topbar-h,4rem) + var(--nd-pinned-menu-size,0px));
+  z-index:19;
+  max-block-size:min(50dvh,max(4rem,calc(100dvh - var(--nd-topbar-h,4rem) - var(--nd-pinned-menu-size,0px) - 1rem)));
+  overflow:auto;
+  overscroll-behavior:contain;
 }
 #workspace-tools-panel > :is(.nd-dock-header,.nd-dock-body) {padding-inline:var(--nd-tools-inset);}
 #workspace-tools-panel > .nd-dock-header {align-items:center;}
