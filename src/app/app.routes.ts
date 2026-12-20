@@ -121,6 +121,11 @@ export const routes: Routes = [
         data: { permission:'nextagora.view', title:'NextAgora', discussionDetail:true },
         loadComponent: () => import('./pages/nextagora/nextagora-discussion.page').then(m => m.NextAgoraDiscussionPage) }
     ] : []),
+    ...(localDeveloperWorkspace ? [{
+      path: 'nextid/yonetim', pathMatch: 'full' as const,
+      data: { permission: 'nextlife.admin', title: 'NextID yönetimi' },
+      loadComponent: () => import('@platform/features/nextid/nextid-management.component').then(m => m.NextIdManagementComponent)
+    }] : []),
     ...applicationRoutes, ...designRoute,
     // Keep the canonical local NextTeach address available before its application is integrated.
     ...(localDeveloperWorkspace ? [{ path: 'nextteach', pathMatch: 'full' as const, redirectTo: '/nextteach/bilesenler' }] : []),
