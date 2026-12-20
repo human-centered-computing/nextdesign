@@ -132,13 +132,13 @@ export class AuthService {
     return roles.includes('nextlife.admin') || roles.includes(permission) || roles.includes(permission.toUpperCase());
   }
 
-  async getAccessToken(): Promise<string | null> {
+  async getAccessToken(forceRefresh = false): Promise<string | null> {
     const authenticated = await this.initialize();
     if (!authenticated) {
       return null;
     }
 
-    await this.refreshToken();
+    await this.refreshToken(forceRefresh);
     return this.keycloak.token ?? null;
   }
 
@@ -163,9 +163,9 @@ export class AuthService {
     return this.safeReturnUrl(returnUrl);
   }
 
-  private async refreshToken(): Promise<void> {
+  private async refreshToken(force = false): Promise<void> {
     if (this.keycloak.authenticated) {
-      await this.keycloak.updateToken(30);
+      await this.keycloak.updateToken(force ? -1 : 30);
       this.syncUser();
     }
   }
