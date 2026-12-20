@@ -6,8 +6,8 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { NextIdPageComponent } from './nextid-page.component';
 describe('NextID canonical workspace',()=>{
  afterEach(()=>{TestBed.resetTestingModule();localStorage.clear();document.documentElement.dir='ltr';});
- function create(admin=false){
-  TestBed.configureTestingModule({imports:[NextIdPageComponent],providers:[{provide:AuthService,useValue:{user:()=>({username:'synthetic',displayName:'Synthetic user',email:'test@example.invalid'}),hasPermission:()=>admin}},{provide:APP_CONFIG,useValue:{auth:{url:'https://identity.example.invalid',realm:'institution'},serviceLinks:{nextidAdmin:'https://identity.example.invalid/admin/master/console/'}}}]});
+ function create(admin=false,local=false){
+  TestBed.configureTestingModule({imports:[NextIdPageComponent],providers:[{provide:AuthService,useValue:{user:()=>({username:'synthetic',displayName:'Synthetic user',email:'test@example.invalid'}),hasPermission:()=>admin}},{provide:APP_CONFIG,useValue:{auth:{url:local?'http://nextlife.localhost/id':'https://identity.example.invalid',realm:local?'nextlife':'institution'},serviceLinks:local?{}:{nextidAdmin:'https://identity.example.invalid/admin/master/console/'}}}]});
   const fixture=TestBed.createComponent(NextIdPageComponent);fixture.detectChanges();return fixture;
  }
  it('retains the module page and offers account security without an automatic redirect',()=>{
@@ -16,6 +16,16 @@ describe('NextID canonical workspace',()=>{
  });
  it('shows the configured advanced console only for administrators',()=>{
   const fixture=create(true);expect(fixture.nativeElement.querySelectorAll('a').length).toBe(2);
+ });
+ it('keeps local administration inside NextID without routing to the console or NextRole',()=>{
+  const fixture=create(true,true);
+  const links=Array.from(fixture.nativeElement.querySelectorAll('a'),(el:unknown)=>(el as HTMLAnchorElement).getAttribute('href'));
+  expect(links).toEqual(['http://nextlife.localhost/id/realms/nextlife/account/','/nextid/yonetim']);
+ });
+ it('keeps only the personal NextID link for a local non-admin',()=>{
+  const fixture=create(false,true);
+  const links=Array.from(fixture.nativeElement.querySelectorAll('a'),(el:unknown)=>(el as HTMLAnchorElement).getAttribute('href'));
+  expect(links).toEqual(['http://nextlife.localhost/id/realms/nextlife/account/']);
  });
  it('localizes the identity workspace in four languages',()=>{
   const fixture=create();for(const language of ['en','tr','de','ar'] as const){TestBed.inject(I18nService).setLanguage(language);fixture.detectChanges();expect(fixture.nativeElement.querySelector('h1').textContent.length).toBeGreaterThan(3);}
