@@ -58,7 +58,8 @@ const applicationRoutes: Routes = moduleRoutes.filter(route => route.path !== 'n
     : route.path === 'nextsupport' ? { ...route, loadComponent: () => import('./pages/nextsupport/nextsupport.page').then(m => m.SupportPageComponent) }
     : route.path === 'nextapproval' ? { ...route, loadComponent: () => import('./pages/nextapproval/nextapproval.page').then(m => m.NextApprovalPage) }
     : route.path === 'nextmonitor' ? { ...route, loadComponent: () => import('./pages/nextmonitor/monitor.page').then(m => m.NextMonitorPage) }
-    : ['nextstorage','nextvote'].includes(route.path ?? '') ? { ...route, loadComponent: () => import('./pages/nextstorage/storage.page').then(m => m.StoragePageComponent) }
+    : route.path === 'nextvote' ? { ...route, loadComponent: () => import('./pages/nextvote/nextvote-survey.page').then(m => m.NextVoteSurveyPage) }
+    : route.path === 'nextstorage' ? { ...route, loadComponent: () => import('./pages/nextstorage/storage.page').then(m => m.StoragePageComponent) }
     : route.path === 'nextdeveloper' && localDeveloperWorkspace
       ? { ...route, loadComponent: () => import('./pages/nextdeveloper/nextdeveloper-workspace.page').then(m => m.NextDeveloperWorkspacePage) }
     : nativeIds.has(route.path ?? '') ? { path: route.path, data: route.data, component: NativeApplicationRedirect } : route
@@ -110,6 +111,10 @@ export const routes: Routes = [
         data:{title:'NextVoiceCenter · Ayarlar',permission:'nextvoice.center.view'},
         loadComponent:() => import('@platform/features/nextvoicecenter/nextvoicecenter-administration.component').then(m=>m.NextVoiceCenterSettingsPage) },
     ] : []),
+    {path:'nextvote/sonuclar',pathMatch:'full' as const,data:{title:'NextVote · Anket Sonuçları',permission:'nextvote.view',surveyResults:true},
+      loadComponent:()=>import('./pages/nextvote/nextvote-survey.page').then(m=>m.NextVoteSurveyPage)},
+    {path:'nextvote/ek-kaynaklar',pathMatch:'full' as const,data:{title:'NextVote · Ek Kaynaklar',permission:'nextvote.view',mode:'nextvote'},
+      loadComponent:()=>import('./pages/nextstorage/storage.page').then(m=>m.StoragePageComponent)},
     ...nextVoiceFunctionRoutes,
     ...nextProjectPaneRoutes,
     ...localWorkspacePartRoutes,

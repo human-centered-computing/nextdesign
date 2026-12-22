@@ -69,6 +69,10 @@ const NEXTVOICE_CENTER_MENU: readonly WorkspaceSection[] = [
 const isNextVoiceSubmenu = (id?: string) => NEXTVOICE_SUBMENU.some(item => item.path === id);
 const WORKSPACE_SECTIONS: Readonly<Record<string, readonly WorkspaceSection[]>> = {
   nextvoice: [...NEXTVOICE_SUBMENU,{path:'nextvoice/islevler',tr:'İşlevler',en:'Functions'}],
+  nextvote: [
+    { path: 'nextvote/sonuclar', permission:'nextvote.view', tr:'Anket Sonuçları', en:'Survey Results' },
+    { path: 'nextvote/ek-kaynaklar', permission:'nextvote.view', tr:'Ek Kaynaklar', en:'Attachments' },
+  ],
   nextproject: [
     { path: 'nextproject/uygulama', permission: 'nextproject.view', tr: 'Uygulama ve iş planı', en: 'Execution and work plan' },
     { path: 'nextproject/kanit-ve-etki', permission: 'nextproject.view', tr: 'Kanıt ve etki', en: 'Evidence and impact' },
@@ -696,7 +700,7 @@ export class ShellComponent {
       .map(item => ({ route: '/' + item.path, fragment: item.fragment, label: item[lang], queryParams: project ? this.nextProjectMenuQuery() : undefined }));
   });
   readonly workspacePartLinks = computed(() => {
-    if (!this.canOpenModuleDesigns() || this.showWorkspaceToolsButton() || this.nextVoiceMenuActive() || this.nextProjectMenuActive() ||
+    if (!this.canOpenModuleDesigns() || this.showWorkspaceToolsButton() || this.nextVoiceMenuActive() || this.nextProjectMenuActive() || /^\/nextvote(?:[/?#;]|$)/.test(this.currentPath()) ||
       this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '') === '/nextethics') return [];
     const insideLibrary = this.currentPath().split(/[?#]/, 1)[0].startsWith(MODULE_DESIGN_ROUTE);
     const selected = this.workspacePartContext() ?? this.workspaceDesignModule();
@@ -970,6 +974,7 @@ export class ShellComponent {
       if(!this.approvalDraft.draft())return;
       untracked(()=>{
         if(!this.auth.authenticated()||!this.canRequestSignature())return;
+        this.supportToolsOpen.set(false);
         this.documentViewerOpen.set(false);
         this.signingQueueOpen.set(false);
         this.toolsOpen.set(true);

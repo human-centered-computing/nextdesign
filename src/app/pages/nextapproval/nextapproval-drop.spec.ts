@@ -4,6 +4,7 @@ import { AuthService } from '@platform/core/auth/auth.service';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WorkspaceDetailService } from '../../nextdesign/services/workspace-detail.service';
 import { DOCUMENT_REF_DRAG } from '../../nextdesign/documents/document-reference-drag';
+import { ApprovalDraftService } from './approval-draft.service';
 import { NextApprovalPage } from './nextapproval.page';
 
 const doc={
@@ -16,7 +17,7 @@ function dispatchDrag(target:Element,type:string,transfer:object){
   target.dispatchEvent(event);
   return event;
 }
-async function setup(status:typeof doc=doc,paged=false){
+async function setup(status:typeof doc=doc,paged=false, approvalPdf?:File){
   const fetcher=vi.fn(async(path:string)=>{
     if(path.endsWith('/session'))return Response.json({subject:'demo',storageAvailable:true});
     if(path.endsWith('/requests'))return Response.json([]);
@@ -34,14 +35,42 @@ async function setup(status:typeof doc=doc,paged=false){
     provideRouter([]),{provide:AuthService,useValue:{getAccessToken:async()=> 'test',user:()=>({id:'demo'})}},
   ]});
   const fixture=TestBed.createComponent(NextApprovalPage);
+  if(approvalPdf){
+    const drafts=TestBed.inject(ApprovalDraftService);
+    expect(drafts.openForApprovalPdf(approvalPdf)).toBe(true);
+    fixture.componentRef.setInput('toolsDraft', drafts.draft());
+  }
   await fixture.whenStable();
   fixture.detectChanges();
-  const form=fixture.nativeElement.querySelector('#approval-create form') as HTMLFormElement;
+  const form=fixture.nativeElement.querySelector(approvalPdf ? 'form:has([name=title])' : '#approval-create form') as HTMLFormElement;
   return {fixture,form,fetcher};
 }
 afterEach(()=>{TestBed.resetTestingModule();vi.unstubAllGlobals();sessionStorage.removeItem('nextlife.workspace.detail-mode');});
 
 describe('standalone approval document drop',()=>{
+  it('opens a supplied PDF in a review-only draft with internal approval as the editable default',async()=>{
+    const file=new File(['%PDF-example'],'Kapalı anket.pdf',{type:'application/pdf'});
+    const {fixture,form,fetcher}=await setup(doc,false,file);
+    const methods=form.querySelector<HTMLSelectElement>('[name=methods]')!;
+    expect(methods.value).toBe('INTERNAL');
+    expect([...methods.options].map(option=>option.value)).toEqual(['INTERNAL','ESIGN']);
+    expect(form.querySelector<HTMLInputElement>('[name=title]')?.value).toBe('Kapalı anket');
+    expect(fixture.componentInstance.pickedFile()).toBe(file);
+    expect(form.querySelector('[type=submit]')?.textContent).toContain('PDF’yi onaya gönder');
+    expect(fetcher.mock.calls.map(([path])=>path)).toEqual(['/api/nextapproval/session']);
+  });
+  it('refuses files outside the PDF draft contract without replacing the active draft',()=>{
+    const drafts=new ApprovalDraftService();
+    const good=new File(['%PDF-example'],'Anket.pdf',{type:'application/pdf'});
+    expect(drafts.openForApprovalPdf(good)).toBe(true);
+    for(const bad of [
+      new File(['%PDF-example'],'Anket.txt',{type:'application/pdf'}),
+      new File(['%PDF-example'],'Anket.pdf',{type:'text/plain'}),
+      new File(['%PDF'],'Anket.pdf',{type:'application/pdf'}),
+      new File([new Uint8Array(5_000_001)],'Anket.pdf',{type:'application/pdf'}),
+    ]) expect(drafts.openForApprovalPdf(bad)).toBe(false);
+    expect(drafts.draft()).toMatchObject({source:'upload',file:good,intent:'approval'});
+  });
   it('shows additional guidance without replacing the draft or issuing requests',async()=>{
     const {fixture,form,fetcher}=await setup();
     const workspace=TestBed.inject(WorkspaceDetailService);

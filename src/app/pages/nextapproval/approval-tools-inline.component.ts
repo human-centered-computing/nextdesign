@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, viewChild } from '@angular/core';
 import { ApprovalDraftService } from './approval-draft.service';
 import { NextApprovalPage } from './nextapproval.page';
 
@@ -6,7 +6,7 @@ import { NextApprovalPage } from './nextapproval.page';
   selector:'nd-approval-tools-inline',standalone:true,imports:[NextApprovalPage],changeDetection:ChangeDetectionStrategy.OnPush,
   template:`
     <section id="approval-tools-inline" aria-labelledby="approval-tools-heading">
-      <header><h3 #heading id="approval-tools-heading" tabindex="-1">Belgeyi imzaya gönder</h3>
+      <header><h3 #heading id="approval-tools-heading" tabindex="-1">{{approvalIntent() ? 'Belgeyi onaya gönder' : 'Belgeyi imzaya gönder'}}</h3>
         <button type="button" (click)="dismiss()" [disabled]="page()?.submitting()">Kapat</button>
       </header>
       @if(drafts.draft();as draft){<nd-nextapproval [toolsDraft]="draft"/>}
@@ -20,6 +20,10 @@ import { NextApprovalPage } from './nextapproval.page';
 })
 export class ApprovalToolsInline {
   readonly drafts=inject(ApprovalDraftService);
+  readonly approvalIntent=computed(()=>{
+    const draft=this.drafts.draft();
+    return draft?.source==='upload'&&draft.intent==='approval';
+  });
   readonly page=viewChild(NextApprovalPage);
   private readonly heading=viewChild.required<ElementRef<HTMLElement>>('heading');
   constructor(){afterNextRender(()=>this.heading().nativeElement.focus());}
