@@ -3,7 +3,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AuthSessionService } from '../../nextdesign/services/auth-session.service';
 import { I18nService } from '../../nextdesign/services/i18n.service';
@@ -93,6 +94,105 @@ describe('NextDeveloper workspace',()=>{
     generate.flush({text:'12'});
     await test;
     expect(c.demoResult()).toEqual({text:'12',matches:true});
+    http.verify();
+  });
+  const linkedId='fde6ff77-25e4-4fcf-8c06-f2718645df42';
+  const otherId='df42c960-fe32-4e33-8ab6-436ac81bafb2';
+  const path='/api/nextproject/projects';
+  function linkedWorkspace(project:string,listed=false){
+    const queryParamMap=convertToParamMap({project});
+    const fixture=TestBed.configureTestingModule({imports:[NextDeveloperWorkspacePage],providers:[
+      provideRouter([]),provideHttpClient(),provideHttpClientTesting(),
+      {provide:ActivatedRoute,useValue:{snapshot:{data:{projectWorkspace:true},queryParamMap},paramMap:of(convertToParamMap({})),queryParamMap:of(queryParamMap)}},
+      {provide:I18nService,useValue:{lang:signal('tr')}},
+      {provide:AuthSessionService,useValue:{hasPermission:(id:string)=>['nextproject.view','nextproject.update','nextcode.view'].includes(id)}}
+    ]}).createComponent(NextDeveloperWorkspacePage);
+    const http=TestBed.inject(HttpTestingController);
+    http.expectOne('/api/nextdeveloper/summary').flush({module:'nextdeveloper',taskCount:0});
+    http.expectOne(path).flush([{id:otherId,title:'Başka sentetik proje',stage:'REQUEST',stageVersion:0},...(listed?[{id:project,title:'Dizindeki proje',executionMode:'SOFTWARE'}]:[])]);
+    return {component:fixture.componentInstance,http,fixture};
+  }
+  it('opens a linked project missing from the directory page at its saved stage',async()=>{
+    const {component,http}=linkedWorkspace(linkedId);
+    await Promise.resolve();
+    expect(component.project()).toBeUndefined();
+    http.expectOne({method:'GET',url:path+'/'+linkedId})
+      .flush({id:linkedId,title:'Bağlantıdaki sentetik proje',stage:'TEST',stageVersion:3});
+    await Promise.resolve();
+    expect(component.project()?.id).toBe(linkedId);
+    expect(component.projects().map(p=>p.id)).toEqual([linkedId,otherId]);
+    expect(component.view()).toBe(4);
+    expect(component.isOpenWorkspace()).toBe(true);
+    http.verify();
+  });
+  it('uses authorized detail over the list mode and saves the non-software service stage without a repository',async()=>{
+    const {component,http,fixture}=linkedWorkspace(linkedId,true);
+    await Promise.resolve();
+    const route={id:linkedId,title:'Hizmet projesi',stage:'DESIGN',stageVersion:3,executionMode:'NON_SOFTWARE'};
+    http.expectOne(path+'/'+linkedId).flush(route);
+    await Promise.resolve();
+    component.view.set(3);
+    fixture.detectChanges();
+    expect(component.stages().map(stage=>stage[0])).toEqual(['Talep ve görüşme','Analiz','Hizmet tasarımı','Hizmeti uygula','Doğrulama','İnsan onayı','Sonuç']);
+    expect(fixture.nativeElement.querySelector('#nextdeveloper-implementation')).not.toBeNull();
+    expect(fixture.nativeElement.textContent).not.toMatch(/NextCode|GitHub/);
+    await component.openTool('nextcode');
+    expect(component.selectedTool()).toBeNull();
+    const saved=component.saveStage();
+    const put=http.expectOne({method:'PUT',url:path+'/'+linkedId+'/stage'});
+    expect(put.request.body).toEqual({stage:'DEVELOPMENT',expectedVersion:3});
+    put.flush({projectId:linkedId,stage:'DEVELOPMENT',stageVersion:4});
+    await saved;
+    expect(component.savedStageLabel()).toBe('Hizmeti uygula');
+    component.view.set(6);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Sonuç ve izleme notları');
+    expect(fixture.nativeElement.textContent).not.toMatch(/NextCode|GitHub/);
+    http.verify();
+  });
+  it.each(['UNDECIDED',undefined])('limits project mode %s to planning including direct late stage routes',async(executionMode)=>{
+    const {component,http,fixture}=linkedWorkspace(linkedId);
+    await Promise.resolve();
+    http.expectOne(path+'/'+linkedId).flush({id:linkedId,title:'Planlanan proje',stage:'DESIGN',stageVersion:3,executionMode});
+    await Promise.resolve();
+    component.view.set(6);
+    fixture.detectChanges();
+    expect(component.activeStage()).toBe(2);
+    expect(component.stages()).toHaveLength(3);
+    expect(component.visibleTools().some(tool=>tool.id==='nextcode')).toBe(false);
+    expect(fixture.nativeElement.textContent).not.toMatch(/NextCode|GitHub/);
+    await component.saveStage();
+    http.expectNone(path+'/'+linkedId+'/stage');
+    http.verify();
+  });
+  it('retains software stages only after authorized mode is SOFTWARE',async()=>{
+    const {component,http,fixture}=linkedWorkspace(linkedId);
+    await Promise.resolve();
+    http.expectOne(path+'/'+linkedId).flush({id:linkedId,title:'Yazılım projesi',stage:'RELEASE',stageVersion:4,executionMode:'SOFTWARE'});
+    await Promise.resolve();
+    fixture.detectChanges();
+    expect(component.visibleTools().some(tool=>tool.id==='nextcode')).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('GitHub yayını');
+    http.verify();
+  });
+  it.each([403,404])('keeps an unauthorized or missing link (%i) unselected',async(code)=>{
+    const {component,http}=linkedWorkspace(linkedId);
+    await Promise.resolve();
+    http.expectOne(path+'/'+linkedId).flush(null,{status:code,statusText:'Unavailable'});
+    await Promise.resolve();
+    expect(component.project()).toBeUndefined();
+    expect(component.isOpenWorkspace()).toBe(false);
+    expect(component.savingMessage()).toContain('erişilemiyor');
+    expect(component.projects().map(p=>p.id)).toEqual([otherId]);
+    http.verify();
+  });
+  it('does not request or fall back for an invalid explicit project link',async()=>{
+    const {component,http}=linkedWorkspace('not-a-project');
+    await Promise.resolve();
+    expect(component.project()).toBeUndefined();
+    expect(component.isOpenWorkspace()).toBe(false);
+    expect(component.savingMessage()).toContain('geçersiz');
+    http.expectNone(req=>req.url.startsWith(path+'/'));
     http.verify();
   });
 });

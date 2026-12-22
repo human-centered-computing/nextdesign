@@ -7,7 +7,9 @@
     @if (designGuide(); as guide) {
       <section class="studio-guide studio-reading-detail" [hidden]="!detail.detailed()" aria-labelledby="studio-guide-heading">
         <h2 id="studio-guide-heading">{{ tr() ? 'Kapsam ve başarı ölçütü' : 'Scope and success criteria' }}</h2>
-        <p>{{ guide[1] }}</p><p>{{ guide[2] }}</p><p>{{ guide[3] }}</p>
+        @if(codeEnabled()){<p>{{ guide[1] }}</p><p>{{ guide[2] }}</p><p>{{ guide[3] }}</p>}
+        @else if(planningOnly()){<p>{{tr()?'Modül ihtiyacı belirlenene kadar görüşme, analiz ve tasarımı tamamlayın.':'Complete discussion, analysis and design until the need for a module is decided.'}}</p>}
+        @else{<p>{{tr()?'İhtiyacı görüşün, hizmeti uygulayın ve sonucu kabul ölçütleriyle doğrulayın.':'Discuss the need, deliver the service and validate the outcome against acceptance criteria.'}}</p>}
       </section>
     }
     </div>
@@ -49,9 +51,9 @@
       </div>
       <section class="studio-flow nd-card step studio-reading-detail" [hidden]="!detail.detailed()" aria-labelledby="studio-flow-title">
         <p class="meta">{{tr()?'02 / SÜREÇ':'02 / WORKFLOW'}}</p>
-        <h2 id="studio-flow-title">{{tr()?'Fikirden yayına':'From idea to release'}}</h2>
+        <h2 id="studio-flow-title">{{codeEnabled()?(tr()?'Fikirden yayına':'From idea to release'):(tr()?'İhtiyaçtan sonuca':'From need to outcome')}}</h2>
         <ol class="studio-flow__list">
-          @for(stage of stages.slice(1);track $index){<li><span aria-hidden="true">{{($index+1).toString().padStart(2,'0')}}</span><strong>{{stage[tr()?0:1]}}</strong></li>}
+          @for(stage of stages().slice(1);track $index){<li><span aria-hidden="true">{{($index+1).toString().padStart(2,'0')}}</span><strong>{{stage[tr()?0:1]}}</strong></li>}
         </ol>
         <small>{{tr()?'Proje seçilince her aşama ayrı sayfada açılır.':'Each stage has its own page once a project is selected.'}}</small>
       </section>
@@ -83,7 +85,7 @@
       <div class="stage-context">
         <span>{{tr() ? 'Kayıtlı aşama' : 'Recorded stage'}}: <strong>&nbsp;{{savedStageLabel() ?? (tr() ? 'Doğrulanmadı' : 'Unverified')}}</strong></span>
         @if(isOpenWorkspace() && !viewedMatchesSaved()){
-          <span class="context-preview">{{tr() ? 'İncelenen aşama' : 'Viewed stage'}}: <strong>&nbsp;{{stages[view()][tr()?0:1]}}</strong></span>
+          <span class="context-preview">{{tr() ? 'İncelenen aşama' : 'Viewed stage'}}: <strong>&nbsp;{{stages()[activeStage()][tr()?0:1]}}</strong></span>
         }
       </div>
     }
@@ -92,18 +94,18 @@
 
   @if (isOpenWorkspace()) {
   <nav class="stages" [attr.aria-label]="tr() ? 'Süreç aşamaları' : 'Workflow stages'">
-    @for(stage of stages; track $index){
-      <button type="button" class="nd-btn nd-btn--soft" [attr.aria-current]="view()===$index?'step':null" (click)="step($index)">
+    @for(stage of stages(); track $index){
+      <button type="button" class="nd-btn nd-btn--soft" [attr.aria-current]="activeStage()===$index?'step':null" (click)="step($index)">
         {{$index+1}} · {{stage[tr()?0:1]}}
       </button>
     }
   </nav>
 
   <article class="nd-card step">
-    <p class="meta">{{tr() ? 'Adım' : 'Step'}} {{view()+1}} / {{stages.length}} · {{viewedMatchesSaved()?(tr()?'Kayıtlı aşama':'Recorded stage'):(tr()?'İnceleme · aşama değişmedi':'Preview · recorded stage unchanged')}}</p>
-    <h2>{{stages[view()][tr()?0:1]}}</h2>
-    <p>{{stages[view()][tr()?2:3]}}</p>
-    @switch(view()) {
+    <p class="meta">{{tr() ? 'Adım' : 'Step'}} {{activeStage()+1}} / {{stages().length}} · {{viewedMatchesSaved()?(tr()?'Kayıtlı aşama':'Recorded stage'):(tr()?'İnceleme · aşama değişmedi':'Preview · recorded stage unchanged')}}</p>
+    <h2>{{stages()[activeStage()][tr()?0:1]}}</h2>
+    <p>{{stages()[activeStage()][tr()?2:3]}}</p>
+    @switch(activeStage()) {
       @case(0){
         <ng-container [ngTemplateOutlet]="intentEditor" />
       }
@@ -158,17 +160,22 @@
           </button>
           @if (comparisonOutline()===(stageNotes()[2]??'')) { <p class="meta">{{tr()?'Başlıklar zaten var ya da notta yeterli yer yok.':'The headings are already present, or the note has no room for them.'}}</p> }
         </details>
-        <button type="button" class="nd-btn nd-btn--soft" (click)="openTool('nextdesign')">{{tr()?'Temayı API’den kontrol et':'Check theme via API'}}</button>
+        @if(codeEnabled()){<button type="button" class="nd-btn nd-btn--soft" (click)="openTool('nextdesign')">{{tr()?'Temayı API’den kontrol et':'Check theme via API'}}</button>}
       }
       @case(3){
         @if(entry().trim()){ <p class="request-preview">{{entry()}}</p> }
+        @if(!codeEnabled()){
+          <label for="nextdeveloper-implementation">{{tr()?'Uygulama ve hizmet notları':'Implementation and service notes'}}</label>
+          <textarea id="nextdeveloper-implementation" #implementationNote rows="5" maxlength="4000" [value]="stageNotes()[3]??''" (input)="editStageNote(3,implementationNote.value)"></textarea>
+        } @else {
         <p class="meta">{{tr() ? 'Bu ekrandaki metin kendiliğinden gönderilmez.' : 'This screen does not automatically submit your text.'}}</p>
         <button type="button" class="nd-btn nd-btn--soft" (click)="openTool('nextai')">{{tr() ? 'NextAI modellerini göster' : 'Show NextAI models'}}</button>
+        }
       }
       @case(4){
-        <label for="nextdeveloper-test">{{tr()?'Test senaryosu ve beklenen sonuç':'Test case and expected result'}}</label>
+        <label for="nextdeveloper-test">{{codeEnabled()?(tr()?'Test senaryosu ve beklenen sonuç':'Test case and expected result'):(tr()?'Doğrulama kanıtı ve gözlenen sonuç':'Validation evidence and observed outcome')}}</label>
         <textarea id="nextdeveloper-test" #testNote rows="5" maxlength="4000" [value]="stageNotes()[4]??''" (input)="editStageNote(4,testNote.value)"></textarea>
-        <button type="button" class="nd-btn nd-btn--soft" (click)="openTool('nextapi')">{{tr()?'API sözleşmelerini göster':'Show API contracts'}}</button>
+        @if(codeEnabled()){<button type="button" class="nd-btn nd-btn--soft" (click)="openTool('nextapi')">{{tr()?'API sözleşmelerini göster':'Show API contracts'}}</button>}
       }
       @case(5){
         <p class="meta">{{tr()?'Bu ekran kendi başına onay vermez. İnceleme notu karar yerine geçmez.':'This screen does not grant approval. A review note does not replace a decision.'}}</p>
@@ -176,20 +183,20 @@
         <textarea id="nextdeveloper-review" #reviewNote rows="4" maxlength="4000" [value]="stageNotes()[5]??''" (input)="editStageNote(5,reviewNote.value)"></textarea>
       }
       @case(6){
-        <p class="meta">{{tr()?'Yayın için yerel test kanıtı ve aynı revizyona ait insan onayı gerekir. Bu pilot kendi başına GitHub’a göndermez veya dağıtım yapmaz.':'Release requires local test evidence and human approval of the same revision. This pilot does not push to GitHub or deploy on its own.'}}</p>
-        <label for="nextdeveloper-release">{{tr()?'Sürüm ve izleme notları':'Release and monitoring notes'}}</label>
+        @if(codeEnabled()){<p class="meta">{{tr()?'Yayın için yerel test kanıtı ve aynı revizyona ait insan onayı gerekir. Bu pilot kendi başına GitHub’a göndermez veya dağıtım yapmaz.':'Release requires local test evidence and human approval of the same revision. This pilot does not push to GitHub or deploy on its own.'}}</p>}
+        <label for="nextdeveloper-release">{{codeEnabled()?(tr()?'Sürüm ve izleme notları':'Release and monitoring notes'):(tr()?'Sonuç ve izleme notları':'Outcome and follow-up notes')}}</label>
         <textarea id="nextdeveloper-release" #releaseNote rows="4" maxlength="4000" [value]="stageNotes()[6]??''" (input)="editStageNote(6,releaseNote.value)"></textarea>
       }
     }
     <p class="meta">{{tr()?'Metin alanları geçici taslaktır. Aşamayı kaydetmek bu notları, onayı veya yayını kaydetmez.':'These text fields are temporary drafts. Saving the stage does not save notes, approval, or publication.'}}</p>
     @if(!viewedMatchesSaved() && savedStageLabel()){
       <button type="button" class="nd-btn nd-btn--primary" [disabled]="!canSaveStage()" (click)="saveStage()">
-        {{tr() ? 'Kayıtlı aşamayı güncelle' : 'Update recorded stage'}}: {{stages[view()][tr()?0:1]}}
+        {{tr() ? 'Kayıtlı aşamayı güncelle' : 'Update recorded stage'}}: {{stages()[activeStage()][tr()?0:1]}}
       </button>
     }
     <div class="step-nav">
-      <button type="button" class="nd-btn nd-btn--soft" [disabled]="view()===0" (click)="step(view()-1)">{{tr() ? 'Önceki' : 'Previous'}}</button>
-      <button type="button" class="nd-btn nd-btn--soft" [disabled]="view()===stages.length-1" (click)="step(view()+1)">{{tr() ? 'Sonraki' : 'Next'}}</button>
+      <button type="button" class="nd-btn nd-btn--soft" [disabled]="activeStage()===0" (click)="step(activeStage()-1)">{{tr() ? 'Önceki' : 'Previous'}}</button>
+      <button type="button" class="nd-btn nd-btn--soft" [disabled]="activeStage()===stages().length-1" (click)="step(activeStage()+1)">{{tr() ? 'Sonraki' : 'Next'}}</button>
     </div>
   </article>
   }
@@ -211,7 +218,7 @@
         <button type="button" class="nd-btn nd-btn--soft" aria-controls="nextdeveloper-studio-tools"
           [attr.aria-expanded]="showAllTools()" (click)="showAllTools.update(toggleMoreTools)">{{showAllTools()?(tr()?'Sık kullanılanları göster':'Show frequently used'):(tr()?'Tüm araçları göster':'Show all tools')}}</button>
       }
-      @if(selectedTool(); as tool){
+      @if(visibleSelectedTool(); as tool){
         <div class="source-card" role="region" [attr.aria-label]="tool.name">
           <div class="role-choice">
             <h3>{{tool.name}}</h3>
@@ -220,7 +227,7 @@
           </div>
           @if(tool.id==='nextapi'){
             <p class="meta">{{tr()?'Belgelenen sözleşmeler. Bu liste çalışma durumunu göstermez.':'Documented contracts. This list does not indicate live availability.'}}</p>
-            @for(module of apiContracts;track module.name){
+            @for(module of apiContracts();track module.name){
               <details><summary>{{module.name}}</summary>
                 @for(operation of module.operations;track operation.id){<p><code>{{operation.method}} {{operation.path}}</code></p>}
               </details>

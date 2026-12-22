@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes, type RedirectFunction } from '@angular/router';
 import { AppShellComponent } from './layout/app-shell/app-shell.component';
 import { authGuard } from './core/auth/auth.guard';
 import { permissionChildGuard } from './core/auth/permission.guard';
@@ -92,8 +93,28 @@ export const moduleRoutes: Routes = modules.filter((module) => !moduleId || modu
             : module.path === 'nextdeveloper'
               ? () => import('./features/nextdeveloper/nextdeveloper-page.component').then((m) => m.NextDeveloperPageComponent)
               : () => import('./features/placeholder/feature-placeholder.component').then((m) => m.FeaturePlaceholderComponent),
-  data: { title: module.title, permission: module.permission }
+  data: { title: module.title, permission: module.permission, ...(module.path === 'nextproject' ? { projectPane: 'overview' } : {}) }
 }));
+
+export const nextProjectPaneRoutes: Routes = moduleId && moduleId !== 'nextproject' ? [] : [
+  ...([
+    ['uygulama', 'work'],
+    ['kanit-ve-etki', 'sources'],
+    ['mali-yonetim', 'finance'],
+    ['fon-destegi', 'funding']
+  ] as const).map(([path, projectPane]) => ({
+    path: 'nextproject/' + path, pathMatch: 'full' as const,
+    data: { title: 'NextProject', permission: 'nextproject.view', projectPane },
+    loadComponent: () => import('./features/nextproject/nextproject-page.component').then(m => m.NextProjectPageComponent)
+  })),
+  ...[1, 2, 3].map(index => ({
+    path: 'nextproject/bilesen' + index, pathMatch: 'full' as const,
+    redirectTo: ({ queryParams, fragment }: Parameters<RedirectFunction>[0]) => inject(Router).createUrlTree(['/nextproject', 'uygulama'], {
+      queryParams: queryParams['project'] ? { project: queryParams['project'] } : {},
+      fragment: fragment ?? undefined
+    })
+  }))
+];
 
 const legacyModuleRedirects: Routes = modules.map((module) => ({
   path: module.path,
@@ -140,6 +161,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     canActivateChild: [permissionChildGuard],
     children: [
+      ...nextProjectPaneRoutes,
       ...moduleRoutes,
       ...(!moduleId && walletLabAvailable(window.location.origin) ? [{
         path: 'nextlifecoin',

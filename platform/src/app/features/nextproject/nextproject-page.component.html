@@ -1,52 +1,257 @@
-<section class="nd-application page">
-  <h1>NextProject</h1>
-  <p class="project-extra">{{ t('help') }}</p>
-  <form class="search-row" role="search" (ngSubmit)="load()">
-    <label for="project-query">{{ t('search') }}</label>
-    <div class="search-field">
-      <input id="project-query" name="query" [(ngModel)]="query" type="search" maxlength="100">
-      <button type="submit">{{ t('search') }}</button>
+<section class="nd-application project-workbench">
+  <header class="project-hero">
+    <div>
+      <span class="project-kicker">NEXTPROJECT</span>
+      <h1>{{text('Projeler ve insan faydası','Projects and human benefit')}}</h1>
+      <p>{{text('Sorunu tanımlayın, uygulamayı izleyin ve neyin değiştiğini görün.','Define the problem, follow the work, and see what changed.')}}</p>
     </div>
-  </form>
-  @if(error()){<p role="alert">{{ t('error') }}</p>}
-  <div class="grid">
-    <ul>
-      @for(project of projects();track project.id){
-        <li><button type="button" [attr.aria-pressed]="selected()?.id === project.id" (click)="select(project.id)">{{ project.title }} · {{ t('draft') }}</button></li>
-      }
-    </ul>
-    @if(selected();as project){
-      <article>
-        <h2>{{ project.title }}</h2>
-        <p>{{ project.problem }}</p>
-        <p>{{ t('draftHelp') }}</p>
-        <div class="project-extra">
-          @if (project.baseline) { <h3>{{ t('baseline') }}</h3><p>{{ project.baseline }}</p> }
-          @if (project.expected_benefit) { <h3>{{ t('benefit') }}</h3><p>{{ project.expected_benefit }}</p> }
-        </div>
-        @if(project.nextVoiceEvidence?.length){
-          <h3>{{ evidenceLabel() }}</h3>
-          <ul>
-            @for(item of project.nextVoiceEvidence;track item.id){
-              <li>{{ item.id }}<span class="project-extra-inline"> · {{ evidenceRevision() }} {{ item.sourceVersion }}</span></li>
-            }
-          </ul>
-        }
-        <h3>{{qrText('Karekodla gelen geri bildirimler','Feedback received by QR code')}}</h3>
-        @if(qrState()==='closed'||qrState()==='error'){
-          <button type="button" (click)="loadQrLinks()">{{qrText('Kayıtları göster','Show references')}}</button>
-        }
-        @if(qrState()==='loading'){<p role="status">{{qrText('Kayıtlar yükleniyor…','Loading references…')}}</p>}
-        @if(qrState()==='error'){<p role="alert">{{qrText('NextVoice bağlantıları alınamadı.','NextVoice references could not be loaded.')}}</p>}
-        @if(qrState()==='ready'){
-          <ul>@for(link of qrLinks();track link.feedbackId){<li>{{link.feedbackId}}<span class="project-extra-inline"> · {{evidenceRevision()}} {{link.sourceVersion}}</span></li>}@empty{<li>{{qrText('Karekodla bağlanmış geri bildirim bulunamadı.','No QR-linked feedback references were found.')}}</li>}</ul>
-          @if(qrPage()>0){<button type="button" (click)="loadQrLinks(qrPage()-1)">{{t('previous')}}</button>}
-          @if(qrLinks().length===50){<button type="button" (click)="loadQrLinks(qrPage()+1)">{{t('next')}}</button>}
-        }
-        <a [routerLink]="['/module-contributions','nextproject']" [queryParams]="{project: project.id}">{{ contributionLabel() }}</a>
-      </article>
+    @if(can('nextproject.create')) {
+      <button type="button" class="nd-btn nd-btn--primary" (click)="showCreate()" [disabled]="writeState()==='saving'">{{text('Yeni proje','New project')}}</button>
     }
+  </header>
+
+  @if(createOpen()){
+    <section class="nd-card project-create" aria-labelledby="project-create-title">
+      <h2 id="project-create-title">{{text('Yeni proje','New project')}}</h2>
+      <form #createForm="ngForm" (ngSubmit)="create()" class="edit-form">
+        <fieldset [disabled]="writeState()==='saving'">
+          <label>{{label(0)}}<input name="title" [(ngModel)]="draft.title" required maxlength="160"></label>
+          <label>{{label(1)}}<textarea name="problem" [(ngModel)]="draft.problem" required minlength="10" maxlength="5000" rows="3"></textarea></label>
+          <label>{{label(2)}}<textarea name="baseline" [(ngModel)]="draft.baseline" required maxlength="2000" rows="2"></textarea></label>
+          <label>{{label(3)}}<textarea name="benefit" [(ngModel)]="draft.expectedBenefit" required maxlength="2000" rows="2"></textarea></label>
+          <label>{{label(4)}}<textarea name="reason" [(ngModel)]="draft.reason" required minlength="10" maxlength="2000" rows="2"></textarea></label>
+          <div class="form-pair">
+            <label>{{text('Modül ihtiyacı','Module needed')}}
+              <select name="mode" [(ngModel)]="draft.executionMode">@for(mode of modes;track mode){<option [value]="mode">{{modeLabel(mode)}}</option>}</select>
+            </label>
+            <label>{{text('Sorumlu ekip veya rol (isteğe bağlı)','Responsible team or role (optional)')}}<input name="owner" [(ngModel)]="draft.ownerLabel" maxlength="160"></label>
+          </div>
+          <div class="button-row">
+            <button class="nd-btn nd-btn--primary" type="submit" [disabled]="createForm.invalid||writeState()==='saving'">{{text('Projeyi oluştur','Create project')}}</button>
+            <button class="nd-btn nd-btn--soft" type="button" (click)="cancelCreate()">{{text('Vazgeç','Cancel')}}</button>
+          </div>
+        </fieldset>
+        @if(writeState()==='error'||writeState()==='conflict'){<p role="alert">{{text('Proje oluşturulamadı. Taslağınız korundu.','Could not create the project. Your draft is retained.')}}</p>}
+      </form>
+    </section>
+  }
+
+  <div class="project-grid">
+    <section class="nd-card project-list" aria-labelledby="project-list-title">
+      <h2 id="project-list-title">{{text('Proje dizini','Project directory')}}</h2>
+      <form class="search-row" role="search" (ngSubmit)="load()">
+        <label for="project-query">{{text('Proje ara','Find a project')}}</label>
+        <div class="search-field">
+          <input id="project-query" name="query" [(ngModel)]="query" type="search" maxlength="100">
+          <button class="nd-btn nd-btn--soft" type="submit">{{text('Ara','Search')}}</button>
+        </div>
+        @if(query.trim()){<button type="button" class="text-button" (click)="clearSearch()">{{text('Tümünü göster','Show all')}}</button>}
+      </form>
+      @if(listState()==='loading'){<p role="status">{{text('Projeler yükleniyor…','Loading projects…')}}</p>}
+      @if(listState()==='error'){<p role="alert">{{text('Proje listesi alınamadı.','Could not load the project list.')}}</p><button type="button" class="nd-btn nd-btn--soft" (click)="load(page())">{{text('Tekrar dene','Try again')}}</button>}
+      @if(listState()==='ready'&&!projects().length){<p role="status">{{query.trim()?text('Aramayla eşleşen proje yok.','No projects match this search.'):text('Henüz proje yok.','There are no projects yet.')}}</p>}
+      <ul class="project-rows">
+        @for(project of projects();track project.id){
+          <li><button type="button" class="project-row" [attr.aria-pressed]="selected()?.id===project.id" [disabled]="writeState()==='saving'" (click)="select(project.id)">
+            <strong>{{project.title}}</strong><span class="project-chip">{{stageLabel(project.stage)}}</span>
+          </button></li>
+        }
+      </ul>
+      @if(page()>0||projects().length===50){
+        <div class="button-row">
+          <button type="button" class="nd-btn nd-btn--soft" (click)="load(page()-1)" [disabled]="page()===0">{{t('previous')}}</button>
+          <button type="button" class="nd-btn nd-btn--soft" (click)="load(page()+1)" [disabled]="projects().length<50">{{t('next')}}</button>
+        </div>
+      }
+    </section>
+
+    <section class="nd-card project-detail" aria-label="Project detail">
+      @if(detailState()==='loading'){<p role="status">{{text('Proje açılıyor…','Opening project…')}}</p>}
+      @if(detailState()==='error'){
+        <p role="alert">{{text('Proje açılamadı. Kayıt veya erişim yetkisi olmayabilir.','Could not open the project. It may not exist or may not be available to you.')}}</p>
+        <button type="button" class="nd-btn nd-btn--soft" (click)="reloadSelection()">{{text('Tekrar dene','Try again')}}</button>
+      }
+      @if(detailState()==='idle'){<h2>{{text('Bir proje seçin','Select a project')}}</h2><p>{{text('Özeti, uygulama yolunu ve kaynakları buradan inceleyin.','Review its overview, delivery route and sources here.')}}</p>}
+      @if(selected();as project){
+        <article>
+          <div class="detail-title"><h2>{{project.title}}</h2><span class="project-chip">{{stageLabel(project.stage)}}</span></div>
+          <nav class="project-tabs" [attr.aria-label]="text('Proje bölümleri','Project sections')">
+            @for(tab of tabs;track tab){
+              <button type="button" [attr.aria-pressed]="pane()===tab" (click)="openPane(tab)" [disabled]="writeState()==='saving'">{{tabLabel(tab)}}</button>
+            }
+          </nav>
+
+          @if(pane()==='overview'){
+            <div class="project-section">
+              <h3>{{text('Çözülecek sorun','Problem to solve')}}</h3>
+              <p>{{project.problem||text('Henüz tanımlanmadı.','Not defined yet.')}}</p>
+              <dl class="project-facts">
+                <div><dt>{{text('Aşama','Stage')}}</dt><dd>{{stageLabel(project.stage)}}</dd></div>
+                <div><dt>{{text('Modül ihtiyacı','Module needed')}}</dt><dd>{{modeLabel(project.executionMode)}}</dd></div>
+                <div><dt>{{text('Sorumlu ekip veya rol','Responsible team or role')}}</dt><dd>{{project.ownerLabel||text('Belirlenmedi','Not assigned')}}</dd></div>
+              </dl>
+              <h3>{{text('Beklenen insan faydası','Expected human benefit')}}</h3>
+              <p>{{project.expected_benefit||text('Henüz tanımlanmadı.','Not defined yet.')}}</p>
+              <div class="project-extra">
+                @if(project.baseline){<h3>{{t('baseline')}}</h3><p>{{project.baseline}}</p>}
+                @if(project.creation_reason){<h3>{{text('Başlama gerekçesi','Reason for starting')}}</h3><p>{{project.creation_reason}}</p>}
+                <p class="muted">{{text('Beklenen fayda bir hedeftir; ölçülen sonuçlar Kanıt ve etki bölümünde ayrı değerlendirilir.','Expected benefit is a goal; measured outcomes belong separately under Evidence and impact.')}}</p>
+              </div>
+              <button type="button" class="nd-btn nd-btn--soft" (click)="openPane('work')">{{text('Uygulamaya geç','Go to delivery')}}</button>
+            </div>
+          }
+
+          @if(pane()==='work'){
+            <div class="project-section">
+              <h3>{{text('Uygulama alanı','Delivery workspace')}}</h3>
+              <p>@switch(project.executionMode){
+                @case('SOFTWARE') { {{text('Gerekli modül NextDeveloper’da geliştirilir ve test edilir.','Build and test the required module in NextDeveloper.')}} }
+                @case('NON_SOFTWARE') { {{text('Ekip uygulama ve doğrulamayı NextDeveloper’da yürütür. Kod, depo veya PR gerekmez.','The team delivers and validates the work in NextDeveloper without code, repositories or pull requests.')}} }
+                @default { {{text('Önce modül ihtiyacına karar verin. NextDeveloper’da planlama yapılabilir.','Decide whether a module is needed. Planning can start in NextDeveloper.')}} }
+              }</p>
+              @if(can('nextdeveloper.view')){
+                <a class="nd-btn nd-btn--primary" [routerLink]="localStudio?['/nextdeveloper','alt-calisma']:['/nextdeveloper']" [queryParams]="localStudio?{project:project.id}:null">{{localStudio?text('NextDeveloper’da aç','Open in NextDeveloper'):text('NextDeveloper modülünü aç','Open NextDeveloper')}}</a>
+              }
+              @if(can('nextproject.update')){
+                @if(!editing()){
+                  <button type="button" class="nd-btn nd-btn--soft" [disabled]="writeState()==='saving'||project.executionVersion===undefined" (click)="startEdit()">{{text('Planı düzenle','Edit plan')}}</button>
+                }
+                @if(editing()){
+                  <form class="edit-form" #planForm="ngForm" (ngSubmit)="saveExecution()">
+                    <fieldset [disabled]="writeState()==='saving'">
+                      <legend>{{text('Proje planını güncelle','Update the project plan')}}</legend>
+                      <div class="form-pair">
+                        <label>{{text('Modül ihtiyacı','Module needed')}}<select name="mode" [(ngModel)]="workMode">@for(mode of modes;track mode){<option [value]="mode">{{modeLabel(mode)}}</option>}</select></label>
+                        <label>{{text('Sorumlu ekip veya rol','Responsible team or role')}}<input name="owner" [(ngModel)]="ownerLabel" maxlength="160"></label>
+                      </div>
+                      <label>{{label(0)}}<input name="title" [(ngModel)]="planning.title" required maxlength="160"></label>
+                      <label>{{label(1)}}<textarea name="problem" [(ngModel)]="planning.problem" required minlength="10" maxlength="5000" rows="3"></textarea></label>
+                      <label>{{label(2)}}<textarea name="baseline" [(ngModel)]="planning.baseline" required maxlength="2000" rows="2"></textarea></label>
+                      <label>{{label(3)}}<textarea name="benefit" [(ngModel)]="planning.expectedBenefit" required maxlength="2000" rows="2"></textarea></label>
+                      <div class="button-row">
+                        <button class="nd-btn nd-btn--primary" type="submit" [disabled]="planForm.invalid">{{text('Planı güncelle','Update plan')}}</button>
+                        <button class="nd-btn nd-btn--soft" type="button" (click)="stopEdit()">{{text('Vazgeç','Cancel')}}</button>
+                      </div>
+                    </fieldset>
+                  </form>
+                }@else if(project.stageVersion!==undefined){
+                  <form class="stage-form" (ngSubmit)="saveStage()">
+                    <label>{{text('Proje aşaması','Project stage')}}<select name="stage" [(ngModel)]="stageDraft" [disabled]="writeState()==='saving'">@for(stage of stages;track stage){<option [value]="stage">{{stageLabel(stage)}}</option>}</select></label>
+                    <button type="submit" class="nd-btn nd-btn--soft" [disabled]="stageDraft===(project.stage??'REQUEST')||writeState()==='saving'">{{text('Aşamayı güncelle','Update stage')}}</button>
+                  </form>
+                }
+              }
+              @if(writeState()==='saved'){<p role="status">{{text('Proje güncellendi.','Project updated.')}}</p>}
+              @if(writeState()==='error'){<p role="alert">{{text('Değişiklik kaydedilemedi. Girdiğiniz bilgiler korunuyor.','Could not save. Your changes are retained.')}}</p>}
+              @if(writeState()==='conflict'){
+                <p role="alert">{{text('Proje başka bir işlemle değişti. Bu taslak kaydedilmedi; güncel projeyi açmadan önce notlarınızı kopyalayın.','The project changed elsewhere. Copy your draft before reopening the latest project.')}}</p>
+                <button type="button" class="nd-btn nd-btn--soft" (click)="reloadSelection()">{{text('Güncel projeyi aç','Reopen the latest project')}}</button>
+              }
+              <div class="project-extra">
+                @if(can('nextapproval.view')){<p>{{text('Gerekli insan onayları için','For any required human approvals')}} <a routerLink="/nextapproval">NextApproval</a>. {{text('Bu bağlantı onay isteği oluşturmaz.','This link does not create an approval request.')}}</p>}
+              </div>
+            </div>
+          }
+
+          @if(pane()==='sources'){
+            <div class="source-grid project-section">
+              <section class="source-card">
+                <span class="project-kicker">NEXTVOICE</span><h3>{{text('Kanıt ve geri bildirim','Evidence and feedback')}}</h3>
+                <p>{{text('Doğrulanmış kaynak referansları ile karekoddan gelen geri bildirimleri ayrı izleyin.','Keep verified source references separate from QR feedback.')}}</p>
+                @if(project.nextVoiceEvidence?.length){
+                  <h4>{{text('Kanıt referansları','Evidence references')}}</h4>
+                  <ul>@for(item of project.nextVoiceEvidence;track item.id){
+                    <li class="reference">{{item.id}}<span class="project-extra-inline"> · {{evidenceRevision()}} {{item.sourceVersion}}</span></li>
+                  }</ul>
+                }@else{<p class="muted">{{text('Projeye bağlanmış kanıt yok.','No evidence is linked to this project.')}}</p>}
+                <h4>{{text('Karekodla gelen geri bildirimler','QR feedback')}}</h4>
+                @if(qrState()==='idle'||qrState()==='error'){<button type="button" class="nd-btn nd-btn--soft" (click)="loadQrLinks()">{{text('Kayıtları göster','Show references')}}</button>}
+                @if(qrState()==='loading'){<p role="status">{{text('Geri bildirimler yükleniyor…','Loading feedback references…')}}</p>}
+                @if(qrState()==='error'){<p role="alert">{{text('NextVoice bağlantıları alınamadı.','NextVoice references could not be loaded.')}}</p>}
+                @if(qrState()==='ready'){
+                  <ul>@for(link of qrLinks();track link.feedbackId){<li class="reference">{{link.feedbackId}}<span class="project-extra-inline"> · {{evidenceRevision()}} {{link.sourceVersion}}</span></li>}@empty{<li>{{text('Karekodla bağlanmış geri bildirim yok.','There is no QR-linked feedback.')}}</li>}</ul>
+                  @if(qrPage()>0){<button class="nd-btn nd-btn--soft" (click)="loadQrLinks(qrPage()-1)">{{t('previous')}}</button>}
+                  @if(qrLinks().length===50){<button class="nd-btn nd-btn--soft" (click)="loadQrLinks(qrPage()+1)">{{t('next')}}</button>}
+                }
+              </section>
+              <section class="source-card"><span class="project-kicker">NEXTCONTRIBUTION</span><h3>{{text('İnsan emeği','Human contributions')}}</h3>
+                <p>{{text('Bu projeye verilen emeği kaynak modülünde izleyin.','Follow documented contributions in their source module.')}}</p>
+                @if(can('nextcontribution.view')){<a [routerLink]="['/module-contributions','nextproject']" [queryParams]="{project:project.id}">{{contributionLabel()}}</a>}
+              </section>
+              <section class="source-card"><span class="project-kicker">NEXTRESULT</span><h3>{{text('İnsana etki','Human impact')}}</h3>
+                <p>{{text('Bu projeye özel sonuç özeti henüz bağlı değil. Genel görünüm proje sonucu olarak yorumlanmamalı.','Project-specific outcomes are not connected yet. The general view is not a result for this project.')}}</p>
+                @if(can('nextresult.view')){<a routerLink="/nextresult">{{text('Genel NextResult görünümü','Open the general NextResult view')}}</a>}
+              </section>
+              <section class="source-card"><span class="project-kicker">NEXTAGORA · NEXTARTICLE</span><h3>{{text('Tartışma ve makale','Discussion and article')}}</h3>
+                <p>{{text('Tartışma NextAgora’da, isteğe bağlı makale NextArticle’da yürütülür. Projeye özel kayıt bağlantısı henüz yok.','Deliberation belongs in NextAgora and optional papers in NextArticle. Project-specific links are not available yet.')}}</p>
+                @if(can('nextagora.view')){<a routerLink="/nextagora">{{text('NextAgora modülünü aç','Open NextAgora')}}</a>}
+                @if(can('nextarticle.view')){<a routerLink="/nextarticle">{{text('NextArticle modülünü aç','Open NextArticle')}}</a>}
+              </section>
+            </div>
+          }
+
+          @if(pane()==='finance'||pane()==='funding'){
+            <section class="project-section">
+              @if(pane()==='finance'){
+                <h3>{{text('Mali Yönetim','Financial management')}}</h3>
+                <p>{{text('Bu kayıt yalnız bütçe planıdır; ödeme veya gerçekleşen harcama kaydı oluşturmaz.','This is a budget plan; it does not make payments or record actual expenditure.')}}</p>
+              }@else{
+                <h3>{{text('AB ve Fon Desteği','EU and grant support')}}</h3>
+                <p>{{text('Çağrı ve başvuru hazırlığını takip edin. Tarih ve durum ekip beyanıdır; başvuru gönderilmez.','Track applications and calls. Dates and status are team-reported; this does not submit an application.')}}</p>
+              }
+              @if(supportState()==='loading'){<p role="status">{{text('Destek planı yükleniyor…','Loading the support plan…')}}</p>}
+              @if(supportState()==='error'){
+                <p role="alert">{{text('Destek planı alınamadı.','Could not load the support plan.')}}</p>
+                <button class="nd-btn nd-btn--soft" type="button" (click)="loadSupport()">{{text('Tekrar dene','Try again')}}</button>
+              }
+              @if(support();as plan){
+                @if(!supportEditing()){
+                  <dl class="project-facts">
+                    @if(pane()==='finance'){
+                      <div><dt>{{text('Planlanan bütçe','Planned budget')}}</dt><dd>{{plan.plannedBudget!==null?plan.plannedBudget+' '+plan.currency:text('Girildiğinde görünür','Not recorded')}}</dd></div>
+                    }@else{
+                      <div><dt>{{text('Program','Programme')}}</dt><dd>{{plan.fundingProgramme||'—'}}</dd></div>
+                      <div><dt>{{text('Çağrı referansı','Call reference')}}</dt><dd>{{plan.fundingCallRef||'—'}}</dd></div>
+                      <div><dt>{{text('Son başvuru','Deadline')}}</dt><dd>{{plan.fundingDeadline||'—'}}</dd></div>
+                      <div><dt>{{text('Durum','Status')}}</dt><dd>{{fundingLabel(plan.fundingState)}}</dd></div>
+                    }
+                  </dl>
+                  @if(can('nextproject.update')){<button class="nd-btn nd-btn--soft" type="button" (click)="editSupport()">{{text('Planı düzenle','Edit plan')}}</button>}
+                }@else{
+                  <form class="edit-form" (ngSubmit)="saveSupport()">
+                    <fieldset [disabled]="writeState()==='saving'">
+                      @if(pane()==='finance'){
+                        <div class="form-pair">
+                          <label>{{text('Planlanan bütçe','Planned budget')}}<input name="budget" inputmode="decimal" maxlength="15" placeholder="1000.00" [(ngModel)]="budgetText"></label>
+                          <label>{{text('Para birimi','Currency')}}<select name="currency" [(ngModel)]="currency"><option [ngValue]="null">{{text('Seçin','Select')}}</option><option>TRY</option><option>EUR</option><option>USD</option></select></label>
+                        </div>
+                        @if(!validBudget()){<p>{{text('Tutarı ve para birimini birlikte girin; ondalık ayırıcı olarak nokta kullanın.','Enter the amount and currency together and use a decimal point.')}}</p>}
+                      }@else{
+                        <label>{{text('Program adı','Programme name')}}<input name="programme" [(ngModel)]="fundingProgramme" maxlength="160"></label>
+                        <label>{{text('Çağrı referansı','Call reference')}}<input name="callRef" [(ngModel)]="fundingCallRef" maxlength="120"></label>
+                        <div class="form-pair">
+                          <label>{{text('Son başvuru tarihi','Application deadline')}}<input name="deadline" type="date" [(ngModel)]="fundingDeadline"></label>
+                          <label>{{text('Durum','Status')}}<select name="fundingState" [(ngModel)]="fundingState">@for(state of fundingStates;track state){<option [value]="state">{{fundingLabel(state)}}</option>}</select></label>
+                        </div>
+                      }
+                      <div class="button-row">
+                        <button class="nd-btn nd-btn--primary" type="submit" [disabled]="pane()==='finance'&&!validBudget()">{{text('Planı güncelle','Update plan')}}</button>
+                        <button class="nd-btn nd-btn--soft" type="button" (click)="cancelSupport()">{{text('Vazgeç','Cancel')}}</button>
+                      </div>
+                    </fieldset>
+                  </form>
+                }
+              }
+              @if(writeState()==='saved'){<p role="status">{{text('Destek planı kaydedildi.','Support plan saved.')}}</p>}
+              @if(writeState()==='error'){<p role="alert">{{text('Plan kaydedilemedi. Girdiğiniz bilgiler korunuyor.','Could not save the plan. Your draft is retained.')}}</p>}
+              @if(writeState()==='conflict'){
+                <p role="alert">{{text('Plan başka bir işlemle değişti. Yenilemeden önce taslağınızı kopyalayın.','The plan changed elsewhere. Copy your draft before refreshing.')}}</p>
+                <button class="nd-btn nd-btn--soft" type="button" (click)="cancelSupport();loadSupport()">{{text('Güncel planı aç','Open the latest plan')}}</button>
+              }
+            </section>
+          }
+        </article>
+      }
+    </section>
   </div>
-  <button type="button" (click)="load(page-1)" [disabled]="page===0">{{ t('previous') }}</button>
-  <button type="button" (click)="load(page+1)" [disabled]="projects().length<50">{{ t('next') }}</button>
 </section>

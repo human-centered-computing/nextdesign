@@ -7,7 +7,7 @@ import { APP_CONFIG } from '@platform/core/config/app-config';
 import { authGuard } from '@platform/core/auth/auth.guard';
 import { permissionChildGuard } from '@platform/core/auth/permission.guard';
 import { NEXTAPI_CATALOG } from './pages/nextapi/nextapi.catalog';
-import { moduleRoutes } from '@platform/app.routes';
+import { moduleRoutes, nextProjectPaneRoutes } from '@platform/app.routes';
 import { moduleDesignGuard } from './pages/module-designs/module-design-access';
 
 const moduleId = (window as Window & { nextLifeConfig?: { moduleId?: string } }).nextLifeConfig?.moduleId;
@@ -111,6 +111,7 @@ export const routes: Routes = [
         loadComponent:() => import('@platform/features/nextvoicecenter/nextvoicecenter-administration.component').then(m=>m.NextVoiceCenterSettingsPage) },
     ] : []),
     ...nextVoiceFunctionRoutes,
+    ...nextProjectPaneRoutes,
     ...localWorkspacePartRoutes,
     ...(localDeveloperWorkspace ? [{
       path: 'nextlifecoin', pathMatch: 'full' as const, data: { title: 'NextLifeCoin · Cüzdan' },

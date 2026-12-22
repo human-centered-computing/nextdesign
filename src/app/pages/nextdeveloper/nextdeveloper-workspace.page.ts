@@ -19,7 +19,7 @@ import { I18nService } from '../../nextdesign/services/i18n.service';
 const STAGE_IDS = ['REQUEST','ANALYSIS','DESIGN','DEVELOPMENT','TEST','HUMAN_REVIEW','RELEASE'] as const;
 type StageId = typeof STAGE_IDS[number];
 const STAGE_ROUTES = ['talep','analiz','tasarim','gelistirme','test','insan-onayi','yayin'] as const;
-interface ProjectChoice {id:string;title:string;stage?:StageId;stageVersion?:number}
+interface ProjectChoice {id:string;title:string;stage?:StageId;stageVersion?:number;executionMode?:'UNDECIDED'|'NON_SOFTWARE'|'SOFTWARE'}
 function validProjectId(value:unknown):value is string {
  return typeof value==='string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 }
@@ -42,6 +42,16 @@ export const DEVELOPER_STAGES = [
   ['Yerelde çalıştır ve test et','Run and test locally','Modülü yerelde çalıştırın ve kabul ölçütlerine göre bağımsız sınayın.','Run the module locally and verify independently against the acceptance criteria.'],
   ['İnsan onayı','Human decision','Test kanıtını inceleyin ve kararı yetkili kişiye bırakın.','Review test evidence and leave the decision with an authorized person.'],
   ['GitHub yayını','GitHub release','Yalnız yerelde doğrulanan ve yetkili insanın onayladığı revizyonu yayımlayın.','Release only the locally verified revision approved by an authorized person.']
+] as const;
+
+const SERVICE_STAGES = [
+ ['Talep ve görüşme','Request and discussion','İhtiyacı ve paydaş görüşlerini kayda alın.','Record the need and stakeholder input.'],
+ DEVELOPER_STAGES[1],
+ ['Hizmet tasarımı','Service design','İş akışını, sorumlulukları ve erişilebilirliği tasarlayın.','Design the workflow, responsibilities and accessibility.'],
+ ['Hizmeti uygula','Carry out the service','Planlanan hizmeti uygulayın ve yapılan işi belgeleyin.','Carry out the planned service and document the work.'],
+ ['Doğrulama','Validation','Sonucu kabul ölçütleriyle karşılaştırın ve kanıtı kaydedin.','Compare the outcome against acceptance criteria and record the evidence.'],
+ DEVELOPER_STAGES[5],
+ ['Sonuç','Result','Sonucu ve izleme gereksinimlerini özetleyin.','Summarize the outcome and follow-up needs.']
 ] as const;
 
 @Component({
@@ -127,11 +137,15 @@ export class NextDeveloperWorkspacePage {
  private readonly router=inject(Router,{optional:true});
  readonly altWorkspace=this.route?.snapshot.data['projectWorkspace']===true;
  readonly currentStagePath=signal('');
- readonly isOpenWorkspace=computed(()=>this.altWorkspace&&STAGE_ROUTES.some(p=>p===this.currentStagePath())&&!!this.project());
+ readonly isOpenWorkspace=computed(()=>this.altWorkspace&&!!this.project()&&(STAGE_ROUTES.some(p=>p===this.currentStagePath())||
+  (this.currentStagePath()===''&&!!this.linkedWorkspaceId()&&this.linkedWorkspaceId()===this.selectedId())));
 
  readonly tr=computed(()=>this.i18n.lang()==='tr');
  readonly designGuide=computed(()=>moduleDesignCopy('nextdeveloper',this.i18n.lang()));
- readonly stages=DEVELOPER_STAGES;
+ readonly codeEnabled=computed(()=>!this.altWorkspace||this.linkedWorkspaceId()===this.selectedId()&&this.project()?.executionMode==='SOFTWARE');
+ readonly planningOnly=computed(()=>this.altWorkspace&&!this.codeEnabled()&&this.project()?.executionMode!=='NON_SOFTWARE');
+ readonly stages=computed(()=>this.codeEnabled()?DEVELOPER_STAGES:this.planningOnly()?SERVICE_STAGES.slice(0,3):SERVICE_STAGES);
+ readonly activeStage=computed(()=>Math.min(this.view(),this.stages().length-1));
  readonly tools:readonly {id:string;name:string;permissions:readonly string[];tr:string;en:string;url?:string}[]=[
   {id:'nextai',name:'NextAI',url:PROVIDER_CATALOG,permissions:['nextai.view'],tr:'Sağlayıcılar ve modeller',en:'Providers and models'},
   {id:'nextdesign',name:'NextDesign',url:'/api/nextdesign/theme',permissions:['nextdesign.view'],tr:'Arayüz ve tema',en:'Interface and theme'},
@@ -147,7 +161,7 @@ export class NextDeveloperWorkspacePage {
   {id:'nextdocs',name:'NextDocs',permissions:['nextdocs.view','nextlife.admin'],tr:'Proje belgeleri',en:'Project documents'},
   {id:'nexthumanai',name:'NextHumanAI',permissions:['nexthumanai.view','nextlife.admin'],tr:'İnsan ve yapay zekâ işbirliği',en:'Human and AI collaboration'}
  ];
- readonly visibleTools=computed(()=>this.tools.filter(tool=>tool.permissions.some(permission=>this.auth.hasPermission(permission))));
+ readonly visibleTools=computed(()=>this.tools.filter(tool=>(this.codeEnabled()||tool.id!=='nextcode')&&tool.permissions.some(permission=>this.auth.hasPermission(permission))));
  private readonly toolPanelInjector=inject(Injector);
  private readonly toolFilterRef=viewChild<ElementRef<HTMLInputElement>>('toolFilter');
  private readonly toolsToggleRef=viewChild<ElementRef<HTMLButtonElement>>('toolsToggle');
@@ -182,6 +196,7 @@ export class NextDeveloperWorkspacePage {
   return frequent.length?frequent:all.slice(0,4);
  });
  readonly selectedTool=signal<(typeof this.tools)[number]|null>(null);
+ readonly visibleSelectedTool=computed(()=>this.visibleTools().find(tool=>tool.id===this.selectedTool()?.id));
  readonly toolState=signal<'checking'|'ready'|'auth'|'unavailable'|'pending'>('pending');
  readonly toolRows=signal<StudioRow[]>([]);
  readonly demoResult=signal<{text:string;matches:boolean}|null>(null);
@@ -205,7 +220,8 @@ export class NextDeveloperWorkspacePage {
    if(revision===this.toolRevision)this.demoState.set('failed');
   }
  }
- readonly apiContracts=NEXTAPI_CATALOG.filter(module=>module.operations.length);
+ readonly apiContracts=computed(()=>NEXTAPI_CATALOG.filter(module=>module.operations.length&&
+  (this.codeEnabled()||!['nextcode','nextgithub'].includes(module.name.toLowerCase()))));
  private toolRevision=0;
  async openTool(id:string){
   const tool=this.visibleTools().find(item=>item.id===id);
@@ -258,19 +274,22 @@ export class NextDeveloperWorkspacePage {
  readonly projects=signal<readonly ProjectChoice[]>([]);
  readonly selectedId=signal('');
  readonly project= computed(()=>this.projects().find(p=>p.id===this.selectedId()));
- readonly viewedMatchesSaved=computed(()=>this.project()?.stage===STAGE_IDS[this.view()]);
+ readonly viewedMatchesSaved=computed(()=>this.project()?.stage===STAGE_IDS[this.activeStage()]);
  readonly savedStageLabel=computed(()=>{
   const stage=this.project()?.stage;
-  return stage ? this.stages[STAGE_IDS.indexOf(stage)]?.[this.tr()?0:1] : null;
+  return stage ? (this.codeEnabled()?DEVELOPER_STAGES:SERVICE_STAGES)[STAGE_IDS.indexOf(stage)]?.[this.tr()?0:1] : null;
  });
  readonly savingStage=signal(false);
  readonly savingMessage=signal('');
  readonly loadingProjects=signal(false);
  readonly checkedProjects=signal(false);
+ private readonly linkedWorkspaceId=signal('');
+ private projectsRequest=0;
+ private projectQuery:string|null=null;
  readonly canSaveStage=computed(()=>{
   const project=this.project();
-  return this.auth.hasPermission('nextproject.update')&&isStage(project?.stage)&&Number.isSafeInteger(project?.stageVersion)
-    &&project?.stage!==STAGE_IDS[this.view()]&&!this.savingStage();
+  return (!this.altWorkspace||this.linkedWorkspaceId()===this.selectedId())&&this.auth.hasPermission('nextproject.update')&&isStage(project?.stage)&&Number.isSafeInteger(project?.stageVersion)
+    &&project?.stage!==STAGE_IDS[this.activeStage()]&&!this.savingStage();
  });
  readonly analysisProject=signal<{title:string;expectedBenefit:string;sourceVersion:string;linked:number}|null>(null);
 
@@ -291,8 +310,13 @@ export class NextDeveloperWorkspacePage {
     const i=STAGE_ROUTES.findIndex(p=>p===stage);
     if(i>=0)this.view.set(i);
    });
-  }
-  void this.loadProjects();
+   this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params=>{
+    const project=params.get('project');
+    if(this.projectsRequest&&project===this.projectQuery)return;
+    this.projectQuery=project;
+    void this.loadProjects(false,true);
+   });
+  }else{void this.loadProjects();}
   const ref=this.route?.snapshot.queryParamMap.get('analysisRef');
   if(ref&&/^nd-analysis-[a-f0-9]{64}$/.test(ref)){this.step(1);void this.loadAnalysisReference(ref);}
  }
@@ -303,7 +327,7 @@ export class NextDeveloperWorkspacePage {
   }catch{this.analysisReferenceMissing.set(true);}
  }
  step(n:number){
-   if(n<0||n>=this.stages.length)return;
+   if(n<0||n>=this.stages().length)return;
    if(this.altWorkspace&&this.project()&&this.router){void this.openWorkspace(n,this.selectedId());return;}
    this.view.set(n);
  }
@@ -325,36 +349,71 @@ export class NextDeveloperWorkspacePage {
    this.tasks.set(res.taskCount);this.service.set('ready');
   }catch(error){const code=error instanceof HttpErrorResponse?error.status:0;this.service.set(code===401||code===403?'auth':'unavailable');}
  }
- selectProject(id:string){
+ selectProject(id:string,preserveMessage=false){
   if(this.savingStage())return;
   const next=this.projects().some(p=>p.id===id)?id:'';
   if(this.altWorkspace&&this.selectedId()!==next){this.entry.set('');this.criteria.set('');this.stageNotes.set({});this.closeTool();this.readStatus.set({});}
   this.selectedId.set(next);
-  this.savingMessage.set('');this.analysisProject.set(null);
+  if(!preserveMessage)this.savingMessage.set('');this.analysisProject.set(null);
  }
- async loadProjects(preserveMessage=false){
-  if(this.loadingProjects()||this.savingStage())return;
+ async loadProjects(preserveMessage=false,routeChanged=false){
+  if((this.loadingProjects()&&!routeChanged)||this.savingStage())return;
+  const request=++this.projectsRequest;
+  const explicit=this.altWorkspace?this.projectQuery:null;
+  const requested=validProjectId(explicit)?explicit.toLowerCase():null;
+  this.linkedWorkspaceId.set('');
+  if(explicit!==null&&this.selectedId()!==requested)this.selectProject('');
   if(!this.auth.hasPermission('nextproject.view')){
+   if(explicit!==null)this.selectProject('');
+   this.loadingProjects.set(false);this.checkedProjects.set(false);
    this.savingMessage.set(this.tr()?'Projeleri görmek için NextProject görüntüleme yetkisi gerekir.':'NextProject view permission is required to list projects.');return;
   }
   this.loadingProjects.set(true);if(!preserveMessage)this.savingMessage.set('');
   try{
-   const list=await firstValueFrom(this.http.get<ProjectChoice[]>('/api/nextproject/projects',this.req()).pipe(timeout(7000)));
-   if(!Array.isArray(list))throw new Error('invalid_project_list');
-   this.projects.set(list.filter(p=>validProjectId(p?.id)&&typeof p.title==='string').slice(0,50));
-   if(!this.projects().some(p=>p.id===this.selectedId()))this.selectProject('');
-   if(this.altWorkspace){
-    const selected=this.route?.snapshot.queryParamMap.get('project');
-    if(validProjectId(selected)&&this.projects().some(p=>p.id===selected))this.selectProject(selected);
+   let choices:ProjectChoice[]=[];
+   try{
+    const list=await firstValueFrom(this.http.get<ProjectChoice[]>(PROJECTS_API,this.req()).pipe(timeout(7000)));
+    if(!Array.isArray(list))throw new Error('invalid_project_list');
+    choices=list.filter(p=>validProjectId(p?.id)&&typeof p.title==='string').slice(0,50);
+   }catch(error){if(explicit===null)throw error;}
+   if(request!==this.projectsRequest)return;
+   if(explicit!==null){
+    if(!requested){
+     this.projects.set(choices);this.selectProject('');this.checkedProjects.set(true);
+     this.savingMessage.set(this.tr()?'Proje bağlantısı geçersiz.':'The project link is invalid.');return;
+    }
+    let match:ProjectChoice;
+    try{
+      const selected=await firstValueFrom(this.http.get<ProjectChoice>(PROJECTS_API+'/'+requested,this.req()).pipe(timeout(7000)));
+      if(selected?.id!==requested||typeof selected.title!=='string')throw new Error('invalid_project_detail');
+      match=selected;
+     }catch(error){
+      if(request!==this.projectsRequest)return;
+      this.projects.set(choices);this.selectProject('');this.checkedProjects.set(true);
+      const unavailable=error instanceof HttpErrorResponse&&[401,403,404].includes(error.status);
+      this.savingMessage.set(unavailable
+        ? (this.tr()?'Bu projeye erişilemiyor.':'This project could not be accessed.')
+        : (this.tr()?'Bağlantıdaki proje alınamadı.':'Could not load the linked project.'));
+      return;
+    }
+    if(request!==this.projectsRequest)return;
+    this.projects.set(choices.some(project=>project.id===requested)?choices.map(project=>project.id===requested?match:project):[match,...choices]);
+    this.selectProject(requested,preserveMessage);
+    this.linkedWorkspaceId.set(requested);
+    if(this.currentStagePath()==='')this.view.set(savedStudioStep(match.stage));
+   }else{
+    this.projects.set(choices);
+    if(!choices.some(project=>project.id===this.selectedId()))this.selectProject('',preserveMessage);
    }
    this.checkedProjects.set(true);
   }catch{
+   if(request!==this.projectsRequest)return;
    this.checkedProjects.set(false);
    this.savingMessage.set(this.tr()?'Proje listesi alınamadı.':'Could not load the project list.');
-  }finally{this.loadingProjects.set(false);}
+  }finally{if(request===this.projectsRequest)this.loadingProjects.set(false);}
  }
  async saveStage(){
-  const project=this.project(),stage=STAGE_IDS[this.view()];
+  const project=this.project(),stage=STAGE_IDS[this.activeStage()];
   if(!this.canSaveStage()||!project||!validProjectId(project.id)||project.stageVersion==null||!stage)return;
   this.savingStage.set(true);this.savingMessage.set('');
   let reloadProjects=false;
