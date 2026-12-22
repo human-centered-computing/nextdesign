@@ -1,0 +1,264 @@
+{
+  "acceptance": {
+    "NextLife": "Farklı kurum oturumuyla açıldığında yalnız yetkili alanlar listelensin; servis kesildiğinde alternatif giriş görünsün, vaka kaybolmasın.",
+    "NextDesign": "Sade/Ayrıntılı, dil ve kenar tercihi değişince vaka, revizyon, rol ve itiraz aynı kalsın; klavye odağı geri dönsün.",
+    "NextView": "Görünüm değişikliği iş kaydını değiştirmesin; farklı cihazda aynı kişi ve kurum için tanımlı tercih uygulansın.",
+    "NextID": "Oturum iptali ve kurum değişiminden sonra eski oturumla korunan kayıt okunamasın.",
+    "NextRole": "İzin kaldırıldığında eski ekrandan gönderim reddedilsin; kişisel taslak korunup ret gerekçesi gösterilsin.",
+    "NextOrg": "Yetkili birim bulunamadığında devir gerçekleşmesin; düzeltmeden sonra gönderen ve alıcı aynı devir kimliğini görsün.",
+    "NextPerson": "Kişi profilini düzeltebilsin; değişiklik rol yetkisi vermesin ve yanlış kişinin kaydına yansımasın.",
+    "NextConfig": "Hatalı ayar sürümü yalıtılmış ortamda geri alınsın; A kurumunun ayarı B kurumunu değiştirmesin.",
+    "NextSetup": "Kurulu, menüde ve sağlıklı durumları ayrı doğru gösterilsin; kullanıcı onayı olmadan etkinleşmesin.",
+    "NextCatalog": "Dosya/kart/kurulum ayrımı yapılabilsin; takma adlar çift sayılmasın ve durum kaynağı gösterilsin.",
+    "NextStorage": "Yetkili dosyayı yeniden başlatma sonrası aynı özetle indirsin; yetkisiz erişim ve karantinadaki dosya engellensin.",
+    "NextData": "Kullanım izni geri çekilen veri kümesi arama ve yeni dışa aktarımlardan düşsün; kaynağın sürümü görünür kalsın.",
+    "NextArchive": "Saklama ve yetki kurallarına göre bir kayıt arşivden geri getirilsin; izinsiz silme veya geri açma olmasın.",
+    "NextIntegration": "Aynı olay yinelendiğinde tek sonuç oluşsun; alıcının reddi kaynakta açık bir durum üretsin.",
+    "NextCollect": "İzinli API’den gelen yeni kayıt seçilen periyotta NextData’ya bir kez aktarılsın; izin kalkarsa yeni aktarım olmasın.",
+    "NextSearch": "Yetkili sonuçta kaynak gösterilsin; yetkisiz belge başlığı, özeti ve sonuç sayısı üzerinden sızmasın.",
+    "NextKnowledge": "Tarihi geçmiş bilgi güncel görünmesin; kullanıcı kaynağın sürümüne gidebilsin ve hatayı bildirebilsin.",
+    "NextDocs": "Belge revizyonu, dosya sürümü ve onaylı kopya ayrışsın; eski revizyon yayıma geçmesin.",
+    "NextAPI": "Sözleşme, yetki ve hata çıktıları eşleşsin; örnek denemede canlıya yazma seçeneği olmasın.",
+    "NextForm": "Eski form sürümüyle iletim reddedilsin; geçerli alanlar taslakta korunsun ve örnek veri gerçek gönderime dönüşmesin.",
+    "NextMessage": "Kuruma ait mesaj yalnız yetkili alıcıya ulaştırılsın; yanlış alıcıya gönderim ve sessiz tekrar engellensin.",
+    "NextNotify": "Yinelenen olay tek uyarı üretsin; yetki kaybında bildirim ayrıntısı açılmasın.",
+    "NextVoice": "Kişinin özgün ifadesi ve düzeltme geçmişi korunsun; doğrudan yardım proje açmayı gerektirmesin.",
+    "NextVoiceCenter": "Merkez görevlisi yalnız kendi kapsamındaki başvuruyu görsün; kabul/iadede özgün ifade değişmesin.",
+    "NextVoiceResponse": "Başvuran yanıtı aynı kayıtta revizyonuyla görsün; yanıt, kişinin itiraz hakkını kapatmasın.",
+    "NextVote": "Tekil uygun oy ile tekrar denemesi ayrışsın; sonuç görünümünden oy veren kimliği çıkarılamasın.",
+    "NextSupport": "Uygulama arızası ayrı destek kaydına gitsin; kurum sorunu yanlışlıkla destek kaydında kapatılmasın.",
+    "NextDeveloper": "Aynı ihtiyaç için yazılımsız alternatif de gösterilsin; yeni kanıt geldiğinde eski onay kullanılmasın.",
+    "NextRoadmap": "Öneri, kabul edilen analiz ve yürürlükteki sürüm ayırt edilsin; kararın kaynak kanıtı açılabilsin.",
+    "NextAgora": "İnsan ve yapay zekâ katkıları doğru atfedilsin; tur kilitliyken geçmiş kayıt sessizce değiştirilmesin.",
+    "NextProject": "Yalnız yetkili kararın doğru revizyonundan proje açılsın; yeniden iletim ikinci proje üretmesin.",
+    "NextTask": "Görev değişimi devri kabul eden kişiye bağlansın; görev tamamlamak insan etkisi değerlendirmesini otomatik kapatmasın.",
+    "NextCode": "Kod gerekmeyen yol depo açmasın; gereken yolda incelenebilir fark, test ve yetkili teslim ayrı gösterilsin.",
+    "NextFlow": "Yenilenen akış adımı doğru vaka sürümünü kullansın; başarısız devir tamamlandı görünmesin.",
+    "NextDevOps": "Kurulum ve geri dönüş aynı sabit sürümlerle prova edilsin; dağıtım ile etki durumu ayrı kalsın.",
+    "NextOpenSource": "Kaynak, sürüm ve lisans izi doğrulansın; üst bağımlılık testleri NextLife kabulü olarak sayılmasın.",
+    "NextHumanCenteredTransformationArchitect": "Yazılım uzmanı olmayan kişi ihtiyacı ve insan etkisini tarif edebilsin; proje ya da kod zorunlu olmasın.",
+    "NextLog": "Kaynak olay ile log kimliği eşleşsin; hassas metin loga düşmesin ve log tek başına vaka kapatmasın.",
+    "NextMonitor": "Kesilen servis, çalışan katalog kartından ayrışsın; servis dönse de açık vakalar otomatik kapanmasın.",
+    "NextResult": "Kuyruk azalması ile erişim doğrulaması ayrı kaydedilsin; olumsuz veya belirsiz sonuç geri incelemeye gidebilsin.",
+    "NextAudit": "Olay izi ile denetim bulgusu ayrışsın; denetçi kanıta yetkisi ölçüsünde erişsin ve düzeltme açık kalsın.",
+    "NextLedger": "Yerelde doğrulama referansı aynı özeti versin; hassas kayıtlar deftere yazılmasın; yazma yetkisi varsayılmasın.",
+    "NextContribution": "Kişi kendi katkısını doğrulasın; görünürlük veya paylaşım iptali uygulansın ve insan onayı atlanmasın.",
+    "NextReport": "Raporda ölçütün paydası, tarih aralığı ve veri kaynağı görünür olsun; kapsam dışı kayıtlar dahil olmasın.",
+    "NextArticle": "LaTeX ve kaynak sürümü yeniden üretilebilsin; iç kontrol akran hakemliği veya dergi kabulü olarak gösterilmesin.",
+    "NextEvidence": "Kanıt kaynağı ve revizyonu kontrol edilsin; erişim izni olmayan kişiye önizleme veya paylaşım bağlantısı açılmasın.",
+    "NextLifeCoin": "Katkı tanıması para, transfer edilebilir varlık veya hak ediş olarak gösterilmesin; itiraz ve insan onayı açık olsun.",
+    "NextApproval": "Yetkili insan yalnız tam revizyonu onaylayabilsin; yeni revizyon önceki onayı devralmasın.",
+    "NextAI": "Yalnız aktif sağlayıcı seçilsin; korunan veri filtresiz gönderilmesin; öneri insan kararı sayılmasın.",
+    "NextShield": "Korunan içerikte filtre yoksa dış gönderim durmalı; açık veri yolu ve kalıcı kayıt oluşturmama ayrı doğrulanmalı.",
+    "NextHuman": "İnsan kararı açıkça kayda bağlansın; başka kullanıcıya ait değerlendirme ve otomatik onay engellensin.",
+    "NextCouncil": "Çıkar çatışması ve çekilme kaydedilsin; kurul kararıyla bireysel itiraz yolu birbirini kapatmasın.",
+    "NextEthics": "Politika sürümü ve istisna gerekçesi görülsün; kurum ayarı temel korumaları zayıflatamasın.",
+    "NextSecurity": "Kapsam sınırları ve olay yükseltmesi izlenebilsin; bulgu ekranı hassas operasyon ayrıntısı sızdırmasın.",
+    "NextArchitecture": "Bağımlılık değişiminde etkilenen sözleşmeler ve geri dönüş planı listelensin; görev sahibine bağlansın.",
+    "NextHumanAI": "Panel kendiliğinden çalışma alanı verisini çekmesin; yalnız etkin sağlayıcılar listelensin, öneri otomatik işlem yapmasın.",
+    "NextLawyer": "Kaynak ve yargı alanı belirtilsin; taslak profesyonel görüş veya otomatik hukuki işlem sayılmasın.",
+    "NextVision": "Kurgusal görüntüde ölçüm ile model tahmini ayrışsın; yetki ve insan doğrulaması olmadan sonuç işlem başlatmasın.",
+    "NextTeach": "Kişi hedefi ve öğrenme hızına göre ilerlesin; örnek çıktı öğrenme kazanımıymış gibi raporlanmasın.",
+    "NextCity": "Sentetik olayda veya veri eksikliğinde kaynak ve insan incelemesi açık kalsın; gerçek kent kaydı açılmasın.",
+    "NextLife-Framework": "Sözleşme değişince etkilenen modül ve geri dönüş yolu ayrı görünsün.",
+    "NextAgro": "Ham ölçüm, öneri ve insan tarafından doğrulanmış sonuç birbirine karışmasın.",
+    "NextEnergy": "Ölçüm ve tahmin ayrı kalsın; eksik sayaç verisi sıfır sayılmasın.",
+    "NextGeo": "Kaynak ve koordinat sistemi görünür olsun; yetkisiz katman saklı kalsın.",
+    "NextIoT": "Geç, mükerrer ve eksik ölçüm ayrışsın; komut çıkmasın.",
+    "NextWater": "Sulama önerisi, olası kaçak ve ölçüm hatası ayrı görünmeli."
+  },
+  "additional": [
+    {
+      "name": "NextLife-Framework",
+      "family": "workspace",
+      "functions": [
+        "Modül sözleşmelerini izleme",
+        "Uyumluluk incelemesi",
+        "Geçiş planı"
+      ],
+      "boundary": "Çatı sözleşmeleri; ürünün çalıştırılabilir servisi değildir.",
+      "handoff": "Sürüm uyumsuzsa önce sahip ve geri dönüş yolu belirlenir.",
+      "contacts": "NextLife, NextArchitecture, NextDeveloper",
+      "design": {
+        "title": "Sözleşme ve uyumluluk",
+        "layout": "compare",
+        "sample": [
+          {
+            "label": "Sözleşme",
+            "value": "Modül sağlık cevabı v2"
+          },
+          {
+            "label": "Değişiklik",
+            "value": "Yeni durum alanı"
+          },
+          {
+            "label": "Geçiş",
+            "value": "v1 ve v2 birlikte okunur"
+          }
+        ],
+        "action": "Uyumluluk önizlemesi"
+      },
+      "acceptance": "Sözleşme değişince etkilenen modül ve geri dönüş yolu ayrı görünsün."
+    },
+    {
+      "name": "NextAgro",
+      "family": "domain-applications",
+      "functions": [
+        "Saha ihtiyacını alma",
+        "Ölçüme dayalı seçenek",
+        "Uzman incelemesi"
+      ],
+      "boundary": "Tarım çalışma notu; otomatik saha komutu vermez.",
+      "handoff": "Ölçümler NextData üzerinden, öneriler saha uzmanının incelemesine gider.",
+      "contacts": "NextWater, NextIoT, NextData, NextProject",
+      "design": {
+        "title": "Saha inceleme dosyası",
+        "layout": "record",
+        "sample": [
+          {
+            "label": "Saha",
+            "value": "Örnek serada 2. bölme"
+          },
+          {
+            "label": "Gözlem",
+            "value": "Düzensiz nem dağılımı"
+          },
+          {
+            "label": "Sonraki adım",
+            "value": "Saha uzmanına ölçüm ilet"
+          }
+        ],
+        "action": "Saha kaydını önizle"
+      },
+      "acceptance": "Ham ölçüm, öneri ve insan tarafından doğrulanmış sonuç birbirine karışmasın."
+    },
+    {
+      "name": "NextEnergy",
+      "family": "domain-applications",
+      "functions": [
+        "Üretim ve tüketimi karşılaştırma",
+        "Ölçüm birimi kontrolü",
+        "Tahmin belirsizliği"
+      ],
+      "boundary": "Enerji analizi; şebeke veya cihaz kontrolü yapmaz.",
+      "handoff": "Geçerli birimli sayaç ve inverter kaynağını gösterir; karar insanda kalır.",
+      "contacts": "NextIoT, NextData, NextResult",
+      "design": {
+        "title": "Enerji dengesi",
+        "layout": "compare",
+        "sample": [
+          {
+            "label": "Ölçülen üretim",
+            "value": "18 kWh"
+          },
+          {
+            "label": "Ölçülen tüketim",
+            "value": "14 kWh"
+          },
+          {
+            "label": "Tahmin",
+            "value": "Yarın 13–20 kWh"
+          }
+        ],
+        "action": "Dengeyi önizle"
+      },
+      "acceptance": "Ölçüm ve tahmin ayrı kalsın; eksik sayaç verisi sıfır sayılmasın."
+    },
+    {
+      "name": "NextGeo",
+      "family": "domain-applications",
+      "functions": [
+        "Mekânsal katman seçimi",
+        "Koordinat kökeni",
+        "Kısıtlı katman uyarısı"
+      ],
+      "boundary": "Harita bağlamı; tapu veya mülkiyet kanıtı değildir.",
+      "handoff": "Yetkili ve kaynağı belli muadili projeye bağlar; kısıtlı katmanı paylaşmaz.",
+      "contacts": "NextData, NextRole, NextProject",
+      "design": {
+        "title": "Katman ve kaynak görünümü",
+        "layout": "table",
+        "sample": [
+          {
+            "label": "Katman",
+            "value": "Sentetik sulama alanı"
+          },
+          {
+            "label": "Koordinat",
+            "value": "Yerel test 12, 34"
+          },
+          {
+            "label": "Paylaşım",
+            "value": "Sadece kurum içi"
+          }
+        ],
+        "action": "Katmanı önizle"
+      },
+      "acceptance": "Kaynak ve koordinat sistemi görünür olsun; yetkisiz katman saklı kalsın."
+    },
+    {
+      "name": "NextIoT",
+      "family": "domain-applications",
+      "functions": [
+        "Cihaz ölçümü alma",
+        "Kalibrasyon ve birim kontrolü",
+        "Geç veri ayrımı"
+      ],
+      "boundary": "Ham telemetri kaydı; otomatik ve sınırsız cihaz komutu yok.",
+      "handoff": "Zamanı, birimi ve revizyonu olan ölçümü NextData üzerinden alan modülüne verir.",
+      "contacts": "NextData, NextWater, NextEnergy, NextSecurity",
+      "design": {
+        "title": "Ölçüm akışı",
+        "layout": "timeline",
+        "sample": [
+          {
+            "label": "Cihaz",
+            "value": "TEST-NEM-07"
+          },
+          {
+            "label": "Ölçüm",
+            "value": "%62, kalibrasyon r2"
+          },
+          {
+            "label": "Durum",
+            "value": "Gecikmiş paket ayrı kaydedildi"
+          }
+        ],
+        "action": "Ölçüm izini önizle"
+      },
+      "acceptance": "Geç, mükerrer ve eksik ölçüm ayrışsın; komut çıkmasın."
+    },
+    {
+      "name": "NextWater",
+      "family": "domain-applications",
+      "functions": [
+        "Su varlığı ve denge",
+        "Sulama seçeneği",
+        "Ölçüm hatası ayırımı"
+      ],
+      "boundary": "Su analizi; içilebilirlik onayı veya doğrudan cihaz komutu vermez.",
+      "handoff": "Kişisel olmayan ve yetkili ölçüm NextData üzerinden herhangi bir iş adımına alınabilir.",
+      "contacts": "NextIoT, NextData, NextAgro, NextResult",
+      "design": {
+        "title": "Su varlığı ve sulama dengesi",
+        "layout": "compare",
+        "sample": [
+          {
+            "label": "Depo seviyesi",
+            "value": "%62"
+          },
+          {
+            "label": "Ölçüm kaynağı",
+            "value": "Örnek gölet, revizyon r2"
+          },
+          {
+            "label": "Belirsizlik",
+            "value": "Olası kaçak, saha teyidi bekliyor"
+          }
+        ],
+        "action": "Su dengesini önizle"
+      },
+      "acceptance": "Sulama önerisi, olası kaçak ve ölçüm hatası ayrı görünmeli."
+    }
+  ]
+}

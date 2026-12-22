@@ -1,0 +1,58 @@
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const test = require('node:test');
+const { JSDOM } = require('jsdom');
+const source = readFileSync('public/assets/nextdesign/native-workspace-header.js','utf8');
+
+for (const id of ['nextdeveloper','nextcontribution','nextledger']) {
+  test(id + ' uses the standard title row while preserving its actual tabs and draft', () => {
+    const html = readFileSync('native/' + id + '/public/index.html','utf8');
+    const dom = new JSDOM(html,{url:'http://nextlife.localhost/'+id+'/',runScripts:'outside-only'});
+    const w=dom.window,d=w.document;
+    d.documentElement.lang='tr';
+    d.querySelector('.nl-shell').classList.add('nd-native-shell');
+    const realTabs=d.querySelector('nav.tabs');
+    const realButtons=[...realTabs.querySelectorAll('[role="tab"]')];
+    const one=realButtons.find(b=>b.getAttribute('aria-selected')==='true');
+    const draft=d.createElement('input');
+    draft.value='Unsubmitted text';
+    realTabs.after(draft);
+    let action=0;
+    one.addEventListener('click',()=>action++);
+    w.eval(source);
+    const header=d.querySelector('.nd-native-work-area-header');
+    assert.ok(header.querySelector('.nd-work-area-identity .nd-native-view-toggle'));
+    assert.ok(header.querySelector('.nd-work-area-identity .nd-work-area-slogan').textContent.trim());
+    assert.equal(header.querySelector('.nd-work-area-tools nav'),realTabs);
+    const pin=header.querySelector('.nd-work-area-pin');
+    assert.equal(pin.getAttribute('aria-pressed'),'false');
+    assert.equal(pin.textContent.trim(),'');
+    assert.equal(pin.title,'Sabitle');
+    assert.ok(pin.querySelector('svg[aria-hidden]'));
+    pin.click();
+    assert.equal(pin.title,'Serbest bırak');
+    assert.ok(header.classList.contains('nd-work-area-header--pinned'));
+    assert.equal(w.sessionStorage.getItem('nextlife.workspace.menu-pinned.'+id),'1');
+    assert.equal(w.sessionStorage.length,1);
+    pin.click();
+    assert.equal(pin.getAttribute('aria-pressed'),'false');
+    assert.equal(w.sessionStorage.length,0);
+    assert.deepEqual([...realTabs.querySelectorAll('[role="tab"]')],realButtons);
+    const [simple,detail]=header.querySelectorAll('.nd-native-view-toggle button');
+    assert.equal(d.querySelector('.nd-native-usage-guide'),null);
+    assert.equal(detail.hasAttribute('aria-controls'),false);
+    detail.click();
+    assert.equal(detail.getAttribute('aria-pressed'),'true');
+    assert.equal(w.sessionStorage.getItem('nextlife.workspace.detail-mode'),'detailed');
+    assert.equal(one.getAttribute('aria-selected'),'true');
+    assert.equal(draft.value,'Unsubmitted text');
+    assert.equal(action,0);
+    simple.click();
+    assert.equal(simple.getAttribute('aria-pressed'),'true');
+    one.click();
+    assert.equal(action,1);
+    w.eval(source);
+    assert.equal(d.querySelectorAll('.nd-native-work-area-header').length,1);
+    w.close();
+  });
+}

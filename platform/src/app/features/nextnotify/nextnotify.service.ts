@@ -1,3 +1,5 @@
+import { HttpContext } from '@angular/common/http';
+import { SKIP_GLOBAL_ERROR_TOAST } from '../../core/http/api-error.interceptor';
 import { Injectable, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ApiClient } from '../../core/http/api-client.service';
@@ -28,12 +30,14 @@ export class NextNotifyService {
     const generation=this.generation;
     if(!this.auth.isAuthenticated())return;
     this.loading.set(true);
-    try{const r=await this.inbox({status:'unread',size:10});if(generation!==this.generation)return;
+    try{const r=await this.inbox({status:'unread',size:10},true);if(generation!==this.generation)return;
       this.unread.set(r.unread);this.recent.set(r.items);this.failed.set(false);this.revision.update(v=>v+1);
     }catch{if(generation===this.generation){this.failed.set(true);this.unread.set(null);}}
     finally{if(generation===this.generation)this.loading.set(false);}
   }
-  inbox(params:Record<string,string|number|undefined>={}){return firstValueFrom(this.api.get<Inbox>('nextnotify/inbox',{params}));}
+  inbox(params:Record<string,string|number|undefined>={},quiet=false){
+    return firstValueFrom(this.api.get<Inbox>('nextnotify/inbox',{params, ...(quiet ? {context:new HttpContext().set(SKIP_GLOBAL_ERROR_TOAST,true)} : {})}));
+  }
   preferences(){return firstValueFrom(this.api.get<NotifyPreferences>('nextnotify/preferences'));}
   save(p:NotifyPreferences){return firstValueFrom(this.api.put<NotifyPreferences>('nextnotify/preferences',p));}
   async acknowledge(id:string,receipt:string){await firstValueFrom(this.api.post(`nextnotify/notifications/${encodeURIComponent(id)}/read`,{receipt}));await this.refresh();}

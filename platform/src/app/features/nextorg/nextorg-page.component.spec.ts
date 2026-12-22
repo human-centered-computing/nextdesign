@@ -56,6 +56,31 @@ describe('NextOrg institution management',()=>{
  it('blocks duplicate writes while a request is pending',async()=>{
   permissions.add('nextorg.create');const pending=new Subject<OrgUnit>();api.saveUnit.mockReturnValue(pending);const page=fixture.componentInstance;page.open('unit');page.draft.name='Pending';const first=page.save();await page.save();expect(api.saveUnit).toHaveBeenCalledTimes(1);pending.next(child);pending.complete();await first;
  });
+ it('shows more unit context in Detailed without replacing an edit draft or hiding actions', async()=>{
+  permissions.add('nextorg.update');
+  const page=fixture.componentInstance;
+  page.choose(child);
+  page.open('unit',true);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  const host=fixture.nativeElement as HTMLElement;
+  const frame=host.parentElement!;
+  const detail=host.querySelector<HTMLElement>('.detail .org-extended-detail')!;
+  const input=host.querySelector<HTMLInputElement>('input[name=name]')!;
+  input.value='Kept across mode switch';
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  expect(getComputedStyle(detail).display).toBe('none');
+  expect(host.querySelector('.detail .actions button')).not.toBeNull();
+  try {
+   frame.classList.add('nd-workspace-detailed');
+   fixture.detectChanges();
+   expect(getComputedStyle(detail).display).toBe('grid');
+   expect(detail.textContent).toContain(parent.name);
+   expect(host.querySelector('input[name=name]')).toBe(input);
+   expect(page.draft.name).toBe('Kept across mode switch');
+   expect(api.saveUnit).not.toHaveBeenCalled();
+  } finally {frame.classList.remove('nd-workspace-detailed');}
+ });
  it('shows failure distinctly from an empty directory',async()=>{
   api.units.mockReturnValue(throwError(()=>new HttpErrorResponse({status:503})));await fixture.componentInstance.load();fixture.detectChanges();expect(fixture.nativeElement.querySelector('[role=alert]')).not.toBeNull();expect(fixture.componentInstance.units()).toEqual([]);
  });

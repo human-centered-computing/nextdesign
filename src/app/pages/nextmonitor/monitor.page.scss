@@ -32,3 +32,5 @@ input { max-inline-size: 100%; }
 .details { padding: 1rem; border-block-start: 1px solid var(--nl-border); }
 .details .actions { margin-block: .75rem; }
 .details button[aria-pressed=true] { border-color: var(--nl-primary); }
+
+.monitor [hidden]{display:none}

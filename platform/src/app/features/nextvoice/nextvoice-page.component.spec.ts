@@ -1,3 +1,4 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { of, Subject, throwError } from 'rxjs';
@@ -9,10 +10,11 @@ const record: FeedbackDetail={id:'entry-a',trackingNumber:'NV-00000001',kind:'SU
 describe('NextVoice feedback workflow',()=>{
  let fixture:ComponentFixture<NextVoicePageComponent>;
  let api:any;
+ const snapshot={queryParamMap:convertToParamMap({})};
  beforeEach(async()=>{
-  localStorage.clear();
-  api={summary:vi.fn(()=>of({total:0,open:0,waiting:0,closed:0,legacyResolved:0})),closures:vi.fn(()=>of([])),assessmentHistory:vi.fn(()=>of([])),amendAssessment:vi.fn(()=>of(record)),ownerNote:vi.fn(()=>of(record)),answerClosure:vi.fn(()=>of(record)),units:vi.fn(()=>of({institutionId:'synthetic',units:[]})),list:vi.fn(()=>of({items:[],page:0,pageSize:20,total:0,hasNext:false})),submit:vi.fn(()=>of(record)),detail:vi.fn(()=>of(record))};
-  TestBed.configureTestingModule({imports:[NextVoicePageComponent],providers:[{provide:NextVoiceService,useValue:api}]});
+  localStorage.clear();snapshot.queryParamMap=convertToParamMap({});
+  api={qrPreset:vi.fn(()=>of({kind:'',topic:'',place:''})),summary:vi.fn(()=>of({total:0,open:0,waiting:0,closed:0,legacyResolved:0})),closures:vi.fn(()=>of([])),assessmentHistory:vi.fn(()=>of([])),amendAssessment:vi.fn(()=>of(record)),ownerNote:vi.fn(()=>of(record)),answerClosure:vi.fn(()=>of(record)),units:vi.fn(()=>of({institutionId:'synthetic',units:[]})),list:vi.fn(()=>of({items:[],page:0,pageSize:20,total:0,hasNext:false})),submit:vi.fn(()=>of(record)),detail:vi.fn(()=>of(record))};
+  TestBed.configureTestingModule({imports:[NextVoicePageComponent],providers:[{provide:NextVoiceService,useValue:api},{provide:ActivatedRoute,useValue:{snapshot}}]});
   fixture=TestBed.createComponent(NextVoicePageComponent);fixture.detectChanges();await fixture.whenStable();
  });
  afterEach(()=>{TestBed.resetTestingModule();localStorage.clear();document.documentElement.dir='ltr';});
@@ -24,6 +26,43 @@ describe('NextVoice feedback workflow',()=>{
   fixture.detectChanges();await fixture.whenStable();
  }
  async function send(){fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));fixture.detectChanges();await fixture.whenStable();}
+ it('opens a QR form with only the description to fill and submits through the normal API',async()=>{
+  snapshot.queryParamMap=convertToParamMap({qr:'00000000-0000-4000-8000-000000000001',topic:'IGNORED',view:'mine',feedback:'123'});
+  api.qrPreset.mockReturnValue(of({kind:'PROBLEM',topic:'Asansör arızası',place:'A Blok',target:'@central',text:'Kapı arızalı.'}));
+  fixture.destroy();fixture=TestBed.createComponent(NextVoicePageComponent);fixture.detectChanges();await fixture.whenStable();
+  const root=fixture.nativeElement as HTMLElement;
+  expect(root.querySelector('.qr-prefill')?.textContent).toContain('Asansör arızası');
+  expect(root.querySelector('.qr-prefill')?.textContent).toContain('A Blok');
+  for(const sel of ['#voice-kind','#voice-title','#voice-unit'])expect(root.querySelector(sel)).toBeNull();
+  expect(api.detail).not.toHaveBeenCalled();
+  expect(api.submit).not.toHaveBeenCalled();
+  const description=root.querySelector<HTMLTextAreaElement>('#voice-description')!;
+  expect(description.value).toBe('Kapı arızalı.');
+  description.value='Kapı açılmıyor; lütfen kontrol edin.';
+  description.dispatchEvent(new Event('input',{bubbles:true}));fixture.detectChanges();await fixture.whenStable();
+  await send();expect(api.submit.mock.calls[0][0]).toMatchObject({kind:'PROBLEM',title:'Asansör arızası · A Blok',description:description.value,unitId:null,qrPresetId:"00000000-0000-4000-8000-000000000001"});
+ });
+ it('does not expose independent review by default even on a resolved case',()=>{
+  api.detail.mockReturnValue(of({...record,status:'RESOLVED',caseVersion:2,events:[
+   {operation:'RESOLVED',origin:'CENTER',caseVersion:1,message:'Resolved',unitName:null,unitKind:null,createdAt:record.createdAt},
+  ]} as FeedbackDetail));
+  fixture.componentInstance.view.set('mine');
+  fixture.componentInstance.select(record.id);
+  fixture.componentInstance.recordPane.set('actions');
+  fixture.detectChanges();
+  expect(fixture.nativeElement.querySelector('.voice-detail')).not.toBeNull();
+  expect(fixture.nativeElement.querySelector('nl-independent-review-request')).toBeNull();
+ });
+ it('lets the person fill the empty preset fields only',async()=>{
+  snapshot.queryParamMap=convertToParamMap({qr:'00000000-0000-4000-8000-000000000001'});
+  api.qrPreset.mockReturnValue(of({kind:'',topic:'Bahçe',place:'',text:'Hazır açıklama.'}));
+  fixture.destroy();fixture=TestBed.createComponent(NextVoicePageComponent);fixture.detectChanges();await fixture.whenStable();
+  const root=fixture.nativeElement as HTMLElement;
+  expect(root.querySelector('#voice-kind')).not.toBeNull();
+  expect(root.querySelector('#voice-title')).toBeNull();
+  expect(root.querySelector<HTMLTextAreaElement>('#voice-description')?.value).toBe('Hazır açıklama.');
+  expect(root.querySelector<HTMLButtonElement>('button[type=submit]')?.disabled).toBe(true);
+ });
  it('keeps submission disabled until required feedback fields are valid',async()=>{
   expect(fixture.nativeElement.querySelector('button[type=submit]').disabled).toBe(true);
   await fill();expect(fixture.nativeElement.querySelector('button[type=submit]').disabled).toBe(false);
@@ -126,14 +165,32 @@ describe('NextVoice feedback workflow',()=>{
  });
 
  it('offers all ten usefulness scores and preserves a benefit explanation',async()=>{
-  const page=fixture.componentInstance;const request={id:'closure-a',state:'CONFIRMED',requestedAt:record.createdAt,respondedAt:record.createdAt,ratingStatus:'RESPONDED',score:8,comment:'Original benefit explanation',assessmentRevision:1};api.detail.mockReturnValue(of({...record,status:'RESOLVED',closure:request}));api.closures.mockReturnValue(of([request]));page.view.set('mine');page.select(record.id);fixture.detectChanges();await fixture.whenStable();
-  const radios=Array.from(fixture.nativeElement.querySelectorAll('input[name="voice-amend-score"]')) as HTMLInputElement[];expect(radios.map(r=>Number(r.value))).toEqual([1,2,3,4,5,6,7,8,9,10]);radios[9].click();fixture.detectChanges();await fixture.whenStable();page.amendComment='The solution saved time and improved access.';page.saveAssessment();expect(api.amendAssessment.mock.calls[0][2]).toMatchObject({score:10,comment:'The solution saved time and improved access.'});
+  const page=fixture.componentInstance;const request={id:'closure-a',state:'CONFIRMED',requestedAt:record.createdAt,respondedAt:record.createdAt,ratingStatus:'RESPONDED',score:8,comment:'Original benefit explanation',assessmentRevision:1};api.detail.mockReturnValue(of({...record,status:'RESOLVED',closure:request}));api.closures.mockReturnValue(of([request]));page.view.set('mine');page.select(record.id);page.recordPane.set('actions');fixture.detectChanges();await fixture.whenStable();
+  const host=fixture.nativeElement as HTMLElement;expect(host.querySelector('#voice-amend-kind')).toBeNull();
+  expect(host.querySelector('.assessment-entry')?.textContent).toContain('Original benefit explanation');
+  page.editAssessment(request);fixture.detectChanges();await fixture.whenStable();
+  const radios=Array.from(fixture.nativeElement.querySelectorAll('input[name="voice-amend-score"]')) as HTMLInputElement[];expect(radios.map(r=>Number(r.value))).toEqual([1,2,3,4,5,6,7,8,9,10]);radios[9].click();fixture.detectChanges();await fixture.whenStable();page.amendComment='The solution saved time and improved access.';
+  const updated={...request,score:10,comment:page.amendComment,assessmentRevision:2};
+  api.amendAssessment.mockReturnValueOnce(of({...record,status:'RESOLVED',closure:updated}));
+  api.closures.mockReturnValue(of([updated]));
+  host.querySelector('#voice-amend-kind')?.closest('form')?.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+  fixture.detectChanges();await fixture.whenStable();
+  expect(api.amendAssessment.mock.calls[0][2]).toMatchObject({score:10,comment:'The solution saved time and improved access.'});
+  expect(host.querySelector('#voice-amend-kind')).toBeNull();
+  expect(host.querySelector('.assessment-entry')?.textContent).toContain('10 / 10');
+  expect(page.assessmentNotice()).toBe('saved');
+  page.refreshSelected();fixture.detectChanges();await fixture.whenStable();
+  expect(host.querySelector('#voice-amend-kind')).toBeNull();
+  page.editAssessment(updated);page.saveAssessment();
+  expect(page.assessmentNotice()).toBe('unchanged');
+  expect(page.editingAssessment).toBeNull();
+  expect(api.amendAssessment).toHaveBeenCalledTimes(1);
  });
 
  it('shows pending rating and explanation inside My usefulness assessments',()=>{
   const page=fixture.componentInstance;api.detail.mockReturnValue(of({...record,status:'RESOLVED',closure:{id:'pending',state:'REQUESTED',requestedAt:record.createdAt,respondedAt:null,ratingStatus:null,score:null,comment:null}}));page.view.set('mine');page.select(record.id);fixture.detectChanges();const input=fixture.nativeElement.querySelector('#voice-closure-comment');expect(input).not.toBeNull();const panel=input.closest('section');expect(panel.querySelector('h3').textContent).toBe(TestBed.inject(I18nService).translate('vc.assessments'));expect(panel.querySelectorAll('input[name="voice-benefit-score"]').length).toBe(10);
  });
  it('explains pre-solution eligibility without fabricating a rating',()=>{
-  const page=fixture.componentInstance;page.view.set('mine');page.select(record.id);fixture.detectChanges();const preview=fixture.nativeElement.querySelector('#voice-preview-comment');expect(preview.disabled).toBe(true);expect(preview.closest('section').textContent).toContain(TestBed.inject(I18nService).translate('vc.awaitSolution'));expect(api.answerClosure).not.toHaveBeenCalled();
+  const page=fixture.componentInstance;page.view.set('mine');page.select(record.id);fixture.detectChanges();expect(fixture.nativeElement.querySelector('#voice-preview-comment')).toBeNull();expect(fixture.nativeElement.querySelector('.assessment-empty').textContent).toContain(TestBed.inject(I18nService).translate('vc.awaitSolution'));expect(api.answerClosure).not.toHaveBeenCalled();
  });
 });

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService, mapNextLifeToken } from '../../core/auth/auth.service';
 import { NextContributionPageComponent, Contribution } from './nextcontribution-page.component';
 describe('NextContribution shared shell contract',()=>{
@@ -27,3 +27,47 @@ describe('NextContribution shared shell contract',()=>{
  });
 });
 
+
+describe('NextContribution workspace density', () => {
+ it('retains a single draft, required inputs and permissions across Sade and Ayrıntılı', async () => {
+  TestBed.configureTestingModule({ imports:[NextContributionPageComponent],providers:[
+   provideHttpClient(withXhr()),provideHttpClientTesting(),
+   {provide:AuthService,useValue:{user:()=>({id:'fixture',realmRoles:['nextcontribution.view','nextcontribution.create']})}}
+  ]});
+  const fixture=TestBed.createComponent(NextContributionPageComponent);
+  const api=TestBed.inject(HttpTestingController);
+  api.expectOne('/api/nextcontribution/contributions').flush([]);
+  await Promise.resolve();
+  await vi.waitFor(()=>expect(fixture.componentInstance.busy()).toBe(false));
+  fixture.detectChanges();
+  const host=fixture.nativeElement as HTMLElement;
+  host.querySelector<HTMLButtonElement>('.hero button.primary')!.click();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  const panel=host.querySelector<HTMLElement>('#nct-editor-details')!;
+  const title=host.querySelectorAll<HTMLInputElement>('form.editor input[required]')[1];
+  const evidenceField=Array.from(panel.querySelectorAll('label')).find(x=>x.textContent?.includes('Evidence references'))!;
+  const evidence=evidenceField.querySelector('textarea')!;
+  const event=fixture.componentInstance.eventId;
+  expect(getComputedStyle(panel).display).toBe('none');
+  expect(title.required).toBe(true);
+  expect(host.querySelector('.disclosure')).not.toBeNull();
+  host.querySelector<HTMLButtonElement>('[aria-controls="nct-editor-details"]')!.click();
+  fixture.detectChanges();
+  expect(fixture.componentInstance.editorExtras()).toBe(true);
+  expect(getComputedStyle(panel).display).not.toBe('none');
+  evidence.value='synthetic evidence';
+  evidence.dispatchEvent(new Event('input'));
+  await fixture.whenStable();
+  host.classList.add('nd-workspace-detailed');
+  fixture.detectChanges();
+  host.classList.remove('nd-workspace-detailed');
+  fixture.detectChanges();
+  expect(evidenceField.querySelector('textarea')).toBe(evidence);
+  expect(fixture.componentInstance.draft['evidenceRefs']).toBe('synthetic evidence');
+  expect(fixture.componentInstance.eventId).toBe(event);
+  expect(fixture.componentInstance.can('review')).toBe(false);
+  expect(host.querySelector('button[type="submit"]')).not.toBeNull();
+  api.verify();
+ });
+});

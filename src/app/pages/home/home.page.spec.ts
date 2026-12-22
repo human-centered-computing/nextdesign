@@ -4,7 +4,7 @@ import { NextVoiceService } from '@platform/features/nextvoice/nextvoice.service
 import { I18nService as PlatformI18nService } from '@platform/core/i18n/i18n.service';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HomePageComponent } from './home.page';
 import { HOME_WORKSPACE_COPY } from './workspace.copy';
@@ -22,7 +22,8 @@ describe('personal NextLife home', () => {
     const theme = TestBed.inject(ThemeService);
     f.detectChanges();
     const page = f.nativeElement.querySelector('.workspace-home');
-    expect(page.querySelector('.workspace-kicker').textContent).toContain('Çalışma Alanım');
+    expect(page.querySelector('[aria-labelledby=workspace-entry-title]')).toBeTruthy();
+    expect(page.querySelector('.workspace-topline')).toBeNull();
     const work = page.querySelector('.nd-home-layout-work');
     const directory = page.querySelector('#workspace-tools');
     for (const id of ['atelier', 'reading', 'control', 'forum', 'horizon'] as const) {
@@ -34,7 +35,7 @@ describe('personal NextLife home', () => {
   });
   const allow = signal(new Set<string>());
   const modules = signal<{route:string; id?:string; name?:string}[]>([]);
-  const healthSnapshot=signal<{ids:Set<string>;checkedAt:string}|null>(null);
+  const healthSnapshot=signal<{ids:Set<string>;checkedAt:string;docker?:Record<string,'running'|'stopped'|'not-installed'>}|null>(null);
   const refresh=vi.fn(async () => {});
   const pinned=signal(false);
   const togglePin=vi.fn((id:string)=>{if(id==='nextlog')pinned.update(value=>!value);});
@@ -57,10 +58,113 @@ describe('personal NextLife home', () => {
       {provide:NextLifePortalApiService,useValue:{healthSnapshot,refreshLiveModuleRegistry:refresh}},
       {provide:AuthSessionService,useValue:{hasPermission:(p:string)=>allow().has(p),authenticated:()=>true,username:()=> 'Deneme'}},
       {provide:I18nService,useValue:{lang,t:(key:string)=>key}},
-      {provide:AuthService,useValue:{user:identity}},
+      {provide:AuthService,useValue:{user:identity,getAccessToken:async()=> 'test-token'}},
       {provide:NextNotifyService,useValue:{inbox,revision,unread,failed:notifyFailed}},
-      {provide:NextVoiceService,useValue:{list:voiceList}},{provide:PlatformI18nService,useValue:{translate:(key:string)=>key}},
+      {provide:NextVoiceService,useValue:{list:voiceList}},{provide:PlatformI18nService,useValue:{translate:(key:string)=>key,legacyLanguage:()=> 'tr'}},
     ]});
+  });
+  it('lets each account choose hero modules without changing its module permissions', async()=>{
+    const key='nextlife.workspace.hero-modules.v1:';
+    const a='workspace-preference-a',b='workspace-preference-b';
+    const base=localStorage.getItem(key+a), other=localStorage.getItem(key+b);
+    try{
+      localStorage.removeItem(key+a);localStorage.removeItem(key+b);
+      identity.set({id:a});
+      modules.set([{id:'nextsupport',name:'NextSupport',route:'/nextsupport'},
+        {id:'nextapproval',name:'NextApproval',route:'/nextapproval'}]);
+      allow.update(before=>new Set([...before,'nextstorage.view']));
+      TestBed.inject(Router).resetConfig([{path:'',canActivateChild:[()=>true],children:[
+        {path:'nextstorage',component:HomePageComponent,data:{permission:'nextstorage.view',title:'NextStorage'}},
+        {path:'nextapproval',component:HomePageComponent,data:{permission:'nextapproval.view',title:'NextApproval'}},
+      ]}]);
+      const f=TestBed.createComponent(HomePageComponent),page=f.componentInstance;
+      Object.defineProperty(page,'localIdentityLinks',{value:true});
+      f.detectChanges();
+      const root:HTMLElement=f.nativeElement;
+      expect(root.querySelector('.workspace-live-grid')?.textContent).toContain('NextSupport');
+      expect(root.querySelector('#workspace-hero-module-editor')).toBeNull();
+      page.toggleModuleEditor();
+      const options=await page.searchHeroModules('approve',0,new AbortController().signal);
+      expect(options.items).toHaveLength(0);
+      expect((await page.searchHeroModules('nextstorage',0,new AbortController().signal)).items.map(mod=>mod.id)).toEqual(['nextstorage']);
+      const choices=await page.searchHeroModules('approval',0,new AbortController().signal);
+      expect(choices.items.map(mod=>mod.id)).toEqual(['nextapproval']);
+      page.addHeroModule(choices.items[0]);
+      f.detectChanges();
+      const move=root.querySelector<HTMLButtonElement>('button[aria-label="NextApproval: Yukarı taşı"]')!;
+      expect(move.disabled).toBe(false);
+      move.click();f.detectChanges();
+      expect(page.stagedModules().map(mod=>mod.id)).toEqual(['nextapproval','nextsupport']);
+      page.saveHeroModules();f.detectChanges();
+      expect(JSON.parse(localStorage.getItem(key+a)!)).toEqual(['nextapproval','nextsupport']);
+      expect([...root.querySelectorAll('.workspace-live-tile h2')].map(h=>h.textContent)).toEqual(['NextApproval','NextSupport']);
+      page.toggleModuleEditor();
+      page.removeHeroModule('nextsupport');
+      expect(page.workspaceEntryPoints().map(mod=>mod.route)).toEqual(['/nextapproval','/nextsupport']);
+      page.saveHeroModules();f.detectChanges();
+      expect(root.querySelector('.workspace-live-grid')?.textContent).toContain('NextApproval');
+      expect(root.querySelector('#workspace-tools')).toBeTruthy();
+      expect(page.authorizedRoutes().has('/nextsupport')).toBe(true);
+      expect(JSON.parse(localStorage.getItem(key+a)!)).toEqual(['nextapproval']);
+      identity.set({id:b});f.detectChanges();
+      expect(page.workspaceEntryPoints().map(mod=>mod.route)).toEqual(['/nextsupport']);
+      identity.set({id:a});f.detectChanges();
+      modules.set([{id:'nextsupport',name:'NextSupport',route:'/nextsupport'}]);f.detectChanges();
+      expect(page.workspaceEntryPoints()).toEqual([]);
+      page.toggleModuleEditor();page.resetHeroModules();page.saveHeroModules();f.detectChanges();
+      expect(localStorage.getItem(key+a)).toBeNull();
+      expect(page.workspaceEntryPoints().map(mod=>mod.route)).toEqual(['/nextsupport']);
+    }finally{
+      if(base===null)localStorage.removeItem(key+a);else localStorage.setItem(key+a,base);
+      if(other===null)localStorage.removeItem(key+b);else localStorage.setItem(key+b,other);
+    }
+  });
+  it('shows live personal work for the selected approval module and reloads it',async()=>{
+    const key='nextlife.workspace.hero-modules.v1:workspace-live-account';
+    const old=localStorage.getItem(key);
+    let count=2;
+    const fetcher=vi.fn(async(_path:string)=>Response.json({total:count}));
+    vi.stubGlobal('fetch',fetcher);
+    try{
+      identity.set({id:'workspace-live-account'});
+      allow.update(before=>new Set([...before,'nextapproval.view']));
+      modules.set([{id:'nextapproval',name:'NextApproval',route:'/nextapproval'}]);
+      localStorage.setItem(key,JSON.stringify(['nextapproval']));
+      const f=TestBed.createComponent(HomePageComponent);
+      Object.defineProperty(f.componentInstance,'localIdentityLinks',{value:true});
+      f.detectChanges();
+      await f.whenStable();f.detectChanges();
+      expect(f.nativeElement.querySelector('.workspace-live-heading h1')?.textContent).toContain('Kişisel');
+      expect(f.componentInstance.liveSignatures.value()).toBe(2);
+      expect(f.nativeElement.querySelector('.workspace-live-tile strong')?.textContent).toBe('2');
+      count=1;f.componentInstance.refreshLiveWorkspace();
+      await f.whenStable();f.detectChanges();
+      expect(f.componentInstance.liveSignatures.value()).toBe(1);
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      expect(fetcher.mock.calls[0][0]).toBe('/api/nextapproval/signing-queue?offset=0');
+    }finally{
+      if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old);
+      vi.unstubAllGlobals();
+    }
+  });
+  it('shows the latest authenticated action summaries without exposing external notice links',async()=>{
+    const make=(id:string,title:string,created_at:string)=>({
+      id,title,created_at,source:'NextApprove',target:'demo',preview:'Private preview',category:'approval',priority:'action' as const,
+      read_at:null,dismissed_at:null,href:'https://example.invalid/private',
+    });
+    inbox.mockResolvedValue({total:8,items:[
+      make('older','Eski görev','2026-12-18T10:00:00Z'),
+      make('latest','Yeni görev','2026-12-20T10:00:00Z'),
+    ],page:0,size:3,unread:8});
+    const f=TestBed.createComponent(HomePageComponent);
+    Object.defineProperty(f.componentInstance,'localIdentityLinks',{value:true});
+    f.detectChanges();await f.whenStable();f.detectChanges();
+    const tile=f.nativeElement.querySelector('.workspace-live-task-tile') as HTMLElement;
+    expect(tile.querySelector('.workspace-live-count')?.textContent).toBe('8');
+    expect([...tile.querySelectorAll('li strong')].map(x=>x.textContent)).toEqual(['Yeni görev','Eski görev']);
+    expect(tile.querySelectorAll('a')).toHaveLength(1);
+    expect(tile.querySelector('a')?.getAttribute('href')).toContain('/nextnotify');
+    expect(tile.textContent).not.toContain('Private preview');
   });
   it('loads only personal unread action notifications when authorized', async () => {
     const f=TestBed.createComponent(HomePageComponent);
@@ -77,12 +181,25 @@ describe('personal NextLife home', () => {
     f.detectChanges();
     expect(root.querySelector('.workspace-operations')).toBeNull();
   });
+  it('offers service status for a verified stopped entry and keeps separate available choices', () => {
+    modules.set([{route:'/nextvoice',id:'nextvoice',name:'NextVoice'},
+      {route:'/nextsupport',id:'nextsupport',name:'NextSupport'}]);
+    const f=TestBed.createComponent(HomePageComponent);f.detectChanges();
+    const root:HTMLElement=f.nativeElement;
+    expect(root.querySelector('.workspace-entry-link[href="/nextvoice"]')).toBeTruthy();
+    healthSnapshot.set({ids:new Set(['nextsupport']),checkedAt:'2026-12-18T20:39:00Z',docker:{nextvoice:'stopped',nextsupport:'running'}});
+    f.detectChanges();
+    expect(root.querySelector('.workspace-entry-link[href="/nextvoice"]')).toBeNull();
+    expect(root.querySelector('.workspace-entry-link--recovery')?.textContent).toContain('Servis durumunu gör');
+    expect(root.querySelector('.workspace-entry-link[href="/nextsupport"]')).toBeTruthy();
+    expect(root.querySelector('.workspace-entry-grid a[href="/nextproject"]')).toBeNull();
+  });
   it('updates the Home sentence from verified unread counts without exposing their content', async () => {
     healthSnapshot.set({ids:new Set(['nextlog','nextorg']),checkedAt:'2026-12-15T00:00:00Z'});
     const f=TestBed.createComponent(HomePageComponent);
     f.detectChanges(); await f.whenStable();
     unread.set(1); f.detectChanges();
-    expect(f.nativeElement.querySelector('#workspace-entry-title').textContent.trim()).toBe('Yeni bir bildirimin var.');
+    expect(f.nativeElement.querySelector('.workspace-entry-status').textContent.trim()).toBe('Yeni bir bildirimin var.');
     unread.set(3); f.detectChanges();
     expect(f.componentInstance.dailyStatus().text).toBe('Okunmamış 3 bildirimin var.');
     notifyFailed.set(true); f.detectChanges();
@@ -128,6 +245,8 @@ describe('personal NextLife home', () => {
     expect(root.querySelectorAll('.health-tile--offline')).toHaveLength(0);
     expect(root.querySelectorAll('.health-tile--unknown')).toHaveLength(2);
     expect(root.querySelector('.health-tile--unknown small')).toBeNull();
+    expect(root.querySelector('.health-tile--unknown .workspace-visually-hidden')?.textContent?.trim()).toBe('Durum doğrulanamadı');
+    expect([...root.querySelectorAll('.health-tile--unknown .health-tile__name strong')].map(el=>el.textContent?.trim())).toEqual(expect.arrayContaining(['NextLog','NextOrg']));
     fixture.componentInstance.openHealth();
     expect(refresh).toHaveBeenCalledTimes(1);
   });
@@ -213,7 +332,7 @@ describe('personal NextLife home', () => {
     const page=fixture.componentInstance;
     expect(page.dailyStatus()).toEqual({tone:'danger',text:'Şu anda NextOrg modüllerine erişilemiyor.'});
     const root:HTMLElement=fixture.nativeElement;
-    expect(root.querySelector('#workspace-entry-title')?.textContent?.trim()).toBe('Şu anda NextOrg modüllerine erişilemiyor.');
+    expect(root.querySelector('.workspace-entry-status')?.textContent?.trim()).toBe('Şu anda NextOrg modüllerine erişilemiyor.');
     expect(root.querySelector('.workspace-day-check')).toBeNull();
     expect(root.querySelector('.workspace-arrival svg')).toBeNull();
     healthSnapshot.set({ids:new Set(['nextlog','nextorg']),checkedAt:'2026-12-15T00:00:00Z'});

@@ -10,6 +10,8 @@ import { Component, HostListener, input, output, ChangeDetectionStrategy } from 
       <div class="nd-drawer-backdrop" (click)="closed.emit()" aria-hidden="true"></div>
       <aside
         class="nd-drawer"
+        [attr.data-drawer-side]="side()"
+        [attr.data-menu-inset]="menuInset()"
         cdkTrapFocus [cdkTrapFocusAutoCapture]="true"
         role="dialog"
         aria-modal="true"
@@ -63,6 +65,17 @@ import { Component, HostListener, input, output, ChangeDetectionStrategy } from 
       flex-direction: column;
       animation: ndSlideIn var(--nd-duration-base) var(--nd-ease);
     }
+    .nd-drawer[data-drawer-side="left"] {
+      inset-inline:auto;left:var(--nd-drawer-menu-inset,0px);border-inline:0;border-right:1px solid var(--nd-border);
+      --nd-drawer-slide-from:-24px;
+    }
+    .nd-drawer[data-drawer-side="right"] {
+      inset-inline:auto;right:var(--nd-drawer-menu-inset,0px);border-inline:0;border-left:1px solid var(--nd-border);
+    }
+    @media (min-width:961px) {
+      .nd-drawer[data-menu-inset="expanded"] { --nd-drawer-menu-inset:var(--nd-sidebar-w); }
+      .nd-drawer[data-menu-inset="collapsed"] { --nd-drawer-menu-inset:var(--nd-sidebar-collapsed-w); }
+    }
     .nd-drawer__header {
       display: flex;
       align-items: flex-start;
@@ -101,13 +114,15 @@ import { Component, HostListener, input, output, ChangeDetectionStrategy } from 
       to { opacity: 1; }
     }
     @keyframes ndSlideIn {
-      from { transform: translateX(24px); opacity: 0.7; }
+      from { transform: translateX(var(--nd-drawer-slide-from,24px)); opacity: 0.7; }
       to { transform: translateX(0); opacity: 1; }
     }
   `
 })
 export class SlideDrawerComponent {
   readonly open = input<boolean>(false);
+  readonly side = input<"left" | "right" | null>(null);
+  readonly menuInset = input<"expanded" | "collapsed" | null>(null);
   readonly title = input.required<string>();
   readonly subtitle = input<string>('');
   readonly closeLabel = input('Close');

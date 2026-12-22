@@ -14,6 +14,8 @@
 </section>
 
 
+@if (localAnalysisView) { <app-roadmap-analysis-references /> }
+
 <section class="nd-card runtime-inventory" aria-labelledby="runtime-heading">
   <div class="roadmap-heading"><h2 id="runtime-heading">{{ 'roadmap.runtime.title' | t }}</h2>
     <button type="button" class="nd-btn nd-btn--soft" (click)="loadRuntime()" [disabled]="runtimeState() === 'loading'">{{ 'roadmap.runtime.refresh' | t }}</button>

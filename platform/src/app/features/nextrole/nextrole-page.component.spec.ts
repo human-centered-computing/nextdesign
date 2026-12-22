@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach,describe,expect,it,vi } from 'vitest';
+import { WorkspaceDetailService } from '../../../../../src/app/nextdesign/services/workspace-detail.service';
 import { NextRolePageComponent } from './nextrole-page.component';
 import { NextRoleService } from './nextrole.service';
 import { NextRoleRole, NextRoleApplicationAccess, NextRolePermissionMap } from './nextrole.models';
@@ -20,6 +21,28 @@ describe('NextRole module-scoped selection',()=>{
 
 describe('NextRole readable access states',()=>{
   afterEach(()=>TestBed.resetTestingModule());
+  it('retains the assignment form and warnings when switching information density',()=>{
+    TestBed.configureTestingModule({imports:[NextRolePageComponent],providers:[{provide:NextRoleService,useValue:{}}]});
+    const fixture=TestBed.createComponent(NextRolePageComponent);
+    const page=fixture.componentInstance;
+    vi.spyOn(page,'refresh').mockImplementation(()=>{});
+    const mode=TestBed.inject(WorkspaceDetailService);
+    mode.setMode('simple');
+    page.tab.set('assign');
+    page.assignmentTargetType='GROUP';
+    page.assignmentReason='Gerekçe korunur';
+    fixture.detectChanges();
+    const host=fixture.nativeElement as HTMLElement;
+    const reason=host.querySelector('textarea');
+    expect(host.querySelector('.role-mode-guidance')?.hasAttribute('hidden')).toBe(true);
+    expect(host.querySelector('.group-impact')?.textContent).toContain('tüm grup üyelerini');
+    mode.setMode('detailed');fixture.detectChanges();
+    expect(host.querySelector('.role-mode-guidance')?.hasAttribute('hidden')).toBe(false);
+    expect(host.querySelector('textarea')).toBe(reason);
+    expect(page.assignmentReason).toBe('Gerekçe korunur');
+    expect(host.querySelector('.group-impact')?.textContent).toContain('tüm grup üyelerini');
+    mode.setMode('simple');
+  });
   it('labels all three states without color, and discerns selection from access',()=>{
     TestBed.configureTestingModule({imports:[NextRolePageComponent],providers:[{provide:NextRoleService,useValue:{}}]});
     const fixture=TestBed.createComponent(NextRolePageComponent);

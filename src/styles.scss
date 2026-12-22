@@ -1,5 +1,6 @@
 @use '../packages/theme/index';
 @use '../packages/theme/application';
+@use '@angular/cdk/overlay-prebuilt.css';
 
 
 :root {
@@ -145,4 +146,24 @@
   color: var(--nd-danger, #9f2039);
   font: 700 .75rem/1.4 system-ui, sans-serif;
   vertical-align: middle;
+}
+
+/* Shared large text field with clipboard controls inside its border. */
+.nd-clipboard-field{border:1px solid var(--nd-border,#aebcc7);border-radius:.72rem;background:var(--nd-surface,Canvas)}
+.nd-clipboard-field:focus-within{outline:2px solid var(--nd-field-focus,var(--nd-primary,#08777a));outline-offset:1px}
+.nd-clipboard-field>textarea.nd-clipboard-field__input{display:block;width:100%;box-sizing:border-box;padding:.8rem .85rem;margin:0;border:0;border-radius:inherit;outline:0;resize:vertical;background:transparent;color:inherit}
+.nd-clipboard-field__actions{display:flex;justify-content:end;padding:.1rem .45rem .4rem}
+
+.nd-support-highlight {
+  outline: 3px solid #ce8200 !important;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nd-support-pulse, .nd-support-highlight {
+    animation: nd-support-marker 1s ease-in-out 3;
+  }
+}
+@keyframes nd-support-marker {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(206 130 0 / 0%); }
+  45% { box-shadow: 0 0 0 5px rgb(206 130 0 / 32%); }
 }

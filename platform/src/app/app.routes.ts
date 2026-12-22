@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { AppShellComponent } from './layout/app-shell/app-shell.component';
 import { authGuard } from './core/auth/auth.guard';
 import { permissionChildGuard } from './core/auth/permission.guard';
+import { walletLabAvailable } from './features/nextlifecoin/wallet-lab-availability';
 
 const moduleId = (window as Window & { nextLifeConfig?: { moduleId?: string } }).nextLifeConfig?.moduleId;
 
@@ -140,6 +141,17 @@ export const routes: Routes = [
     canActivateChild: [permissionChildGuard],
     children: [
       ...moduleRoutes,
+      ...(!moduleId && walletLabAvailable(window.location.origin) ? [{
+        path: 'nextlifecoin',
+        loadComponent: () => import('./features/nextlifecoin/nextlifecoin-overview.component').then(m => m.NextLifeCoinOverviewComponent),
+        data: { title: 'NextLifeCoin · Cüzdan' }
+      }, {
+        path: 'nextteach/modules/nextlifecoin',
+        loadComponent: () => import('./features/nextlifecoin/wallet-lab-page.component').then(m => m.WalletLabPageComponent),
+        data: { title: 'NextTeach · NextLifeCoin cüzdan eğitimi' }
+      }, {
+        path: 'nextteach/moduler/nextlifecoin', pathMatch: 'full' as const, redirectTo: '/nextteach/modules/nextlifecoin'
+      }] : []),
       {
         path: 'support',
         redirectTo: '/nextsupport',

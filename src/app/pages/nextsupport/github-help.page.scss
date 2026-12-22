@@ -1,0 +1,37 @@
+:host { display: block; }
+
+.github-help {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 64rem;
+}
+
+.github-help nav, .github-help p, .github-help li { line-height: 1.6; }
+.github-help nav { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.github-help h1, .github-help h2 { margin-block: 0 .5rem; }
+.github-help p { margin-block: 0 1rem; }
+.github-help p:last-child { margin-block-end: 0; }
+
+.eyebrow {
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: .035em;
+}
+
+.account-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+.account-options section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.account-options .nd-btn { margin-block-start: auto; flex-wrap: wrap; }
+.tab-note { font-size: .8em; }
+.review-steps li + li { margin-block-start: .65rem; }
+.reference-links { display: flex; flex-wrap: wrap; gap: .75rem 1rem; }
+.github-help a:focus-visible { outline: 2px solid currentColor; outline-offset: .25rem; }

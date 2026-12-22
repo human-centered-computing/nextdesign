@@ -1,0 +1,13 @@
+.page{padding:1.5rem}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:1rem}
+button,input{padding:.65rem;border:1px solid var(--nd-border,#ccd7e4);border-radius:6px;color:inherit;background:transparent;font:inherit}
+button{margin:.3rem}
+article p{white-space:pre-wrap;overflow-wrap:anywhere}
+.search-row{display:grid;gap:.35rem;max-inline-size:35rem}
+.search-field{display:flex;align-items:stretch;gap:.4rem}
+.search-field input{flex:1;min-inline-size:0}
+.search-field button{margin:0;flex:none}
+.project-extra,.project-extra-inline{display:none}
+:host-context(.nd-workspace-detailed) .project-extra{display:block}
+:host-context(.nd-workspace-detailed) .project-extra-inline{display:inline}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.page{padding:1rem}}

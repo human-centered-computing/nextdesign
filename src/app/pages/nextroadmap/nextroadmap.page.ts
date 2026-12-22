@@ -5,6 +5,7 @@ import { Component, computed, inject, signal, DestroyRef, ChangeDetectionStrateg
 import { ModuleCatalogService } from '../../nextdesign/services/module-catalog.service';
 import { I18nService } from '../../nextdesign/services/i18n.service';
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
+import { RoadmapAnalysisReferencesComponent } from './roadmap-analysis-references.component';
 import { StatusBadgeComponent } from '../../nextdesign/components/status-badge.component';
 import { moduleProfile } from './module-profiles';
 import { groupRoadmap, roadmapLinks, type RoadmapLanguage, type RoadmapStage } from './roadmap-catalog';
@@ -19,12 +20,13 @@ const COPY = {
 @Component({
   selector: 'nd-nextroadmap-page',
   standalone: true,
-  imports: [RouterLink, TranslatePipe, StatusBadgeComponent],
+  imports: [RouterLink, TranslatePipe, StatusBadgeComponent, RoadmapAnalysisReferencesComponent],
   templateUrl: './nextroadmap.page.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './nextroadmap.page.scss'
 })
 export class NextRoadmapPageComponent {
+  readonly localAnalysisView=window.location.hostname==='nextlife.localhost';
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
   readonly runtime = signal<{ checkedAt: string; components: Array<{id: string; name: string; version: string; target: string; sourceRevision: string}>; notes: string[] } | null>(null);

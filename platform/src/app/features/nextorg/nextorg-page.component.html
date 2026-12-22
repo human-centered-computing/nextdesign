@@ -1,5 +1,5 @@
 <section class="nd-application org-page">
- <header><div><span class="eyebrow">NextOrg</span><h1>{{t('title')}}</h1><p>{{t('subtitle')}}</p></div><button (click)="load()" [disabled]="busy()">{{t('refresh')}}</button></header>
+ <header><div><span class="eyebrow">NextOrg</span><h1>{{t('title')}}</h1><p class="org-extended">{{t('subtitle')}}</p></div><button (click)="load()" [disabled]="busy()">{{t('refresh')}}</button></header>
  @if(error()){<p role="alert" class="error">{{error()}}</p>}
  @if(notice()){<p role="status" class="notice">{{notice()}}</p>}
  @if(busy()){<p role="status">{{t('loading')}}</p>}
@@ -8,7 +8,8 @@
   @if(can('create')&&can('global')){<button (click)="open('institution')" [disabled]="busy()">{{t('addInstitution')}}</button>}
  </div>
  @if(institution();as owner){
- <section class="institution card"><div><h2>{{owner.name}}</h2><p>{{owner.domain}} · <span>{{owner.active?t('active'):t('inactive')}}</span></p></div><div class="actions">
+ <section class="institution card"><div><h2>{{owner.name}}</h2><p><span>{{owner.active?t('active'):t('inactive')}}</span><span class="org-extended-inline"> · {{owner.domain}}</span></p>
+ <dl class="org-extended-detail"><dt>{{t('key')}}</dt><dd>{{owner.key}}</dd>@if(owner.website){<dt>{{t('website')}}</dt><dd>{{owner.website}}</dd>}</dl></div><div class="actions">
  @if(can('update')){<button (click)="open('institution',true)" [disabled]="busy()">{{t('editInstitution')}}</button>}
  @if(can('deactivate')){<button (click)="state()" [disabled]="busy()">{{owner.active?t('deactivate'):t('activate')}}</button>}
  @if(can('delete')&&!owner.active){<button class="danger" (click)="confirm('institution')" [disabled]="busy()">{{t('delete')}}</button>}
@@ -20,7 +21,9 @@
  @for(row of rows();track row.unit.id){<div role="listitem" class="tree-row" [style.padding-inline-start.px]="row.depth*18">@if(row.hasChildren){<button type="button" class="branch-toggle" [attr.aria-label]="row.unit.name" [attr.aria-expanded]="row.expanded" (click)="toggleBranch(row.unit.id)" [disabled]="busy()||!!query.trim()"><span aria-hidden="true">{{row.expanded?'▾':'▸'}}</span></button>}@else{<span class="branch-spacer" aria-hidden="true"></span>}<button class="unit" [class.selected]="selected()?.id===row.unit.id" [class.passive]="!row.unit.active" [attr.aria-pressed]="selected()?.id===row.unit.id" (click)="choose(row.unit)" [disabled]="busy()"><span>{{row.unit.kind==='CATEGORY'?'▤':row.unit.kind==='PROGRAM'?'◇':'▧'}}</span><strong>{{row.unit.name}}</strong>@if(!row.unit.active){<small>{{t('inactive')}}</small>}</button></div>}
  @empty{<p>{{t('empty')}}</p>}
  </div></section>
- <aside class="card detail">@if(selected();as unit){<span class="eyebrow">{{t(unit.kind)}}</span><h2>{{unit.name}}</h2><dl><dt>{{t('category')}}</dt><dd>{{t(unit.category)}}</dd><dt>{{t('state')}}</dt><dd>{{unit.active?t('active'):t('inactive')}}</dd><dt>{{t('selectable')}}</dt><dd>{{unit.selectable?t('yes'):t('no')}}</dd></dl><p class="muted">{{t('ancestorNote')}}</p><div class="actions">
+ <aside class="card detail">@if(selected();as unit){<span class="eyebrow">{{t(unit.kind)}}</span><h2>{{unit.name}}</h2><dl><dt>{{t('state')}}</dt><dd>{{unit.active?t('active'):t('inactive')}}</dd><dt>{{t('selectable')}}</dt><dd>{{unit.selectable?t('yes'):t('no')}}</dd></dl>
+ <dl class="org-extended-detail"><dt>{{t('category')}}</dt><dd>{{t(unit.category)}}</dd><dt>{{t('parent')}}</dt><dd>{{parentLabel(unit)}}</dd>@if(unit.sourceUrl){<dt>{{t('source')}}</dt><dd>{{unit.sourceUrl}}</dd>}</dl>
+ <p class="muted">{{t('ancestorNote')}}</p><div class="actions">
  @if(can('update')){<button (click)="open('unit',true)" [disabled]="busy()">{{t('edit')}}</button>}
  @if(can('deactivate')){<button (click)="state(unit)" [disabled]="busy()">{{unit.active?t('deactivate'):t('activate')}}</button>}
  @if(can('delete')&&!unit.active){<button class="danger" (click)="confirm('unit')" [disabled]="busy()">{{t('delete')}}</button>}

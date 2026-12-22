@@ -54,6 +54,8 @@ describe('central frontend integration', () => {
       expect(shell?.children?.some(route => route.path === path)).toBe(true);
     }
     expect(shell?.children?.find(route => route.path === 'nextdesign')?.data?.['permission']).toBe('nextdesign.view');
+    expect(shell?.children?.find(route => route.path === 'nextsetup')?.data?.['permission']).toBe('nextlife.admin');
+    expect(shell?.children?.find(route => route.path === 'nextsetup/github')?.data?.['permission']).toBe('nextlife.admin');
     expect(shell?.children?.find(route => route.path === 'module-results/:moduleId')?.data?.['permission']).toBe('nextresult.view');
   });
 
@@ -68,5 +70,36 @@ describe('central frontend integration', () => {
     const user = mapNextLifeToken({ sub: 'reviewer', realm_access: { roles: ['nextcontribution.view'] } });
     expect(user.realmRoles).toContain('nextcontribution.view');
     expect(user.roles).not.toContain('nextlife.admin');
+  });
+});
+
+
+describe('local NextShield management', () => {
+  it('keeps management navigation separate from permission to see protected data', () => {
+    const shell = routes.find(r => r.children);
+    expect(shell?.children?.find(r => r.path === 'nextshield/manage')?.data?.['permission']).toBe('nextlife.admin');
+    const canonicalRoutes = shell?.children?.filter(r => r.path === 'nextshield');
+    expect(canonicalRoutes?.find(r => r.data?.['statusOnly'])?.data?.['permission']).toBe('nextlife.admin');
+    expect(canonicalRoutes?.find(r => !r.data?.['statusOnly'])?.data?.['permission']).toBe('nextshield.view');
+    const user = mapNextLifeToken({sub:'synthetic-admin',realm_access:{roles:['NEXTID_SUPERADMIN']}});
+    const context = {userState:()=>user} as unknown as AuthService;
+    expect(AuthService.prototype.hasPermission.call(context,'nextlife.admin')).toBe(true);
+    expect(AuthService.prototype.hasPermission.call(context,'nextshield.view')).toBe(false);
+  });
+});
+
+describe('NextContribution in the shared NextLife portal', () => {
+  it('loads the guarded Angular page instead of reloading the same trailing-slash URL', () => {
+    const route=routes.find(r=>r.children)?.children?.find(r=>r.path==='nextcontribution');
+    expect(route?.data?.['permission']).toBe('nextcontribution.view');
+    expect(route?.loadComponent).toBeTypeOf('function');
+    expect(route?.component).toBeUndefined();
+  });
+});
+describe('NextEthics local directory', () => {
+  it('preserves the exact permission on the protected module', () => {
+    const matches=routes.find(r=>r.children)?.children?.filter(r=>r.path==='nextethics')??[];
+    expect(matches.some(r=>r.data?.['permission']==='nextethics.view'&&!r.data?.['publicDirectoryOnly'])).toBe(true);
+    expect(matches.find(r=>r.data?.['publicDirectoryOnly'])?.data?.['permission']).toBe('nextlife.admin');
   });
 });

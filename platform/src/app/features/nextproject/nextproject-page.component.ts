@@ -2,14 +2,29 @@ import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '../../core/i18n/i18n.service';
-import { NextProjectService,Project } from './nextproject.service';
-@Component({selector:'app-nextproject',standalone:true,imports:[FormsModule,RouterLink],template:`<section class="nd-application page"><h1>NextProject</h1><p>{{t('help')}}</p><label>{{t('search')}}<input [(ngModel)]="query" maxlength="100"></label><button (click)="load()">{{t('search')}}</button>@if(error()){<p role="alert">{{t('error')}}</p>}<div class="grid"><ul>@for(project of projects();track project.id){<li><button (click)="select(project.id)">{{project.title}} · {{t('draft')}}</button></li>}</ul>@if(selected();as project){<article><h2>{{project.title}}</h2><p>{{project.problem}}</p><h3>{{t('baseline')}}</h3><p>{{project.baseline}}</p><h3>{{t('benefit')}}</h3><p>{{project.expected_benefit}}</p><p>{{t('draftHelp')}}</p><a [routerLink]="['/module-contributions','nextproject']" [queryParams]="{project: project.id}">{{ contributionLabel() }}</a></article>}</div><button (click)="load(page-1)" [disabled]="page===0">{{t('previous')}}</button><button (click)="load(page+1)" [disabled]="projects().length<50">{{t('next')}}</button></section>`,changeDetection: ChangeDetectionStrategy.Eager,
-styles:[`.page{padding:1.5rem}.grid{display:grid;grid-template-columns:1fr 1.4fr;gap:1rem}button,input{padding:.65rem;margin:.3rem;border:1px solid #ccd7e4;border-radius:6px}article p{white-space:pre-wrap}@media(max-width:800px){.grid{grid-template-columns:1fr}}`]})
+import { NextProjectService,Project,QrProjectFeedback } from './nextproject.service';
+@Component({
+ selector:'app-nextproject',standalone:true,imports:[FormsModule,RouterLink],
+ templateUrl:'./nextproject-page.component.html',styleUrl:'./nextproject-page.component.css',
+ changeDetection:ChangeDetectionStrategy.Eager,
+})
 export class NextProjectPageComponent {
  private readonly api=inject(NextProjectService);readonly i18n=inject(I18nService);readonly projects=signal<Project[]>([]);readonly selected=signal<Project|null>(null);readonly error=signal(false);query='';page=0;private sequence=0;
+ readonly qrLinks=signal<QrProjectFeedback[]>([]);readonly qrState=signal<'closed'|'loading'|'ready'|'error'>('closed');readonly qrPage=signal(0);private qrSequence=0;
+ qrText(tr:string,en:string){return this.i18n.language()==='tr'?tr:en;}
+ loadQrLinks(page=0){
+  const project=this.selected();if(!project||page<0||this.qrState()==='loading')return;
+  const sequence=++this.qrSequence;this.qrState.set('loading');this.qrLinks.set([]);
+  this.api.qrFeedback(project.id,page).subscribe({
+   next:r=>{if(sequence===this.qrSequence){this.qrLinks.set(r);this.qrPage.set(page);this.qrState.set('ready');}},
+   error:()=>{if(sequence===this.qrSequence)this.qrState.set('error');}
+  });
+ }
  contributionLabel(){const language=this.i18n.legacyLanguage();return {en:'Project contributions',tr:'Proje katkıları',de:'Projektbeiträge',ar:'مساهمات المشروع'}[language] ?? 'Project contributions';}
  constructor(){this.load();}t(key:string){return this.i18n.translate('project.'+key);}
  load(page=0){if(page<0)return;this.page=page;this.error.set(false);this.api.list(this.query.trim(),page).subscribe({next:r=>this.projects.set(r),error:()=>{this.projects.set([]);this.error.set(true);}});}
- select(id:string){const seq=++this.sequence;this.selected.set(null);this.api.detail(id).subscribe({next:r=>{if(seq===this.sequence)this.selected.set(r);},error:()=>this.error.set(true)});}
+ evidenceLabel(){return this.i18n.language()==='tr'?'NextVoice kanıt referansları':'NextVoice evidence references';}
+ evidenceRevision(){return this.i18n.language()==='tr'?'Kaynak sürümü':'Source revision';}
+ select(id:string){const seq=++this.sequence;++this.qrSequence;this.qrState.set('closed');this.qrLinks.set([]);this.selected.set(null);this.api.detail(id).subscribe({next:r=>{if(seq===this.sequence)this.selected.set(r);},error:()=>this.error.set(true)});}
 }
 

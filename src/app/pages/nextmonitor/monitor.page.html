@@ -9,7 +9,7 @@
   <aside class="notice">{{ labels().controls }}</aside>
   <div class="toolbar">
     <label>{{ labels().filter }} <input type="search" [value]="query()" (input)="query.set($any($event.target).value)"></label>
-    @if (checkedAt()) { <p>{{ labels().last }}: <time [attr.datetime]="checkedAt()">{{ checkedAt() | date:'medium' }}</time></p> }
+    @if (checkedAt()) { <p [hidden]="!detail.detailed()">{{ labels().last }}: <time [attr.datetime]="checkedAt()">{{ checkedAt() | date:'medium' }}</time></p> }
   </div>
   @if (loading() || !catalog.loaded()) { <p role="status">{{ labels().waiting }}</p> }
   @if (error()) { <p role="alert" class="notice">{{ labels().error }}</p> }
@@ -40,7 +40,7 @@
         <div class="card-head">
           <button type="button" class="module-summary" [attr.aria-expanded]="expanded() === row.id"
             [attr.aria-controls]="'monitor-details-' + row.id" (click)="toggleDetails(row.id)">
-            <span><strong>{{ row.name }}</strong><small>{{ row.sectionLabel }}</small></span>
+            <span><strong>{{ row.name }}</strong><small [hidden]="!detail.detailed()">{{ row.sectionLabel }}</small></span>
             <span aria-hidden="true">{{ expanded() === row.id ? '−' : '+' }}</span>
           </button>
           <p class="badge"><span class="lamp" aria-hidden="true"></span>{{ row.available ? labels().available : labels().unknown }}</p>
@@ -48,7 +48,7 @@
         <div [id]="'monitor-details-' + row.id" [hidden]="expanded() !== row.id">
           @if (expanded() === row.id) {
             <section class="details" [attr.aria-label]="row.name + ' · ' + labels().details">
-              <p>{{ row.description }}</p>
+              <p [hidden]="!detail.detailed()">{{ row.description }}</p>
               <p>{{ labels().status }}: {{ row.available ? labels().available : labels().unknown }}</p>
               <div class="actions" role="group" [attr.aria-label]="labels().operations">
                 @if (row.available) { <button type="button" disabled>{{ labels().stop }}</button> }
@@ -62,7 +62,7 @@
                 </div>
                 <app-ai-workspace [section]="aiView()"/>
               } @else {
-                <p>{{ labels().noDiagnostics }}</p>
+                <p [hidden]="!detail.detailed()">{{ labels().noDiagnostics }}</p>
               }
             </section>
           }

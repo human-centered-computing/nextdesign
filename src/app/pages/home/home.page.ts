@@ -4,49 +4,178 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, resource, signal, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { ModuleCatalogService } from '../../nextdesign/services/module-catalog.service';
+import { SearchPicker, type SearchPage } from '../../nextdesign/components/search-picker.component';
+import { ModuleCatalogService, type NextLifeModuleItem } from '../../nextdesign/services/module-catalog.service';
 import { I18nService } from '../../nextdesign/services/i18n.service';
 import { AuthSessionService } from '../../nextdesign/services/auth-session.service';
 import { NextLifePortalApiService } from '../../nextdesign/services/nextlife-portal-api.service';
 import { AuthService } from '@platform/core/auth/auth.service';
+import { NextIdActionsComponent } from '@platform/features/nextid/nextid-actions.component';
 import { NextNotifyService } from '@platform/features/nextnotify/nextnotify.service';
 import { NextVoiceService, type FeedbackSummary } from '@platform/features/nextvoice/nextvoice.service';
 import { I18nService as PlatformI18nService } from '@platform/core/i18n/i18n.service';
 import { TranslatePipe } from '../../nextdesign/pipes/t.pipe';
+import { moduleDesignCopy } from '../../nextdesign/layout/module-design-copy';
+import { searchKey } from '../../nextdesign/services/search-normalization';
 
-import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_DAILY_LINES, WORKSPACE_CONSOLE_COPY, WORKSPACE_NAMES, WORKSPACE_LIVE_LINES } from './workspace.copy';
+import { HOME_WORKSPACE_COPY, WORKSPACE_FOLLOW_COPY, WORKSPACE_HEALTH_OFFLINE, WORKSPACE_HEALTH_UNKNOWN, WORKSPACE_OPERATION_COPY, WORKSPACE_TODAY_COPY, WORKSPACE_DAILY_LINES, WORKSPACE_CONSOLE_COPY, WORKSPACE_LIVE_LINES, WORKSPACE_ENTRY_COPY } from './workspace.copy';
 
 type CatalogFilter = 'active' | 'planned' | 'all';
 type SearchScope = 'operations' | 'following' | 'pinned' | 'directory';
 type HomeWorkspaceTab = 'modules' | 'health' | 'services';
+type WorkspaceHeroModule=Pick<NextLifeModuleItem,'id'|'name'|'route'|'description'>;
+type WorkspaceModuleEdit={account:string;ids:string[]|null};
+const WORKSPACE_HERO_MODULES_KEY='nextlife.workspace.hero-modules.v1:';
+const WORKSPACE_HERO_COPY={
+  tr:{heading:'Kişisel çalışma alanım',liveIntro:'Seçtiğin modüllerin durumu ve bekleyen işlerin burada güncellenir.',
+    edit:'Çalışma alanını özelleştir',title:'Bu ekrandaki modüller',intro:'Yalnız burada izlediğin modüller değişir. Modül erişimlerin aynı kalır.',
+    tasks:'Bekleyen işler',inbox:'Bildirimleri aç',signatures:'İmza bekleyen',none:'Bekleyen iş yok.',checking:'Kontrol ediliyor…',unknown:'Durum alınamadı',
+    refreshed:'Son güncelleme',refresh:'Yenile',recent:'En yeni bekleyen işler',up:'Yukarı taşı',down:'Aşağı taşı',status:'Servis durumunu aç',
+    add:'Modül ara',placeholder:'Modül adı ara veya listeden seç',options:'Modül listesini aç veya kapat',results:'Uygun modüller',empty:'Eklenecek modül bulunamadı.',
+    remove:'Kaldır',reset:'Varsayılana dön',save:'Kaydet',cancel:'Vazgeç',noSelection:'Bu alanda seçili modül yok.',saved:'Çalışma alanın güncellendi.',
+    error:'Tercih bu tarayıcıya kaydedilemedi.',open:'Modülü aç'},
+  en:{heading:'My workspace',liveIntro:'Your selected modules and pending work update here.',
+    edit:'Customize workspace',title:'Modules on this screen',intro:'Only modules tracked here change. Your module permissions stay the same.',
+    tasks:'Pending work',inbox:'Open notifications',signatures:'Awaiting signature',none:'No pending work.',checking:'Checking…',unknown:'Status unavailable',
+    refreshed:'Last updated',refresh:'Refresh',recent:'Latest pending work',up:'Move up',down:'Move down',status:'Open service status',
+    add:'Find a module',placeholder:'Search by module name or choose from the list',options:'Toggle the module list',results:'Available modules',empty:'No modules to add.',
+    remove:'Remove',reset:'Restore defaults',save:'Save',cancel:'Cancel',noSelection:'No modules selected for this area.',saved:'Your workspace was updated.',
+    error:'The preference could not be saved in this browser.',open:'Open module'},
+} as const;
+
+const WORKSPACE_ENTRY_POINTS = [
+  { name: 'NextVoice', route: '/nextvoice', copyIndex: 2 },
+  { name: 'NextSupport', route: '/nextsupport', copyIndex: 3 },
+  { name: 'NextProject', route: '/nextproject', copyIndex: 4 },
+] as const;
+
 
 @Component({
   selector: 'nd-home-page',
   standalone: true,
-  imports: [RouterLink, FormsModule, TranslatePipe, NgTemplateOutlet],
+  imports: [RouterLink, FormsModule, TranslatePipe, NgTemplateOutlet, NextIdActionsComponent, SearchPicker],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="workspace-home" [attr.data-home-layout]="design.workspaceLayout()">
-    <div class="workspace-topline">
-      <p class="workspace-kicker">{{ workspaceName() }} <span aria-hidden="true">/</span> {{ todayDate() }}</p>
-      <div class="workspace-topline__actions">
-        @if (authorizedRoutes().has('/nextdesign')) {
-          <a routerLink="/nextdesign" class="nd-btn nd-btn--ghost">
-            <span aria-hidden="true">◈</span> {{ consoleCopy()[9] }}
-          </a>
-        }
-      </div>
-    </div>
-    <section class="nd-card home-hero workspace-arrival" [attr.data-entry-tone]="dailyStatus().tone" aria-labelledby="workspace-entry-title">
+    <section class="nd-card home-hero workspace-arrival" [class.workspace-arrival--live]="!!workspaceAccount()" [attr.data-entry-tone]="dailyStatus().tone" aria-labelledby="workspace-entry-title">
       <div class="home-hero__body">
-        <h1 class="home-hero__title workspace-day-line" id="workspace-entry-title"
-          aria-live="polite" aria-atomic="true" [attr.data-tone]="dailyStatus().tone">{{ dailyStatus().text }}
+        @if (workspaceAccount()) {
+          <div class="workspace-live-heading">
+            <div><h1 id="workspace-entry-title">{{ heroModuleCopy().heading }}</h1><p>{{ heroModuleCopy().liveIntro }}</p></div>
+            <div class="workspace-live-refresh">
+              @if(liveCheckedAt()){<small>{{ heroModuleCopy().refreshed }}: {{ liveCheckedAt() }}</small>}
+              <button type="button" class="nd-btn nd-btn--soft nd-btn--sm" (click)="refreshLiveWorkspace()">{{ heroModuleCopy().refresh }}</button>
+            </div>
+          </div>
+          <div class="workspace-live-grid">
+            @if(canReadOperations()){
+              <article class="workspace-live-tile workspace-live-task-tile">
+                <header>
+                  <h2>{{ heroModuleCopy().tasks }}</h2>
+                  @if(operations.hasValue()){<strong class="workspace-live-count">{{operations.value().total}}</strong>}
+                </header>
+                @if(operations.hasValue()){
+                  @if(recentWorkspaceActions().length){
+                    <ul class="workspace-live-task-list" [attr.aria-label]="heroModuleCopy().recent">
+                      @for(action of recentWorkspaceActions();track action.id){
+                        <li><strong>{{ action.title }}</strong>@if(action.source){<small>{{ action.source }}</small>}</li>
+                      }
+                    </ul>
+                  } @else if(!operations.value().total){<p>{{heroModuleCopy().none}}</p>}
+                } @else {
+                  <p>{{operations.isLoading() ? heroModuleCopy().checking : heroModuleCopy().unknown}}</p>
+                }
+                <a routerLink="/nextnotify" [queryParams]="operationFilters">{{heroModuleCopy().inbox}}</a>
+              </article>
+            }
+            @for(entry of workspaceEntryPoints();track entry.route){
+              <article class="workspace-live-tile">
+                <h2><bdi>{{entry.name}}</bdi></h2>
+                @if(entry.route==='/nextapproval' && canReadLiveSignatures()){
+                  @if(liveSignatures.hasValue()){
+                    <strong class="workspace-live-count">{{liveSignatures.value()}}</strong>
+                    <p>{{heroModuleCopy().signatures}}</p>
+                  } @else {<p>{{liveSignatures.isLoading() ? heroModuleCopy().checking : heroModuleCopy().unknown}}</p>}
+                } @else {
+                  <p class="workspace-live-state" [attr.data-state]="heroStatus(entry.route).state">{{heroStatus(entry.route).label}}</p>
+                  @if(heroStatus(entry.route).state==='unknown'){<p>{{entry.description}}</p>}
+                }
+                @if(entryUnavailable(entry.route)){
+                  <a routerLink="/nextlife" fragment="workspace-tools" (click)="openHealth()">{{heroModuleCopy().status}}</a>
+                } @else {<a [routerLink]="entry.route">{{heroModuleCopy().open}}</a>}
+              </article>
+            } @empty {<p class="workspace-entry-intro">{{heroModuleCopy().noSelection}}</p>}
+          </div>
+        } @else if (workspaceEntryPoints().length) {
+          <h1 class="home-hero__title" id="workspace-entry-title">{{ entryCopy()[0] }}</h1>
+          <p class="workspace-entry-intro">{{ entryCopy()[1] }}</p>
+          <nav class="workspace-entry-grid" [attr.aria-label]="entryCopy()[0]">
+            @for (entry of workspaceEntryPoints(); track entry.route) {
+              @if (entryUnavailable(entry.route)) {
+                <a class="workspace-entry-link workspace-entry-link--recovery" routerLink="/home" fragment="workspace-tools"
+                  (click)="activeTab.set('health')">
+                  <strong><bdi>{{ entry.name }}</bdi></strong>
+                  <span>{{ i18n.lang() === 'tr' ? 'Şu anda kullanılamıyor · Servis durumunu gör' : 'Currently unavailable · Check service status' }}</span>
+                </a>
+              } @else {
+                <a class="workspace-entry-link" [routerLink]="entry.route">
+                  <strong><bdi>{{ entry.name }}</bdi></strong>
+                  <span>{{ entry.description }}</span>
+                </a>
+              }
+            } @empty { <p class="workspace-entry-intro">{{ heroModuleCopy().noSelection }}</p> }
+          </nav>
+        } @else {
+          <h1 class="home-hero__title" id="workspace-entry-title">{{ workspaceCopy()[0] }}</h1>
+        }
+        @if (workspaceAccount()) {
+          <div class="workspace-hero-customize">
+            <button type="button" class="nd-btn nd-btn--soft" [attr.aria-expanded]="!!currentModuleEdit()"
+              aria-controls="workspace-hero-module-editor" (click)="toggleModuleEditor()">{{ heroModuleCopy().edit }}</button>
+            @if (currentModuleEdit()) {
+              <section class="workspace-hero-module-editor" id="workspace-hero-module-editor" aria-labelledby="workspace-hero-module-heading">
+                <h2 id="workspace-hero-module-heading">{{ heroModuleCopy().title }}</h2>
+                <p>{{ heroModuleCopy().intro }}</p>
+                <ul class="workspace-hero-selected" [attr.aria-label]="heroModuleCopy().title">
+                  @for (entry of stagedModules(); track entry.id; let first=$first; let last=$last) {
+                    <li><bdi>{{ entry.name }}</bdi>
+                      <div class="workspace-hero-order">
+                        <button type="button" class="nd-btn nd-btn--ghost nd-btn--sm" [disabled]="first"
+                          [attr.aria-label]="entry.name + ': ' + heroModuleCopy().up" [title]="heroModuleCopy().up"
+                          (click)="moveHeroModule(entry.id,-1)">↑</button>
+                        <button type="button" class="nd-btn nd-btn--ghost nd-btn--sm" [disabled]="last"
+                          [attr.aria-label]="entry.name + ': ' + heroModuleCopy().down" [title]="heroModuleCopy().down"
+                          (click)="moveHeroModule(entry.id,1)">↓</button>
+                        <button type="button" class="nd-btn nd-btn--ghost nd-btn--sm"
+                          [attr.aria-label]="heroModuleCopy().remove + ' ' + entry.name" (click)="removeHeroModule(entry.id)">{{ heroModuleCopy().remove }}</button>
+                      </div>
+                    </li>
+                  }
+                </ul>
+                <nd-search-picker fieldId="workspace-hero-module-search" [label]="heroModuleCopy().add" [placeholder]="heroModuleCopy().placeholder"
+                  [toggleLabel]="heroModuleCopy().options" [resultsLabel]="heroModuleCopy().results" [emptyMessage]="heroModuleCopy().empty"
+                  [itemKey]="heroModuleKey" [itemLabel]="heroModuleLabel" [load]="searchHeroModules" [initialOpen]="true" [clearOnSelect]="true"
+                  (selected)="addHeroModule($event)"/>
+                <div class="workspace-hero-editor-actions">
+                  <button type="button" class="nd-btn nd-btn--primary" (click)="saveHeroModules()">{{ heroModuleCopy().save }}</button>
+                  <button type="button" class="nd-btn nd-btn--soft" (click)="resetHeroModules()">{{ heroModuleCopy().reset }}</button>
+                  <button type="button" class="nd-btn nd-btn--ghost" (click)="closeModuleEditor()">{{ heroModuleCopy().cancel }}</button>
+                </div>
+                @if (heroModuleError()) { <p role="alert">{{ heroModuleCopy().error }}</p> }
+              </section>
+            }
+            @if (heroModuleSaved()) { <p role="status">{{ heroModuleCopy().saved }}</p> }
+          </div>
+        }
+        @if(!workspaceAccount()){
+        <p class="workspace-day-line workspace-entry-status" aria-live="polite" aria-atomic="true"
+          [attr.data-tone]="dailyStatus().tone">{{ dailyStatus().text }}
           @if (sampleMessageMode()) {
             <span class="nd-unwired-module" [attr.aria-label]="sampleMessageCopy()[2]" [title]="sampleMessageCopy()[2]">NextMessage</span>
           }
-        </h1>
+        </p>
         <div class="home-hero__actions">
           <a class="nd-btn nd-btn--primary" href="/home#workspace-tools" (click)="activeTab.set('modules')">
             {{ workspaceCopy()[2] }}
@@ -54,10 +183,17 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
           @if (authorizedRoutes().has('/nextnotify')) {
             <a routerLink="/nextnotify" class="nd-btn nd-btn--soft">{{ workspaceCopy()[3] }}</a>
           }
+          @if (localIdentityLinks && auth.authenticated()) {
+            <nl-nextid-actions [showManagement]="false" />
+            <a routerLink="/nextteach/nextlifecoin" class="nd-btn nd-btn--soft">
+              {{ i18n.lang() === 'tr' ? 'Kişisel öğrenme · Cüzdan' : 'Personal learning · Wallet' }}
+            </a>
+          }
           @if (catalog.pinnedModules().length) {
             <a href="/home#workspace-pins" class="nd-btn nd-btn--soft">{{ 'home.pinnedTitle' | t }}</a>
           }
         </div>
+        }
       </div>
     </section>
 
@@ -315,6 +451,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
         </div>
       } @else if (activeTab() === 'health') {
         <p class="nd-muted panel-note">{{ workspaceCopy()[8] }}</p>
+        @if (portalApi.healthSnapshot()?.docker) { <p class="nd-muted panel-note">Docker · {{ i18n.lang() === 'tr' ? 'Yerel konteyner durumu' : 'Local container status' }}</p> }
         <div class="health-grid nd-home-layout-cards">
           @for (mod of filteredHealth(); track mod.id) {
             @let status = healthStatus(mod);
@@ -324,10 +461,12 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
                 <strong>{{ mod.name }}</strong>
               </span>
               @if (status === 'online') {
-                <small class="nd-badge nd-badge--success health-online-label">{{ 'home.online' | t }}</small>
+                <small class="nd-badge nd-badge--success health-online-label">{{ portalApi.healthSnapshot()?.docker ? (i18n.lang() === 'tr' ? 'Çalışıyor' : 'Running') : ('home.online' | t) }}</small>
               } @else {
                 @if (status === 'offline') {
-                  <small class="nd-badge nd-badge--danger health-offline-label">{{ offlineHealth() }}</small>
+                  <small class="nd-badge nd-badge--danger health-offline-label">{{ portalApi.healthSnapshot()?.docker ? (i18n.lang() === 'tr' ? 'Durduruldu' : 'Stopped') : offlineHealth() }}</small>
+                } @else if (status === 'not-installed') {
+                  <small class="nd-badge">{{ i18n.lang() === 'tr' ? 'Kurulu değil' : 'Not installed' }}</small>
                 } @else {
                   <span class="workspace-visually-hidden">{{ unknownHealth() }}</span>
                 }
@@ -338,7 +477,7 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
                 <ng-container *ngTemplateOutlet="healthContents" />
               </a>
             } @else {
-              <article class="health-tile" [class.health-tile--offline]="status === 'offline'" [class.health-tile--unknown]="status === 'unknown'">
+              <article class="health-tile" [class.health-tile--offline]="status === 'offline'" [class.health-tile--unknown]="status === 'unknown' || status === 'not-installed'">
                 <ng-container *ngTemplateOutlet="healthContents" />
               </article>
             }
@@ -385,21 +524,140 @@ type HomeWorkspaceTab = 'modules' | 'health' | 'services';
   styleUrl: './workspace.page.scss'
 })
 export class HomePageComponent {
-  readonly workspaceName = computed(() => WORKSPACE_NAMES[this.i18n.lang()]);
   readonly design = inject(ThemeService);
   readonly catalog = inject(ModuleCatalogService);
   readonly i18n = inject(I18nService);
   readonly auth = inject(AuthSessionService);
+  readonly localIdentityLinks = window.location.hostname === 'nextlife.localhost';
   readonly portalApi = inject(NextLifePortalApiService);
+  private readonly router=inject(Router);
   private readonly identity = inject(AuthService);
   private readonly notify = inject(NextNotifyService);
   readonly workspaceCopy = computed(() => HOME_WORKSPACE_COPY[this.i18n.lang()]);
   readonly consoleCopy = computed(() => WORKSPACE_CONSOLE_COPY[this.i18n.lang()]);
   readonly operationCopy = computed(() => WORKSPACE_OPERATION_COPY[this.i18n.lang()]);
   readonly authorizedRoutes = computed(() => new Set(this.catalog.navModules().map(module => module.route)));
+  readonly entryCopy = computed(() => WORKSPACE_ENTRY_COPY[this.i18n.lang()]);
+  readonly heroModuleCopy=computed(()=>WORKSPACE_HERO_COPY[this.i18n.lang()==='tr'?'tr':'en']);
+  readonly workspaceAccount=computed(()=>this.localIdentityLinks&&this.auth.authenticated()?this.identity.user()?.id??null:null);
+  private readonly moduleEdit=signal<WorkspaceModuleEdit|null>(null);
+  private readonly modulePreferenceRevision=signal(0);
+  readonly heroModuleError=signal(false);
+  readonly heroModuleSaved=signal(false);
+  readonly currentModuleEdit=computed(()=>{
+    const edit=this.moduleEdit();
+    return edit?.account===this.workspaceAccount()?edit:null;
+  });
+  private readonly heroModules=computed(()=>{
+    const visible=new Map<string,WorkspaceHeroModule>();
+    if(!this.workspaceAccount())return [];
+    for(const module of this.catalog.navModules()){
+      if(module.id&&module.name&&module.route!=='/home'&&module.route!=='/nextlife')visible.set(module.id,module);
+    }
+    // Some local applications already have guarded root routes but are not in live navigation discovery.
+    const definitions=new Map(this.catalog.modules().map(module=>[module.id,module]));
+    const roots=this.router.config.find(route=>route.path===''&&route.canActivateChild?.length)?.children??[];
+    for(const route of roots){
+      const id=route.path,permission=route.data?.['permission'],title=route.data?.['title']??route.title;
+      if(!id||!/^next[a-z0-9]+$/.test(id)||id==='nextlife'||visible.has(id)||route.redirectTo||
+        (!route.component&&!route.loadComponent)||route.canActivate?.length||route.canMatch?.length||
+        typeof permission!=='string'||!this.auth.hasPermission(permission))continue;
+      const module=definitions.get(id);
+      if(module?.name||typeof title==='string')visible.set(id,{id,name:module?.name??title,route:'/'+id,description:module?.description??''});
+    }
+    return [...visible.values()];
+  });
+  private readonly defaultHeroIds=computed(()=>this.heroModules()
+    .filter(mod=>WORKSPACE_ENTRY_POINTS.some(entry=>entry.route===mod.route)).sort((a,b)=>
+      WORKSPACE_ENTRY_POINTS.findIndex(entry=>entry.route===a.route)-WORKSPACE_ENTRY_POINTS.findIndex(entry=>entry.route===b.route)).map(mod=>mod.id));
+  private readonly savedHeroIds=computed(()=>{
+    this.modulePreferenceRevision();
+    const account=this.workspaceAccount();
+    if(!account)return null;
+    try{
+      const raw=localStorage.getItem(WORKSPACE_HERO_MODULES_KEY+account);
+      if(raw===null)return null;
+      const ids:unknown=JSON.parse(raw);
+      return Array.isArray(ids)&&ids.every(id=>typeof id==='string')?[...new Set<string>(ids)]:null;
+    }catch{return null;}
+  });
+  private readonly stagedHeroIds=computed(()=>this.currentModuleEdit()?.ids??this.defaultHeroIds());
+  private resolveHeroModules(ids:string[]):WorkspaceHeroModule[]{
+    const available=new Map(this.heroModules().map(mod=>[mod.id,mod]));
+    return ids.flatMap(id=>{const module=available.get(id);return module?[module]:[];});
+  }
+  readonly stagedModules=computed(()=>this.resolveHeroModules(this.stagedHeroIds()));
+  readonly workspaceEntryPoints=computed(()=>{
+    if(!this.auth.authenticated())return [];
+    const saved=this.savedHeroIds();
+    if(saved===null)return WORKSPACE_ENTRY_POINTS.filter(entry=>this.authorizedRoutes().has(entry.route))
+      .map(entry=>({...entry,description:this.entryCopy()[entry.copyIndex]}));
+    return this.resolveHeroModules(saved).map(mod=>{
+      const original=WORKSPACE_ENTRY_POINTS.find(entry=>entry.route===mod.route);
+      return {route:mod.route,name:mod.name,description:original?this.entryCopy()[original.copyIndex]:(mod.description||this.heroModuleCopy().open)};
+    });
+  });
+  readonly heroModuleKey=(module:WorkspaceHeroModule)=>module.id;
+  readonly heroModuleLabel=(module:WorkspaceHeroModule)=>module.name;
+  readonly searchHeroModules=async(query:string,offset:number,_signal:AbortSignal):Promise<SearchPage<WorkspaceHeroModule>>=>{
+    const term=searchKey(query);
+    const staged=new Set(this.stagedHeroIds());
+    const rows=this.heroModules().filter(mod=>!staged.has(mod.id)&&searchKey(mod.name+' '+mod.id).includes(term));
+    return {items:rows.slice(offset,offset+30),...(rows.length>offset+30?{nextOffset:offset+30}:{})};
+  };
+  toggleModuleEditor(){
+    if(this.currentModuleEdit()){this.closeModuleEditor();return;}
+    const account=this.workspaceAccount();if(!account)return;
+    this.heroModuleSaved.set(false);this.heroModuleError.set(false);
+    this.moduleEdit.set({account,ids:this.savedHeroIds()});
+  }
+  closeModuleEditor(){this.moduleEdit.set(null);this.heroModuleError.set(false);}
+  private setStagedHeroIds(ids:string[]|null){
+    const current=this.currentModuleEdit();
+    if(current)this.moduleEdit.set({account:current.account,ids});
+  }
+  addHeroModule(module:WorkspaceHeroModule){
+    if(!this.heroModules().some(mod=>mod.id===module.id))return;
+    this.setStagedHeroIds([...new Set([...this.stagedHeroIds(),module.id])]);
+  }
+  removeHeroModule(id:string){this.setStagedHeroIds(this.stagedHeroIds().filter(x=>x!==id));}
+  moveHeroModule(id:string,direction:-1|1){
+    const visible=this.stagedModules();
+    const index=visible.findIndex(module=>module.id===id);
+    const neighbor=index<0?undefined:visible[index+direction];
+    if(!neighbor)return;
+    const ids=[...this.stagedHeroIds()];
+    const from=ids.indexOf(id), to=ids.indexOf(neighbor.id);
+    if(from<0||to<0)return;
+    [ids[from],ids[to]]=[ids[to],ids[from]];
+    this.setStagedHeroIds(ids);
+  }
+  resetHeroModules(){this.setStagedHeroIds(null);}
+  saveHeroModules(){
+    const edit=this.currentModuleEdit();if(!edit)return;
+    try{
+      const key=WORKSPACE_HERO_MODULES_KEY+edit.account;
+      if(edit.ids===null)localStorage.removeItem(key);
+      else localStorage.setItem(key,JSON.stringify(edit.ids));
+      this.modulePreferenceRevision.update(rev=>rev+1);this.closeModuleEditor();this.heroModuleSaved.set(true);
+    }catch{this.heroModuleError.set(true);}
+  }
+  entryUnavailable(route: string): boolean {
+    const docker = this.portalApi.healthSnapshot()?.docker?.[route.slice(1)];
+    // Do not block an entry on stale or missing discovery data.
+    return docker === 'stopped' || docker === 'not-installed';
+  }
+
   readonly canReadOperations = computed(() => Boolean(this.identity.user()?.id) &&
     this.authorizedRoutes().has('/nextnotify') && this.auth.hasPermission('nextnotify.view'));
   readonly operationFilters = { status: 'unread', priority: 'action' } as const;
+  private readonly signatureUpdate=signal<{account:string;time:number}|null>(null);
+  readonly recentWorkspaceActions=computed(()=>
+    !this.canReadOperations()||!this.operations.hasValue()?[]:this.operations.value().items
+      .filter(item=>typeof item.title==='string'&&item.title.trim().length>0)
+      .slice().sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0))
+      .slice(0,3).map(item=>({id:item.id,title:item.title,source:typeof item.source==='string'?item.source:''})));
+
   readonly operations = resource({
     params: () => this.canReadOperations() ? this.identity.user()?.id : undefined,
     loader: async () => {
@@ -408,9 +666,52 @@ export class HomePageComponent {
           !inbox.items.every(item => item.priority === 'action' && !item.read_at && !item.dismissed_at)) {
         throw new Error('Unverified operation list');
       }
-      return { total: inbox.total, items: inbox.items };
+      return { total: inbox.total, items: inbox.items, receivedAt:Date.now() };
     }
   });
+
+  readonly canReadLiveSignatures=computed(()=>!!this.workspaceAccount()&&this.auth.hasPermission('nextapproval.view')&&
+    this.workspaceEntryPoints().some(entry=>entry.route==='/nextapproval'));
+  readonly liveSignatures=resource({
+    params:()=>this.canReadLiveSignatures()?this.workspaceAccount()??undefined:undefined,
+    loader:async({params:subject,abortSignal})=>{
+      const send=async(refresh=false)=>{
+        const token=await this.identity.getAccessToken(refresh);
+        if(!token||abortSignal.aborted||this.workspaceAccount()!==subject)throw Error('Approval session unavailable');
+        return fetch('/api/nextapproval/signing-queue?offset=0',{headers:{Authorization:'Bearer '+token},
+          credentials:'omit',cache:'no-store',redirect:'error',signal:abortSignal});
+      };
+      let response=await send();
+      if(response.status===401)response=await send(true);
+      if(!response.ok||!response.headers.get('content-type')?.startsWith('application/json'))throw Error('Approval queue unavailable');
+      const body=await response.json() as {total:unknown};
+      if(abortSignal.aborted||this.workspaceAccount()!==subject||typeof body.total!=='number'||!Number.isSafeInteger(body.total)||body.total<0)throw Error('Approval count unavailable');
+      this.signatureUpdate.set({account:subject,time:Date.now()});
+      return body.total;
+    }
+  });
+  readonly liveCheckedAt=computed(()=>{
+    const signatureUpdate=this.signatureUpdate();
+    const checked=Math.max(
+      Date.parse(this.portalApi.healthSnapshot()?.checkedAt??'')||0,
+      this.canReadOperations()&&this.operations.hasValue()?this.operations.value().receivedAt:0,
+      this.canReadLiveSignatures()&&signatureUpdate?.account===this.workspaceAccount()?signatureUpdate?.time??0:0
+    );
+    return checked?new Date(checked).toLocaleTimeString(this.i18n.lang(),{hour:'2-digit',minute:'2-digit'}):'';
+  });
+  heroStatus(route:string):{state:string;label:string}{
+    const state=this.healthStatus({id:route.slice(1)});
+    const labels=this.i18n.lang()==='tr'
+      ? {online:'Çalışıyor',offline:'Şu anda kullanılamıyor','not-installed':'Kurulu değil',unknown:'Durum doğrulanmadı'}
+      : {online:'Online',offline:'Currently unavailable','not-installed':'Not installed',unknown:'Status unverified'};
+    return {state,label:labels[state]};
+  }
+  refreshLiveWorkspace(){
+    if(!this.workspaceAccount())return;
+    this.refreshHealth();
+    if(this.canReadOperations()&&!this.operations.isLoading())this.operations.reload();
+    if(this.canReadLiveSignatures()&&!this.liveSignatures.isLoading())this.liveSignatures.reload();
+  }
 
   private readonly voice = inject(NextVoiceService);
   private readonly platformI18n = inject(PlatformI18nService);
@@ -446,11 +747,16 @@ export class HomePageComponent {
   readonly healthAuto = signal(true);
   private healthRead?: Promise<void>;
 
-  healthStatus(module: { id: string; enabledInNav?: boolean }): 'online' | 'offline' | 'unknown' {
+  healthStatus(module: { id: string; enabledInNav?: boolean }): 'online' | 'offline' | 'unknown' | 'not-installed' {
     const snapshot = this.portalApi.healthSnapshot();
     if (!snapshot) return 'unknown';
-    if (snapshot.ids.has(module.id.toLowerCase())) return 'online';
-    return module.enabledInNav === false ? 'unknown' : 'offline';
+    const id=module.id.toLowerCase();
+    if (snapshot.docker) {
+      const state=snapshot.docker[id];
+      return state==='running'?'online':state==='stopped'?'offline':state==='not-installed'?'not-installed':'unknown';
+    }
+    if (snapshot.ids.has(id)) return 'online';
+    return snapshot.localDockerUnavailable || module.enabledInNav === false ? 'unknown' : 'offline';
   }
 
   readonly activeTab = signal<HomeWorkspaceTab>('modules');
@@ -458,8 +764,6 @@ export class HomePageComponent {
   searchFor(scope:SearchScope):string { return this.searches()[scope]; }
   setSearch(scope:SearchScope, value:string):void { this.searches.update(current => ({...current,[scope]:value})); }
   readonly todayCopy = computed(() => WORKSPACE_TODAY_COPY[this.i18n.lang()]);
-  readonly todayDate = computed(() => new Date(this.portalApi.healthSnapshot()?.checkedAt ?? Date.now())
-    .toLocaleDateString(this.i18n.lang(),{day:'numeric',month:'long',weekday:'long'}));
   private readonly routeParams = toSignal(inject(ActivatedRoute).queryParamMap);
   readonly sampleMessageMode = computed(() => {
     const mode = this.routeParams()?.get('messagePreview');
@@ -519,10 +823,13 @@ export class HomePageComponent {
 
   readonly filteredModules = computed(() => {
     const mode = this.directorySearching() ? 'all' : this.filterMode();
+    const query = this.searchFor('directory').trim().split(/\s+/).map(searchKey).filter(Boolean);
     return this.catalog.modules().filter((m) => {
       if (mode === 'active' && m.maturity === 'planned') return false;
       if (mode === 'planned' && m.maturity !== 'planned') return false;
-      return this.matchesSearch('directory',m.name,m.id,this.i18n.t(m.descKey),this.category(m),m.sectionLabel);
+      const copy = moduleDesignCopy(m.id, this.i18n.lang());
+      const text = searchKey([m.name, m.id, this.i18n.t(m.descKey), this.category(m), m.sectionLabel, copy?.[0], copy?.[1]].join(' '));
+      return query.every(word => text.includes(word));
     });
   });
 
@@ -546,8 +853,15 @@ export class HomePageComponent {
     effect(onCleanup => {
       const tab = this.activeTab();
       if (!this.auth.authenticated() || (tab === 'health' && !this.healthAuto())) return;
-      const timer = setInterval(() => this.refreshHealth(), tab === 'health' ? 10_000 : 30_000);
+      const timer = setInterval(() => {if(document.visibilityState!=='hidden')this.refreshHealth();}, tab === 'health' ? 10_000 : 30_000);
       onCleanup(() => clearInterval(timer));
+    });
+    effect(onCleanup=>{
+      if(!this.workspaceAccount())return;
+      const refresh=()=>{if(document.visibilityState!=='hidden')this.refreshLiveWorkspace();};
+      const timer=setInterval(refresh,60_000);
+      document.addEventListener('visibilitychange',refresh);
+      onCleanup(()=>{clearInterval(timer);document.removeEventListener('visibilitychange',refresh);});
     });
   }
 

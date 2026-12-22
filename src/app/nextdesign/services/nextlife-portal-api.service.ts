@@ -1,6 +1,7 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { SKIP_GLOBAL_ERROR_TOAST } from '@platform/core/http/api-error.interceptor';
+import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { firstValueFrom, timeout } from 'rxjs';
 import { AuthSessionService, NextIdRuntimeAuthConfig } from './auth-session.service';
 import { ModuleCatalogService } from './module-catalog.service';
 import { ThemeService } from './theme.service';
@@ -32,6 +33,51 @@ interface NextLifeRuntimeConfig {
     stylesheetUrl?: string;
     fallbackManifestUrl?: string;
   };
+}
+
+interface LiveModuleRegistryResponse {
+  modules?: Array<{ id: string }>;
+  checkedAt?: string | null;
+}
+
+export function sidebarModuleHealth(docker: DockerModuleState | undefined, reportedRunning: boolean): 'running'|'stopped'|'unknown'|null {
+  if(docker==='not-installed')return null;
+  if(docker)return docker;
+  return reportedRunning?'running':null;
+}
+
+export type DockerModuleState = 'running' | 'stopped' | 'not-installed' | 'unknown';
+export const LOCAL_PILOT_TOTALS = { nexthuman:1, nextledger:4 } as const;
+export type LocalPilotId = keyof typeof LOCAL_PILOT_TOTALS;
+type PortalHealthSnapshot = {
+  ids: ReadonlySet<string>; checkedAt: string;
+  docker?: Readonly<Record<string,DockerModuleState>>; verifiedDocker?: Readonly<Record<string,DockerModuleState>>; pilots?: Partial<Record<LocalPilotId,number>>; localDockerUnavailable?: boolean;
+};
+
+export function readDockerSnapshot(value: unknown, now = Date.now()): PortalHealthSnapshot | null {
+  if (!value || typeof value !== 'object') return null;
+  const doc = value as {source?: unknown; verified?: unknown; checkedAt?: unknown; states?: unknown; pilots?: unknown};
+  if (doc.source !== 'local-docker' || doc.verified !== true || typeof doc.checkedAt !== 'string' ||
+    !doc.states || typeof doc.states !== 'object' || Array.isArray(doc.states)) return null;
+  const age = now - Date.parse(doc.checkedAt);
+  if (!Number.isFinite(age) || age < -10_000 || age > 25_000) return null;
+  const safe = new Set(['running','stopped','not-installed','unknown']);
+  const states: Record<string,DockerModuleState> = Object.create(null);
+  const entries = Object.entries(doc.states);
+  if (entries.length > 80 || !entries.length) return null;
+  for (const [id,value] of entries) {
+    if (!/^next[a-z]+$/.test(id) || typeof value !== 'string' || !safe.has(value)) return null;
+    states[id] = value as DockerModuleState;
+  }
+  const pilots: Partial<Record<LocalPilotId,number>> = {};
+  if (doc.pilots && typeof doc.pilots === 'object') {
+    const supplied = doc.pilots as Record<string,unknown>;
+    for (const id of ['nexthuman','nextledger'] as const) {
+      const n = supplied[id];
+      if (typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= LOCAL_PILOT_TOTALS[id]) pilots[id] = n;
+    }
+  }
+  return {ids:new Set(entries.filter(([,v])=>v==='running').map(([id])=>id)),checkedAt:doc.checkedAt,docker:states,pilots};
 }
 
 interface LiveModuleRegistryResponse {
@@ -98,12 +144,13 @@ export class NextLifePortalApiService {
   private readonly auth = inject(AuthSessionService);
   private readonly catalog = inject(ModuleCatalogService);
   private readonly theme = inject(ThemeService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly portalHomeUrl = signal<string>('https://nextlife.harran.edu.tr/home');
   readonly apiBaseUrl = signal<string>('/api');
   readonly themeManifestUrl = signal<string>('/api/nextdesign/theme');
   readonly themeFallbackUrl = signal<string>('assets/nextdesign/theme-manifest.json');
-  readonly healthSnapshot = signal<{ ids: ReadonlySet<string>; checkedAt: string } | null>(null);
+  readonly healthSnapshot = signal<PortalHealthSnapshot | null>(null);
   readonly registrySource = signal<PortalDataSource>('local-fallback');
   readonly operationalSource = signal<PortalDataSource>('local-fallback');
   readonly operationalCards = signal<OperationalSummaryCard[]>(
@@ -119,6 +166,8 @@ export class NextLifePortalApiService {
     this.initialized = true;
     await this.loadRuntimeConfig();
     await this.refreshAll();
+    const poll = setInterval(() => void this.refreshLiveModuleRegistry(), 15_000);
+    this.destroyRef.onDestroy(() => clearInterval(poll));
   }
 
   async loadRuntimeConfig(): Promise<void> {
@@ -143,39 +192,108 @@ export class NextLifePortalApiService {
     try {
       await Promise.all([
         this.theme.syncFromNextDesign(this.themeManifestUrl(), this.themeFallbackUrl()),
-        this.refreshLiveModuleRegistry(),
-        this.refreshOperationalSummaries()
+        this.refreshLiveModuleRegistry()
       ]);
+      await this.refreshOperationalSummaries();
       this.lastSyncedAt.set(new Date().toTimeString().slice(0, 8));
     } finally {
       this.syncing.set(false);
     }
   }
 
+  private async confirmNavigable(liveIds: ReadonlySet<string>): Promise<Set<string>> {
+        const navigable = new Set(liveIds);
+        // A signed-in user may open NextVoice; its own API still enforces access.
+        if (!this.auth.authenticated()) navigable.delete('nextvoice');
+        // Liveness is public. For these independently authorized services a
+        // protected HEAD check proves the current account can reach its API.
+        await Promise.all([
+          ['nextlog', 'nextlog/dashboard/summary'],
+          ['nextsupport', 'nextsupport/dashboard'],
+          ['nextorg', 'nextorg/units'],
+          ['nextproject', 'nextproject/projects'],
+          ['nextresult', 'nextresult/assessments'],
+          ['nextnotify', 'nextnotify/count'],
+          ['nextai', 'nextai/models'],
+          ['nextcontribution', 'nextcontribution/me']
+        ].map(async ([id, endpoint]) => {
+          if (!liveIds.has(id)) return;
+          if (!this.auth.hasPermission(id + '.view')) {
+            navigable.delete(id);
+            return;
+          }
+          try {
+            const url = `${this.apiBaseUrl()}/${endpoint}`;
+            // NextNotify only implements GET; the count carries no notification contents.
+            const opts={context:new HttpContext().set(SKIP_GLOBAL_ERROR_TOAST,true)};
+            const request = id === 'nextnotify' ? this.http.get(url,opts) : this.http.head(url,opts);
+            await firstValueFrom(request.pipe(timeout(3_000)));
+          } catch {
+            navigable.delete(id);
+          }
+        }));
+    return navigable;
+  }
+
   async refreshLiveModuleRegistry(): Promise<void> {
+    const local = ['nextlife.localhost','localhost','127.0.0.1'].includes(window.location.hostname);
+    if (local) {
+      try {
+        const data = await firstValueFrom(this.http.get<unknown>(
+          '/assets/local-docker-health/snapshot.json?t=' + Date.now(),
+          {context: new HttpContext().set(SKIP_GLOBAL_ERROR_TOAST, true)}).pipe(timeout(1_500)));
+        const snapshot=readDockerSnapshot(data);
+        if (snapshot?.docker) {
+          const docker={...snapshot.docker};
+          const ids=new Set(snapshot.ids);
+          // The separately deployed, loopback-only Java pilot is not the Compose module.
+          // Its exact local gateway health can prove that this menu entry is installed.
+          if(window.location.hostname==='nextlife.localhost'&&docker['nextshield']!=='running'){
+            try{
+              const shield=await firstValueFrom(this.http.get<{status?:string;service?:string;scope?:string}>(
+                '/api/nextshield/health',{context:new HttpContext().set(SKIP_GLOBAL_ERROR_TOAST,true)}).pipe(timeout(1000)));
+              if(shield.status==='ok'&&shield.service==='nextshield'&&shield.scope==='local-synthetic-java-mtls'){
+                docker['nextshield']='running';ids.add('nextshield');
+              }
+            }catch { /* A missing pilot response is not reported as running. */ }
+          }
+          this.catalog.offlineIds.set(this.catalog.configuredHealthModules()
+            .filter(m=>docker[m.id]==='stopped'||docker[m.id]==='not-installed').map(m=>m.id));
+          this.catalog.lastCheckedAt.set(snapshot.checkedAt.slice(11,19));
+          this.catalog.confirmedActiveModules.set(await this.confirmNavigable(ids));
+          this.healthSnapshot.set({...snapshot,ids,docker,verifiedDocker:snapshot.docker});
+          this.registrySource.set('live-api');
+          return;
+        }
+      } catch { /* A missing collector is not proof a container is stopped. */ }
+    }
     try {
       const res = await firstValueFrom(
-        this.http.get<LiveModuleRegistryResponse>(`${this.apiBaseUrl()}/modules`)
+        this.http.get<LiveModuleRegistryResponse>(`${this.apiBaseUrl()}/modules`,
+          { context: new HttpContext().set(SKIP_GLOBAL_ERROR_TOAST, true) }).pipe(timeout(5_000))
       );
-      if (res && Array.isArray(res.modules) && typeof res.checkedAt === 'string' && Number.isFinite(Date.parse(res.checkedAt)) && res.modules.every(m => m && typeof m.id === 'string')) {
+      if (res && Array.isArray(res.modules) && typeof res.checkedAt === 'string' && Math.abs(Date.now() - Date.parse(res.checkedAt)) <= 90_000 && res.modules.every(m => m && typeof m.id === 'string')) {
         const liveIds = new Set(res.modules.map((m) => m.id.toLowerCase()));
+        const navigable = await this.confirmNavigable(liveIds);
+        this.catalog.confirmedActiveModules.set(navigable);
         {
           const offline = this.catalog
             .configuredHealthModules()
-            .filter((m) => m.id !== 'nextdesign' && !liveIds.has(m.id))
+            .filter((m) => !local && m.id !== 'nextdesign' && !liveIds.has(m.id))
             .map((m) => m.id);
           this.catalog.offlineIds.set(offline);
         }
         this.catalog.lastCheckedAt.set(
           res.checkedAt ? res.checkedAt.slice(11, 19) : new Date().toTimeString().slice(0, 8)
         );
-        this.healthSnapshot.set({ ids: liveIds, checkedAt: res.checkedAt });
+        this.healthSnapshot.set({ ids: liveIds, checkedAt: res.checkedAt, localDockerUnavailable: local });
         this.registrySource.set('live-api');
         return;
       }
     } catch {
       // Standalone mode without Harran module-registry container
     }
+    this.catalog.confirmedActiveModules.set(new Set());
     this.healthSnapshot.set(null);
     this.registrySource.set('local-fallback');
   }
@@ -185,13 +303,13 @@ export class NextLifePortalApiService {
 
 
     const updated = await Promise.all(
-      DEFAULT_OPERATIONAL_CARDS.filter(card => this.auth.hasPermission(`${card.id}.view`)).map(async (card): Promise<OperationalSummaryCard> => {
+      DEFAULT_OPERATIONAL_CARDS.filter(card => this.catalog.confirmedActiveModules().has(card.id) && this.auth.hasPermission(`${card.id}.view`)).map(async (card): Promise<OperationalSummaryCard> => {
         const url = card.endpoint.startsWith('/api')
           ? `${base}${card.endpoint.slice(4)}`
           : card.endpoint;
         try {
           const payload = await firstValueFrom(
-            this.http.get<Record<string, unknown> | unknown[]>(url)
+            this.http.get<Record<string, unknown> | unknown[]>(url, {context: new HttpContext().set(SKIP_GLOBAL_ERROR_TOAST,true)})
           );
           const parsed = this.extractOperationalMetric(card.id, payload);
           if (parsed) {

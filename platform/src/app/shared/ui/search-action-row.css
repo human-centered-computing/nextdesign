@@ -1,0 +1,4 @@
+.nd-search-action-label{display:block;margin-block-end:.35rem}
+.nd-search-action-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;align-items:stretch;margin-block-end:.65rem}
+.nd-search-action-row input{min-inline-size:0;inline-size:100%;box-sizing:border-box}
+.nd-search-action-row .nd-search-action-button{margin:0;min-block-size:2.5rem;white-space:nowrap}

@@ -15,6 +15,8 @@ import {
   NextRoleTargetType,
   NextRoleUserSummary
 } from './nextrole.models';
+import { WorkspaceDetailService } from '../../../../../src/app/nextdesign/services/workspace-detail.service';
+import { InfoNotePanelComponent } from '../../shared/ui/info-note-panel.component';
 import { NextRoleService } from './nextrole.service';
 
 type Tab = 'users' | 'groups' | 'assign' | 'audit';
@@ -22,7 +24,7 @@ type Tab = 'users' | 'groups' | 'assign' | 'audit';
 @Component({
   selector: 'nl-nextrole-page',
   standalone: true,
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, InfoNotePanelComponent],
   template: `
     <section class="nd-application nextrole-page">
       <header class="hero">
@@ -44,6 +46,12 @@ type Tab = 'users' | 'groups' | 'assign' | 'audit';
         </section>
       }
 
+      <div class="role-mode-guidance" [hidden]="!detailMode.detailed()">
+        <nd-info-note-panel label="Bilgilendirme">
+          <p>Önce kullanıcıyı veya grubu seçin, ardından bir uygulama açın. Doğrudan ve grup üzerinden gelen yetkileri kaynaklarıyla karşılaştırın.</p>
+          <p>Risk işaretleri, işlem gerekçesi ve yetki işlemleri iki görünümde de değişmez.</p>
+        </nd-info-note-panel>
+      </div>
       <nav class="tabs" aria-label="Yetki yönetimi bölümleri">
         <button type="button" [attr.aria-pressed]="tab() === 'users'" (click)="selectTab('users')">
           @if (tab() === 'users') { <span class="selection-marker" aria-hidden="true">✓</span> }
@@ -89,7 +97,7 @@ type Tab = 'users' | 'groups' | 'assign' | 'audit';
                   </button>
                 }
               </div></section>
-              <section class="roles">
+              <section class="roles" [hidden]="!detailMode.detailed()">
                 <article class="panel"><h2>Doğrudan Roller</h2>@for (role of map.directRoles; track role.id) {<div class="role direct"><b>{{ role.roleCode }}</b><span>{{ role.roleName }}</span><small>{{ role.sourceLabel }}</small></div>} @empty {<p class="empty">Doğrudan rol yok.</p>}</article>
                 <article class="panel"><h2>Grup Üzerinden Gelenler</h2>@for (role of map.inheritedRoles; track role.id) {<div class="role group"><b>{{ role.roleCode }}</b><span>{{ role.roleName }}</span><small>{{ role.sourceLabel }}</small></div>} @empty {<p class="empty">Grup kaynaklı rol yok.</p>}</article>
               </section>
@@ -103,7 +111,7 @@ type Tab = 'users' | 'groups' | 'assign' | 'audit';
                 @for (role of app.roles; track role.id) {<div [class]="'source '+role.source.toLowerCase()" [class.risky]="isRisky(role)"><b>{{ role.roleCode }}</b><span>{{ role.sourceLabel }}</span><small>{{ sourceLabel(role.source) }} · {{ role.riskLevel }}</small></div>}
                 @if (!app.permissions.length && !app.roles.length) {<p class="empty">Bu uygulama için erişim yok.</p>}
               }
-              <div class="legend"><span class="direct-key">Doğrudan</span><span class="group-key">Grup</span><span class="client-key">Client</span><span class="system-key">Sistem</span><span class="risk-key">Riskli</span></div>
+              <div class="legend" [hidden]="!detailMode.detailed()"><span class="direct-key">Doğrudan</span><span class="group-key">Grup</span><span class="client-key">Client</span><span class="system-key">Sistem</span><span class="risk-key">Riskli</span></div>
               <h2>Riskli Yetkiler</h2>
               @for (risk of map.risks; track risk.id) {<div class="risk"><b>{{ risk.title }}</b><span>{{ risk.description }}</span></div>} @empty {<p class="empty">Riskli yetki yok.</p>}
             </aside>
@@ -122,7 +130,7 @@ type Tab = 'users' | 'groups' | 'assign' | 'audit';
                     @if (app.accessLabel !== accessState(app.status).label) { <small>{{ app.accessLabel }}</small> }
                   </button>}</div></section>
             @if (selectedApplication(); as app) {<section class="panel"><h2>{{ app.name }} Yetki Kaynakları</h2><div class="source-grid">@for (role of app.roles; track role.id) {<div [class]="'source '+role.source.toLowerCase()" [class.risky]="isRisky(role)"><b>{{ role.roleCode }}</b><span>{{ role.sourceLabel }}</span><small>{{ sourceLabel(role.source) }} · {{ role.riskLevel }}</small></div>} @empty {<p class="empty">Bu uygulama için gruptan gelen yetki yok.</p>}</div></section>}
-            <section class="roles"><article class="panel"><h2>Grup Rolleri</h2>@for (role of map.directRoles; track role.id) {<div class="role group" [class.risky-role]="isRisky(role)"><b>{{ role.roleCode }}</b><span>{{ role.roleName }}</span><small>{{ role.description }} · {{ role.riskLevel }}</small></div>} @empty {<p class="empty">Bu gruba bağlı rol yok.</p>}</article><article class="panel warning-box"><h2>Etki Alanı</h2><p>Bu gruba verilen her yetki, gruptaki tüm kullanıcılara yansır. Kritik roller için onay akışı zorunlu olmalıdır.</p></article></section></div>}
+            <section class="roles"><article class="panel"><h2>Grup Rolleri</h2>@for (role of map.directRoles; track role.id) {<div class="role group" [class.risky-role]="isRisky(role)"><b>{{ role.roleCode }}</b><span>{{ role.roleName }}</span><small><span [hidden]="!detailMode.detailed()">{{ role.description }} · </span>{{ role.riskLevel }}</small></div>} @empty {<p class="empty">Bu gruba bağlı rol yok.</p>}</article><article class="panel warning-box"><h2>Etki Alanı</h2><p>Bu gruba verilen her yetki, gruptaki tüm kullanıcılara yansır. Kritik roller için onay akışı zorunlu olmalıdır.</p></article></section></div>}
         </section>
       }
 
@@ -138,7 +146,7 @@ type Tab = 'users' | 'groups' | 'assign' | 'audit';
             @if (assignmentTargetType === 'GROUP') {<div class="group-impact"><b>Dikkat: Bu işlem tüm grup üyelerini etkiler.</b><span>{{ selectedAssignmentGroupMemberCount() }} kullanıcı bu yetkiden etkilenebilir.</span></div>}
             <button type="button" class="primary" [disabled]="!assignmentReason.trim() || !assignmentRoleCode" (click)="assign()">Yetkiyi Uygula</button>
           </article>
-          <aside class="panel"><h2>İşlem Önizleme</h2><div class="preview"><small>Hedef</small><b>{{ targetLabel() }}</b><span>{{ assignmentTargetType === 'GROUP' ? 'Gruba verilecek; tüm üyeleri etkiler.' : 'Kullanıcıya doğrudan verilecek.' }}</span></div><div class="preview" [class.danger]="isSelectedRoleRisky()"><small>Rol</small><b>{{ assignmentRoleCode }}</b><span>{{ selectedRole()?.approvalRequired ? 'Yüksek riskli rol; kurumun onay sürecini izleyin.' : isSelectedRoleRisky() ? 'Riskli/admin yetki.' : 'Standart erişim seviyesi.' }}</span></div><div class="preview"><small>NextLog Audit</small><b>ROLE_ASSIGNED</b><span>İşlem gerekçesiyle birlikte audit kaydı oluşturulacak.</span></div>
+          <aside class="panel"><h2>İşlem Önizleme</h2><div class="preview"><small>Hedef</small><b>{{ targetLabel() }}</b><span>{{ assignmentTargetType === 'GROUP' ? 'Gruba verilecek; tüm üyeleri etkiler.' : 'Kullanıcıya doğrudan verilecek.' }}</span></div><div class="preview" [class.danger]="isSelectedRoleRisky()"><small>Rol</small><b>{{ assignmentRoleCode }}</b><span>{{ selectedRole()?.approvalRequired ? 'Yüksek riskli rol; kurumun onay sürecini izleyin.' : isSelectedRoleRisky() ? 'Riskli/admin yetki.' : 'Standart erişim seviyesi.' }}</span></div><div class="preview" [hidden]="!detailMode.detailed()"><small>NextLog Audit</small><b>ROLE_ASSIGNED</b><span>İşlem gerekçesiyle birlikte audit kaydı oluşturulacak.</span></div>
             <h2 class="revoke-title">Mevcut Doğrudan Atamalar</h2>
             @for (role of assignmentMap()?.directRoles ?? []; track role.id) {<div class="revoke-row" [class.risky]="isRisky(role)"><span><b>{{ role.roleCode }}</b><small>{{ role.sourceLabel }} · {{ role.riskLevel }}</small></span><button type="button" (click)="revoke(role)">Kaldır</button></div>} @empty {<p class="empty">Kaldırılabilir doğrudan atama yok.</p>}
           </aside>
@@ -161,6 +169,7 @@ export class NextRolePageComponent implements OnInit {
     }
   }
 
+  readonly detailMode = inject(WorkspaceDetailService);
   private readonly nextrole = inject(NextRoleService);
 
   readonly tab = signal<Tab>('users');

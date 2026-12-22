@@ -1,0 +1,69 @@
+<section class="response" aria-labelledby="response-title">
+ <div class="nd-card response-hero">
+  <div><p class="eyebrow">{{text('NEXTVOICE · BİRİM ÇALIŞMA ALANI','NEXTVOICE · UNIT WORKSPACE')}}</p><h1 id="response-title">{{text('Birim yanıtları','Unit responses')}}</h1><p>{{t('help')}}</p></div>
+  <div class="hero-actions"><a class="nd-btn nd-btn--ghost" routerLink="/nextvoice">NextVoice</a><button class="nd-btn nd-btn--soft" type="button" (click)="load(page())" [disabled]="pending()">{{t('refresh')}}</button></div>
+ </div>
+ <section class="nd-card unit-strip" aria-labelledby="response-units"><h2 id="response-units">{{t('myUnits')}}</h2>
+  @if(operation()==='list'){<nd-status-panel kind="loading">{{text('Birimler yükleniyor…','Loading units…')}}</nd-status-panel>}
+  @else if(unitIssue()){<nd-status-panel kind="error">{{text('Birim bilgisi alınamadı.','Could not load your units.')}}</nd-status-panel>}
+  @else if(memberships().length){<ul class="unit-list">@for(unit of memberships();track unit.id){<li class="badge">{{unit.unitName}}</li>}</ul>}
+  @else{<p>{{text('Etkin temsilci birimi bulunamadı.','No active representative units found.')}}</p>}
+ </section>
+ <div class="response-layout">
+  <section class="nd-card queue" aria-labelledby="response-cases" [attr.aria-busy]="operation()==='list'">
+   <div class="card-heading"><h2 id="response-cases">{{t('cases')}}</h2>@if(total()!==null){<span class="badge">{{total()}}</span>}</div>
+   @if(operation()==='list'){<nd-status-panel kind="loading">{{text('Kayıtlar yükleniyor…','Loading cases…')}}</nd-status-panel>}
+   @else if(listIssue()==='access'){<nd-status-panel kind="error">{{text('Bu kayıtlar için etkin birim temsilcisi yetkisi gerekir.','These cases require active unit representative access.')}}</nd-status-panel>}
+   @else if(listIssue()){<nd-status-panel kind="error">{{text('Kayıtlar yüklenemedi. Yenilemeyi deneyin.','Could not load cases. Try refreshing.')}}</nd-status-panel>}
+   @else{
+    @if(records().length){
+     <label for="response-filter">{{text('Bu sayfada filtrele','Filter this page')}}</label>
+     <input id="response-filter" type="search" [ngModel]="filter()" (ngModelChange)="filter.set($event)" [placeholder]="text('Takip numarası, konu veya birim','Tracking number, subject, or unit')" />
+    }
+    <ul class="case-list">
+     @for(row of visibleRecords();track row.id){
+      <li><button type="button" class="case" [attr.aria-pressed]="selected()?.id===row.id" (click)="select(row.id)" [disabled]="pending()">
+       <span class="case-meta"><bdi>{{row.trackingNumber}}</bdi><span class="badge" [class.assigned]="row.status==='ASSIGNED'">{{v('status.'+row.status)}}</span></span>
+       <strong>{{row.title}}</strong><span class="case-meta">{{row.assignment?.unitName}}<time [attr.datetime]="row.createdAt">{{date(row.createdAt)}}</time></span>
+      </button></li>
+     }
+    </ul>
+    @if(!visibleRecords().length){<p>{{records().length?text('Bu sayfada eşleşen kayıt yok.','No matches on this page.'):t('empty')}}</p>}
+    @if(page()>0||hasNext()){<div class="pagination"><button class="nd-btn nd-btn--ghost" type="button" (click)="load(page()-1)" [disabled]="page()===0||pending()">{{t('previous')}}</button><span>{{page()+1}}</span><button class="nd-btn nd-btn--ghost" type="button" (click)="load(page()+1)" [disabled]="!hasNext()||pending()">{{t('next')}}</button></div>}
+   }
+  </section>
+  <section class="nd-card detail" aria-labelledby="response-detail" [attr.aria-busy]="operation()==='detail'||operation()==='send'">
+   @if(selected();as record){
+    <div class="record-header"><div><p class="eyebrow">{{record.trackingNumber}}</p><h2 id="response-detail">{{record.title}}</h2></div>
+     <span class="badge" [class.assigned]="record.status==='ASSIGNED'">{{v('status.'+record.status)}}</span></div>
+    <div class="record-meta"><span>{{v('kind.'+record.kind)}}</span>@if(record.assignment?.unitName){<span>{{record.assignment?.unitName}}</span>}<time [attr.datetime]="record.createdAt">{{date(record.createdAt)}}</time></div>
+    <p class="message description">{{record.description}}</p>
+    @if(record.status==='ASSIGNED'){
+     <form class="composer" (ngSubmit)="send()">
+      <label for="response-message">{{t('support')}}</label>
+      <p id="response-support-help">{{t('supportHelp')}}</p>
+      <div class="nd-clipboard-field">
+       <textarea #supportField id="response-message" class="nd-clipboard-field__input" name="supportNote" [(ngModel)]="message" rows="5" required minlength="10" maxlength="10000" [disabled]="pending()" aria-describedby="response-support-help response-count"></textarea>
+       <div class="nd-clipboard-field__actions"><nd-clipboard-actions [field]="supportField" [(value)]="message" [locked]="pending()" /></div>
+      </div>
+      <div class="composer-actions"><span id="response-count">{{message.length}} / 10000</span><button type="submit" class="nd-btn nd-btn--primary" [disabled]="pending()||sendIssue()==='conflict'||message.trim().length<10||message.length>10000">{{operation()==='send'?text('Gönderiliyor…','Sending…'):t('send')}}</button></div>
+      @if(sendIssue()==='error'){<nd-status-panel kind="error">{{text('Not gönderilemedi. Taslağınız duruyor; yeniden deneyebilirsiniz.','The note was not sent. Your draft is still here; you can retry.')}}</nd-status-panel>}
+      @if(sendIssue()==='conflict'){<div role="alert"><p>{{text('Kayıt değişti. Taslağınızı koruyarak güncel kaydı yükleyin.','The case changed. Refresh to review it without losing your draft.')}}</p><button type="button" class="nd-btn nd-btn--soft" (click)="refreshSelected()">{{t('refresh')}}</button></div>}
+     </form>
+    } @else {<p class="read-only">{{text('Bu kayıt için artık destek notu gönderilemez.','Support notes can no longer be sent for this case.')}}</p>}
+    @if(saved()){<nd-status-panel kind="success">{{t('saved')}}</nd-status-panel>}
+    @if(canLinkEvidence()){<app-voice-project-evidence [feedbackId]="record.id" />}
+    <h3>{{t('history')}}</h3>
+    <ol class="timeline">@for(event of record.events??[];track event.caseVersion){
+     <li><div class="event-head"><strong>{{event.origin==='OWNER'?i18n.translate('vc.ownerNote'):event.audience==='CENTER'?t('support'):event.audience==='UNIT'?t('unitMessage'):v('event.'+event.operation)}}</strong><time [attr.datetime]="event.createdAt">{{date(event.createdAt)}}</time></div>
+     @if(event.message){<p class="message">{{event.message}}</p>}</li>
+    }@empty{<li>{{text('Gösterilecek hareket yok.','No activity to display.')}}</li>}</ol>
+   } @else{
+    <h2 id="response-detail">{{text('Kayıt ayrıntısı','Case details')}}</h2>
+    @if(operation()==='detail'){<nd-status-panel kind="loading">{{text('Kayıt açılıyor…','Opening case…')}}</nd-status-panel>}
+    @else if(detailIssue()){<nd-status-panel kind="error">{{text('Kayıt açılamadı veya artık erişiminiz yok.','The case could not be opened or is no longer accessible.')}}</nd-status-panel>}
+    @else{<p>{{t('select')}}</p>}
+   }
+  </section>
+ </div>
+</section>

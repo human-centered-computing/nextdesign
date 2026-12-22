@@ -2,6 +2,8 @@
 
 This file defines the minimum contract for reusable NextDesign components. It is implementation-framework neutral.
 
+Before creating a local variant, check this contract and reuse the shared pattern for the same task. See [Learn once, use across modules](DESIGN-SYSTEM.md#learn-once-use-across-modules).
+
 ## Initial component set
 
 - Button
@@ -74,3 +76,12 @@ Use explicit action labels such as “Delete project” rather than ambiguous la
 ## Component acceptance
 
 A component is not considered shared-ready until its accessibility, responsive behavior, localization and major interaction states have been reviewed and evidence is linked from a NextDesign work record.
+
+## Search and selection pattern
+
+Use one visual pattern: an accessible label above the field, then input and action on the same row (shared search-action-row styles). The action goes on the right in left-to-right languages and the logical end in right-to-left languages. Enter runs the same search without submitting the surrounding form.
+
+- **Show all / Tümünü göster:** Use for an already authorized browse list, such as units and programs. Display the list initially, narrow it as the user types, and let **Show all** clear the filter. Preserve the current selection unless the user changes it.
+- **Search to retrieve / Arama ile getir:** Use for service-backed searches such as an identity directory. Start with no results, wait for the minimum query length, and request results only on **Search / Ara** or Enter. Clear obsolete results and selection if the query changes. Never bulk-enumerate people or display data beyond what selection requires.
+
+Put results below the row and distinguish loading, empty, and error states. Choosing a result does not submit its surrounding form. See the [document picker](docs/DOCUMENT-TRANSFER.tr.md#aramalı-belge-seçici) for keyboard selection and optional paging.

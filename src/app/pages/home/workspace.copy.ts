@@ -96,3 +96,16 @@ export const WORKSPACE_NAMES = {
   tr:'Çalışma Alanım', en:'My Workspace', de:'Mein Arbeitsbereich', ar:'مساحة عملي',
   ku:'Qada Karê Min', es:'Mi espacio de trabajo', ja:'マイワークスペース', 'zh-CN':'我的工作区',
 } satisfies Record<NdLang, string>;
+
+
+type EntryCopy = readonly [string, string, string, string, string];
+export const WORKSPACE_ENTRY_COPY: Record<keyof typeof HOME_WORKSPACE_COPY, EntryCopy> = {
+  tr: ['İnsan merkezli dönüşüm: sorundan çözüme nereden başlamak istersiniz?', 'İhtiyacınıza uygun yolu seçin. Uygulama desteği almak için proje açmanız gerekmez.', 'Bir ihtiyaç veya öneri bildir', 'Bir uygulama için yardım al', 'Bir proje önerisi hazırla'],
+  en: ['Human-centered transformation: where would you like to start?', 'Choose the route that fits your need. You don’t need to start a project to get app support.', 'Report a need or suggestion', 'Get help with an app', 'Draft a project proposal'],
+  de: ['Menschenzentrierte Transformation: Wo möchtest du anfangen?', 'Wähle den passenden Weg. Für Anwendungshilfe musst du kein Projekt starten.', 'Bedarf oder Vorschlag melden', 'Hilfe zu einer Anwendung erhalten', 'Einen Projektvorschlag entwerfen'],
+  ar: ['التحول المتمحور حول الإنسان: من أين تود أن تبدأ؟', 'اختر المسار الذي يناسب حاجتك. لا يلزم فتح مشروع للحصول على دعم لتطبيق.', 'أبلغ عن حاجة أو قدّم اقتراحًا', 'اطلب مساعدة بشأن تطبيق', 'أعدّ مقترح مشروع'],
+  ku: ['Veguhertina mirov-navend: Tu dixwazî ji ku dest pê bikî?', 'Riya li gorî hewcedariya xwe hilbijêre. Ji bo alîkariya sepanê ne pêwîst e projeyekê vekî.', 'Hewcedariyek an pêşniyarekê ragihîne', 'Ji bo sepanekê alîkarî bistîne', 'Pêşniyara projeyekê amade bike'],
+  es: ['Transformación centrada en las personas: ¿por dónde quieres empezar?', 'Elige la vía que necesitas. No hace falta abrir un proyecto para recibir ayuda con una aplicación.', 'Comunicar una necesidad o sugerencia', 'Pedir ayuda con una aplicación', 'Preparar una propuesta de proyecto'],
+  ja: ['人間中心の変革：どこから始めますか？', '必要に合った方法を選んでください。アプリのサポートを受けるためにプロジェクトを始める必要はありません。', '要望や提案を伝える', 'アプリのサポートを受ける', 'プロジェクト提案を作成する'],
+  'zh-CN': ['以人为中心的转型：你想从哪里开始？', '请选择符合需求的途径。获取应用支持无需创建项目。', '反馈需求或建议', '获取应用支持', '起草项目提案'],
+};

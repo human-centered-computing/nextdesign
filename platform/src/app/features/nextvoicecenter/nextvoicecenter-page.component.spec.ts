@@ -16,6 +16,11 @@ describe('NextVoiceCenter operator workflow',()=>{
   fixture=TestBed.createComponent(NextVoiceCenterPageComponent);fixture.detectChanges();await fixture.whenStable();
  });
  afterEach(()=>{TestBed.resetTestingModule();localStorage.clear();document.documentElement.dir='ltr';});
+ it('does not mount the representative manager in the queue even when permitted',()=>{
+  roles.add('nextvoice.center.representatives');
+  fixture.detectChanges();
+  expect(fixture.nativeElement.querySelector('app-representative-manager')).toBeNull();
+ });
  it('keeps view-only operators from creating or mutating cases',()=>{
   const page=fixture.componentInstance;page.select(record.id);page.message='A sufficiently detailed response.';page.unitId='unit-a';page.act('assign');page.act('respond');page.act('resolve');page.openCreate();expect(api.act).not.toHaveBeenCalled();expect(page.createMode).toBe(false);
  });
@@ -26,8 +31,8 @@ describe('NextVoiceCenter operator workflow',()=>{
   roles.add('nextvoice.center.respond');api.act.mockReturnValue(throwError(()=>new HttpErrorResponse({status:409})));const page=fixture.componentInstance;page.select(record.id);page.message='A draft response that must be preserved.';page.act('respond');const key=api.act.mock.calls[0][3];expect(page.message).toContain('must be preserved');expect(page.error()).toBeTruthy();page.act('respond');expect(api.act.mock.calls[1][3]).toBe(key);
  });
  it('creates for an explicitly selected registered beneficiary without client-set provenance',()=>{
-  roles.add('nextvoice.center.create');const page=fixture.componentInstance;page.openCreate();page.personQuery='sy';page.searchPeople();expect(page.people().length).toBe(1);page.beneficiaryId='person-a';page.draft.title='Synthetic on-behalf case';page.draft.description='A complete synthetic description for a registered person.';page.create();
-  expect(api.create.mock.calls[0][0]).toBe('person-a');expect(api.create.mock.calls[0][1].createdVia).toBeUndefined();expect(page.selected()?.createdVia).toBe('NEXTVOICE_CENTER');
+  roles.add('nextvoice.center.create');const page=fixture.componentInstance;page.openCreate();page.personQuery='sy';page.searchPeople();expect(page.people().length).toBe(1);page.beneficiaryId='person-a';page.intakeChannel='PHONE';page.draft.title='Synthetic on-behalf case';page.draft.description='A complete synthetic description for a registered person.';page.create();
+  expect(api.create.mock.calls[0][0]).toBe('person-a');expect(api.create.mock.calls[0][3]).toBe('PHONE');expect(api.create.mock.calls[0][1].createdVia).toBeUndefined();expect(page.selected()?.createdVia).toBe('NEXTVOICE_CENTER');
  });
  it('preselects original unit, prefers current assignment and keeps unit messages separate from user replies',()=>{
   roles.add('nextvoice.center.assign');roles.add('nextvoice.center.respond');const page=fixture.componentInstance;

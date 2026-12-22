@@ -18,7 +18,12 @@ export interface NextLifeAppConfig {
     localUser: boolean;
     globalSearch: boolean;
     nextRoleMock: boolean;
+    nextVoiceIndependentReviewPilot?: boolean;
   };
+}
+
+export function nextIdAccountUrl(base: string, realm: string): string {
+  return base.replace(/\/+$/, '') + '/realms/' + encodeURIComponent(realm) + '/account/';
 }
 
 export const APP_CONFIG = new InjectionToken<NextLifeAppConfig>('NEXTLIFE_APP_CONFIG', {

@@ -1,12 +1,20 @@
 @use './workspace-layout' as shared;
 :host { display:block; container-type:inline-size; }
-.workspace-home { display:grid; gap:clamp(18px,3.2vw,36px); max-width:95rem; margin-inline:auto; color:var(--nd-text); }
+.workspace-home { display:grid; gap:clamp(18px,3.2vw,36px); max-width:var(--nd-workspace-inner-max,95rem); margin-inline:auto; color:var(--nd-text); }
 .workspace-arrival { position:relative; isolation:isolate; overflow:hidden; text-align:start; min-height:clamp(17rem,34vw,26rem); display:grid; align-items:center;
   padding:clamp(24px,5vw,66px); border-radius:32px; background:linear-gradient(135deg,var(--nd-surface),var(--nd-bg-subtle)); }
 .workspace-arrival .home-hero__body { margin:0; max-width:43rem; position:relative; z-index:1; }
-.workspace-kicker { color:var(--nd-primary); font-size:.78rem; font-weight:800; letter-spacing:.13em; margin-block:0 1.2rem; }
-.workspace-kicker span { opacity:.5; padding-inline:.5rem; }
 .workspace-arrival .home-hero__actions { justify-content:flex-start; flex-wrap:wrap; gap:10px; }
+.workspace-arrival:has(.workspace-entry-grid) .home-hero__body { width:100%; max-width:64rem; text-align:start; align-items:stretch; }
+.workspace-arrival:has(.workspace-entry-grid) .home-hero__title { max-width:34ch; }
+.workspace-entry-intro { margin:0; color:var(--nd-text-secondary); }
+.workspace-entry-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:10px; width:100%; margin-block:6px; }
+.workspace-entry-link { display:grid; align-content:center; gap:3px; min-width:0; min-height:76px; padding:12px 15px; color:var(--nd-text); text-decoration:none; background:var(--nd-surface); border:1px solid var(--nd-border-strong); border-radius:13px; overflow-wrap:anywhere; }
+.workspace-entry-link:hover { border-color:var(--nd-primary); background:var(--nd-primary-soft); }
+.workspace-entry-link--recovery { border-style:dashed; }
+.workspace-entry-link span { color:var(--nd-text-secondary); font-size:.88rem; }
+.workspace-entry-status { font-size:.86rem; line-height:1.4; margin:0; text-align:start; }
+
 .workspace-section { min-width:0; padding:clamp(14px,3cqi,30px); background:var(--nd-surface); border:1px solid var(--nd-border); border-radius:25px; }
 .workspace-section h2 { font-family:var(--nd-font-display); line-height:1.23; font-size:clamp(1.17rem,2.4cqi,1.65rem); display:flex; align-items:center; gap:12px; margin:0; }
 .section-index { display:inline-grid; place-items:center; font:700 .73rem var(--nd-font-mono); letter-spacing:.06em; min-width:32px; height:29px; border-radius:8px;
@@ -188,10 +196,6 @@
 }
 
 .workspace-home { gap:clamp(14px,2cqi,25px); }
-.workspace-topline { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 16px; position:sticky; inset-block-start:3.75rem; z-index:10; background:var(--nd-bg); border-block-end:1px solid var(--nd-border); padding:.35rem 0; }
-.workspace-topline .workspace-kicker { margin:0; }
-.workspace-topline__actions { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
-.workspace-topline__actions .nd-btn { min-height:36px; }
 .workspace-home .workspace-arrival { min-height:0; padding:clamp(18px,2.5cqi,32px); gap:1rem; grid-template-columns:minmax(0,1fr); }
 .workspace-home .workspace-arrival .home-hero__title.workspace-day-line { font-size:clamp(1.15rem,2.1cqi,1.8rem); max-inline-size:82ch; color:var(--nd-text); }
 
@@ -308,3 +312,38 @@
 }
 
 @include shared.workspace(780px, 16rem);
+
+.workspace-hero-customize{display:grid;justify-items:start;gap:.6rem;margin-block:.5rem;min-width:0;text-align:start}
+.workspace-hero-module-editor{width:100%;display:grid;gap:.7rem;border:1px solid var(--nd-border-strong);border-radius:13px;padding:.9rem;background:var(--nd-surface)}
+.workspace-hero-module-editor h2,.workspace-hero-module-editor p,.workspace-hero-customize p{margin:0}
+.workspace-hero-module-editor h2{font-size:1rem}
+.workspace-hero-selected{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;margin:0;padding:0}
+.workspace-hero-selected:empty{display:none}
+.workspace-hero-selected li{display:flex;align-items:center;gap:.2rem;padding-inline-start:.55rem;border:1px solid var(--nd-border);border-radius:.5rem;min-width:0}
+.workspace-hero-editor-actions{display:flex;flex-wrap:wrap;gap:.4rem}
+
+.workspace-home .workspace-arrival--live{min-block-size:auto;padding:clamp(1rem,3.4vw,2.75rem);text-align:start}
+.workspace-home .workspace-arrival--live .home-hero__body{width:100%;max-width:none;text-align:start;display:grid;gap:1rem}
+.workspace-live-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:.85rem;flex-wrap:wrap}
+.workspace-live-heading h1{font-size:clamp(1.4rem,3vw,2.25rem);margin:0}
+.workspace-live-heading p,.workspace-live-tile p{margin:.3rem 0;color:var(--nd-text-secondary)}
+.workspace-live-refresh{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.workspace-live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr));gap:.65rem}
+.workspace-live-tile{display:grid;align-content:start;gap:.15rem;padding:.8rem;border:1px solid var(--nd-border-strong);border-radius:.65rem;background:var(--nd-surface);min-width:0;overflow-wrap:anywhere}
+.workspace-live-tile h2{font-size:1rem;margin:0}
+.workspace-live-count{font-size:1.4rem;line-height:1.2}
+.workspace-live-tile [data-state=online]{color:var(--nd-success,var(--nd-text))}
+
+.workspace-hero-selected{display:grid}
+.workspace-hero-selected li{justify-content:space-between;flex-wrap:wrap;gap:.35rem;padding:.25rem .45rem}
+.workspace-hero-selected li bdi{overflow-wrap:anywhere}
+.workspace-hero-order{display:flex;align-items:center;flex-wrap:wrap;gap:.22rem}
+.workspace-hero-order .nd-btn{min-inline-size:2.2rem;min-block-size:2.2rem}
+.workspace-live-task-tile>header{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+.workspace-live-task-list{display:grid;gap:.35rem;list-style:none;margin:.25rem 0 .45rem;padding:0}
+.workspace-live-task-list li{display:grid;gap:.05rem;padding-block:.3rem;border-block-end:1px solid var(--nd-border)}
+.workspace-live-task-list li strong{font-size:.92rem;line-height:1.3}
+.workspace-live-task-list li small{color:var(--nd-text-secondary)}
+
+.workspace-home .health-tile__name { min-width:0; }
+.workspace-home .health-tile__name strong { white-space:normal; overflow-wrap:anywhere; text-overflow:clip; }

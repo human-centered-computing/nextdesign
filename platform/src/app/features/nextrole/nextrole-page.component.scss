@@ -131,3 +131,6 @@ input::placeholder,textarea::placeholder { color:var(--nr-muted); opacity:1; }
   .nextrole-page button[aria-pressed="true"] { outline:2px solid Highlight; }
   .access-tag { color:CanvasText; background:Canvas; }
 }
+
+.role-mode-guidance { margin-block: .5rem; }
+.role-mode-guidance[hidden], .nextrole-page [hidden] { display: none; }

@@ -99,7 +99,7 @@
   toggle.addEventListener('click',switchMenu,true);mobile.addEventListener('click',switchMenu);if(backdrop)backdrop.addEventListener('click',close,true);document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});
   window.addEventListener('resize',()=>{applyCollapse();if(!isMobile())close();});window.addEventListener('storage',e=>{if(e.key==='nd_theme_preferences_v3')applyCollapse();});new MutationObserver(applyCollapse).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});applyCollapse();
   const switcher=header.querySelector('.language-switcher');
-  if(switcher){const select=document.createElement('select');select.className='nd-lang-select nd-native-language';select.setAttribute('aria-label','Language');for(const [code,label] of [['tr','Türkçe'],['en','English'],['de','Deutsch'],['ar','العربية']]){const option=document.createElement('option');option.value=code;option.textContent=label;select.append(option);}select.value=document.documentElement.lang||'en';select.addEventListener('change',()=>switcher.querySelector('[data-lang="'+select.value+'"]')?.click());switcher.hidden=true;const combo=document.createElement('label');combo.className='nd-lang-combobox';const globe=document.createElement('span');globe.setAttribute('aria-hidden','true');globe.textContent='🌐';combo.append(globe,select);switcher.after(combo);new MutationObserver(()=>{select.value=document.documentElement.lang||'en';}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}
+  if(switcher){const select=document.createElement('select');select.className='nd-lang-select nd-native-language';select.setAttribute('aria-label','Language');for(const [code,label] of [['tr','Türkçe'],['en','English'],['de','Deutsch'],['ar','العربية']]){const option=document.createElement('option');option.value=code;option.textContent=label;select.append(option);}select.value=document.documentElement.lang||'en';select.addEventListener('change',()=>switcher.querySelector('[data-lang="'+select.value+'"]')?.click());switcher.hidden=true;const combo=document.createElement('label');combo.className='nd-lang-combobox';const globe=document.createElement('span');globe.setAttribute('aria-hidden','true');globe.textContent='🌐';combo.append(globe,select);start.append(combo);new MutationObserver(()=>{select.value=document.documentElement.lang||'en';}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}
   const auth=header.querySelector('#auth-controls');
   const profileWords={tr:{language:'Dil seçimi',theme:'Açık / Koyu tema değiştir',account:'Hesabım',design:'Görünüm ayarları'},en:{language:'Language selection',theme:'Toggle light / dark theme',account:'My account',design:'Appearance settings'},de:{language:'Sprachauswahl',theme:'Hell / Dunkel wechseln',account:'Mein Konto',design:'Darstellung'},ar:{language:'اختيار اللغة',theme:'تبديل المظهر',account:'حسابي',design:'إعدادات المظهر'}};
   const words=()=>profileWords[document.documentElement.lang]||profileWords.en;
@@ -133,4 +133,17 @@
   document.addEventListener('keydown',event=>{if(event.key==='Escape')for(const menu of header.querySelectorAll('.nd-native-profile-menu[open]')){menu.open=false;menu.querySelector('summary').focus();}});
   new MutationObserver(()=>{localize();updateTheme();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-nd-mode']});
   document.dispatchEvent(new Event('nd:native-shell-ready'));
+})();
+
+/* Shared workspace chrome control. */
+(() => {
+  const src = document.currentScript?.src;
+  if (!src || document.querySelector('script[data-nd-back-to-top-script]')) return;
+  const tag = document.createElement('script');
+  tag.src = new URL('back-to-top.js?v=1', src).href;
+  tag.dataset.ndBackToTopScript = '';
+  document.head.append(tag);
+  const workspaceHeader = document.createElement('script');
+  workspaceHeader.src = new URL('native-workspace-header.js?v=5', src).href;
+  document.head.append(workspaceHeader);
 })();

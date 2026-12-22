@@ -1,0 +1,50 @@
+<section aria-labelledby="synthetic-shield-heading">
+  <h2 id="synthetic-shield-heading">{{tr() ? 'Maskeleme ve geri yükleme testi' : 'Mask and restore test'}}</h2>
+  <p class="not-ready">{{tr() ? 'Yalnız sentetik test verisi kullanın. E-posta için .invalid uzantısı ve örnek kurum adı kullanın.' : 'Use synthetic test data only. Use an .invalid email and an example organization name.'}}</p>
+  <div class="flow">
+    <fieldset [disabled]="!local || running()">
+      <legend>{{tr() ? '1. Veriyi maskele' : '1. Mask the data'}}</legend>
+      <label for="test-shield-mode">{{tr() ? 'Filtre' : 'Filter'}}</label>
+      <select #modeInput id="test-shield-mode" [value]="mode()" (change)="changeMode(modeInput.value)">
+        <option value="normal">{{tr() ? 'Normal filtre' : 'Normal filter'}}</option>
+        <option value="strict">{{tr() ? 'Sıkı denetimli filtre' : 'Strict filter'}}</option>
+      </select>
+      <label for="test-shield-original">{{tr() ? 'Orijinal sentetik veri' : 'Original synthetic data'}}</label>
+      <textarea #originalDraft id="test-shield-original" rows="3" maxlength="240" aria-describedby="test-shield-original-hint" [value]="originalInput()" (input)="editOriginal(originalDraft.value)"></textarea>
+      <small id="test-shield-original-hint">{{tr() ? 'İki satırı koruyun. Örnek: test-42@demo.invalid ve Demo Team.' : 'Keep both lines. Example: test-42@demo.invalid and Demo Team.'}}</small>
+      <div class="shield-edit-actions">
+        <button type="button" class="nd-btn" [disabled]="!originalInput().trim()" (click)="mask()">{{tr() ? 'Maskele' : 'Mask'}}</button>
+        <button type="button" class="nd-btn nd-btn--soft" (click)="resetOriginal()">{{tr() ? 'Örnek metni yükle' : 'Load example text'}}</button>
+      </div>
+      @if (job(); as data) {
+        <label for="test-shield-masked">{{tr() ? 'Maskeli veri' : 'Masked data'}}</label>
+        <textarea id="test-shield-masked" rows="3" readonly [value]="data.masked"></textarea>
+      }
+    </fieldset>
+    <fieldset [disabled]="!job() || !local || running()">
+      <legend>{{tr() ? '2. Düzeltilmiş veriyi geri yükle' : '2. Restore the corrected data'}}</legend>
+      <p>{{tr() ? 'Cümleyi düzenleyebilirsiniz. Maske etiketlerini değiştirmeyin; ilk çıktının doğrulama kopyası korunur.' : 'Edit the wording without changing the mask tokens. The verified first output is retained.'}}</p>
+      <label for="test-shield-restore-original">{{tr() ? '1. Orijinal metin' : '1. Original text'}}</label>
+      <textarea id="test-shield-restore-original" rows="3" readonly [value]="job()?.original ?? originalInput()"></textarea>
+      <label for="test-shield-restore-masked">{{tr() ? '2. İlk maskeli çıktının düzenlenebilir kopyası' : '2. Editable copy of the initial masked output'}}</label>
+      <textarea #workingMask id="test-shield-restore-masked" rows="3" maxlength="1000" [value]="maskCopy()" (input)="maskCopy.set(workingMask.value)"></textarea>
+      <div class="shield-edit-actions">
+        <button type="button" class="nd-btn nd-btn--soft" (click)="useMaskCopy()">{{tr() ? 'Kopyayı düzeltme alanına aktar' : 'Use this copy as the correction'}}</button>
+        <button type="button" class="nd-btn nd-btn--soft" (click)="loadExample()">{{tr() ? 'Örnek cümleyi kullan' : 'Use the example sentence'}}</button>
+      </div>
+      <label for="test-shield-processed">{{tr() ? '3. Düzeltilmiş maskeli metin' : '3. Corrected masked text'}}</label>
+      <textarea #correctedMask id="test-shield-processed" rows="4" maxlength="1000" [value]="processed()" (input)="setProcessed(correctedMask.value)"></textarea>
+      @if (job() && processed().trim() && !masksValid()) {
+        <p role="status">{{tr() ? 'Her maske etiketi bir kez ve değiştirilmeden yer almalı.' : 'Each original mask token must appear once, unchanged.'}}</p>
+      }
+      <button type="button" class="nd-btn" [disabled]="!masksValid()" (click)="restore()">{{tr() ? 'Geri yükle' : 'Restore'}}</button>
+      @if (restored()) {
+        <label for="test-shield-result">{{tr() ? 'Düzeltilmiş sonuç' : 'Corrected result'}}</label>
+        <textarea id="test-shield-result" rows="4" readonly [value]="restored()"></textarea>
+      }
+    </fieldset>
+  </div>
+  @if(running() || notice()) {
+    <p role="status">{{running() ? (tr() ? 'Java yanıtı bekleniyor…' : 'Waiting for Java…') : notice()}}</p>
+  }
+</section>

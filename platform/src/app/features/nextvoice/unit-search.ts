@@ -10,3 +10,9 @@ export function routingPath(unit:RoutingUnit,units:RoutingUnit[]):string {
  const index=new Map(units.map(row=>[row.id,row]));const parts=[unit.name];const seen=new Set([unit.id]);let parent=unit.parentId;
  while(parent&&parts.length<32&&!seen.has(parent)){seen.add(parent);const row=index.get(parent);if(!row)break;parts.unshift(row.name);parent=row.parentId;}return parts.join(' / ');
 }
+
+/** Filter the preloaded directory, retaining the valid current choice even when it does not match. */
+export function filterRoutingTargets(units:RoutingUnit[],query:string,selected=''):RoutingUnit[] {
+ return units.filter(unit=>unit.active&&unit.selectable&&['UNIT','PROGRAM'].includes(unit.kind)
+   && (unit.id===selected||unitMatches(routingPath(unit,units),query)));
+}

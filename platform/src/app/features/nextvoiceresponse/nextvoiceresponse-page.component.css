@@ -1,0 +1,31 @@
+:host{display:block}
+.response{display:grid;gap:1rem}
+.response .nd-card{padding:clamp(1rem,2.7vw,1.6rem);min-inline-size:0}
+.response h1,.response h2,.response h3,.response p{margin-block:0 .6rem}
+.response-hero,.unit-strip,.record-header,.card-heading,.hero-actions,.case-meta,.record-meta,.composer-actions,.event-head,.pagination{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+.response-hero h1{font-size:clamp(1.7rem,4vw,2.5rem);letter-spacing:-.035em}
+.eyebrow{font-size:.74rem;font-weight:750;letter-spacing:.08em;color:var(--nd-primary,#087576)}
+.response-layout{display:grid;align-items:start;grid-template-columns:minmax(16rem,1fr) minmax(0,1.65fr);gap:1rem}
+.unit-strip{justify-content:flex-start}
+.unit-strip h2,.card-heading h2,.record-header h2{margin:0}
+.unit-list,.case-list,.timeline{list-style:none;padding:0;margin:0}
+.unit-list{display:flex;gap:.4rem;flex-wrap:wrap}
+.badge{display:inline-block;padding:.23rem .55rem;border:1px solid var(--nd-border,#b9b7ab);border-radius:2rem;font-size:.76rem;font-weight:650}
+.assigned,.saved,.composer{border:1px solid var(--nd-border,#a6bcb2);background:color-mix(in srgb,var(--nd-primary,#087576) 7%,transparent)}
+.queue label,.composer label{display:block;font-weight:700;margin-block:.8rem .3rem}
+.queue input{width:100%;padding:.5rem .65rem;background:var(--nd-surface,Canvas);color:inherit;border:1px solid var(--nd-border,#a4aaa8);border-radius:.45rem;font:inherit}
+.case-list{display:grid;gap:.55rem;margin-block:.75rem}
+.case{background:transparent;color:inherit;font:inherit;text-align:start;border:1px solid var(--nd-border,#b8bfbc);border-radius:.6rem;display:grid;gap:.3rem;padding:.75rem;width:100%;cursor:pointer;overflow-wrap:anywhere}
+.case:hover,.case[aria-pressed=true]{border-color:var(--nd-primary,#087576);background:color-mix(in srgb,var(--nd-primary,#087576) 9%,transparent)}
+.case:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--nd-primary,#087576);outline-offset:2px}
+.case-meta,.record-meta,.event-head time,.composer-actions span{font-size:.82rem}
+.record-meta{justify-content:flex-start;margin:.65rem 0 1rem;gap:1rem}
+.message{white-space:pre-wrap;overflow-wrap:anywhere}
+.record-header{overflow-wrap:anywhere}
+.composer,.saved,.read-only{border-radius:.6rem;padding:.8rem;margin-block:1rem}
+.composer label{margin-block:0 .35rem}
+.composer textarea{inline-size:100%;resize:vertical;font:inherit}
+.composer-actions{margin-top:.55rem}
+.timeline li{border-block-end:1px solid var(--nd-border,#b8bfbc);padding-block:.65rem}
+.timeline li:last-child{border:0}
+@media(max-width:760px){.response-layout{grid-template-columns:minmax(0,1fr)}}

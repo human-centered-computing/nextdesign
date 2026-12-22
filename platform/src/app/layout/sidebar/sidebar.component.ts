@@ -5,6 +5,7 @@ import { LayoutStateService } from '../../core/layout/layout-state.service';
 import { navigationForApplications } from '../../core/navigation/navigation.config';
 import { ModuleRegistryService } from '../../core/navigation/module-registry.service';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { walletLabAvailable } from '../../features/nextlifecoin/wallet-lab-availability';
 
 @Component({
   selector: 'nl-sidebar',
@@ -61,7 +62,16 @@ export class SidebarComponent {
   private readonly i18n = inject(I18nService);
   private readonly registry = inject(ModuleRegistryService);
   readonly navigation = computed(() =>
-    navigationForApplications(this.registry.applications(), this.registry.homeUrl).map((section) => ({
+    navigationForApplications(
+      walletLabAvailable(window.location.origin)
+        && !(window as Window & { nextLifeConfig?: { moduleId?: string } }).nextLifeConfig?.moduleId
+        ? [...this.registry.applications().filter(app => app.route !== '/nextlifecoin'), {
+            section: 'Analiz ve Sistem', label: 'NextLifeCoin · Cüzdan', route: '/nextlifecoin', icon: 'NC',
+            description: 'Yerel cüzdan eğitimi'
+          }]
+        : this.registry.applications().filter(app => app.route !== '/nextlifecoin'),
+      this.registry.homeUrl
+    ).map((section) => ({
       ...section,
       title: this.translateSection(section.title),
       items: section.items.filter((item) => this.auth.hasPermission(item.permission))

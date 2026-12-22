@@ -1,0 +1,52 @@
+<section class="nd-application page">
+  <h1>NextProject</h1>
+  <p class="project-extra">{{ t('help') }}</p>
+  <form class="search-row" role="search" (ngSubmit)="load()">
+    <label for="project-query">{{ t('search') }}</label>
+    <div class="search-field">
+      <input id="project-query" name="query" [(ngModel)]="query" type="search" maxlength="100">
+      <button type="submit">{{ t('search') }}</button>
+    </div>
+  </form>
+  @if(error()){<p role="alert">{{ t('error') }}</p>}
+  <div class="grid">
+    <ul>
+      @for(project of projects();track project.id){
+        <li><button type="button" [attr.aria-pressed]="selected()?.id === project.id" (click)="select(project.id)">{{ project.title }} · {{ t('draft') }}</button></li>
+      }
+    </ul>
+    @if(selected();as project){
+      <article>
+        <h2>{{ project.title }}</h2>
+        <p>{{ project.problem }}</p>
+        <p>{{ t('draftHelp') }}</p>
+        <div class="project-extra">
+          @if (project.baseline) { <h3>{{ t('baseline') }}</h3><p>{{ project.baseline }}</p> }
+          @if (project.expected_benefit) { <h3>{{ t('benefit') }}</h3><p>{{ project.expected_benefit }}</p> }
+        </div>
+        @if(project.nextVoiceEvidence?.length){
+          <h3>{{ evidenceLabel() }}</h3>
+          <ul>
+            @for(item of project.nextVoiceEvidence;track item.id){
+              <li>{{ item.id }}<span class="project-extra-inline"> · {{ evidenceRevision() }} {{ item.sourceVersion }}</span></li>
+            }
+          </ul>
+        }
+        <h3>{{qrText('Karekodla gelen geri bildirimler','Feedback received by QR code')}}</h3>
+        @if(qrState()==='closed'||qrState()==='error'){
+          <button type="button" (click)="loadQrLinks()">{{qrText('Kayıtları göster','Show references')}}</button>
+        }
+        @if(qrState()==='loading'){<p role="status">{{qrText('Kayıtlar yükleniyor…','Loading references…')}}</p>}
+        @if(qrState()==='error'){<p role="alert">{{qrText('NextVoice bağlantıları alınamadı.','NextVoice references could not be loaded.')}}</p>}
+        @if(qrState()==='ready'){
+          <ul>@for(link of qrLinks();track link.feedbackId){<li>{{link.feedbackId}}<span class="project-extra-inline"> · {{evidenceRevision()}} {{link.sourceVersion}}</span></li>}@empty{<li>{{qrText('Karekodla bağlanmış geri bildirim bulunamadı.','No QR-linked feedback references were found.')}}</li>}</ul>
+          @if(qrPage()>0){<button type="button" (click)="loadQrLinks(qrPage()-1)">{{t('previous')}}</button>}
+          @if(qrLinks().length===50){<button type="button" (click)="loadQrLinks(qrPage()+1)">{{t('next')}}</button>}
+        }
+        <a [routerLink]="['/module-contributions','nextproject']" [queryParams]="{project: project.id}">{{ contributionLabel() }}</a>
+      </article>
+    }
+  </div>
+  <button type="button" (click)="load(page-1)" [disabled]="page===0">{{ t('previous') }}</button>
+  <button type="button" (click)="load(page+1)" [disabled]="projects().length<50">{{ t('next') }}</button>
+</section>

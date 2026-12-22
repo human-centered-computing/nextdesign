@@ -1,20 +1,93 @@
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { StatusPanelComponent } from '../../shared/ui/status-panel.component';
+import { AuthService } from '../../core/auth/auth.service';
+import { VoiceProjectEvidenceComponent } from '../nextproject/voice-project-evidence.component';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
+import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { I18nService } from '../../core/i18n/i18n.service';
-import { FeedbackDetail,FeedbackSummary } from '../nextvoice/nextvoice.service';
-import { Membership,RepresentativesService } from './representatives.service';
-@Component({selector:'app-nextvoiceresponse',standalone:true,imports:[FormsModule],template:`
-<section class="nd-application response"><h1>NextVoiceResponse</h1><p>{{t('help')}}</p>@if(error()){<p role="alert">{{t('error')}}</p>}<button type="button" (click)="load()" [disabled]="pending()">{{t('refresh')}}</button><h2>{{t('myUnits')}}</h2><ul>@for(row of memberships();track row.id){<li>{{row.unitName}}</li>}@empty{<li>{{t('noAccess')}}</li>}</ul>
-<div class="grid"><section><h2>{{t('cases')}}</h2>@for(row of records();track row.id){<button class="record" (click)="select(row.id)" [disabled]="pending()">{{row.trackingNumber}} · {{row.title}} · {{v('status.'+row.status)}}</button>}@empty{<p>{{t('empty')}}</p>}<button (click)="load(page()-1)" [disabled]="page()===0||pending()">{{t('previous')}}</button><button (click)="load(page()+1)" [disabled]="!hasNext()||pending()">{{t('next')}}</button></section>
-<section>@if(selected();as record){<h2>{{record.title}}</h2><p>{{record.description}}</p><p>{{record.assignment?.unitName}}</p><h3>{{t('history')}}</h3>@for(event of record.events??[];track event.caseVersion){<article><strong>{{event.origin==='OWNER'?i18n.translate('vc.ownerNote'):event.audience==='CENTER'?t('support'):event.audience==='UNIT'?t('unitMessage'):v('event.'+event.operation)}}</strong><p class="message">{{event.message}}</p><time>{{event.createdAt}}</time></article>}
-@if(record.status==='ASSIGNED'){<label>{{t('support')}}<textarea [(ngModel)]="message" rows="5" minlength="10" maxlength="10000" [disabled]="pending()"></textarea></label><p>{{t('supportHelp')}}</p><button (click)="send()" [disabled]="pending()||message.trim().length<10">{{t('send')}}</button>}@if(saved()){<p role="status">{{t('saved')}}</p>}}@else{<p>{{t('select')}}</p>}</section></div></section>`,changeDetection: ChangeDetectionStrategy.Eager,
-styles:[`.response{padding:1.5rem}.grid{display:grid;grid-template-columns:1fr 1.4fr;gap:1.3rem}.record{display:block;width:100%;text-align:start;margin-block:.5rem}button,textarea{padding:.7rem;border:1px solid #cad5e5;border-radius:8px}label{display:grid;gap:.5rem}.message{white-space:pre-wrap}article{padding-block:.7rem;border-bottom:1px solid #dbe2ee}@media(max-width:800px){.grid{grid-template-columns:1fr}}`]})
-export class NextVoiceResponsePageComponent {
- readonly i18n=inject(I18nService);private readonly api=inject(RepresentativesService);readonly memberships=signal<Membership[]>([]);readonly records=signal<FeedbackSummary[]>([]);readonly selected=signal<FeedbackDetail|null>(null);readonly pending=signal(false);readonly error=signal(false);readonly saved=signal(false);readonly page=signal(0);readonly hasNext=signal(false);message='';private sequence=0;private fingerprint='';private key='';
- constructor(){this.load();}t(key:string){return this.i18n.translate('rep.'+key);}v(key:string){return this.i18n.translate('voice.'+key);}
- load(page=0){if(this.pending()||page<0)return;this.error.set(false);this.selected.set(null);this.message='';this.api.mine().subscribe({next:r=>this.memberships.set(r),error:()=>{this.memberships.set([]);this.error.set(true);}});const sequence=++this.sequence;this.pending.set(true);this.api.list(page).pipe(finalize(()=>this.pending.set(false))).subscribe({next:r=>{if(sequence===this.sequence){this.records.set(r.items);this.page.set(r.page);this.hasNext.set(r.hasNext);}},error:()=>{this.records.set([]);this.error.set(true);}});}
- select(id:string){if(this.pending())return;this.selected.set(null);this.message='';this.saved.set(false);this.error.set(false);const sequence=++this.sequence;this.pending.set(true);this.api.detail(id).pipe(finalize(()=>this.pending.set(false))).subscribe({next:r=>{if(sequence===this.sequence)this.selected.set(r);},error:()=>this.error.set(true)});}
- send(){const record=this.selected();if(this.pending()||!record||record.status!=='ASSIGNED'||this.message.trim().length<10)return;const text=this.message.trim();const fingerprint=JSON.stringify([record.id,record.caseVersion,text]);if(fingerprint!==this.fingerprint){this.fingerprint=fingerprint;this.key=crypto.randomUUID();}this.pending.set(true);this.error.set(false);this.api.support(record,text,this.key).pipe(finalize(()=>this.pending.set(false))).subscribe({next:r=>{this.selected.set(r);this.message='';this.saved.set(true);},error:()=>this.error.set(true)});}
-}
+import { ClipboardActionsComponent } from '../../shared/ui/clipboard-actions.component';
+import { FeedbackDetail, FeedbackSummary } from '../nextvoice/nextvoice.service';
+import { Membership, RepresentativesService } from './representatives.service';
 
+@Component({
+  selector:'app-nextvoiceresponse', standalone:true, imports:[StatusPanelComponent, FormsModule,RouterLink,ClipboardActionsComponent,VoiceProjectEvidenceComponent],
+  templateUrl:'./nextvoiceresponse-page.component.html', styleUrl:'./nextvoiceresponse-page.component.css',
+  changeDetection:ChangeDetectionStrategy.OnPush,
+})
+export class NextVoiceResponsePageComponent {
+  private readonly auth=inject(AuthService,{optional:true});
+  canLinkEvidence(){return this.auth?.hasPermission('nextvoice.center.view')&&this.auth.hasPermission('nextvoice.center.projects')&&this.auth.hasPermission('nextproject.view')&&this.auth.hasPermission('nextproject.update');}
+  readonly i18n=inject(I18nService);
+  private readonly api=inject(RepresentativesService);
+  private readonly destroy=inject(DestroyRef);
+  readonly memberships=signal<Membership[]>([]);
+  readonly records=signal<FeedbackSummary[]>([]);
+  readonly selected=signal<FeedbackDetail|null>(null);
+  readonly operation=signal<'list'|'detail'|'send'|null>(null);
+  readonly pending=computed(()=>this.operation()!==null);
+  readonly listIssue=signal<'access'|'error'|null>(null);
+  readonly unitIssue=signal(false);
+  readonly detailIssue=signal(false);
+  readonly sendIssue=signal<'conflict'|'error'|null>(null);
+  readonly error=computed(()=>!!(this.listIssue()||this.unitIssue()||this.detailIssue()||this.sendIssue()));
+  readonly saved=signal(false);
+  readonly page=signal(0);
+  readonly hasNext=signal(false);
+  readonly total=signal<number|null>(null);
+  readonly filter=signal('');
+  readonly visibleRecords=computed(()=>{
+    const query=this.filter().trim().toLocaleLowerCase(this.i18n.locale());
+    return query ? this.records().filter(r=>[r.trackingNumber,r.title,r.assignment?.unitName??''].some(x=>x.toLocaleLowerCase(this.i18n.locale()).includes(query))) : this.records();
+  });
+  message='';
+  private readonly drafts=new Map<string,string>();
+  private fingerprint='';
+  private key='';
+
+  constructor(){this.load();}
+  t(key:string){return this.i18n.translate('rep.'+key);}
+  v(key:string){return this.i18n.translate('voice.'+key);}
+  text(tr:string,en:string){return this.i18n.language()==='tr'?tr:en;}
+  date(value:string){const date=new Date(value);return Number.isNaN(date.getTime())?'':new Intl.DateTimeFormat(this.i18n.locale(),{dateStyle:'medium',timeStyle:'short'}).format(date);}
+  private denied(error:unknown){return error instanceof HttpErrorResponse&&[401,403,404].includes(error.status);}
+  private keepDraft(){const record=this.selected();if(record){if(this.message.trim())this.drafts.set(record.id,this.message);else this.drafts.delete(record.id);}}
+  load(page=0){
+    if(this.pending()||page<0)return;
+    this.keepDraft();this.selected.set(null);this.message='';this.saved.set(false);this.detailIssue.set(false);this.sendIssue.set(null);
+    this.listIssue.set(null);this.unitIssue.set(false);this.operation.set('list');
+    forkJoin({
+      units:this.api.mine().pipe(catchError(()=>{this.unitIssue.set(true);return of([]);})),
+      list:this.api.list(page).pipe(catchError((error:unknown)=>{this.listIssue.set(this.denied(error)?'access':'error');return of(null);})),
+    }).pipe(takeUntilDestroyed(this.destroy),finalize(()=>this.operation.set(null))).subscribe(({units,list})=>{
+      this.memberships.set(units.filter(unit=>unit.active));
+      this.records.set(list?.items??[]);this.page.set(list?.page??page);this.hasNext.set(list?.hasNext??false);this.total.set(list?.total??null);
+      if(this.listIssue()==='access')this.drafts.clear();
+    });
+  }
+  select(id:string){
+    if(this.pending())return;
+    this.keepDraft();this.selected.set(null);this.message='';this.saved.set(false);this.detailIssue.set(false);this.sendIssue.set(null);this.operation.set('detail');
+    this.api.detail(id).pipe(takeUntilDestroyed(this.destroy),finalize(()=>this.operation.set(null))).subscribe({
+      next:record=>{this.selected.set(record);this.message=this.drafts.get(record.id)??'';},
+      error:(error:unknown)=>{if(this.denied(error))this.drafts.delete(id);this.detailIssue.set(true);},
+    });
+  }
+  refreshSelected(){const record=this.selected();if(record)this.select(record.id);}
+  send(){
+    const record=this.selected();const body=this.message.trim();
+    if(this.pending()||!record||record.status!=='ASSIGNED'||this.sendIssue()==='conflict'||body.length<10||this.message.length>10000)return;
+    const fingerprint=JSON.stringify([record.id,record.caseVersion,body]);
+    if(fingerprint!==this.fingerprint){this.fingerprint=fingerprint;this.key=crypto.randomUUID();}
+    this.operation.set('send');this.sendIssue.set(null);this.saved.set(false);
+    this.api.support(record,body,this.key).pipe(takeUntilDestroyed(this.destroy),finalize(()=>this.operation.set(null))).subscribe({
+      next:updated=>{this.selected.set(updated);this.records.update(items=>items.map(item=>item.id===updated.id?{...item,status:updated.status,caseVersion:updated.caseVersion}:item));this.drafts.delete(record.id);this.message='';this.saved.set(true);},
+      error:(error:unknown)=>{
+        if(this.denied(error)){this.selected.set(null);this.drafts.delete(record.id);this.message='';this.detailIssue.set(true);return;}
+        this.sendIssue.set(error instanceof HttpErrorResponse&&error.status===409?'conflict':'error');
+      },
+    });
+  }
+}

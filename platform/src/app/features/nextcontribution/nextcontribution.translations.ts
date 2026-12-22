@@ -1,5 +1,11 @@
 export const NCT_TRANSLATIONS: Record<"en"|"tr"|"de"|"ar",Record<string,string>> = {
   "en": {
+    "workspaceInformation": "Information",
+    "optionalDetails": "Additional declaration fields",
+    "recordDetails": "Evidence and history",
+    "recordLinks": "Related record identifiers",
+    "editorGuide": "Start with the project, contribution type and who did the work. Add optional evidence and benefit details if known.",
+    "registryGuide": "A recorded commitment and an independent attribution decision are different. Open evidence and history to inspect the complete record.",
     "tagline": "Human and AI contribution registry",
     "portal": "NextLife portal",
     "login": "Sign in with NextID",
@@ -113,6 +119,12 @@ export const NCT_TRANSLATIONS: Record<"en"|"tr"|"de"|"ar",Record<string,string>>
     "aiSegments": "Declared AI work segments"
   },
   "tr": {
+    "workspaceInformation": "Bilgilendirme",
+    "optionalDetails": "Ek beyan alanları",
+    "recordDetails": "Kanıt ve geçmiş",
+    "recordLinks": "Bağlı kayıt kimlikleri",
+    "editorGuide": "Proje, katkı türü ve işi yapanlarla başlayın. Biliniyorsa kanıt ve fayda ayrıntılarını ekleyin.",
+    "registryGuide": "Kayıt özeti ile bağımsız katkı doğrulaması aynı şey değildir. Tam kaydı incelemek için kanıt ve geçmişi açın.",
     "tagline": "İnsan ve AI katkı kaydı",
     "portal": "NextLife portalı",
     "login": "NextID ile giriş",
@@ -226,6 +238,12 @@ export const NCT_TRANSLATIONS: Record<"en"|"tr"|"de"|"ar",Record<string,string>>
     "aiSegments": "Beyan edilen AI iş bölümleri"
   },
   "de": {
+    "workspaceInformation": "Information",
+    "optionalDetails": "Zusätzliche Angaben",
+    "recordDetails": "Nachweise und Verlauf",
+    "recordLinks": "Verknüpfte Datensatzkennungen",
+    "editorGuide": "Beginnen Sie mit Projekt, Beitragsart und Mitwirkenden. Ergänzen Sie bekannte Nachweise und Wirkungsdetails.",
+    "registryGuide": "Ein registrierter Nachweis ersetzt keine unabhängige Prüfung der Urheberschaft. Öffnen Sie den vollständigen Verlauf für Details.",
     "tagline": "Register für menschliche und KI-Beiträge",
     "portal": "NextLife-Portal",
     "login": "Mit NextID anmelden",
@@ -339,6 +357,12 @@ export const NCT_TRANSLATIONS: Record<"en"|"tr"|"de"|"ar",Record<string,string>>
     "aiSegments": "Erklärte KI-Arbeitsanteile"
   },
   "ar": {
+    "workspaceInformation": "معلومات",
+    "optionalDetails": "حقول تصريح إضافية",
+    "recordDetails": "الأدلة والسجل",
+    "recordLinks": "معرفات السجلات المرتبطة",
+    "editorGuide": "ابدأ بالمشروع ونوع المساهمة ومن قام بالعمل. أضف الأدلة وتفاصيل الفائدة إن كانت معروفة.",
+    "registryGuide": "تسجيل الالتزام ليس تحققاً مستقلاً من إسناد المساهمة. افتح الأدلة والسجل للاطلاع على التفاصيل.",
     "tagline": "سجل المساهمات البشرية والذكاء الاصطناعي",
     "portal": "بوابة NextLife",
     "login": "تسجيل الدخول عبر NextID",

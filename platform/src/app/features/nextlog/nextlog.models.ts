@@ -67,6 +67,7 @@ export interface ApplicationLog {
   message?: string;
   username?: string;
   requestId?: string;
+  metadataJson?: string;
 }
 
 export interface DashboardSummary {

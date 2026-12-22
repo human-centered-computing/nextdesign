@@ -9,6 +9,7 @@ import { AuthSessionService } from '../../nextdesign/services/auth-session.servi
 import { I18nService } from '../../nextdesign/services/i18n.service';
 import { LocalMonitorPilotControl } from './local-pilot-control';
 import { ModuleCatalogService } from '../../nextdesign/services/module-catalog.service';
+import { WorkspaceDetailService } from '../../nextdesign/services/workspace-detail.service';
 
 const copy = {
   en: {title:'Module operations', intro:'See which NextLife modules are available and which need attention.', refresh:'Refresh', storage:'Storage metrics', filter:'Find a module', available:'Available', unknown:'Not verified', status:'Status', last:'Registry checked', error:'The module registry could not be verified.', waiting:'Checking module health…', empty:'No matching modules.', controls:'Live service controls are not enabled. Missing health information does not mean a module is stopped.', open:'Open module', details:'Technical details', operations:'Service controls', start:'Start', stop:'Stop', logs:'Open NextLog', summary:'Provider and model status', usage:'Recent calls and errors', noDiagnostics:'This module has no detailed telemetry connected yet.', demo:'Test card', demoNote:'Try the switch here. This does not affect any service.', toggle:'Test switch', running:'On', stopped:'Off'},
@@ -36,6 +37,7 @@ interface RegistrySnapshot { modules: { id: string }[]; checkedAt?: string | nul
 })
 export class NextMonitorPage {
   readonly catalog = inject(ModuleCatalogService);
+  readonly detail = inject(WorkspaceDetailService);
   readonly i18n = inject(I18nService);
   private readonly auth = inject(AuthSessionService);
   private readonly http = inject(HttpClient);

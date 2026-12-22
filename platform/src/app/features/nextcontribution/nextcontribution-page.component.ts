@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { NCT_TRANSLATIONS } from './nextcontribution.translations';
+import { InfoNotePanelComponent } from '../../shared/ui/info-note-panel.component';
 export interface Segment {actorId:string;actorType:string;role:string;workSegment:string;humanAuthorshipDeclared:boolean;aiProvider:string;aiModelVersion:string;}
 export interface Anchor {snapshotNumber:number;status:string;commitment:string;transactionId:number|null;receiptJson:string|null;proofVerified:boolean;}
 export interface Contribution {
@@ -13,11 +14,12 @@ export interface Contribution {
  reviews:Record<string,unknown>[];corrections:Record<string,unknown>[];ledgerAnchors:Anchor[];
 }
 interface Ledger {anchors:Anchor[];integrity:{integrityAnchored:boolean;proofVerified:boolean;status:string};}
-@Component({selector:'nl-nextcontribution-page',standalone:true,imports:[FormsModule],templateUrl:'./nextcontribution-page.component.html',changeDetection: ChangeDetectionStrategy.Eager,
+@Component({selector:'nl-nextcontribution-page',standalone:true,imports:[FormsModule,InfoNotePanelComponent],templateUrl:'./nextcontribution-page.component.html',changeDetection: ChangeDetectionStrategy.Eager,
 styleUrl:'./nextcontribution-page.component.css'})
 export class NextContributionPageComponent {
  readonly auth=inject(AuthService);readonly i18n=inject(I18nService);private readonly http=inject(HttpClient);
  readonly records=signal<Contribution[]>([]);readonly selected=signal<Contribution|null>(null);readonly ledger=signal<Ledger|null>(null);readonly busy=signal(false);readonly error=signal('');readonly notice=signal('');
+ readonly editorExtras=signal(false);readonly recordExtras=signal(false);
  query='';filter='';editor=false;eventId='';draft:Record<string,string>={};aiAssisted=false;segments:Segment[]=[];
  reviewOutcome='VERIFIED';rationale='';correctionType='CORRECTION';description='';updatedHumanAiDivision='';
  readonly statuses=['DECLARED_UNVERIFIED','INDEPENDENTLY_VERIFIED','CORRECTION_REQUESTED','CONTESTED_APPEAL_OPEN'];
@@ -37,7 +39,7 @@ export class NextContributionPageComponent {
  async load(){await this.run(async()=>{this.records.set(await firstValueFrom(this.http.get<Contribution[]>(this.url('contributions'))));if(this.selected())await this.fetchDetail(this.selected()!.contributionId);});}
  async choose(r:Contribution){await this.run(()=>this.fetchDetail(r.contributionId));}
  private async fetchDetail(id:string){const [record,ledger]=await Promise.all([firstValueFrom(this.http.get<Contribution>(this.url('contributions/'+encodeURIComponent(id)))),firstValueFrom(this.http.get<Ledger>(this.url('contributions/'+encodeURIComponent(id)+'/ledger')))]);this.selected.set(record);this.ledger.set(ledger);}
- open(){if(!this.can('create'))return;this.eventId='nct-ui-'+crypto.randomUUID();this.draft={contributionType:'CODE_MULTI_COMMIT',benefitStatus:'UNKNOWN'};this.aiAssisted=false;this.segments=[];this.addSegment();this.editor=true;}
+ open(){if(!this.can('create'))return;this.eventId='nct-ui-'+crypto.randomUUID();this.draft={contributionType:'CODE_MULTI_COMMIT',benefitStatus:'UNKNOWN'};this.aiAssisted=false;this.segments=[];this.addSegment();this.editorExtras.set(false);this.editor=true;}
  addSegment(){this.segments.push({actorId:this.segments.length?'':this.auth.user()?.id??'',actorType:'HUMAN',role:'',workSegment:'',humanAuthorshipDeclared:false,aiProvider:'',aiModelVersion:''});}
  segmentType(s:Segment){if(s.actorType!=='HUMAN')s.humanAuthorshipDeclared=false;}
  group(fields:string[]){return Object.fromEntries(fields.map(k=>[k,this.draft[k]??'']));}

@@ -17,6 +17,7 @@ export class NextOrgPageComponent {
  toggleBranch(id:string){this.collapsed.update(current=>{const next=new Set(current);if(next.has(id))next.delete(id);else next.add(id);return next;});}
  query='';showInactive=true;editor:'institution'|'unit'|null=null;editing=false;confirming:'institution'|'unit'|null=null;confirmation='';
  draft={name:'',key:'',domain:'',website:'',parentId:'',category:'ACADEMIC',kind:'UNIT',selectable:true,sourceUrl:''};
+ parentLabel(unit:OrgUnit){return unit.parentId?(this.units().find(parent=>parent.id===unit.parentId)?.name??'—'):this.t('root');}
  parentChoices(){return this.units().filter(u=>!this.editing||u.id!==this.selected()?.id);}
  readonly ready=this.load();
  t(key:string){return this.i18n.translate('org.'+key);}

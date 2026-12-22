@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { WorkspaceFocusService } from './nextdesign/services/workspace-focus.service';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ToastOutletComponent } from '@platform/core/notifications/toast-outlet.component';
 
@@ -6,7 +7,9 @@ import { ToastOutletComponent } from '@platform/core/notifications/toast-outlet.
   selector: 'nd-root', standalone: true,
   imports: [RouterOutlet, ToastOutletComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
-  template: '<router-outlet /><nl-toast-outlet />'
+  template: '<router-outlet /> @if (!focus.active()) { <nl-toast-outlet /> }'
 })
-export class App {}
+export class App {
+  readonly focus=inject(WorkspaceFocusService);
+}
 

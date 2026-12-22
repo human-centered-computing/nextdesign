@@ -1,3 +1,4 @@
+import type { FeedbackQrPreset } from './feedback-qr';
 import { Injectable, inject } from '@angular/core';
 import { HttpContext } from '@angular/common/http';
 import { ApiClient } from '../../core/http/api-client.service';
@@ -5,8 +6,9 @@ import { SKIP_GLOBAL_ERROR_TOAST } from '../../core/http/api-error.interceptor';
 import { Observable } from 'rxjs';
 
 export type FeedbackKind = 'PROBLEM' | 'SUGGESTION' | 'REQUEST' | 'COMPLAINT' | 'OBJECTION' | 'OTHER' | 'APPRECIATION' | 'THANKS';
-export interface FeedbackDraft { kind: FeedbackKind; title: string; description: string; language: string; unitId?:string|null; }
-export interface FeedbackSummary { id: string; trackingNumber: string; kind: FeedbackKind; title: string; status: string; language: string; createdAt: string; destination?:FeedbackDestination;caseVersion?:number;assignment?:FeedbackDestination|null;createdVia?:string;beneficiaryLabel?:string|null;closureState?:string|null; }
+export type IntakeChannel = 'PHONE'|'IN_PERSON'|'EMAIL'|'OTHER';
+export interface FeedbackDraft { kind: FeedbackKind; title: string; description: string; language: string; unitId?:string|null; qrPresetId?:string; }
+export interface FeedbackSummary { id: string; trackingNumber: string; kind: FeedbackKind; title: string; status: string; language: string; createdAt: string; destination?:FeedbackDestination;caseVersion?:number;assignment?:FeedbackDestination|null;createdVia?:string;beneficiaryLabel?:string|null;closureState?:string|null;intakeChannel?:IntakeChannel|null; }
 export interface ClosureRequest {id:string;state:string;requestedAt:string;respondedAt:string|null;ratingStatus:string|null;score:number|null;comment:string|null;assessmentRevision?:number;assessmentUpdatedAt?:string|null;}
 export interface FeedbackDetail extends FeedbackSummary { description: string; events?:CaseAction[];closure?:ClosureRequest|null; }
 export interface FeedbackPage { items: FeedbackSummary[]; page: number; pageSize: number; total: number; hasNext: boolean; }
@@ -18,6 +20,7 @@ export interface RoutingDirectory {institutionId:string;units:RoutingUnit[];}
 @Injectable({ providedIn: 'root' })
 export class NextVoiceService {
   private readonly api = inject(ApiClient);
+  qrPreset(key:string):Observable<FeedbackQrPreset>{return this.api.get<FeedbackQrPreset>('nextvoice/qr-presets/'+encodeURIComponent(key),{context:this.context()});}
   units():Observable<RoutingDirectory> {return this.api.get<RoutingDirectory>('nextvoice/units',{context:this.context()});}
   list(page = 0,filters:{query?:string;kind?:string;state?:string}={}): Observable<FeedbackPage> {
     return this.api.get<FeedbackPage>('nextvoice/feedback', { params: { page, size: 20,...filters }, context: this.context() });
