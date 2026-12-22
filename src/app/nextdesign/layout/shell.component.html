@@ -521,7 +521,7 @@
                 </a>
               }
               @for (section of workspaceSections(); track section.route + (section.fragment || '')) {
-                <a class="nd-btn nd-btn--ghost nd-btn--sm" [routerLink]="section.route" [fragment]="section.fragment"
+                <a class="nd-btn nd-btn--ghost nd-btn--sm" [routerLink]="section.route" [queryParams]="section.queryParams" [fragment]="section.fragment"
                   routerLinkActive="nd-work-area-link--active" [routerLinkActiveOptions]="workspaceMenuMatch" ariaCurrentWhenActive="location"
                   (click)="scrollWorkspaceSection($event, section.route, section.fragment)">{{ section.label }}</a>
               }

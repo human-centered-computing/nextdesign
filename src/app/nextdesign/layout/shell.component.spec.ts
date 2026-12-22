@@ -20,6 +20,7 @@ describe('module context across contribution and result pages',()=>{
   const voiceCenterPermission=signal(false);
   const voiceRepresentativesPermission=signal(false);
   const aiPermission=signal(false);
+  const projectPermission=signal(true);
   const supportPermission=signal(false);
   const signedIn=signal(true);
   const lang=signal<"tr" | "en">("tr");
@@ -32,10 +33,10 @@ describe('module context across contribution and result pages',()=>{
   const authUrl=signal("http://nextlife.localhost/id/");
   const realm=signal("nextlife");
   TestBed.configureTestingModule({imports:[ShellComponent],providers:[
-   {provide:Router,useValue:{url:'/nextai',events:routerEvents,navigateByUrl,config:[{component:ShellComponent,children:[{path:'nextteach/:lessonModuleId'},{path:'nextvoicecenter'},{path:'nextvoiceresponse'},{path:'nextvoice/islevler'},{path:'nextvoicecenter/temsilci-atama'},{path:'nextvoicecenter/ayarlar'},{path:'nextvoicecenter/otomatik-geri-bildirim'},{path:'nextvoicecenter/hazir-karekodlar'}]}]}},
+   {provide:Router,useValue:{url:'/nextai',events:routerEvents,navigateByUrl,config:[{component:ShellComponent,children:[{path:'nextteach/:lessonModuleId'},{path:'nextvoicecenter'},{path:'nextvoiceresponse'},{path:'nextvoice/islevler'},{path:'nextvoicecenter/temsilci-atama'},{path:'nextvoicecenter/ayarlar'},{path:'nextvoicecenter/otomatik-geri-bildirim'},{path:'nextvoicecenter/hazir-karekodlar'},...['uygulama','kanit-ve-etki','mali-yonetim','fon-destegi'].map(segment=>({path:'nextproject/'+segment}))]}]}},
    {provide:ThemeService,useValue:{setMobileSidebarOpen:vi.fn(),sidebarPosition:menu,sharedPanelSide:panel,sidebarCollapsed:collapsed,panelSide:(id:string)=>id==="tools"?toolsPanel():panel()}},{provide:I18nService,useValue:{lang,dir:()=> "ltr"}},
-   {provide:ModuleCatalogService,useValue:{confirmedActiveModules:active,findById:(id:string)=>['nextai','nextvoice','nextvoicecenter','nextvoiceresponse','nextorg'].includes(id)?{id,name:id,route:'/'+id,icon:id==='nextvoice'?'VC':'AI',sectionKey:'nav.section.analysis'}:undefined}},
-   {provide:AuthSessionService,useValue:{authenticated:signedIn,authUrl,realm,hasPermission:(permission:string)=>["nextlife.admin","nextdesign.view"].includes(permission) ? admin() : permission==="nextvoice.center.view" ? voiceCenterPermission() : permission==="nextvoice.center.representatives" ? voiceRepresentativesPermission() : permission==="nextmessage.view" ? messagePermission() : permission==="nextsupport.view" ? supportPermission() : permission==="nextai.view" && aiPermission()}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
+   {provide:ModuleCatalogService,useValue:{confirmedActiveModules:active,findById:(id:string)=>['nextai','nextvoice','nextvoicecenter','nextvoiceresponse','nextorg','nextproject'].includes(id)?{id,name:id,route:'/'+id,icon:id==='nextvoice'?'VC':'AI',sectionKey:'nav.section.analysis'}:undefined}},
+   {provide:AuthSessionService,useValue:{authenticated:signedIn,authUrl,realm,hasPermission:(permission:string)=>["nextlife.admin","nextdesign.view"].includes(permission) ? admin() : permission==="nextvoice.center.view" ? voiceCenterPermission() : permission==="nextvoice.center.representatives" ? voiceRepresentativesPermission() : permission==="nextproject.view" ? projectPermission() : permission==="nextmessage.view" ? messagePermission() : permission==="nextsupport.view" ? supportPermission() : permission==="nextai.view" && aiPermission()}},{provide:NextLifePortalApiService,useValue:{bootstrap:vi.fn()}},
    {provide:NextNotifyService,useValue:{unread:signal(0)}}
   ]}).overrideComponent(ShellComponent,{set:{template:'',imports:[]}});
   const shell=TestBed.createComponent(ShellComponent).componentInstance;
@@ -84,6 +85,21 @@ describe('module context across contribution and result pages',()=>{
   }
   voiceCenterPermission.set(false);
   expect(shell.workspaceSections().map(item=>item.label)).toEqual(['NextVoiceResponse','İşlevler']);
+  const project='12345678-1111-4222-8333-1234567890ab';
+  admin.set(true);
+  for(const path of ['/nextproject','/nextproject/uygulama','/nextproject/kanit-ve-etki','/nextproject/mali-yonetim','/nextproject/fon-destegi']){
+    shell.currentPath.set(path+'?project='+project+'&other=private');
+    expect(shell.workspaceSections().map(item=>item.label)).toEqual(['Uygulama ve iş planı','Kanıt ve etki','Mali yönetim','Fon desteği']);
+    expect(shell.workspaceSections().map(item=>item.queryParams)).toEqual(Array(4).fill({project}));
+    expect(shell.workspacePartLinks()).toEqual([]);
+    expect(shell.workspaceOverview()?.href).toBe('/nextproject?project='+project);
+    expect(shell.workspaceOverviewActive()).toBe(path==='/nextproject');
+  }
+  shell.currentPath.set('/nextproject/uygulama?project=invalid');
+  expect(shell.workspaceSections()[0].queryParams).toBeUndefined();
+  projectPermission.set(false);
+  expect(shell.workspaceSections()).toEqual([]);
+  admin.set(false);
   shell.currentPath.set('/nextagora/discussions/example?private=not-shared');
   expect(shell.humanAiWorkspace().title).toBe('Tartışmalar');
   expect(JSON.stringify(shell.humanAiWorkspace())).not.toContain('not-shared');

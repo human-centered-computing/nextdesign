@@ -69,6 +69,12 @@ const NEXTVOICE_CENTER_MENU: readonly WorkspaceSection[] = [
 const isNextVoiceSubmenu = (id?: string) => NEXTVOICE_SUBMENU.some(item => item.path === id);
 const WORKSPACE_SECTIONS: Readonly<Record<string, readonly WorkspaceSection[]>> = {
   nextvoice: [...NEXTVOICE_SUBMENU,{path:'nextvoice/islevler',tr:'İşlevler',en:'Functions'}],
+  nextproject: [
+    { path: 'nextproject/uygulama', permission: 'nextproject.view', tr: 'Uygulama ve iş planı', en: 'Execution and work plan' },
+    { path: 'nextproject/kanit-ve-etki', permission: 'nextproject.view', tr: 'Kanıt ve etki', en: 'Evidence and impact' },
+    { path: 'nextproject/mali-yonetim', permission: 'nextproject.view', tr: 'Mali yönetim', en: 'Financial management' },
+    { path: 'nextproject/fon-destegi', permission: 'nextproject.view', tr: 'Fon desteği', en: 'Funding support' },
+  ],
   nextsetup: [
     { path: 'nextsetup/bilesen1', permission: 'nextlife.admin', tr: 'Kurulum envanteri', en: 'Installation inventory' },
     { path: 'nextsetup/bilesen2', permission: 'nextlife.admin', tr: 'Kurulum planı', en: 'Installation plan' },
@@ -533,6 +539,14 @@ export class ShellComponent {
     return segment==='nextvoice'||isNextVoiceSubmenu(segment);
   });
 
+  readonly nextProjectMenuActive = computed(() => /^\/nextproject(?:[/?#;]|$)/.test(this.currentPath()));
+  readonly nextProjectMenuQuery = computed(() => {
+    if (!this.nextProjectMenuActive()) return undefined;
+    const query = this.currentPath().split('#', 1)[0].split('?', 2)[1];
+    const project = new URLSearchParams(query).get('project');
+    return project && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(project) ? { project } : undefined;
+  });
+
   readonly workspaceOverview = computed(() => {
     if (this.currentPath().split(/[?#]/, 1)[0] === '/nextethics') {
       return { route:'/nextethics', native:false, href:'/nextethics' };
@@ -542,6 +556,11 @@ export class ShellComponent {
     const designModule = this.workspaceDesignModule();
     if (this.nextVoiceMenuActive()) {
       return { route:'/nextvoice', native:false, href:'/nextvoice' };
+    }
+    if (this.nextProjectMenuActive()) {
+      const project = this.nextProjectMenuQuery()?.project;
+      const href = project ? '/nextproject?project=' + encodeURIComponent(project) : '/nextproject';
+      return { route: href, native: false, href };
     }
     const id = part?.id ?? designModule?.id ?? module?.id;
     const designAppRoute = designModule ? this.superadminGroups().flatMap(group => group.items)
@@ -555,7 +574,7 @@ export class ShellComponent {
 
   readonly workspaceOverviewActive = computed(() => {
     const overview = this.workspaceOverview();
-    return !!overview && this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '') === overview.href.replace(/\/+$/, '')
+    return !!overview && this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '') === overview.href.split(/[?#]/, 1)[0].replace(/\/+$/, '')
       && !this.currentPath().includes('#');
   });
 
@@ -663,19 +682,21 @@ export class ShellComponent {
     const module = this.activeModule();
     const ethics = this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '') === '/nextethics';
     const voice=this.nextVoiceMenuActive();
-    if ((!module && !ethics && !voice) || !this.auth.authenticated() || (!voice && this.workspacePartContext() && !this.workspacePartAppRoute())) return [];
+    const project = this.nextProjectMenuActive();
+    if ((!module && !ethics && !voice && !project) || !this.auth.authenticated()
+        || (!voice && !project && this.workspacePartContext() && !this.workspacePartAppRoute())) return [];
     const lang = this.i18n.lang() === 'tr' ? 'tr' : 'en';
     const configured = this.router.config?.find(route => route.component === ShellComponent)?.children ?? [];
-    const moduleId = voice ? 'nextvoice' : ethics ? 'nextethics' : (module?.id ?? '');
+    const moduleId = voice ? 'nextvoice' : ethics ? 'nextethics' : project ? 'nextproject' : (module?.id ?? '');
     const sections = WORKSPACE_SECTIONS[moduleId] ?? [];
     const centerMenu = voice && this.auth.hasPermission('nextvoice.center.view') ? NEXTVOICE_CENTER_MENU : [];
     return [...sections, ...centerMenu]
       .filter(item => item.path !== 'nextvoicecenter/bagimsiz-inceleme' || this.nextVoiceIndependentReviewPilot)
       .filter(item => configured.some(route => route.path === item.path) && (!item.permission || this.auth.hasPermission(item.permission)))
-      .map(item => ({ route: '/' + item.path, fragment: item.fragment, label: item[lang] }));
+      .map(item => ({ route: '/' + item.path, fragment: item.fragment, label: item[lang], queryParams: project ? this.nextProjectMenuQuery() : undefined }));
   });
   readonly workspacePartLinks = computed(() => {
-    if (!this.canOpenModuleDesigns() || this.showWorkspaceToolsButton() || this.nextVoiceMenuActive() ||
+    if (!this.canOpenModuleDesigns() || this.showWorkspaceToolsButton() || this.nextVoiceMenuActive() || this.nextProjectMenuActive() ||
       this.currentPath().split(/[?#]/, 1)[0].replace(/\/+$/, '') === '/nextethics') return [];
     const insideLibrary = this.currentPath().split(/[?#]/, 1)[0].startsWith(MODULE_DESIGN_ROUTE);
     const selected = this.workspacePartContext() ?? this.workspaceDesignModule();
