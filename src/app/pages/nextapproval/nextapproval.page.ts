@@ -113,7 +113,7 @@ type Request = {id:string;title:string;mode:'SERIAL'|'PARALLEL';digest:string;st
     }
     @if (subject()&&!queueOnly()&&!signingSetup()) {
       <section [id]="toolsDraft() ? null : 'approval-create'" (dragover)="allowDraftDrop($event)" (drop)="dropDraft($event)">
-        <h2>{{ toolsDraft() ? 'İmza isteği' : signingIntent() ? 'Belgeyi imzaya gönder' : 'Yeni onay isteği' }}</h2>
+        <h2>{{ signingIntent() ? (toolsDraft() ? 'İmza isteği' : 'Belgeyi imzaya gönder') : 'Yeni onay isteği' }}</h2>
         @if (signingIntent()) { <p>PDF ve imzacıları seç. Göndermek belgeyi imzalamaz.</p> }
         <div class="approval-mode-help" [hidden]="!workspaceDetail.detailed()">
           <nd-info-note-panel label="Bilgilendirme · Onay akışı">
@@ -311,7 +311,10 @@ export class NextApprovalPage {
     const main=this.pinnedDetail();
     return main?[main,...this.records().filter(r=>r.id!==main.id)]:this.records();
   });
-  readonly signingIntent=computed(()=>!!this.toolsDraft()||this.routeSigningIntent());
+  readonly signingIntent=computed(()=>{
+    const draft=this.toolsDraft();
+    return draft ? !(draft.source==='upload'&&draft.intent==='approval') : this.routeSigningIntent();
+  });
   private readonly drafts=inject(ApprovalDraftService);
   readonly pickedFile=signal<File|null>(null);
   private readonly nativePdfInput=viewChild<ElementRef<HTMLInputElement>>('pdfInput');

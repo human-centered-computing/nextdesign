@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
 import { allowDocumentDrop, hasDocumentDrag, isStoredDocumentRef, readDocumentDrop } from '../../nextdesign/documents/document-reference-drag';
-export type ApprovalDraft = {source:'upload';file?:File;invalidDrop?:true} |
+export type ApprovalDraft = {source:'upload';file?:File;invalidDrop?:true;intent?:'approval'} |
   {source:'storage';objectId?:string;version?:string};
 
 @Injectable({providedIn:'root'})
@@ -12,6 +12,12 @@ export class ApprovalDraftService {
   /** Module entry point for a PDF snapshot already saved in NextStorage. */
   openForPdfVersion(objectId:string,version:string){
     if(isStoredDocumentRef({objectId,version}))this.open({source:'storage',objectId,version});
+  }
+  /** Open a reviewable draft; do not upload the PDF or create an approval request. */
+  openForApprovalPdf(file:File):boolean {
+    if(file.type!=='application/pdf'||!/\.pdf$/i.test(file.name)||file.size<5||file.size>5_000_000)return false;
+    this.open({source:'upload',file,intent:'approval'});
+    return true;
   }
   close(){this.pending.set(null);}
   allowDrop(event:DragEvent){

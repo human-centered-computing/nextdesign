@@ -1,0 +1,151 @@
+<section class="survey-page">
+ <header class="survey-hero">
+  <div><span class="eyebrow">NEXTVOTE</span>
+   @if(resultsMode){
+    <h1>{{text('Anket Sonuçları','Survey results')}}</h1>
+    <p>{{text('Yayıma uygun ve onaylanmış özetler burada yer alır.','Approved summaries cleared for publication belong here.')}}</p>
+   }@else{
+    <h1>{{text('Kurum içi anketler','Internal surveys')}}</h1>
+    <p>{{text('Soruyu yazın, seçenekleri hazırlayın ve kimlerin yanıtlayacağını seçin.','Write a question, define its options and select who can respond.')}}</p>
+   }
+  </div>
+  @if(!resultsMode&&can('nextvote.create')){<button type="button" class="nd-btn nd-btn--primary" (click)="start()" [disabled]="busy()">{{text('Yeni anket','New survey')}}</button>}
+ </header>
+
+ @if(resultsMode){
+  <section class="nd-card survey-empty">
+   <h2>{{text('Yayımlanmış özet yok','No published summary')}}</h2>
+   <p>{{text('NextShield denetimi ve NextApproval onayını bu sayfaya bağlayan yayın akışı henüz etkin değil. Bu nedenle kapatılan anketler kendiliğinden yayımlanmaz.','The publishing connection to NextShield review and NextApproval is not active yet. Closed surveys are not published automatically.')}}</p>
+   <a routerLink="/nextvote">{{text('Anketlere dön','Back to surveys')}}</a>
+  </section>
+ }@else{
+  @if(creating()){
+   <section class="nd-card" aria-labelledby="compose-poll">
+    <h2 id="compose-poll">{{text('Anket oluştur','Create survey')}}</h2>
+    <form #pollForm="ngForm" (ngSubmit)="create()" class="survey-form">
+     <fieldset [disabled]="busy()">
+      <label>{{text('Başlık','Title')}}<input name="title" [(ngModel)]="title" maxlength="160" required></label>
+      <label>{{text('Anket sorusu','Survey question')}}<textarea name="question" [(ngModel)]="question" maxlength="2000" rows="3" required></textarea></label>
+      <h3>{{text('Yanıt seçenekleri','Response options')}}</h3>
+      <p>{{text('Katılıyorum ve Katılmıyorum hazır gelir; isimleri değiştirebilir veya seçenek ekleyebilirsiniz.','Agree and disagree are prefilled. You can rename them or add options.')}}</p>
+      @for(option of options;track option.id;let index=$index){
+       <div class="control-row">
+        <label>{{text('Seçenek','Option')}} {{index+1}}<input [name]="'option-'+option.id" [(ngModel)]="option.label" maxlength="160" required></label>
+        @if(options.length>2){<button type="button" class="nd-btn nd-btn--soft" (click)="remove(option.id)" [attr.aria-label]="text('Seçeneği kaldır','Remove option')+' '+(index+1)">{{text('Kaldır','Remove')}}</button>}
+       </div>
+      }
+      <div class="button-row">
+       <button type="button" class="nd-btn nd-btn--soft" (click)="add()" [disabled]="options.length>=10">{{text('Seçenek ekle','Add option')}}</button>
+       <button type="button" class="nd-btn nd-btn--soft" (click)="defaultOptions()">{{text('Varsayılan seçenekleri getir','Restore default options')}}</button>
+      </div>
+
+      <h3>{{text('Katılımcılar','Participants')}}</h3>
+      <div class="control-row">
+       <label>{{text('Kişi veya grup ara','Find a person or group')}}<input type="search" name="audience" [(ngModel)]="searchTerm" maxlength="80" (keydown.enter)="$event.preventDefault();search()"></label>
+       <button type="button" class="nd-btn nd-btn--soft" (click)="search()" [disabled]="searchTerm.trim().length<2||searchState()==='loading'">{{text('Ara','Search')}}</button>
+      </div>
+      @if(searchState()==='loading'){<p role="status">{{text('Aranıyor…','Searching…')}}</p>}
+      @if(searchState()==='error'){<p role="alert">{{text('Yetkili katılımcı dizini açılmadı.','The authorized participant directory could not be opened.')}}</p>}
+      @if(searchState()==='ready'&&!candidates().length){<p role="status">{{text('Eşleşen kişi veya grup yok.','No matching person or group.')}}</p>}
+      @if(candidates().length){
+       <ul class="choices">@for(row of candidates();track row.kind+':'+row.id){
+        <li><span><strong>{{row.label}}</strong> · {{row.kind==='GROUP'?text('Grup','Group'):text('Kişi','Person')}}</span>
+         <button type="button" class="nd-btn nd-btn--soft" (click)="addAudience(row)" [disabled]="includes(row)">{{includes(row)?text('Eklendi','Added'):text('Ekle','Add')}}</button></li>
+       }</ul>
+      }
+      @if(audience().length){
+       <ul class="choices">@for(row of audience();track row.kind+':'+row.id){<li><span>{{row.label}}</span><button type="button" class="nd-btn nd-btn--soft" (click)="removeAudience(row)">{{text('Kaldır','Remove')}}</button></li>}</ul>
+      }
+      <p>{{text('Grup üyeleri anket açılırken alınır. Hem gruptan hem kişi olarak eklenenler bir kez sayılır.','Group membership is captured when the survey opens. People selected both ways count once.')}}</p>
+      <div class="button-row">
+       <button type="submit" class="nd-btn nd-btn--primary" [disabled]="!canCreate()||pollForm.invalid">{{text('Anketi aç','Open survey')}}</button>
+       <button type="button" class="nd-btn nd-btn--soft" (click)="cancel()">{{text('Vazgeç','Cancel')}}</button>
+      </div>
+     </fieldset>
+    </form>
+   </section>
+  }
+  @if(feedback();as state){
+   @switch(state){
+    @case('error'){<p role="alert">{{text('İşlem tamamlanamadı. Girdiğiniz bilgiler korunuyor.','The action could not be completed. Your input is retained.')}}</p>}
+    @case('created'){<p role="status">{{text('Anket açıldı.','Survey opened.')}}</p>}
+    @case('voted'){<p role="status">{{text('Yanıtınız kaydedildi.','Your response was recorded.')}}</p>}
+    @case('closed'){<p role="status">{{text('Anket kapandı. Sonuçlar yayımlanmadı.','Survey closed. Its results have not been published.')}}</p>}
+    @case('planned'){<p role="status">{{text('Yayın planı kaydedildi. Bu işlem sonucu yayımlamaz.','Publication plan saved. This action does not publish the result.')}}</p>}
+    @case('approval'){<p role="status">{{text('PDF NextApproval’da taslak olarak açıldı. Henüz gönderilmedi veya imzalanmadı.','The PDF opened as a NextApproval draft. It has not been submitted or signed.')}}</p>}
+   }
+  }
+  <div class="survey-grid">
+   <section class="nd-card">
+    <h2>{{text('Anketlerim','My surveys')}}</h2>
+    <button type="button" class="nd-btn nd-btn--soft" (click)="load()" [disabled]="listState()==='loading'">{{text('Yenile','Refresh')}}</button>
+    @if(listState()==='loading'){<p role="status">{{text('Anketler yükleniyor…','Loading surveys…')}}</p>}
+    @if(listState()==='error'){<p role="alert">{{text('NextVote anket servisine ulaşılamadı.','The NextVote survey service could not be reached.')}}</p>}
+    @if(listState()==='ready'&&!surveys().length){<p>{{text('Katıldığınız veya oluşturduğunuz anket yok.','No surveys to show.')}}</p>}
+    <ul class="survey-rows">
+     @for(poll of surveys();track poll.id){
+      <li><button type="button" class="survey-row" [attr.aria-pressed]="selected()?.id===poll.id" (click)="select(poll.id)" [disabled]="busy()">
+       <strong>{{poll.title}}</strong><span>{{poll.status==='OPEN'?text('Açık','Open'):text('Kapalı','Closed')}}</span>
+      </button></li>
+     }
+    </ul>
+   </section>
+   <section class="nd-card">
+    @if(detailState()==='loading'){<p role="status">{{text('Anket açılıyor…','Opening survey…')}}</p>}
+    @if(detailState()==='error'){<p role="alert">{{text('Anket açılamadı.','Could not open this survey.')}}</p>}
+    @if(detailState()==='idle'){<h2>{{text('Bir anket seçin','Select a survey')}}</h2>}
+    @if(selected();as poll){
+     <h2>{{poll.title}}</h2><p class="survey-question">{{poll.question}}</p>
+     @if(poll.myOptionId){<p>{{text('Kaydedilen yanıtınız: ','Your recorded response: ')}}<strong>{{chosen(poll)}}</strong></p>}
+     @if(poll.status==='OPEN'&&poll.canVote&&!poll.myOptionId){
+      <form (ngSubmit)="vote()" class="survey-form">
+       <fieldset [disabled]="busy()">
+        <legend>{{text('Tek bir seçenek seçin','Choose one option')}}</legend>
+        @for(row of poll.options;track row.id){
+         <label class="radio"><input type="radio" name="poll-option" [value]="row.id" [(ngModel)]="optionId"> {{row.label}}</label>
+        }
+        <button type="submit" class="nd-btn nd-btn--primary" [disabled]="!optionId">{{text('Yanıtı gönder','Submit response')}}</button>
+       </fieldset>
+      </form>
+     }
+     @if(poll.status==='OPEN'&&poll.canClose){
+      @if(closeConfirm()){
+       <p>{{text('Kapatıldıktan sonra yeni yanıt alınamaz.','After closing, new responses cannot be accepted.')}}</p>
+       <div class="button-row">
+        <button type="button" class="nd-btn nd-btn--primary" [disabled]="busy()" (click)="close()">{{text('Kapatmayı onayla','Confirm closure')}}</button>
+        <button type="button" class="nd-btn nd-btn--soft" [disabled]="busy()" (click)="closeConfirm.set(false)">{{text('Vazgeç','Cancel')}}</button>
+       </div>
+      }@else{<button type="button" class="nd-btn nd-btn--soft" [disabled]="busy()" (click)="closeConfirm.set(true)">{{text('Anketi kapat','Close survey')}}</button>}
+     }
+     @if(poll.status==='CLOSED'){
+      <p>{{text('Bu anket yanıt alımına kapalı.','This survey is closed to responses.')}}</p>
+      @if(poll.canHandoff){
+       @if(poll.canPlanPublication){
+       <form class="survey-form" (ngSubmit)="savePublication()">
+        <label>{{text('Yayın tarihi ve saati','Publication date and time')}} <small>({{timeZone}})</small>
+         <input type="datetime-local" name="publish-date" [(ngModel)]="publishDate" [disabled]="busy()">
+        </label>
+        <button type="submit" class="nd-btn nd-btn--soft" [disabled]="busy()">{{text('Yayın planını kaydet','Save publication plan')}}</button>
+        <p>{{text('Bu plan yayın emri değildir. NextShield ve NextApproval adımları tamamlanmadan yayın yapılmaz.','A plan does not publish a result. NextShield and NextApproval must be complete first.')}}</p>
+       </form>
+       }
+       <button type="button" class="nd-btn nd-btn--soft" [disabled]="busy()||handoffState()==='loading'" (click)="showHandoff()">{{text('Kurum içi özeti göster','Show internal summary')}}</button>
+       @if(handoffState()==='error'){<p role="alert">{{text('Anket özeti alınamadı.','Could not load the survey summary.')}}</p>}
+       @if(handoff();as summary){
+        <h3>{{text('Kurum içi özet · Yayımlanmadı','Internal summary · Not published')}}</h3>
+        <p>{{summary.responseCount}} / {{summary.participantCount}} {{text('yanıt','responses')}}</p>
+        <ul class="totals">
+         @for(item of summary.options;track item.id){
+          <li><div><span>{{item.label}}</span><strong>{{item.count}} ({{percent(item.count,summary.responseCount)}}%)</strong></div>
+           <progress [value]="item.count" [max]="summary.responseCount||1" [attr.aria-label]="item.label"></progress></li>
+         }
+        </ul>
+        @if(canApprove()){<button type="button" class="nd-btn nd-btn--primary" (click)="openApproval()" [disabled]="busy()">{{text('NextApproval’da PDF taslağı aç','Open PDF draft in NextApproval')}}</button>}
+       }
+      }
+     }
+    }
+   </section>
+  </div>
+ }
+</section>
